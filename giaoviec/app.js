@@ -36,7 +36,7 @@ function fmtT(ts) { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2800); }
 const toEmail = x => { x = (x || '').trim().toLowerCase(); return x.includes('@') ? x : `${x}@${LOGIN_DOMAIN}`; };
 const initials = n => (n || '?').trim().split(/\s+/).slice(-1)[0].slice(0, 1).toUpperCase();
-const LOGO = '/assets/img/logo-white.svg', LOGO_DARK = '/assets/img/logo.svg';
+const LOGO = '/assets/img/logo-white.svg', LOGO_DARK = '/assets/img/logo-full.svg';
 
 const ERR = {
   'auth/invalid-credential': 'Sai tên đăng nhập hoặc mật khẩu.',
