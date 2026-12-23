@@ -1,0 +1,121 @@
+# DATABASE SCHEMA – Firestore (giai đoạn 2.1, đề xuất)
+
+> Chưa thay đổi database thật. Mọi trường mới đều **thêm vào**, không đổi tên hay xóa trường cũ. Ngoại lệ có chủ đích: `price` trong `items` và `price`/`total` trong `stock_moves` được **chuyển** sang collection riêng (xem mục 4).
+
+## 1. Sơ đồ quan hệ
+
+```
+users ─┬─< projects.memberUids / team
+       ├─< tasks.memberUids / assigneeUid / coUids
+       └─< chats.memberUids
+projects (thông tin chung, KHÔNG có số tiền)
+   ├── project_fin/{pid}               hợp đồng, đợt thanh toán            [contract | debt]
+   ├── project_budget/{pid}            dự toán theo khoản mục, ngưỡng      [estimate]
+   │     └── adjustments/{aid}         lịch sử điều chỉnh (chỉ thêm)        [estimate]
+   ├── project_costs/{pid}/entries/{eid}   chi phí thực tế (id theo chứng từ gốc) [actual]
+   ├── project_findocs/{pid}           danh mục tài liệu tài chính          [findocs]
+   ├─< tasks.projectId                 công việc (đơn từ: form.data.projectId)
+   ├─< stock_moves.projectId           phiếu kho (KHÔNG có giá)
+   └── chats/prj_{pid}                 nhóm chat công trình
+items (KHÔNG có giá) ── item_costs/{itemId}                               [costprice]
+stock_moves ── stock_move_costs/{moveId}                                    [costprice]
+meta/holidays · meta/counters · meta/setup
+```
+
+Liên kết luôn dùng **ID**. Tên chỉ là bản chụp để hiển thị (`tasks.project`, `form.data.congtrinh`, `stock_moves.congtrinh`). Giao diện luôn ưu tiên tên hiện hành lấy theo ID, nên đổi tên công trình không làm mất liên kết. Chứng từ đã duyệt vẫn giữ tên tại thời điểm lập.
+
+## 2. Collection mới
+
+### `projects/{pid}`
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| code | string | `ACT-YYYY-NNN`, cấp bằng transaction trên `meta/counters` (không trùng khi 2 người tạo cùng lúc) |
+| name, client, owner, contact, phone, email, address, kcn, area, note | string | |
+| status | `plan` \| `active` \| `paused` \| `done` \| `warranty` \| `cancel` | Không xóa công trình; dùng `cancel` |
+| services | string[] | 10 loại dịch vụ |
+| team | `{ pm, lead, design[], docs[], super[], build[], co[] }` | uid |
+| memberUids | string[] | = nhân sự + `extraUids`. Rules dùng trường này để giới hạn phạm vi |
+| extraUids | string[] | Người được giao việc trong CT nhưng không nằm trong nhân sự |
+| dates | `{ recv, start, end, actualEnd, wStart, wEnd }` | yyyy-mm-dd |
+| method | `weight` \| `equal` | Cách tính tiến độ |
+| matPlan | `[{ name, spec, unit, qty }]` | Dự toán **số lượng** vật tư (không có giá) |
+| docs | `[{ name, url, id, size, mime, folder, ver, by, at }]` | Tài liệu kỹ thuật |
+| maint, repairs | array | Bảo trì, sửa chữa (không có chi phí) |
+| createdAt/By, updatedAt/By | | |
+
+### `project_fin/{pid}`
+`{ contracts: [{ kind, no, date, preTax, vat, total, pays: [{ name, pct, amount, due, paid, paidAt, recognized }] }], updatedAt, updatedBy }`
+
+### `project_budget/{pid}`
+| Trường | Ghi chú |
+|---|---|
+| lines | `{ [lineId]: { name, cat, order, note, custom? } }`. 10 khoản mục chuẩn: `vt nc tk tp vc mm ql ct dp khac`. Khoản tùy chỉnh có id `c_xxxxxx` |
+| base | `{ [lineId]: number }` – **dự toán ban đầu**. Rules khóa trường này sau khi có `locked` |
+| locked | `{ at, by }` – thời điểm chốt dự toán ban đầu |
+| thresholds | number[] – ngưỡng cảnh báo, mặc định `[80, 90, 100]` |
+
+**`project_budget/{pid}/adjustments/{aid}`**: `{ lineId, amount (±), reason, by, at, status: pending|approved|rejected, dBy, dAt, dNote }`. Chỉ được tạo mới; được cập nhật đúng một lần (duyệt hoặc từ chối) bởi người khác người đề nghị; không xóa.
+
+Công thức (tính trên trình duyệt từ dữ liệu người đó được đọc):
+- Dự toán hiện hành = `base[line]` + Σ điều chỉnh `approved` của line
+- Chênh lệch = dự toán hiện hành − chi phí thực tế
+- Tỷ lệ sử dụng = chi phí thực tế / dự toán hiện hành
+- Lợi nhuận dự kiến = giá trị HĐ trước thuế − tổng dự toán hiện hành; tỷ suất = lợi nhuận dự kiến / giá trị HĐ trước thuế
+- Ngân sách còn lại = tổng dự toán hiện hành − tổng chi phí thực tế
+- Chi phí vượt dự toán = Σ max(0, thực tế − dự toán hiện hành) theo từng khoản mục
+
+### `project_costs/{pid}/entries/{eid}` – chi phí thực tế
+`{ cat, amount, date, desc, src, ref, refCode, confirmed, by, at, cBy?, cAt? }`
+
+| Nguồn (`src`) | Id | Khi nào ghi | Ghi chú |
+|---|---|---|---|
+| `px` | `px_<moveId>` | Lưu phiếu xuất kho có công trình | amount = Σ SL × giá nhập |
+| `pn` | `pn_<moveId>` | Lưu phiếu nhập **hoàn trả** từ công trình | amount âm |
+| `mua` | `mua_<formId>` | Đề nghị mua "Giao thẳng công trình" duyệt xong | |
+| `tt` | `tt_<formId>` | Đề nghị thanh toán duyệt xong, **không** gắn đơn mua | khoản mục theo `loaichi` |
+| `manual` | `m_<random>` | Kế toán / BGĐ / PM ghi tay | PM ghi thì chờ Kế toán xác nhận |
+
+Id cố định theo chứng từ gốc kết hợp Rules "chỉ tạo mới" giúp cùng một chứng từ không thể sinh hai dòng chi phí.
+
+**Không tính:** đề nghị mua qua kho và phiếu nhập kho (hàng mới vào kho), tạm ứng (chưa phải chi phí), đề nghị công tác (chỉ là dự trù), thanh toán cho một đơn mua (đã tính khi xuất kho hoặc mua giao thẳng).
+
+### `item_costs/{itemId}`, `stock_move_costs/{moveId}`
+`item_costs`: `{ price, updatedAt, by }` – giá nhập gần nhất.
+`stock_move_costs`: `{ items: [{ itemId, price }], total, at }` – giá tại thời điểm lập phiếu (phiếu xuất lấy giá nhập gần nhất).
+
+### `meta/counters`
+`{ proj2026: 13, ... }`
+
+## 3. Trường bổ sung vào collection cũ
+
+| Collection | Trường | Ghi chú |
+|---|---|---|
+| tasks | `projectId?`, `project?` (tên chụp), `coUids?[]` | `memberUids` gồm cả `coUids` |
+| tasks | `deps?: [{ id, type: FS\|SS\|FF\|SF, lag }]` | Liên kết phụ thuộc. Không cho vòng lặp (kiểm tra ở giao diện) |
+| tasks | `baseline?: { start, due, at }` | Kế hoạch gốc, ghi khi giao việc. Việc cũ chưa có thì không vẽ |
+| tasks | `milestone?: bool` | Mốc quan trọng |
+| tasks (đơn) | `form.data.projectId?`, `projectCode?` | Gắn ở mua / xuất vật tư / tạm ứng / thanh toán / công tác |
+| tasks (đơn mua) | `form.data.nhanhang` | `Nhập kho` \| `Giao thẳng công trình` |
+| tasks (đơn thanh toán) | `form.data.loaichi`, `refmua` | Khoản mục chi phí; số đơn mua liên quan (để không tính trùng) |
+| stock_moves | `projectId?`, `ret?` | `ret` = phiếu nhập hoàn trả từ công trình |
+| users | `profile`, `finx`, `position` | Xem PHAN-QUYEN |
+| chats | `projectId?` | Phòng `prj_<pid>` |
+
+## 4. Trường bị chuyển (cần migration khi triển khai)
+
+| Từ | Sang | Lý do |
+|---|---|---|
+| `items.price` | `item_costs/{id}.price` | `items` ai đăng nhập cũng đọc được → hiện đang lộ giá nhập |
+| `stock_moves.items[].price`, `stock_moves.total` | `stock_move_costs/{id}` | Như trên |
+| `projects.contracts` (bản preview 2.0) | `project_fin/{pid}` | Tách tài chính |
+| `projects.budget / estCost / costs` (bản preview 2.0) | `project_budget`, `project_costs` | Tách tài chính |
+
+Các trường preview 2.0 chưa từng có trên database thật, nên chỉ `items.price` và giá trong `stock_moves` là cần chuyển dữ liệu thật.
+
+## 5. Chỉ mục (index) cần tạo
+- `tasks`: `projectId` (truy vấn `in`) – index đơn, Firestore tự tạo.
+- `projects`: `memberUids` (array-contains) – tự tạo.
+- `stock_moves`: `createdAt desc` – đã có.
+
+## 6. Ước tính lượt đọc
+Mỗi người có quyền tài chính đăng ký thêm tối đa 4 listener cho mỗi công trình trong phạm vi (fin, budget, adjustments, costs). Với 12 công trình là khoảng 48 listener và vài trăm lượt đọc ban đầu; sau đó chỉ tính tài liệu thay đổi. Nếu số công trình tăng trên ~100, nên chuyển sang chỉ đăng ký khi mở chi tiết công trình (xem rủi ro R6 trong TEST-CHECKLIST).

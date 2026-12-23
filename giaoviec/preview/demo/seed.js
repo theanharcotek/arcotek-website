@@ -14,11 +14,13 @@
     ['u1', 'Vũ Thế Anh', 'admin', 'Ban giám đốc', 'anh'], ['u2', 'Trần Tuấn Linh', 'manager', 'Ban giám đốc', 'linh'],
     ['u3', 'Nguyễn Văn Cường', 'staff', 'Đội thi công', 'cuong'], ['u4', 'Lê Thị Hồng', 'staff', 'Phòng thiết kế', 'hong'],
     ['u5', 'Phạm Minh Đức', 'staff', 'Đội bảo trì', 'duc'], ['u6', 'Đỗ Quang Huy', 'staff', 'Phòng thiết kế', 'huy'],
-    ['u7', 'Hoàng Thu Trang', 'staff', 'Kế toán – Kho', 'trang'],
+    ['u7', 'Hoàng Thu Trang', 'staff', 'Kế toán', 'trang'], ['u8', 'Ngô Quang Vinh', 'manager', 'Ban chỉ huy công trình', 'vinh'],
+    ['u9', 'Trịnh Văn Sơn', 'staff', 'Kho', 'son'], ['u10', 'Phan Minh Tú', 'admin', 'IT – Quản trị hệ thống', 'tu'],
   ];
+  const PROF = { u1: 'bgd', u2: 'bgd', u3: 'tc', u4: 'tk', u5: 'tc', u6: 'hs', u7: 'kt', u8: 'qlct', u9: 'kho', u10: 'sysadmin' };
   const N = uid => USERS.find(u => u[0] === uid)[1], UNIT = uid => USERS.find(u => u[0] === uid)[3];
   const fb = window.__fb = { accounts: {}, n: 100 }, db = window.__db = { docs: {}, ls: [] }, D = db.docs;
-  USERS.forEach(([uid, name, role, unit, u]) => { fb.accounts[u + '@arcotek.vn'] = { uid, pw: '123456' }; D['users/' + uid] = { name, role, unit, email: u + '@arcotek.vn', active: true, kho: uid === 'u7', createdAt: day(-200).getTime() }; });
+  USERS.forEach(([uid, name, role, unit, u]) => { fb.accounts[u + '@arcotek.vn'] = { uid, pw: '123456' }; D['users/' + uid] = { name, role, unit, email: u + '@arcotek.vn', active: true, kho: uid === 'u9', profile: PROF[uid], createdAt: day(-200).getTime() }; });
   D['meta/setup'] = { done: true };
   let as = 'u1'; try { as = sessionStorage.getItem('pv-as') || 'u1'; } catch {}
   const me = USERS.find(x => x[0] === as) || USERS[0];
@@ -165,10 +167,11 @@
   });
 
 
+  const BCAT = [['vt', 'Chi phí vật tư'], ['nc', 'Chi phí nhân công'], ['tk', 'Chi phí thiết kế'], ['tp', 'Chi phí thuê thầu phụ'], ['vc', 'Chi phí vận chuyển'], ['mm', 'Chi phí máy móc, thiết bị'], ['ql', 'Chi phí quản lý'], ['ct', 'Chi phí công tác'], ['dp', 'Chi phí dự phòng'], ['khac', 'Chi phí khác']];
   /* ---------- Công trình (phân hệ mới – dữ liệu mô phỏng) ---------- */
   const POS = { u1: 'Giám đốc', u2: 'Phó giám đốc kỹ thuật', u3: 'Đội trưởng thi công', u4: 'Kỹ sư thiết kế PCCC', u5: 'Kỹ thuật viên bảo trì', u6: 'Kỹ sư thiết kế – hồ sơ', u7: 'Kế toán kiêm thủ kho' };
+  Object.assign(POS, { u7: 'Kế toán trưởng', u8: 'Chỉ huy trưởng công trình', u9: 'Thủ kho', u10: 'Chuyên viên IT' });
   Object.entries(POS).forEach(([u, p]) => { D['users/' + u].position = p; });
-  D['users/u7'].ketoan = true; D['users/u2'].fin = true;
   const PI = name => PROJ.indexOf(name);
   const PD = [
     // [khách hàng ký HĐ, chủ đầu tư, khu vực, KCN, dịch vụ, trạng thái, pm, lead, thiết kế, hồ sơ, giám sát, thi công, phối hợp, giá trị trước thuế, liên hệ]
@@ -219,8 +222,98 @@
     const team = { pm, lead, design, docs, super: sup, build, co };
     D['projects/p' + i] = { code: 'ACT-2026-' + pad3(i + 1), name: PROJ[i], client, owner: owner || client, contact, phone: '09' + String(10000000 + i * 7654321).slice(0, 8), email: '', address: (kcn ? kcn + ', ' : '') + (area === 'Biên Hòa' ? 'TP Biên Hòa' : area) + ', Đồng Nai', kcn, area, services, status, team, memberUids: [...new Set(Object.values(team).flat().filter(Boolean))], dates, contracts, budget, estCost, costs, docs: docsL, maint, repairs, method: 'weight', driveUrl: 'https://drive.google.com/', createdAt: at(dates.recv), createdBy: 'u1' };
   });
+
+  /* ---------- GĐ 2.1: TÁCH DỮ LIỆU TÀI CHÍNH ra collection riêng (giống thiết kế thật) ---------- */
+  ['p0', 'p3', 'p9'].forEach(id => { const p = D['projects/' + id]; p.team.pm = 'u8'; p.memberUids = [...new Set([...p.memberUids, 'u8'])]; });
+  const K = Object.keys(D);
+  // 1) giá nhập vật tư
+  K.filter(k => k.startsWith('items/')).forEach(k => { const id = k.split('/')[1]; D['item_costs/' + id] = { price: D[k].price || 0, updatedAt: D[k].createdAt || 0 }; delete D[k].price; });
+  // 2) phiếu kho: giá → stock_move_costs; phiếu xuất/hoàn trả có công trình → chi phí vật tư công trình
+  const ENT = (pid, eid, e) => { D['project_costs/' + pid + '/entries/' + eid] = { at: Date.now(), by: 'u9', confirmed: true, ...e }; };
+  K.filter(k => k.startsWith('stock_moves/')).forEach(k => { const id = k.split('/')[1], m = D[k];
+    const items = (m.items || []).map(x => ({ itemId: x.itemId, price: m.type === 'in' ? +x.price || 0 : (D['item_costs/' + x.itemId] || {}).price || 0 }));
+    const total = items.reduce((s2, x, i) => s2 + x.price * (+m.items[i].qty || 0), 0);
+    D['stock_move_costs/' + id] = { items, total, at: m.createdAt || 0 };
+    m.items.forEach(x => delete x.price); delete m.total;
+    if (m.projectId && m.type === 'out') ENT(m.projectId, 'px_' + id, { cat: 'vt', amount: total, src: 'px', ref: id, refCode: m.code, date: m.date, desc: 'Xuất kho: ' + m.items.slice(0, 3).map(x => x.name).join(', ') });
+    if (m.projectId && m.type === 'in' && m.ret) ENT(m.projectId, 'pn_' + id, { cat: 'vt', amount: -total, src: 'pn', ref: id, refCode: m.code, date: m.date, desc: 'Hoàn trả kho: ' + m.items.map(x => x.name).join(', ') });
+  });
+  // 3) công trình: hợp đồng → project_fin, dự toán → project_budget (+ lịch sử điều chỉnh), chi phí → project_costs
+  const allTasks = Object.entries(D).filter(([k, v]) => k.startsWith('tasks/') && !v.kind).map(([k, v]) => ({ ...v, id: k.split('/')[1] }));
+  Object.keys(D).filter(k => /^projects\/p\d+$/.test(k)).forEach(k => { const pid = k.split('/')[1], p = D[k], i = +pid.slice(1), pre = (p.contracts[0] || {}).preTax || 0, E = p.estCost || {};
+    D['project_fin/' + pid] = { contracts: p.contracts, updatedAt: p.createdAt };
+    p.matPlan = (p.budget || []).map(({ price, ...r }) => r);
+    const base = { vt: E.vt || 0, nc: E.nc || 0, tk: (p.services || []).includes('tkpccc') ? Math.round(pre * .05) : 0, tp: E.tp || 0, vc: E.vc || 0, mm: Math.round(pre * .012), ql: Math.round(pre * .025), ct: E.ct || 0, dp: Math.round(pre * .03), khac: E.khac || 0 };
+    const lines = {}; BCAT.forEach(([id, name], o) => lines[id] = { name, cat: id, order: o });
+    if (i === 5) { lines.c_kd = { name: 'Chi phí kiểm định thiết bị', cat: 'khac', custom: true, order: 60 }; base.c_kd = 45000000; }
+    const locked = p.status !== 'plan' ? { at: new Date(p.dates.start).getTime(), by: 'u2' } : null;
+    D['project_budget/' + pid] = { lines, base, thresholds: [80, 90, 100], ...(locked ? { locked } : {}), updatedAt: p.createdAt };
+    (p.costs || []).forEach((c, j) => ENT(pid, 'm_' + pid + j, { cat: c.type, amount: c.amount, src: 'manual', date: c.date, desc: c.desc, confirmed: c.confirmed !== false, by: c.by }));
+    // chi phí để có cảnh báo ngưỡng
+    if (i === 1) { ENT(pid, 'm_p1nc2', { cat: 'nc', amount: Math.round(base.nc * .62), src: 'manual', date: ymd(day(-4)), desc: 'Nhân công thi công đợt 2 (tăng ca kho lạnh)', by: 'u7' }); ENT(pid, 'm_p1tk', { cat: 'tk', amount: Math.round(base.tk * 1.08), src: 'manual', date: ymd(day(-30)), desc: 'Thuê đơn vị tư vấn thẩm tra thiết kế', by: 'u7' }); }
+    if (i === 5) { ENT(pid, 'm_p5mm', { cat: 'mm', amount: Math.round(base.mm * .84), src: 'manual', date: ymd(day(-8)), desc: 'Thuê xe nâng, giàn giáo', by: 'u7' }); }
+    if (locked && [1, 5, 0].includes(i)) {
+      const A = (aid, lineId, amount, reason, by, st, dBy, off) => D['project_budget/' + pid + '/adjustments/' + aid] = { lineId, amount, reason, by, at: day(off).getTime() + 9e6, status: st, ...(st !== 'pending' ? { dBy, dAt: day(off + 1).getTime() + 3e6, dNote: st === 'approved' ? 'Đồng ý theo phụ lục' : 'Chưa đủ căn cứ' } : {}) };
+      if (i === 5) { A('a1', 'vt', 210000000, 'Phát sinh thêm tầng hầm 2 theo phụ lục 01', 'u7', 'approved', 'u2', -9); A('a2', 'nc', 60000000, 'Tăng nhân công thi công tầng hầm', 'u8', 'approved', 'u1', -8); A('a3', 'c_kd', 15000000, 'Bổ sung kiểm định bình chịu áp', 'u7', 'pending', null, -1); }
+      if (i === 1) { A('a1', 'nc', 25000000, 'Tăng ca để kịp tiến độ chạy thử kho lạnh', 'u8', 'pending', null, -2); A('a2', 'vc', -3000000, 'Gộp chuyến vận chuyển', 'u7', 'approved', 'u2', -12); }
+      if (i === 0) { A('a1', 'tp', 40000000, 'Thuê thầu phụ sơn ống', 'u8', 'rejected', 'u1', -6); }
+    }
+    const extra = [...new Set(allTasks.filter(t => t.projectId === pid).flatMap(t => t.memberUids || []))].filter(u => !p.memberUids.includes(u));
+    p.extraUids = extra; p.memberUids = [...p.memberUids, ...extra];
+    delete p.contracts; delete p.budget; delete p.estCost; delete p.costs;
+  });
+  // 4) đề nghị thanh toán đã duyệt có công trình → chi phí (trừ khi thanh toán cho đề nghị mua)
+  Object.entries(D).filter(([k, v]) => k.startsWith('tasks/') && v.kind === 'form').forEach(([k, t], j) => { const d = t.form.data; if (t.formType === 'thanhtoan') { d.loaichi = ['Chi phí vận chuyển', 'Chi phí công tác', 'Chi phí khác', 'Chi phí nhân công'][j % 4]; if (j % 5 === 0) d.refmua = 'DT2612-' + (1000 + j); }
+    const ok = t.steps.every(x => x.status === 'done') && !t.rejected && !t.cancelled;
+    if (ok && d.projectId && t.formType === 'thanhtoan' && !d.refmua) ENT(d.projectId, 'tt_' + k.split('/')[1], { cat: { 'Chi phí vận chuyển': 'vc', 'Chi phí công tác': 'ct', 'Chi phí khác': 'khac', 'Chi phí nhân công': 'nc' }[d.loaichi], amount: t.form.total || 0, src: 'tt', ref: k.split('/')[1], refCode: t.code, date: ymd(new Date(t.completedAt || t.createdAt)), desc: d.noidung || 'Đề nghị thanh toán', by: 'u7' });
+    if (t.formType === 'mua') d.nhanhang = 'Nhập kho'; });
+  // 5) kế hoạch gốc, phụ thuộc, mốc
+  allTasks.forEach((t0, j) => { const t = D['tasks/' + t0.id]; const slip = j % 7 === 0 ? 4 : j % 11 === 0 ? 6 : 0; const bs = new Date(t.start); const bd = new Date(t.due); bd.setDate(bd.getDate() - slip); t.baseline = { start: t.start, due: ymd(bd), at: t.createdAt }; });
+  ['p1', 'p5', 'p0'].forEach(pid => { const L = allTasks.filter(t => t.projectId === pid).sort((a, b) => a.start.localeCompare(b.start));
+    L.forEach((t, j) => { if (!j) return; const pr = L[j - 1]; const ty = t.start > pr.due ? 'FS' : t.start >= pr.start ? 'SS' : null; if (ty) D['tasks/' + t.id].deps = [{ id: pr.id, type: ty, lag: 0 }]; });
+    if (pid === 'p1' && L.length > 2) D['tasks/' + L[L.length - 1].id].deps = [{ id: L[L.length - 2].id, type: 'FS', lag: 1 }];
+    if (L.length) D['tasks/' + L[L.length - 1].id].milestone = true; });
+  // 6) dữ liệu cũ chưa có projectId (để kiểm thử chuyển đổi)
+  allTasks.filter(t => t.projectId === 'p8').slice(0, 2).forEach(t => { const x = D['tasks/' + t.id]; delete x.projectId; x.project = 'Kho Tân Cảng – Long Bình'; });
+  { const x = allTasks.find(t => !t.projectId); if (x) D['tasks/' + x.id].project = 'Văn phòng Long Thành (cũ)'; }
+  { const f = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind === 'form' && v.form.data.projectId === 'p6'); if (f) delete f[1].form.data.projectId; }
   D['meta/holidays'] = { skip: true, days: [['2026-01-01', 'Tết Dương lịch'], ['2026-02-16', 'Tết Nguyên đán (30 Tết)'], ['2026-02-17', 'Tết Nguyên đán (mùng 1)'], ['2026-02-18', 'Tết Nguyên đán (mùng 2)'], ['2026-02-19', 'Tết Nguyên đán (mùng 3)'], ['2026-02-20', 'Tết Nguyên đán (mùng 4)'], ['2026-04-26', 'Giỗ Tổ Hùng Vương'], ['2026-04-30', 'Ngày Giải phóng miền Nam'], ['2026-05-01', 'Quốc tế Lao động'], ['2026-09-01', 'Nghỉ lễ Quốc khánh'], ['2026-09-02', 'Quốc khánh'], ['2027-01-01', 'Tết Dương lịch'], ['2027-02-05', 'Tết Nguyên đán (30 Tết)'], ['2027-02-06', 'Tết Nguyên đán (mùng 1)'], ['2027-02-07', 'Tết Nguyên đán (mùng 2)'], ['2027-02-08', 'Tết Nguyên đán (mùng 3)'], ['2027-02-09', 'Tết Nguyên đán (mùng 4)'], ['2027-04-16', 'Giỗ Tổ Hùng Vương'], ['2027-04-30', 'Ngày Giải phóng miền Nam'], ['2027-05-01', 'Quốc tế Lao động']].map(([d, n]) => ({ d, n })) };
 
+
+  /* ---------- Mô phỏng Firestore Rules (cùng logic với FIRESTORE-RULES-DRAFT) – chặn ĐỌC/GHI ngay tại "backend" giả lập ---------- */
+  const PFIN = { sysadmin: {}, bgd: { contract: 'all', estimate: 'all', costprice: 'all', actual: 'all', debt: 'all', profit: 'all', findocs: 'all', finexport: 'all' }, qlct: { estimate: 'assigned', actual: 'assigned' }, tk: {}, hs: {}, tc: {}, kt: { contract: 'all', estimate: 'all', costprice: 'all', actual: 'all', debt: 'all', findocs: 'all', finexport: 'all' }, kho: { costprice: 'all' } };
+  window.__rules = (op, path, ctx, uid) => {
+    const u = D['users/' + uid]; if (!u || u.active === false) return false;
+    const pr = u.profile || 'tc', fin = { ...PFIN[pr], ...(u.finx || {}) }, seg = path.split('/');
+    const member = pid => ((D['projects/' + pid] || {}).memberUids || []).includes(uid);
+    const can = (k, pid) => fin[k] === 'all' || (fin[k] === 'assigned' && member(pid));
+    const full = ['bgd', 'sysadmin'].includes(pr) || !!u.kho || ['contract', 'estimate', 'actual', 'debt'].some(k => fin[k] === 'all');
+    const pm = pid => { const t = (D['projects/' + pid] || {}).team || {}; return [t.pm, t.lead].includes(uid) && u.role !== 'staff'; };
+    const rd = op === 'get' || op === 'list', c = seg[0], pid = seg[1];
+    if (c === 'projects') { if (rd) return op === 'list' ? (full || (ctx.q.w && ctx.q.w.f === 'memberUids' && ctx.q.w.v === uid)) : (full || member(pid));
+      if (op === 'delete') return false; return pr === 'bgd' || u.role === 'admin' && pr === 'bgd' || (!ctx.old ? u.role !== 'staff' : pm(pid) || pr === 'bgd' || (Object.keys(ctx.data).every(k => ['memberUids', 'extraUids', 'method'].includes(k)) && u.role !== 'staff')); }
+    if (c === 'project_fin') return rd ? can('contract', pid) || can('debt', pid) : can('contract', pid) && (['bgd', 'kt'].includes(pr) || pm(pid));
+    if (c === 'project_findocs') return rd ? can('findocs', pid) : can('findocs', pid) && ['bgd', 'kt'].includes(pr);
+    if (c === 'project_budget') {
+      if (seg[2] === 'adjustments') { if (rd) return can('estimate', pid); if (op === 'delete') return false;
+        if (!ctx.old) return can('estimate', pid) && ctx.data.status === 'pending' && ctx.data.by === uid;
+        const ap = pr === 'bgd' || (u.finx || {}).approve; return !!ap && can('estimate', pid) && ctx.old.by !== uid && ctx.old.status === 'pending' && Object.keys(ctx.data).every(k => ['status', 'dBy', 'dAt', 'dNote'].includes(k)); }
+      if (rd) return can('estimate', pid); if (op === 'delete') return false;
+      const ed = can('estimate', pid) && (['bgd', 'kt'].includes(pr) || pm(pid)); if (!ed) return false;
+      const old = ctx.old; if (old && old.locked) return JSON.stringify(ctx.data.base || {}) === JSON.stringify(old.base || {}) && JSON.stringify(ctx.data.locked) === JSON.stringify(old.locked);
+      return true; }
+    if (c === 'project_costs') { if (rd) return can('actual', pid); if (op === 'delete') return false; const eid = seg[3] || '';
+      if (/^(px|pn)_/.test(eid)) return fin.costprice === 'all' && !ctx.old;
+      if (/^(tt|mua)_/.test(eid)) return can('actual', pid) && !ctx.old;
+      return can('actual', pid) && (['bgd', 'kt'].includes(pr) || pm(pid)) && (!ctx.old || ['bgd', 'kt'].includes(pr)); }
+    if (c === 'item_costs' || c === 'stock_move_costs') return fin.costprice === 'all';
+    if (c === 'tasks' && op === 'list') { const w = ctx.q.w || {}; if (pr === 'bgd') return true; if (w.f === 'memberUids' && w.v === uid) return true;
+      if (w.f === 'projectId' && w.op === 'in') return u.role !== 'staff' && w.v.every(id => full || member(id)); if (w.f === 'formType' && w.op === 'in') return !!u.kho && w.v.every(x => ['mua', 'vattu'].includes(x)); return false; }
+    if (c === 'tasks' && op === 'get') { const t = D[path]; return !t || pr === 'bgd' || (t.memberUids || []).includes(uid) || (!t.kind && t.projectId && u.role !== 'staff' && (full || member(t.projectId))) || (u.kho && ['mua', 'vattu'].includes(t.formType)); }
+    if (c === 'users' && !rd && (op === 'update' || op === 'write') && ctx.data && ['profile', 'finx', 'ketoan', 'fin'].some(k => k in ctx.data)) return pr === 'bgd' && pid !== uid;
+    if (c === 'items' && !rd && ctx.data && 'price' in ctx.data) return false;
+    return true;
+  };
   /* ---------- Tin nhắn ---------- */
   const svg = (label, c1, c2) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320"><rect width="480" height="320" fill="${c1}"/><rect y="210" width="480" height="110" fill="${c2}"/><g stroke="#fff" stroke-opacity=".6" stroke-width="6" fill="none"><path d="M40 120h400M40 120v-40M120 120v-40M200 120v-40M280 120v-40M360 120v-40M440 120v-40"/></g><g fill="#D71920"><circle cx="120" cy="80" r="9"/><circle cx="280" cy="80" r="9"/></g><text x="24" y="290" font-family="Arial" font-size="22" fill="#fff">${label}</text></svg>`);
   const IMG = (name, label, c1, c2) => ({ name, size: 1.8e6, mime: 'image/svg+xml', url: '#', thumb: svg(label, c1, c2) });
@@ -263,9 +356,9 @@
 /* Bộ chuyển vai trò của bản xem trước – đặt trên topbar, không che nội dung */
 window.__afterHeader = function () {
   const hdr = document.getElementById('hdr'), bell = document.getElementById('bellBtn'); if (!hdr || !bell || document.getElementById('pvRole')) return;
-  const R = { u1: 'Quản trị', u2: 'Quản lý', u3: 'Nhân viên thi công', u4: 'Nhân viên thiết kế', u7: 'Kế toán – thủ kho' }, cur = R[window.__pvRole] || 'Nhân viên';
+  const R = { u1: 'Ban giám đốc (+ quản trị)', u10: 'Quản trị hệ thống', u8: 'Quản lý công trình', u4: 'Nhân viên thiết kế', u6: 'Nhân viên hồ sơ', u3: 'Nhân viên thi công', u7: 'Kế toán', u9: 'Thủ kho' }, cur = R[window.__pvRole] || 'Nhân viên';
   const w = document.createElement('div'); w.id = 'pvRole'; w.className = 'pvrole';
-  w.innerHTML = `<button type="button" class="pvb" aria-haspopup="true">Xem trước · <b>${cur}</b> ▾</button><div class="pvm" hidden><div class="pvh">Dữ liệu minh họa – không lưu vào hệ thống thật</div>${Object.entries(R).map(([k, v]) => `<a href="#" data-as="${k}" class="${k === window.__pvRole ? 'on' : ''}">${v}<small>${{ u1: 'Vũ Thế Anh', u2: 'Trần Tuấn Linh', u3: 'Nguyễn Văn Cường', u4: 'Lê Thị Hồng', u7: 'Hoàng Thu Trang' }[k]}</small></a>`).join('')}</div>`;
+  w.innerHTML = `<button type="button" class="pvb" aria-haspopup="true">Xem trước · <b>${cur}</b> ▾</button><div class="pvm" hidden><div class="pvh">Dữ liệu minh họa – không lưu vào hệ thống thật</div>${Object.entries(R).map(([k, v]) => `<a href="#" data-as="${k}" class="${k === window.__pvRole ? 'on' : ''}">${v}<small>${((window.__db.docs['users/' + k] || {}).name || '')}</small></a>`).join('')}</div>`;
   hdr.insertBefore(w, bell);
   w.querySelector('.pvb').onclick = e => { e.stopPropagation(); const m = w.querySelector('.pvm'); m.hidden = !m.hidden; };
   document.addEventListener('click', e => { if (!w.contains(e.target)) w.querySelector('.pvm').hidden = true; });
