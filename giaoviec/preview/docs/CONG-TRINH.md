@@ -1,7 +1,14 @@
-# Phân hệ Quản lý công trình – giai đoạn 2.1
+# Phân hệ Quản lý công trình – giai đoạn 2.1 / 2.2
 
 > Trạng thái: **bản xem trước với dữ liệu giả lập**, nhánh `ui-v2`. Chưa merge, chưa đổi database thật, Firestore Rules, Apps Script; chưa lên production.
-> Tài liệu liên quan: PHAN-QUYEN · DATABASE-SCHEMA · FIRESTORE-RULES-DRAFT · TEST-CHECKLIST · DEPLOYMENT-PLAN · ROLLBACK-PLAN.
+> Tài liệu liên quan: PHAN-QUYEN · PERMISSION-COMPLIANCE · DATABASE-SCHEMA · FIRESTORE-RULES-DRAFT · INVENTORY-COSTING · FINANCIAL-WORKFLOW · DATA-INTEGRITY · SECURITY-REPORT · FIREBASE-COST-ESTIMATE · TEST-CHECKLIST · DEPLOYMENT-PLAN · ROLLBACK-PLAN · PRODUCTION-READINESS.
+
+## 0. Giai đoạn 2.2 – thay đổi chính (không thêm phân hệ mới)
+- **Quyền**: một mô hình duy nhất (`perm-model.js`); Rules sinh tự động; nhật ký thay đổi quyền; quản trị kỹ thuật không còn leo thang quyền tài chính được.
+- **Kho**: giá xuất bình quân gia quyền sau mỗi lần nhập (cấu hình được); sổ kho đủ tồn đầu → tồn cuối; hoàn trả theo phiếu xuất gốc; chặn tồn âm; xử lý làm tròn.
+- **Chi phí**: tách dự toán / cam kết / thực tế / đã thanh toán / công nợ / tạm ứng / hoàn ứng; mua giao thẳng duyệt = cam kết, thực nhận = chi phí; thanh toán liên kết bằng ID; đảo bút toán thay vì sửa / xóa.
+- **Hiệu năng**: chỉ tải tài chính của công trình đang mở.
+- Giao diện chỉ bổ sung tối thiểu để kiểm thử: khối "Thực nhận hàng" trong chi tiết đơn mua giao thẳng, nút "Đảo" bút toán, thẻ 7 chỉ tiêu, cài đặt tính giá, nhật ký phân quyền.
 
 ## 1. Nguyên tắc
 
@@ -20,7 +27,7 @@ Tab **Dự toán & chi phí** của từng công trình.
   - Mọi thay đổi về sau đi qua **Đề nghị điều chỉnh** (khoản mục, ± số tiền, lý do), được **Ban giám đốc duyệt**. Người đề nghị không tự duyệt.
   - **Lịch sử điều chỉnh** lưu đủ người đề nghị, thời điểm, lý do, người duyệt và ghi chú duyệt; chỉ thêm, không sửa, không xóa.
 - **Chi phí thực tế** có bảng chi tiết kèm nguồn chứng từ: phiếu xuất kho, phiếu hoàn trả, đề nghị thanh toán, mua giao thẳng, nhập tay. Dòng do Quản lý CT nhập tay sẽ chờ Kế toán xác nhận.
-- **Không tính trùng** giữa đề nghị mua, tạm ứng, thanh toán và xuất kho:
+- **Không tính trùng** giữa đề nghị mua, tạm ứng, thanh toán và xuất kho (bảng dưới là bản 2.1; bản 2.2 xem FINANCIAL-WORKFLOW – mua giao thẳng nay ghi **cam kết** khi duyệt và **chi phí** khi thực nhận):
 
 | Chứng từ | Có tính chi phí công trình? |
 |---|---|

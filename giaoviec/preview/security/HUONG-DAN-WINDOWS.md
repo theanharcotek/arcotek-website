@@ -1,0 +1,57 @@
+# Hướng dẫn chạy kiểm thử Firestore Rules trên Windows
+
+Bộ kiểm thử chạy **Firestore Rules bản nháp giai đoạn 2.2** trên **Firebase Emulator** (máy chủ Firestore giả lập chạy ngay trên máy anh).
+
+- Chỉ dùng project giả `demo-arcotek` và dữ liệu giả lập.
+- **Không** kết nối dự án Firebase thật.
+- **Không** cần đăng nhập Google, **không** cần bật billing.
+- Trong thư mục **không có** mật khẩu, token hay khóa bí mật nào.
+
+## 1. Cài đặt (một lần)
+1. **Node.js 18 trở lên** (bản LTS): https://nodejs.org → tải bản Windows Installer, cài mặc định.
+2. **Java 11 trở lên** (Firebase Emulator cần Java): https://adoptium.net → tải *Temurin 17 LTS* (.msi). Khi cài, tích chọn **Set JAVA_HOME** và **Add to PATH**.
+3. Mở **Command Prompt** mới và kiểm tra:
+   ```
+   node -v
+   java -version
+   ```
+
+## 2. Chạy kiểm thử
+**Cách nhanh:** giải nén ZIP, rồi bấm đúp `chay-kiem-thu.bat`.
+
+**Hoặc** chạy từng lệnh trong Command Prompt:
+```
+cd đường-dẫn\security
+npm ci
+npm test
+```
+- `npm ci` cài thư viện đúng phiên bản trong `package-lock.json`.
+- Lần đầu, Emulator tự tải về khoảng 60 MB vào `%USERPROFILE%\.cache\firebase\emulators`.
+- Windows Firewall có thể hỏi quyền cho Java → chọn **Private networks** (Emulator chỉ chạy nội bộ ở cổng 8080).
+
+## 3. Đọc kết quả
+- Mỗi dòng có dạng: `✔ W13 u8 · Sửa dự toán ban đầu đã chốt → chặn`
+  - `✔` = đạt đúng kỳ vọng.
+  - `✖` = **không đạt**.
+- Tổng cộng 362 phép thử: 45 thao tác × 8 vai trò, cộng 2 phép thử tài khoản khóa / chưa đăng nhập.
+- Kết quả được lưu vào `ket-qua-kiem-thu.txt`. Gửi file này để ghi vào TEST-CHECKLIST dưới mục **PASS Emulator / FAIL**.
+
+## 4. Lỗi thường gặp
+| Thông báo | Cách xử lý |
+|---|---|
+| `java is not recognized` | Cài lại Java, nhớ tích Add to PATH, rồi mở cửa sổ lệnh mới |
+| `Port 8080 is not open` / đang bị dùng | Tắt chương trình đang dùng cổng 8080, hoặc sửa `firebase.json` → `"port": 8081` và sửa `port: 8080` trong `rules.test.mjs` |
+| `firestore.rules CHƯA khớp perm-model.js` | Chạy `npm run gen` để sinh lại Rules từ mô hình quyền |
+| Lỗi mạng khi `npm ci` | Kiểm tra Internet / proxy công ty |
+
+## 5. Các file trong thư mục
+| File | Vai trò |
+|---|---|
+| `model/perm-model.js` | Mô hình quyền – **nguồn duy nhất** (bản sao của `giaoviec/perm-model.js`) |
+| `firestore.rules.tpl` | Khung Rules |
+| `tools/gen-rules.mjs` | Sinh `firestore.rules` từ mô hình quyền |
+| `firestore.rules` | Rules bản nháp đã sinh (CHƯA đưa lên Firebase thật) |
+| `rules.test.mjs` | Bộ kiểm thử |
+| `firebase.json` | Cấu hình Emulator (chỉ Firestore, cổng 8080) |
+| `package.json`, `package-lock.json` | Thư viện, phiên bản khóa cố định |
+| `chay-kiem-thu.bat` | Chạy một chạm trên Windows |

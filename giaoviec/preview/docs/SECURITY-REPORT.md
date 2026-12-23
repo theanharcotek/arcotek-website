@@ -1,0 +1,54 @@
+# SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.2)
+
+> Trạng thái chung: **NO-GO cho production** cho tới khi hoàn tất các mục "Bắt buộc trước triển khai" (mục 4).
+> Mọi kết quả kiểm thử dưới đây là **mô phỏng**; chưa có kết quả Emulator / Staging.
+
+## 1. Mô hình đe dọa (tóm tắt)
+| Tác nhân | Mục tiêu | Kênh tấn công |
+|---|---|---|
+| Nhân viên tò mò | Xem giá trị HĐ, giá nhập, lợi nhuận | Mở DevTools, gọi thẳng Firestore bằng SDK với token của mình |
+| Quản trị kỹ thuật | Tự cấp hoặc cấp cho người quen quyền tài chính; tạo tài khoản BGĐ | Sửa `users`, tạo user mới |
+| Người duyệt | Tự duyệt đề nghị của mình; sửa đơn sau khi duyệt | Gọi thẳng `updateDoc` |
+| Người có quyền kho | Sửa giá trị lịch sử, ghi chi phí giả cho công trình | Ghi `stock_move_costs`, `project_costs` |
+| Người cũ bị khóa | Tiếp tục đọc dữ liệu bằng phiên đăng nhập cũ | Token còn hạn |
+| Người ngoài có link file | Mở tài liệu tài chính trên Drive | Link chia sẻ công khai |
+
+## 2. Kết quả theo hạng mục
+
+| Mã | Hạng mục | Mức | Hiện trạng 2.2 | Bằng chứng | Trạng thái |
+|---|---|---|---|---|---|
+| S-01 | **Lộ giá nhập trên hệ thống đang chạy**: `items.price`, `stock_moves.items[].price` đọc được với mọi tài khoản | **Nghiêm trọng** (production) | 2.2 chuyển giá sang `item_costs` / `stock_move_costs`; cấm trường giá trong `items` / `stock_moves` | R05, R06, W29 (mô phỏng) | Đã thiết kế + cài trên `ui-v2`; **production vẫn đang lộ** cho tới khi migration |
+| S-02 | **Manager đọc mọi đơn từ** (kể cả số tiền thanh toán) trên hệ thống đang chạy | Cao (production) | Chỉ BGĐ (`form.viewAll`) và Kế toán (đề xuất) đọc mọi đơn | R11, R12 | Thiết kế xong; production chưa đổi |
+| S-03 | Leo thang quyền: quản trị kỹ thuật tạo tài khoản hồ sơ BGĐ (lỗ hổng trong bản nháp 2.1) | **Nghiêm trọng** | Cần `sys.grantFin`; nhật ký bắt buộc | W07 | Đã sửa trong bản nháp |
+| S-04 | Tự cấp quyền / sửa quyền không để lại dấu vết | Cao | `uid != auth.uid`; `perm_audit` bắt buộc qua `getAfter` | W01, W02, P01 | Đã sửa trong bản nháp |
+| S-05 | **Apps Script không kiểm tra quyền; file Drive có thể chia sẻ "bất kỳ ai có link"** | **Cao** | Chưa thay đổi (theo yêu cầu không sửa Apps Script thật). Thiết kế ở mục 3 | — | **Chưa thực hiện** |
+| S-06 | Tài khoản bị khóa vẫn đọc được bằng phiên cũ | Trung bình | Rules kiểm tra `active == true` ở mọi yêu cầu → token còn hạn cũng bị từ chối | P05 | Đã có |
+| S-07 | Lợi nhuận và xuất báo cáo chỉ chặn ở giao diện | Thấp | Lợi nhuận suy ra được từ HĐ + dự toán + chi phí; xuất = dữ liệu đã đọc được | — | Giới hạn đã biết; chỉ cấp đủ ba quyền thành phần cho người được xem lợi nhuận |
+| S-08 | Quyền `debt` đọc được giá trị HĐ | Thấp | Cùng document `project_fin` | — | Giới hạn đã biết |
+| S-09 | Ghi chi phí giả / sửa chi phí | Cao | Id theo nguồn + Rules kiểm tra nguồn tồn tại; cấm sửa / xóa; chỉ đảo | W17, W20–W25 | Đã có trong bản nháp |
+| S-10 | Sửa / xóa chứng từ đã duyệt, phiếu kho, lịch sử dự toán | Cao | Rules cấm | W09, W16, W28, W31, W32 | Đã có trong bản nháp |
+| S-11 | Phạm vi truy vấn `tasks` theo `projectId in` có thể bị Firestore từ chối | Trung bình (tính sẵn sàng) | Có phương án dự phòng | — | **CHƯA KIỂM THỬ Emulator** |
+| S-12 | Rules các khối chat / reads / meta-setup chưa có bản đầy đủ trong workspace | Trung bình | Phải chép nguyên văn bản đang chạy khi ghép | — | Cần anh cung cấp hoặc cho phép đọc Rules hiện tại |
+| S-13 | Tổng phân bổ chi phí chỉ kiểm tra phía trình duyệt | Thấp | Kế toán xác nhận; Cloud Functions nếu bật Blaze | C08 (phía client) | Giới hạn đã biết |
+| S-14 | Bộ test / ZIP không chứa thông tin xác thực | — | Chỉ project `demo-arcotek`, dữ liệu giả | Đã quét: không có khóa / token | Đạt |
+
+## 3. Thiết kế Apps Script và Drive (S-05) – **chưa cài đặt**
+1. Mọi yêu cầu gửi `idToken`. Script gọi `identitytoolkit accounts:lookup` để xác minh, lấy `uid`, rồi đọc `users/{uid}` qua Firestore REST (bằng quyền của tài khoản chạy script). Kiểm tra `active == true` và quyền theo **cùng mô hình** (sao chép `perm-model.js` sang Apps Script, có kiểm tra phiên bản khớp).
+2. Tải lên tài liệu tài chính (thư mục "Hợp đồng và báo giá", "Chứng từ thanh toán"): yêu cầu `fin.docs.edit` với công trình. Tải xuống / xem: script trả file sau khi kiểm tra `fin.docs.view`; **không** trả link Drive công khai.
+3. Thư mục Drive:
+   - Thư mục tài chính riêng, chỉ tài khoản chạy script có quyền; **tắt chia sẻ "bất kỳ ai có liên kết"**.
+   - Rà soát toàn bộ file cũ đang chia sẻ công khai, chuyển về chế độ hạn chế.
+   - Ghi lại danh sách đã đổi.
+4. Email thông báo không chứa số tiền, không chứa link file tài chính.
+5. Ghi nhật ký tải / xem tài liệu tài chính (ai, lúc nào, file nào).
+
+## 4. Bắt buộc trước triển khai (Go / No-Go)
+- [ ] Chạy bộ kiểm thử Emulator (`preview/security`) → 362/362 PASS, lưu `ket-qua-kiem-thu.txt`.
+- [ ] Lấy bản Rules đang chạy, ghép các khối [ĐỐI CHIẾU], chạy lại Emulator.
+- [ ] Kiểm tra quyền chia sẻ file trên Drive; khóa link công khai của file tài chính.
+- [ ] Cài Apps Script phiên bản kiểm tra quyền (trên **bản sao** script, môi trường staging trước).
+- [ ] Staging: chạy TEST-CHECKLIST với 8 tài khoản thử nghiệm → ghi PASS Staging.
+- [ ] Migration giá nhập trong **cửa sổ bảo trì** (DEPLOYMENT-PLAN), không có giai đoạn chuyển tiếp để giá nằm ở nơi ai cũng đọc được.
+
+## 5. Ghi chú về kiểm thử
+Rules mô phỏng trong bản xem trước đọc cùng `perm-model.js`, và kỳ vọng của bộ kiểm thử do cùng người viết. Kết quả 360/360 PASS mô phỏng chứng minh **giao diện và mô hình nhất quán**, nhưng **không chứng minh** Firestore Rules thật đúng cú pháp và đúng ngữ nghĩa. Cần kết quả Emulator, và lý tưởng là một người rà soát độc lập.

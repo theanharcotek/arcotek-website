@@ -1,206 +1,254 @@
-# FIRESTORE RULES – BẢN NHÁP (giai đoạn 2.1)
+# FIRESTORE RULES – BẢN NHÁP (bản 2.2)
 
-> **CHƯA cập nhật lên Firebase.** File gốc: `giaoviec/preview/security/firestore.rules`.
-> Trạng thái kiểm thử trên Firestore Emulator: **CHƯA KIỂM THỬ**, vì môi trường làm việc không tải được emulator. Cùng logic đã được mô phỏng và kiểm thử trên bản xem trước (88/88 PASS, xem PHAN-QUYEN mục 5).
+> **CHƯA cập nhật lên Firebase.** Rules được **sinh tự động** từ `perm-model.js`:
+> `preview/security/firestore.rules.tpl` + `tools/gen-rules.mjs` → `firestore.rules`.
+> Trạng thái: **PASS mô phỏng** (cùng logic trong bản xem trước, 360/360); **Emulator: CHƯA KIỂM THỬ** (môi trường làm việc không tải được emulator). Bộ 362 phép thử Emulator có trong ZIP kèm hướng dẫn Windows.
 
-## 1. Thay đổi so với Rules đang chạy
+## 1. Thay đổi so với bản nháp 2.1
+| # | Nội dung |
+|---|---|
+| 1 | Bỏ `isAdmin/isKho/isKt/defFin/finx`; mọi quyền qua `capv(k)` = `grants[k]` hoặc `caps()[profile][k]` (sinh từ mô hình) |
+| 2 | `users`: đổi quyền / khóa bắt buộc nhật ký `perm_audit` khớp (`getAfter`); có tài chính → chỉ `sys.grantFin`; không tự đổi; tạo tài khoản hồ sơ có tài chính → chỉ BGĐ (**sửa lỗ hổng leo thang quyền của 2.1**) |
+| 3 | `perm_audit`: tạo bởi chính người thực hiện, không sửa / xóa |
+| 4 | `projects`: tách sửa thông tin (`proj.edit`) và đổi nhân sự (`proj.team`); người giao việc chỉ được **thêm** thành viên; người xem toàn bộ tạo CT không cần có tên trong CT |
+| 5 | `project_costs`: kiểm tra chứng từ nguồn (`existsAfter` phiếu kho / thực nhận; đơn đã duyệt cho `c_`/`tt_`); đảo đúng bằng âm bản gốc; nhập tay chờ xác nhận trừ người có `fin.actual.confirm` |
+| 6 | Thêm `receipts`, `fin_tx`, `meta/costing` |
+| 7 | `stock_moves` ↔ `stock_move_costs` bắt buộc đi cùng nhau; `stock_move_costs` chỉ được cập nhật `returned` |
+| 8 | `items` cấm `price/value/avg` |
+| 9 | `tasks`: đọc theo `form.viewAll` / thành viên / `task.view` theo CT / thủ kho với đơn mua–vật tư |
 
-| # | Nội dung | Mục đích |
-|---|---|---|
-| 1 | Thêm hàm `prof()`, `fin(k)`, `canFin(k, pid)`, `fullProjects()` | Quyền tài chính theo hồ sơ + ngoại lệ, phạm vi công trình |
-| 2 | `isAdmin()` **không còn** mở quyền đọc tài chính | Tách quản trị kỹ thuật khỏi tài chính |
-| 3 | `users`: Quản trị không sửa được `profile/finx/ketoan/fin`; chỉ BGĐ sửa, không tự sửa cho mình | Không tự cấp quyền |
-| 4 | Thêm `projects`, `project_fin`, `project_budget(+adjustments)`, `project_costs/entries`, `project_findocs` | Tách tài chính |
-| 5 | Dự toán đã chốt: `base` và `locked` bất biến; điều chỉnh chỉ thêm, duyệt một lần, không tự duyệt, không xóa | Không ghi đè dự toán ban đầu |
-| 6 | Chi phí thực tế: id theo chứng từ (`px_`, `pn_`, `tt_`, `mua_`, `m_`), chỉ tạo mới, không xóa | Không trùng, không sửa lịch sử |
-| 7 | `items` / `stock_moves` cấm trường giá; thêm `item_costs`, `stock_move_costs` | Giá nhập chỉ cho người có quyền |
-| 8 | `stock_moves` không sửa / xóa sau khi lập | Chứng từ kho bất biến |
-| 9 | `tasks`: Quản lý CT chỉ đọc việc của CT mình tham gia; đơn từ chỉ thành viên đơn và BGĐ đọc; đơn đã duyệt không sửa nội dung; xóa đơn chỉ khi đã hủy hoặc bị từ chối | Phạm vi công trình, chứng từ bất biến |
-| 10 | `projects` không cho xóa | Không mất dữ liệu liên quan |
+## 2. Cần xác nhận trên Emulator
+1. Truy vấn `tasks where projectId in [...]` với rule dùng `get()` theo `resource.data.projectId`.
+2. Truy vấn `receipts where projectId == x` / `where poId == x`, và `fin_tx where projectId == x`, với rule dùng `get(projects/...)` theo `resource.data`.
+3. `getAfter` trên `perm_audit` khi tạo / sửa user trong cùng batch.
+4. So sánh map `a.after.grants == request.resource.data.grants`.
+5. Giới hạn 10 lần `get()` / `getAfter()` cho mỗi yêu cầu ở các rule nhiều điều kiện (`project_costs` create, `users` update).
 
-## 2. Những điểm cần kiểm tra kỹ trên Emulator trước khi dùng thật
+Nếu (1) hoặc (2) bị từ chối: ghi kèm `pm/lead` vào `memberUids` của việc / phiếu khi tạo, và truy vấn theo `memberUids`.
 
-1. **Truy vấn danh sách `tasks` theo `projectId in [...]`.** Rule `taskReadable` dùng `get()` vào công trình theo `resource.data.projectId`. Firestore đánh giá rule cho truy vấn danh sách dựa trên điều kiện của truy vấn, nên có thể **từ chối cả truy vấn**. Nếu vậy, phương án thay thế là ghi `pm`, `lead` của công trình vào `tasks.memberUids` khi giao việc (và cập nhật khi đổi PM), rồi chỉ truy vấn theo `memberUids`.
-2. **Truy vấn `projects` không lọc** của người không có quyền xem toàn bộ sẽ bị từ chối. Ứng dụng đã đổi sang `where('memberUids', 'array-contains', uid)` cho những người này.
-3. **Chi phí `get()`.** Mỗi lần đánh giá rule gọi `get(users/uid)` và có thể `get(projects/pid)`, mỗi lượt tính thêm một lần đọc. Firestore giới hạn 10 lượt `get()` cho mỗi yêu cầu, rule hiện dùng tối đa 3.
-4. Các khối đánh dấu **[GIỮ NGUYÊN]** (tasks của nhân viên, templates, meta/setup, chat, reads) phải chép lại **đúng bản đang chạy**. Bản nháp chỉ thể hiện ý; workspace không có bản đầy đủ của Rules hiện tại.
+## 3. Các khối phải chép nguyên văn từ bản đang chạy
+`meta/setup`, `chats/{cid}`, `messages`, `reads`, `state`, và luật cập nhật tiến độ của thành viên công việc (đánh dấu **[ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY]**).
 
-## 3. Bộ kiểm thử Emulator đã chuẩn bị (`preview/security/`)
-- `firestore.rules`: bản nháp.
-- `rules.test.mjs`: 16 thao tác × 8 vai trò = 128 phép thử, gồm đọc HĐ / dự toán / chi phí / giá nhập, tự cấp quyền, tự duyệt, sửa dự toán đã chốt, xóa lịch sử, ghi đè chi phí kho, xóa công trình, ghi giá vào items, đọc và sửa đơn đã duyệt.
-- Cách chạy (trên máy có Node 18+ và Java 11+; chỉ dùng project giả `demo-arcotek`, không kết nối dự án thật):
-  ```
-  cd giaoviec/preview/security
-  npm install
-  npm test
-  ```
+## 4. Apps Script
+Xem SECURITY-REPORT mục 3 (chưa thay đổi Apps Script thật).
 
-## 4. Apps Script (chưa thay đổi)
-Kiến trúc hiện tại: trình duyệt gửi `idToken` tới Apps Script để tải file lên Drive và gửi email.
-Đề xuất khi triển khai thật:
-1. Apps Script **xác minh idToken** (Identity Toolkit `accounts:lookup`) và đọc `users/{uid}` qua Firestore REST bằng tài khoản dịch vụ của chính script, rồi mới xử lý.
-2. Nhận `projectId` + `folder`. Nếu `folder` thuộc nhóm tài chính (01. Hợp đồng và báo giá, Chứng từ thanh toán), chỉ chấp nhận khi người dùng có quyền `findocs` cho công trình đó. File lưu vào thư mục Drive riêng, **không** chia sẻ "bất kỳ ai có liên kết".
-3. **Cần kiểm tra:** cách script hiện đang đặt quyền chia sẻ file. Nếu đang là "bất kỳ ai có liên kết" thì link tài liệu tài chính lọt ra ngoài sẽ mở được mà không cần đăng nhập.
-4. Email thông báo không chứa số tiền.
-
-## 5. Toàn văn bản nháp
-
+## 5. Toàn văn bản nháp (đã sinh)
 ```
 rules_version = '2';
 // =====================================================================
-// BẢN NHÁP – GIAI ĐOẠN 2.1 – CHƯA ĐƯA LÊN FIREBASE
-// Phải đối chiếu với Rules đang chạy (Firebase Console → Firestore → Rules)
-// trước khi thay. Các khối đánh dấu [GIỮ NGUYÊN] cần chép lại đúng bản đang chạy.
-// Chưa kiểm thử trên Firestore Emulator (môi trường làm việc không tải được emulator).
+// BẢN NHÁP GIAI ĐOẠN 2.2 – SINH TỰ ĐỘNG TỪ perm-model.js (đừng sửa tay khối CAPS)
+//   node tools/gen-rules.mjs   →   firestore.rules
+// CHƯA đưa lên Firebase thật. Kiểm thử bằng Firestore Emulator (project demo-arcotek).
+// Nguyên tắc: mặc định TỪ CHỐI; chỉ profile + grants quyết định quyền (role/ketoan/fin/kho/finx bị bỏ qua).
 // =====================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------- Hàm chung ----------
+    // ---------- Mô hình quyền (sinh tự động) ----------
+    function caps() { return 
+      {'sysadmin': {'proj.view': 'all', 'task.view': 'all', 'tpl.edit': true, 'sys.users': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'},
+      'bgd': {'proj.view': 'all', 'proj.create': true, 'proj.edit': 'all', 'proj.team': 'all', 'task.view': 'all', 'task.assign': 'all', 'task.schedule': 'all', 'task.delete': true, 'tpl.edit': true, 'form.viewAll': true, 'kho.op': true, 'kho.price': true, 'kho.config': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.estimate.approve': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.profit.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true, 'sys.users': true, 'sys.grantFin': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'},
+      'qlct': {'proj.view': 'assigned', 'proj.create': true, 'proj.edit': 'pm', 'proj.team': 'pm', 'task.view': 'assigned', 'task.assign': 'assigned', 'task.schedule': 'pm', 'tpl.edit': true, 'fin.estimate.view': 'assigned', 'fin.estimate.edit': 'pm', 'fin.actual.view': 'assigned', 'fin.actual.edit': 'pm', 'report.tasks': 'assigned'},
+      'tk': {'proj.view': 'assigned', 'task.view': 'own'},
+      'hs': {'proj.view': 'assigned', 'task.view': 'own'},
+      'tc': {'proj.view': 'assigned', 'task.view': 'own'},
+      'kt': {'proj.view': 'all', 'task.view': 'own', 'form.viewAll': true, 'kho.price': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true},
+      'kho': {'proj.view': 'all', 'task.view': 'own', 'kho.op': true, 'kho.price': true}}
+    ; }
+    function finCaps() { return ['kho.price', 'kho.config', 'fin.contract.view', 'fin.contract.edit', 'fin.estimate.view', 'fin.estimate.edit', 'fin.estimate.approve', 'fin.actual.view', 'fin.actual.edit', 'fin.actual.confirm', 'fin.debt.view', 'fin.profit.view', 'fin.docs.view', 'fin.docs.edit', 'fin.export', 'sys.grantFin']; }
+    function finProfiles() { return ['bgd', 'qlct', 'kt', 'kho']; }
+
+    // ---------- Người dùng hiện tại ----------
     function signedIn() { return request.auth != null; }
-    function meDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function active() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && meDoc().get('active', true) == true; }
-    function role() { return meDoc().get('role', 'staff'); }
-    function isAdmin() { return active() && role() == 'admin'; }            // quản trị KỸ THUẬT – không kèm tài chính
-    function isMgr() { return active() && role() in ['admin', 'manager']; }
-    function isKho() { return active() && meDoc().get('kho', false) == true; }
-    function prof() { return meDoc().get('profile', 'tc'); }
-    function isBgd() { return active() && prof() == 'bgd'; }
-    function isKt() { return active() && prof() == 'kt'; }
-
-    // Quyền tài chính: mặc định theo hồ sơ + ngoại lệ finx. Trả về 'all' | 'assigned' | ''
-    function defFin(k) {
-      return prof() == 'bgd' ? 'all'
-        : prof() == 'kt' ? (k == 'profit' ? '' : 'all')
-        : prof() == 'qlct' ? (k in ['estimate', 'actual'] ? 'assigned' : '')
-        : prof() == 'kho' ? (k == 'costprice' ? 'all' : '')
-        : '';
-    }
-    function fin(k) { return meDoc().get('finx', {}).get(k, defFin(k)); }
+    function uref(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function me() { return get(uref(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
+    function prof() { return me().get('profile', 'tc'); }
+    // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
+    function capv(k) { return me().get('grants', {}).get(k, caps().get(prof(), {}).get(k, '')); }
+    function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
+    function isPmOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
+    function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)); }
     function proj(pid) { return get(/databases/$(database)/documents/projects/$(pid)).data; }
-    function projMember(pid) { return exists(/databases/$(database)/documents/projects/$(pid)) && request.auth.uid in proj(pid).get('memberUids', []); }
-    function canFin(k, pid) { return active() && (fin(k) == 'all' || (fin(k) == 'assigned' && projMember(pid))); }
-    function fullProjects() { return active() && (prof() in ['bgd', 'sysadmin'] || isKho() || fin('contract') == 'all' || fin('estimate') == 'all' || fin('actual') == 'all' || fin('debt') == 'all'); }
-    function isPm(pid) { return isMgr() && request.auth.uid in [proj(pid).get('team', {}).get('pm', ''), proj(pid).get('team', {}).get('lead', '')]; }
-    function onlyKeys(ks) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(ks); }
+    function projExists(pid) { return exists(/databases/$(database)/documents/projects/$(pid)); }
+    function cap(k) { return active() && (capv(k) == true || capv(k) == 'all'); }
+    function capP(k, pid) { return active() && projExists(pid) && scopeOk(capv(k), proj(pid)); }
+    function capR(k) { return active() && scopeOk(capv(k), resource.data); }            // trên chính document công trình
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function onlyKeys(ks) { return changed().hasOnly(ks); }
 
-    // ---------- Tài khoản ----------
+    // ---------- Tài khoản & nhật ký phân quyền ----------
+    function permKeys() { return ['profile', 'grants', 'active', 'role', 'permAuditId']; }
+    function touchesFin(d) { return d.get('profile', 'tc') in finProfiles() || d.get('grants', {}).keys().hasAny(finCaps()); }
+    function auditOk(uid) {
+      let a = getAfter(/databases/$(database)/documents/perm_audit/$(request.resource.data.permAuditId)).data;
+      return a.target == uid && a.by == request.auth.uid && a.after.profile == request.resource.data.profile
+        && a.after.grants == request.resource.data.grants && a.after.active == request.resource.data.active;
+    }
     match /users/{uid} {
       allow read: if active();
-      allow create: if isAdmin();
-      // Quản trị kỹ thuật sửa thông tin & vai trò, KHÔNG được đụng quyền tài chính
-      allow update: if (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['profile', 'finx', 'ketoan', 'fin']))
-        // Chỉ Ban giám đốc cấp / thu hồi quyền tài chính, và không cho chính mình
-        || (isBgd() && uid != request.auth.uid)
-        // Người dùng tự sửa vài trường vô hại
-        || (active() && uid == request.auth.uid && onlyKeys(['name', 'lastSeen']));
+      allow create: if cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in caps().keys()
+        && (!touchesFin(request.resource.data) || cap('sys.grantFin')) && auditOk(uid);
+      allow update: if active() && (
+          // tự sửa thông tin vô hại của mình
+          (uid == request.auth.uid && onlyKeys(['name', 'lastSeen', 'unit', 'position']))
+          // quản trị tài khoản: thông tin chung
+          || (uid != request.auth.uid && cap('sys.users') && !changed().hasAny(permKeys()) && !touchesFin(resource.data) )
+          || (uid != request.auth.uid && cap('sys.grantFin') && !changed().hasAny(permKeys()))
+          // đổi quyền / khóa: không tự đổi, phải có nhật ký trong CÙNG giao dịch; có dính tài chính → chỉ sys.grantFin
+          || (uid != request.auth.uid && changed().hasAny(permKeys()) && request.resource.data.profile in caps().keys()
+              && (cap('sys.grantFin') || (cap('sys.users') && !touchesFin(resource.data) && !touchesFin(request.resource.data)))
+              && auditOk(uid))
+        );
       allow delete: if false;
     }
+    match /perm_audit/{id} {
+      allow read: if cap('sys.audit');
+      allow create: if active() && request.resource.data.by == request.auth.uid && (cap('sys.users') || cap('sys.grantFin'));
+      allow update, delete: if false;
+    }
 
-    // ---------- Công trình (thông tin chung, KHÔNG có số tiền) ----------
+    // ---------- Công trình (không chứa số tiền) ----------
+    function noFinFields() { return !request.resource.data.keys().hasAny(['contracts', 'budget', 'estCost', 'costs']); }
     match /projects/{pid} {
-      allow get: if fullProjects() || (active() && request.auth.uid in resource.data.get('memberUids', []));
-      // Truy vấn danh sách: người không xem toàn bộ phải lọc where('memberUids','array-contains',uid)
-      allow list: if fullProjects() || (active() && request.auth.uid in resource.data.get('memberUids', []));
-      allow create: if isMgr() && !request.resource.data.keys().hasAny(['contracts', 'budget', 'estCost', 'costs']);
-      allow update: if !request.resource.data.keys().hasAny(['contracts', 'budget', 'estCost', 'costs'])
-        && (isBgd() || isPm(pid)
-          // người giao việc được thêm thành viên tham gia
-          || (isMgr() && onlyKeys(['memberUids', 'extraUids'])
-              && request.resource.data.memberUids.hasAll(resource.data.get('memberUids', []))));
-      allow delete: if false;   // không xóa công trình – dùng trạng thái "Hủy"
+      allow get, list: if capR('proj.view');          // người phạm vi 'assigned' phải truy vấn where('memberUids','array-contains',uid)
+      allow create: if cap('proj.create') && noFinFields() && (capv('proj.view') == 'all' || request.auth.uid in request.resource.data.memberUids);
+      allow update: if noFinFields() && (
+          (capR('proj.edit') && !changed().hasAny(['team', 'memberUids', 'extraUids']))
+          || capR('proj.team')
+          // người giao việc chỉ được THÊM người tham gia (không bớt, không đổi nhân sự)
+          || (capR('task.assign') && onlyKeys(['memberUids', 'extraUids'])
+              && request.resource.data.memberUids.hasAll(resource.data.get('memberUids', []))
+              && request.resource.data.extraUids.hasAll(resource.data.get('extraUids', [])))
+        );
+      allow delete: if false;                          // không xóa công trình – dùng trạng thái "Hủy"
     }
 
-    // ---------- Tài chính công trình (tách riêng) ----------
-    match /project_fin/{pid} {               // hợp đồng, đợt thanh toán (giá trị HĐ, phải thu)
-      allow read: if canFin('contract', pid) || canFin('debt', pid);
-      allow write: if canFin('contract', pid) && (isBgd() || isKt() || isPm(pid));
+    // ---------- Tài chính công trình ----------
+    match /project_fin/{pid} {
+      allow read: if capP('fin.contract.view', pid) || capP('fin.debt.view', pid);
+      allow write: if capP('fin.contract.edit', pid);
     }
-    match /project_findocs/{pid} {           // danh mục tài liệu tài chính
-      allow read: if canFin('findocs', pid);
-      allow write: if canFin('findocs', pid) && (isBgd() || isKt());
+    match /project_findocs/{pid} {
+      allow read: if capP('fin.docs.view', pid);
+      allow write: if capP('fin.docs.edit', pid);
     }
-    match /project_budget/{pid} {            // dự toán
-      allow read: if canFin('estimate', pid);
-      allow create: if canFin('estimate', pid) && (isBgd() || isKt() || isPm(pid));
-      allow update: if canFin('estimate', pid) && (isBgd() || isKt() || isPm(pid))
-        // đã chốt → không sửa giá trị ban đầu và thông tin chốt
+    match /project_budget/{pid} {
+      allow read: if capP('fin.estimate.view', pid);
+      allow create: if capP('fin.estimate.edit', pid);
+      allow update: if capP('fin.estimate.edit', pid)
         && (resource.data.get('locked', null) == null
             || (request.resource.data.base == resource.data.base && request.resource.data.locked == resource.data.locked));
       allow delete: if false;
-      match /adjustments/{aid} {             // lịch sử điều chỉnh: chỉ thêm, không xóa, không sửa nội dung
-        allow read: if canFin('estimate', pid);
-        allow create: if canFin('estimate', pid) && request.resource.data.by == request.auth.uid
+      match /adjustments/{aid} {
+        allow read: if capP('fin.estimate.view', pid);
+        allow create: if capP('fin.estimate.edit', pid) && request.resource.data.by == request.auth.uid
           && request.resource.data.status == 'pending' && request.resource.data.amount is number;
-        allow update: if canFin('estimate', pid) && (isBgd() || meDoc().get('finx', {}).get('approve', false) == true)
-          && resource.data.status == 'pending' && resource.data.by != request.auth.uid
+        allow update: if capP('fin.estimate.approve', pid) && resource.data.status == 'pending'
+          && resource.data.by != request.auth.uid                                  // không tự duyệt
           && onlyKeys(['status', 'dBy', 'dAt', 'dNote']) && request.resource.data.status in ['approved', 'rejected']
           && request.resource.data.dBy == request.auth.uid;
         allow delete: if false;
       }
     }
-    match /project_costs/{pid}/entries/{eid} {   // chi phí thực tế – id cố định theo chứng từ gốc
-      allow read: if canFin('actual', pid);
-      // từ phiếu kho: chỉ người có quyền giá nhập, chỉ tạo mới (không ghi đè)
-      allow create: if (eid.matches('^(px|pn)_.*') && active() && fin('costprice') == 'all')
-        || (eid.matches('^(tt|mua)_.*') && canFin('actual', pid))
-        || (eid.matches('^m_.*') && canFin('actual', pid) && (isBgd() || isKt() || isPm(pid)));
-      allow update: if canFin('actual', pid) && (isBgd() || isKt()) && onlyKeys(['confirmed', 'cBy', 'cAt', 'cat', 'desc']);
+    // Bút toán chi phí: chỉ tạo mới, id theo chứng từ nguồn, nguồn phải tồn tại; không sửa số tiền, không xóa; sai thì đảo (r_<id>)
+    function form(fid) { return get(/databases/$(database)/documents/tasks/$(fid)).data; }
+    function srcId(eid) { return eid.split('_')[1]; }
+    match /project_costs/{pid}/entries/{eid} {
+      allow read: if capP('fin.actual.view', pid);
+      allow create: if active() && request.resource.data.by == request.auth.uid && request.resource.data.amount is number && (
+          // xuất kho / hoàn trả: người thao tác kho, phiếu phải được tạo CÙNG giao dịch
+          (eid.matches('^(px|pn)_[A-Za-z0-9]+$') && cap('kho.op') && cap('kho.price')
+             && existsAfter(/databases/$(database)/documents/stock_moves/$(srcId(eid)))
+             && getAfter(/databases/$(database)/documents/stock_moves/$(srcId(eid))).data.projectId == pid)
+          // thực nhận hàng mua giao thẳng: phiếu thực nhận tạo cùng giao dịch, đúng công trình
+          || (eid.matches('^rcv_[A-Za-z0-9]+$') && (capP('fin.actual.confirm', pid) || capP('fin.actual.edit', pid))
+             && existsAfter(/databases/$(database)/documents/receipts/$(srcId(eid)))
+             && getAfter(/databases/$(database)/documents/receipts/$(srcId(eid))).data.projectId == pid)
+          // cam kết / thanh toán chi phí trực tiếp: đơn nguồn đã duyệt xong
+          || (eid.matches('^(c|tt)_[A-Za-z0-9]+_[0-9]+$') && form(srcId(eid)).get('completedAt', null) != null
+             && form(srcId(eid)).get('rejected', null) == null && request.auth.uid in form(srcId(eid)).get('memberUids', []))
+          || (eid.matches('^cx_[A-Za-z0-9]+$') && capP('fin.actual.confirm', pid))
+          // nhập tay: người ghi nhận được ghi; chỉ người có quyền xác nhận mới ghi "đã xác nhận"
+          || (eid.matches('^m_[A-Za-z0-9]+$') && capP('fin.actual.edit', pid)
+             && (request.resource.data.confirmed == false || capP('fin.actual.confirm', pid)))
+          // đảo: đúng bằng âm bản gốc, mỗi bút toán chỉ đảo 1 lần (id cố định)
+          || (eid.matches('^r_.+') && capP('fin.actual.confirm', pid)
+             && request.resource.data.amount == -get(/databases/$(database)/documents/project_costs/$(pid)/entries/$(eid.replace('^r_', ''))).data.amount)
+        );
+      allow update: if capP('fin.actual.confirm', pid) && resource.data.confirmed == false && onlyKeys(['confirmed', 'cBy', 'cAt']);
       allow delete: if false;
     }
-
-    // ---------- Kho ----------
-    match /items/{id} {                        // KHÔNG chứa giá
-      allow read: if active();
-      allow write: if isKho() && !request.resource.data.keys().hasAny(['price']);
+    match /receipts/{rid} {
+      allow read: if capP('fin.actual.view', resource.data.projectId);
+      allow create: if (capP('fin.actual.confirm', request.resource.data.projectId) || capP('fin.actual.edit', request.resource.data.projectId))
+        && request.resource.data.by == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/project_costs/$(request.resource.data.projectId)/entries/$('rcv_' + rid));
+      allow update, delete: if false;
     }
-    match /stock_moves/{id} {                  // KHÔNG chứa giá
-      allow read: if active();
-      allow create: if isKho() && request.resource.data.byUid == request.auth.uid
-        && !request.resource.data.keys().hasAny(['total']);
-      allow update, delete: if false;          // chứng từ kho không sửa / xóa
-    }
-    match /item_costs/{id} { allow read, write: if active() && fin('costprice') == 'all'; }
-    match /stock_move_costs/{id} {
-      allow read: if active() && fin('costprice') == 'all';
-      allow create: if active() && fin('costprice') == 'all';
+    match /fin_tx/{id} {        // thanh toán / tạm ứng / hoàn ứng – id theo đơn nguồn đã duyệt
+      allow read: if resource.data.projectId != null ? capP('fin.debt.view', resource.data.projectId) : cap('fin.debt.view');
+      allow create: if active() && request.resource.data.by == request.auth.uid
+        && form(srcId(id)).get('completedAt', null) != null && request.auth.uid in form(srcId(id)).get('memberUids', []);
       allow update, delete: if false;
     }
 
+    // ---------- Kho ----------
+    match /items/{id} {
+      allow read: if active();
+      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'value', 'avg']);
+      allow delete: if false;
+    }
+    match /stock_moves/{id} {
+      allow read: if active();
+      allow create: if cap('kho.op') && cap('kho.price') && request.resource.data.byUid == request.auth.uid
+        && !request.resource.data.keys().hasAny(['total'])
+        && existsAfter(/databases/$(database)/documents/stock_move_costs/$(id));            // luôn có sổ giá đi kèm
+      allow update, delete: if false;                                                   // chứng từ kho bất biến
+    }
+    match /item_costs/{id} {
+      allow read: if cap('kho.price');
+      allow write: if cap('kho.op') && cap('kho.price');
+    }
+    match /stock_move_costs/{id} {
+      allow read: if cap('kho.price');
+      allow create: if cap('kho.op') && cap('kho.price') && existsAfter(/databases/$(database)/documents/stock_moves/$(id));
+      allow update: if cap('kho.op') && cap('kho.price') && onlyKeys(['returned']);       // chỉ cập nhật SL đã hoàn trả
+      allow delete: if false;
+    }
+    match /meta/costing {
+      allow read: if cap('kho.price');
+      allow write: if cap('kho.config');
+    }
+
     // ---------- Công việc & đơn từ ----------
-    function taskReadable(t) {
-      return isBgd() || request.auth.uid in t.get('memberUids', [])
-        // việc thường (không phải đơn) của công trình mình tham gia / quản trị kỹ thuật
-        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && isMgr()
-            && (fullProjects() || projMember(t.projectId)))
-        || (isKho() && t.get('formType', '') in ['mua', 'vattu']);
+    function taskRead(t) {
+      return cap('form.viewAll') || request.auth.uid in t.get('memberUids', [])
+        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.projectId))
+        || (cap('kho.op') && t.get('formType', '') in ['mua', 'vattu']);
     }
     match /tasks/{tid} {
-      allow read: if active() && taskReadable(resource.data);
-      allow create: if active() && (isMgr() || request.resource.data.get('kind', '') == 'form')
-        && request.auth.uid in request.resource.data.memberUids;
+      allow read: if active() && taskRead(resource.data);
+      allow create: if active() && request.auth.uid in request.resource.data.memberUids
+        && (request.resource.data.get('kind', '') == 'form'
+            || (request.resource.data.get('projectId', null) == null ? cap('task.assign') || capv('task.assign') != ''
+                : capP('task.assign', request.resource.data.projectId)));
       allow update: if active() && (
-          // [GIỮ NGUYÊN] luật hiện tại của nhân viên / người duyệt – thay bằng bản đang chạy
+          // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước
           (request.auth.uid in resource.data.get('memberUids', []) && onlyKeys(['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled']))
-          // quản lý sửa việc thường (không phải đơn đã duyệt)
-          || (isMgr() && resource.data.get('kind', '') != 'form' && taskReadable(resource.data))
+          || (resource.data.get('kind', '') != 'form' && resource.data.get('projectId', null) != null && capP('task.schedule', resource.data.projectId))
         )
-        // đơn đã duyệt xong: không cho sửa nội dung đơn
         && !(resource.data.get('kind', '') == 'form' && resource.data.get('completedAt', null) != null
-             && request.resource.data.diff(resource.data).affectedKeys().hasAny(['form', 'steps', 'assigneeUid']));
-      // không xóa đơn đã duyệt; việc còn việc khác phụ thuộc thì giao diện chặn
-      allow delete: if isAdmin() && (resource.data.get('kind', '') != 'form'
+             && changed().hasAny(['form', 'steps', 'assigneeUid', 'memberUids']));          // đơn đã duyệt bất biến
+      allow delete: if cap('task.delete') && (resource.data.get('kind', '') != 'form'
         || resource.data.get('rejected', null) != null || resource.data.get('cancelled', null) != null);
     }
-    match /templates/{id} { allow read: if active(); allow write: if isMgr(); }   // [GIỮ NGUYÊN]
+    match /templates/{id} { allow read: if active(); allow write: if cap('tpl.edit'); }
 
     // ---------- Hệ thống ----------
-    match /meta/holidays { allow read: if active(); allow write: if isAdmin() || isBgd(); }
-    match /meta/counters { allow read: if active(); allow create, update: if isMgr(); }
-    match /meta/setup { allow read: if true; allow create: if signedIn() && !exists(/databases/$(database)/documents/meta/setup); } // [GIỮ NGUYÊN]
-
-    // ---------- Chat ---------- [GIỮ NGUYÊN khối chats/{cid}, messages, reads của bản đang chạy]
-    // Bổ sung: nhóm chat công trình prj_<pid> là type 'group', thành viên = nhân sự công trình.
+    match /meta/holidays { allow read: if active(); allow write: if cap('sys.settings'); }
+    match /meta/counters { allow read: if active(); allow create, update: if cap('proj.create'); }
+    // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] meta/setup, chats/{cid}, messages, reads, state – chép lại nguyên văn.
   }
 }
 

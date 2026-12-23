@@ -1,4 +1,6 @@
-# DATABASE SCHEMA – Firestore (giai đoạn 2.1, đề xuất)
+# DATABASE SCHEMA – Firestore (bản 2.2, đề xuất)
+
+> **Thay đổi 2.2** (mục 7 bên dưới): mô hình quyền `profile` + `grants`; `perm_audit`; sổ giá kho bình quân gia quyền; cam kết / thực nhận / sổ thanh toán; tải dữ liệu tài chính theo công trình đang mở.
 
 > Chưa thay đổi database thật. Mọi trường mới đều **thêm vào**, không đổi tên hay xóa trường cũ. Ngoại lệ có chủ đích: `price` trong `items` và `price`/`total` trong `stock_moves` được **chuyển** sang collection riêng (xem mục 4).
 
@@ -98,7 +100,7 @@ Id cố định theo chứng từ gốc kết hợp Rules "chỉ tạo mới" gi
 | tasks (đơn mua) | `form.data.nhanhang` | `Nhập kho` \| `Giao thẳng công trình` |
 | tasks (đơn thanh toán) | `form.data.loaichi`, `refmua` | Khoản mục chi phí; số đơn mua liên quan (để không tính trùng) |
 | stock_moves | `projectId?`, `ret?` | `ret` = phiếu nhập hoàn trả từ công trình |
-| users | `profile`, `finx`, `position` | Xem PHAN-QUYEN |
+| users | `profile`, `grants`, `position`, `permAuditId` | Xem PHAN-QUYEN. `finx` (2.1) bỏ, thay bằng `grants` |
 | chats | `projectId?` | Phòng `prj_<pid>` |
 
 ## 4. Trường bị chuyển (cần migration khi triển khai)
@@ -119,3 +121,37 @@ Các trường preview 2.0 chưa từng có trên database thật, nên chỉ `i
 
 ## 6. Ước tính lượt đọc
 Mỗi người có quyền tài chính đăng ký thêm tối đa 4 listener cho mỗi công trình trong phạm vi (fin, budget, adjustments, costs). Với 12 công trình là khoảng 48 listener và vài trăm lượt đọc ban đầu; sau đó chỉ tính tài liệu thay đổi. Nếu số công trình tăng trên ~100, nên chuyển sang chỉ đăng ký khi mở chi tiết công trình (xem rủi ro R6 trong TEST-CHECKLIST).
+
+## 7. Bổ sung giai đoạn 2.2
+
+### 7.1 Quyền
+| Collection / trường | Nội dung |
+|---|---|
+| `users.profile` | **Bắt buộc**. Một trong `sysadmin bgd qlct tk hs tc kt kho` |
+| `users.grants` | Ngoại lệ: `{ '<mã quyền>': true \| 'all' \| 'assigned' \| 'pm' \| 'own' \| '' }` |
+| `users.permAuditId` | ID nhật ký của lần thay đổi quyền gần nhất (Rules kiểm tra bằng `getAfter`) |
+| `users.role` | Chỉ còn để tương thích giao diện cũ (suy từ hồ sơ); **không** dùng quyết định quyền |
+| `users.ketoan`, `fin`, `finx`, `kho` | **Bỏ** sau migration (không đọc nữa) |
+| `perm_audit/{id}` | `{ target, targetName, by, at, action: create\|change\|lock\|unlock, before: {profile, grants, active}, after: {...}, reason }`. Chỉ thêm |
+
+### 7.2 Kho – giá vốn (INVENTORY-COSTING)
+| Collection | Nội dung |
+|---|---|
+| `item_costs/{itemId}` | `{ qty, value, avg, last, method, updatedAt, by }` (thay `{ price }` của 2.1) |
+| `stock_move_costs/{moveId}` | `{ method, lines: [{ itemId, qOpen, vOpen, qIn, pIn, vIn, qOut, pOut, vOut, qClose, vClose, avgClose, round }], total, retOf?, returned?, at, by }` |
+| `stock_moves.retOf` | ID phiếu xuất gốc (bắt buộc với phiếu hoàn trả) |
+| `meta/costing` | `{ method: 'avg' \| 'last', setBy, setAt, history: [...] }` |
+
+### 7.3 Chi phí – thanh toán (FINANCIAL-WORKFLOW)
+| Collection / trường | Nội dung |
+|---|---|
+| `project_costs/{pid}/entries/{eid}.kind` | `'commit'` (cam kết) \| `'actual'` (thực tế). Id: `px_ pn_ rcv_ c_<form>_<n> tt_<form>_<n> cx_ m_ r_<id>` |
+| `receipts/{id}` | Thực nhận mua giao thẳng: `{ poId, poCode, projectId, lines: [{ i, name, qty, price }], total, note, at, by, date }` |
+| `fin_tx/{id}` | `adv_<form>` tạm ứng · `pay_<form>` thanh toán (`refPo`, `refAdv`) · `set_<form>` hoàn ứng: `{ type, amount, projectId, person?, ref, refCode, at, by }` |
+| `tasks.form.data.refpo`, `refadv` | **ID** đơn mua / đơn tạm ứng (thay `refmua` dạng chữ của 2.1) |
+| `tasks.form.data.alloc` | `[{ projectId, cat, amount }]` – phân bổ nhiều công trình / khoản mục (chưa có giao diện nhập) |
+
+### 7.4 Tải dữ liệu
+- Dữ liệu tài chính chi tiết (`project_fin`, `project_budget` + `adjustments`, `project_costs/entries`, `receipts`, `fin_tx`) **chỉ đăng ký đọc khi mở chi tiết công trình** đó, và hủy khi rời đi.
+- `stock_move_costs` chỉ đọc khi xem / in phiếu.
+- Còn tải toàn bộ khi đăng nhập: `users`, `templates`, `items`, `item_costs` (người có giá), `stock_moves` (500 gần nhất), `projects` (theo phạm vi), `tasks` (theo phạm vi – **cần phân trang**, DATA-INTEGRITY mục 4).

@@ -1,76 +1,64 @@
-# DEPLOYMENT PLAN – Triển khai giai đoạn 2.x (chỉ thực hiện khi được duyệt)
+# DEPLOYMENT-PLAN – Kế hoạch triển khai (bản sửa giai đoạn 2.2)
 
-> Hiện trạng: mọi thay đổi chỉ nằm trên nhánh `ui-v2` và bản xem trước. Chưa merge, chưa đổi database, Rules hay Apps Script, chưa lên production.
-> Không ghi mật khẩu, token hay khóa bí mật vào tài liệu này hoặc vào repo.
+> **Chỉ thực hiện khi anh duyệt.** Hiện chưa merge, chưa deploy, chưa bật billing, chưa migration, chưa đổi Rules hay Apps Script thật.
+> Không ghi mật khẩu, token, khóa bí mật vào tài liệu hay repo.
 
-## 0. Điều kiện bắt đầu (do anh duyệt)
-- [ ] Duyệt ma trận phân quyền (PHAN-QUYEN.md) và danh sách quyết định ở mục 9.
-- [ ] Duyệt việc giới hạn thao tác kho chỉ còn Thủ kho và BGĐ.
-- [ ] Gán hồ sơ quyền (`profile`) cho từng tài khoản thật.
-- [ ] Chọn thời điểm ít người dùng (ví dụ tối thứ Bảy) và thông báo trước cho nhân viên.
+## Thay đổi so với bản 2.1
+- **Bỏ giai đoạn chuyển tiếp 1–3 ngày.** Giá nhập được chuyển, kiểm tra và khóa trong **cùng một cửa sổ bảo trì**. Không có thời điểm nào giá nằm ở nơi người không được phép đọc mà ứng dụng mới đã chạy.
+- Thêm bước tạm ngừng ghi, đối soát số lượng / giá trị, kiểm tra Apps Script và Drive, kiểm thử theo vai trò trước khi mở lại.
+- Bản sao lưu được lưu **riêng**, kiểm soát quyền truy cập.
 
-## 1. Chuẩn bị môi trường thử nghiệm (staging)
-1. Tạo dự án Firebase riêng `arcotek-giaoviec-staging` (gói Spark, miễn phí), bật Auth Email/Password và Firestore cùng vùng `asia-southeast1`.
-2. Tạo 8 tài khoản thử nghiệm ứng với 8 vai trò (email giả, ví dụ `qlct.test@...`). Mật khẩu do anh tự đặt, không gửi qua chat.
-3. Bản web thử nghiệm: thư mục `giaoviec-staging/` hoặc nhánh GitHub Pages riêng, trỏ tới cấu hình staging. Không dùng cấu hình production.
-4. Apps Script thử nghiệm: **bản sao** của script hiện tại, triển khai URL riêng, thư mục Drive riêng.
+## 0. Điều kiện tiên quyết (Go / No-Go)
+| # | Điều kiện | Ai | Trạng thái |
+|---|---|---|---|
+| G1 | Bộ test Emulator 362/362 PASS (`preview/security`, chạy trên máy anh) | Anh / Claude khi được mở mạng | CHƯA |
+| G2 | Rules đã ghép với bản đang chạy, Emulator PASS lại | Claude | CHƯA |
+| G3 | Staging: TEST-CHECKLIST theo 8 vai trò, ghi **PASS Staging** | Anh + Claude | CHƯA |
+| G4 | Diễn tập migration và rollback trên staging (đo thời gian) | Claude | CHƯA |
+| G5 | Gán `profile` cho từng tài khoản thật (bảng gán do anh duyệt) | Anh | CHƯA |
+| G6 | Apps Script bản kiểm tra quyền chạy trên staging; danh sách file Drive chia sẻ công khai đã rà | Anh + Claude | CHƯA |
+| G7 | Chốt các quyết định trong PRODUCTION-READINESS mục 4 | Anh | CHƯA |
+| G8 | Thông báo nhân viên lịch bảo trì (dự kiến 2–3 giờ, ngoài giờ làm việc) | Anh | CHƯA |
 
-## 2. Kiểm thử Rules trên Emulator (máy tính của anh hoặc máy có Java)
-```
-cd giaoviec/preview/security
-npm install
-npm test        # 128 phép thử; tất cả phải PASS
-```
-Nếu có FAIL, sửa `firestore.rules` rồi chạy lại. Đặc biệt kiểm tra truy vấn `tasks` theo `projectId in` (FIRESTORE-RULES-DRAFT mục 2.1).
+## 1. Chuẩn bị (trước ngày triển khai)
+1. **Staging**: dự án Firebase riêng `arcotek-giaoviec-staging` (gói Spark); bản web staging; **bản sao** Apps Script với thư mục Drive riêng; 8 tài khoản thử nghiệm (email giả, mật khẩu do anh đặt).
+2. **Script migration** (chạy trên máy anh bằng quyền quản trị dự án; trong repo **không** có khóa):
+   - `migrate-prices` – chuyển giá vật tư.
+   - `migrate-profiles` – gán hồ sơ quyền.
+   - `migrate-projectid` – gắn công trình cho dữ liệu cũ.
+   - `reconcile` – đối soát.
 
-## 3. Ghép Rules với bản đang chạy
-1. Firebase Console → Firestore → Rules → **sao chép toàn bộ bản đang chạy**, lưu thành `rules-production-<ngày>.txt` (để quay lui).
-2. Ghép: giữ nguyên các khối [GIỮ NGUYÊN] từ bản đang chạy, thêm các khối mới của bản nháp.
-3. Chạy lại bộ test emulator với bản đã ghép.
-4. Đưa bản ghép lên **staging** trước.
+   Mọi script có chế độ `--dry-run` (chỉ in thay đổi), ghi log JSON, và in số bản ghi + tổng giá trị + mã băm trước / sau.
+3. Diễn tập toàn bộ mục 3 trên staging với bản sao dữ liệu thật. Bản sao dữ liệu trên staging được **giới hạn người truy cập** và **xóa sau diễn tập**.
 
-## 4. Kiểm thử trên staging
-- Nạp dữ liệu giả lập (bản seed của preview) vào staging bằng script admin chạy trên máy anh.
-- Chạy toàn bộ TEST-CHECKLIST với 8 tài khoản thử nghiệm, ghi PASS/FAIL thật.
-- Đo lượt đọc/ghi trong Firebase Console → Usage sau 1 ngày dùng thử.
-- Thử sao lưu và khôi phục trên staging (mục 5).
+## 2. Sao lưu (ngày triển khai, trước khi đụng dữ liệu)
+1. Sao lưu Firestore:
+   - Gói Blaze: `gcloud firestore export gs://<bucket-sao-luu-rieng>/giaoviec-<ngày>`.
+   - Gói Spark: script đọc toàn bộ collection ra JSON trên máy anh.
+2. Nơi lưu bản sao lưu:
+   - Bucket hoặc thư mục **riêng**, chỉ tài khoản chủ sở hữu truy cập.
+   - Không chia sẻ công khai, không đặt trong repo.
+   - Mã hóa ổ đĩa nếu lưu trên máy tính.
+3. Lưu bản Rules đang chạy (`rules-production-<ngày>.txt`), số phiên bản Apps Script đang triển khai, commit hiện tại của nhánh chính.
+4. Kiểm tra bản sao lưu đọc được: đếm số document mỗi collection, khớp với Console.
 
-## 5. Sao lưu production (bắt buộc ngay trước khi triển khai)
-1. Firestore export (cần gói Blaze, hoặc dùng script đọc toàn bộ collection ra JSON trên máy anh nếu giữ gói Spark):
-   `gcloud firestore export gs://<bucket-sao-luu>/giaoviec-<ngày>` (chạy bằng tài khoản của anh).
-2. Lưu bản Rules đang chạy (bước 3.1).
-3. Ghi lại phiên bản Apps Script đang triển khai (số phiên bản).
-4. Ghi lại commit hiện tại của nhánh chính trên GitHub.
-
-## 6. Thứ tự triển khai production
-| Bước | Việc | Có thể quay lui bằng |
+## 3. Cửa sổ bảo trì (thực hiện liền mạch)
+| Bước | Việc | Điều kiện qua bước |
 |---|---|---|
-| 6.1 | Gán `profile` cho từng user (BGĐ thao tác trong màn Tài khoản của bản cũ hoặc qua Console) | Xóa trường `profile` |
-| 6.2 | Đưa **Rules mới ở chế độ tương thích**: thêm collection mới, CHƯA cấm `price` trong `items`/`stock_moves` | Dán lại Rules cũ |
-| 6.3 | Migration A: sao chép `items.price` → `item_costs`, giá trong `stock_moves` → `stock_move_costs` (chưa xóa bản cũ) | Xóa collection mới |
-| 6.4 | Đưa giao diện mới lên (merge `ui-v2` → nhánh chính qua PR) | Revert PR |
-| 6.5 | Migration B (sau 1–3 ngày ổn định): xóa `price` khỏi `items`, `stock_moves`; bật Rules cấm giá | Chạy lại script khôi phục giá từ bản sao lưu |
-| 6.6 | Migration C: ghi `projectId` cho dữ liệu cũ theo danh sách đã duyệt (màn chạy thử) | Xóa trường `projectId` theo danh sách |
-| 6.7 | Cập nhật Apps Script phiên bản mới (kiểm tra idToken + quyền tài liệu tài chính, thư mục theo công trình) | Chọn lại phiên bản cũ trong "Quản lý triển khai" |
-| 6.8 | Theo dõi 1 tuần: lỗi permission-denied, lượt đọc, phản hồi người dùng | |
+| 3.1 | **Tạm ngừng ghi**: dán Rules "bảo trì" (đọc giữ như cũ, **chặn mọi ghi** trừ tài khoản thực hiện migration); hiện thông báo bảo trì trên web | Không còn ghi mới (kiểm tra Usage) |
+| 3.2 | **Chạy thử migration** trên production: `--dry-run`, xem log | Log không có lỗi, số bản ghi khớp dự kiến |
+| 3.3 | **Chuyển đổi**: `migrate-prices` (tạo `item_costs`, `stock_move_costs` từ giá cũ, **xóa** `price`/`total` khỏi `items`/`stock_moves` ngay trong bước này); `migrate-profiles`; `migrate-projectid` (chỉ các dòng đã duyệt) | Script báo hoàn tất |
+| 3.4 | **Đối soát**: số vật tư, Σ SL tồn, Σ giá trị tồn (= Σ qty × giá cũ), số phiếu kho, Σ giá trị phiếu; không còn document `items`/`stock_moves` có trường giá; mọi user có `profile` hợp lệ | Chênh lệch = 0 |
+| 3.5 | **Áp dụng bảo vệ**: dán Rules 2.2 đã ghép (bản đã PASS Emulator và staging); đưa giao diện mới lên (merge PR) | Publish thành công |
+| 3.6 | **Apps Script và Drive**: triển khai phiên bản kiểm tra quyền; khóa chia sẻ công khai file tài chính | Thử tải file bằng tài khoản không có quyền → bị từ chối |
+| 3.7 | **Kiểm thử theo vai trò** trên production (8 tài khoản thử nghiệm thật, dữ liệu thử đánh dấu `TEST`): đọc / ghi theo TEST-CHECKLIST mục 2–3, thử đọc giá bằng tài khoản nhân viên qua DevTools | Tất cả đạt |
+| 3.8 | **Mở lại hệ thống**: bỏ thông báo bảo trì; xóa dữ liệu thử (đảo bút toán thử) | Smoke test 15 phút đạt |
 
-Mỗi migration là một script chạy trên máy anh bằng quyền quản trị: chạy chế độ **dry-run** trước (chỉ in ra thay đổi), có xác nhận của anh rồi mới ghi thật, và ghi log thay đổi ra file.
+Nếu một bước không qua → dừng, giữ Rules bảo trì, xử lý hoặc quay lui theo ROLLBACK-PLAN. **Không mở lại hệ thống khi bảo mật tài chính chưa được áp dụng.**
 
-## 7. Kiểm tra sau triển khai (smoke test 15 phút)
-- Đăng nhập lần lượt bằng tài khoản BGĐ, Quản lý CT, nhân viên, kế toán, thủ kho.
-- Mở công trình, tab Dự toán (BGĐ/KT), Gantt; giao một việc thử; gửi và hủy một đơn thử; xem tồn kho.
-- Nhân viên: xác nhận **không** có tab tài chính và không có cột giá trong kho.
+## 4. Sau triển khai
+- Theo dõi 7 ngày: lỗi `permission-denied` (log trình duyệt và phản hồi người dùng), lượt đọc / ghi (Usage), đối soát D-01, D-03 hằng ngày.
+- Sau 30 ngày ổn định: hủy bản sao dữ liệu trên staging; giữ bản sao lưu production theo chính sách (khuyến nghị 12 tháng).
 
-## 8. Truyền thông
-- Gửi nhân viên hướng dẫn ngắn: menu mới, công trình, cách giao việc theo công trình.
-- Kế toán: hướng dẫn dự toán, ghi nhận và xác nhận chi phí.
-
-## 9. Các quyết định cần anh chốt trước khi triển khai
-1. Quản trị kỹ thuật (admin) không còn thấy tài chính, không duyệt thay đơn, không thấy đơn từ của người khác: **đồng ý?**
-2. Chỉ Thủ kho và BGĐ được nhập / xuất / kiểm kê (trước đây mọi quản lý đều được): **đồng ý?**
-3. Kế toán có mặc định xem **lợi nhuận** không? (đề xuất: không, BGĐ cấp riêng nếu cần)
-4. Quản lý công trình có được xem **giá trị hợp đồng** của công trình mình không? (đề xuất: không, cấp riêng)
-5. Ai được **duyệt điều chỉnh dự toán**? (đề xuất: chỉ BGĐ)
-6. Thủ kho xem danh sách mọi công trình (chỉ thông tin chung) để xuất kho: **đồng ý?**
-7. Nâng gói Blaze để dùng Firestore export (sao lưu chuẩn), hay sao lưu bằng script JSON?
-8. Thời điểm triển khai.
+## 5. Phân trang công việc (trước khi lên 50 người)
+Làm trước khi số việc vượt ~3.000 hoặc người dùng vượt ~20 (FIREBASE-COST-ESTIMATE).

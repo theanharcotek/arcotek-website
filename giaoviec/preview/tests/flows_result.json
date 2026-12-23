@@ -1,0 +1,158 @@
+[
+ {
+  "code": "K01",
+  "name": "Nhập 10 @60.000: đơn giá bình quân = (giá trị tồn + giá trị nhập)/(SL tồn + SL nhập)",
+  "st": "PASS",
+  "note": "tồn đầu 180 / 8100000 → BQ 45789.47 (kỳ vọng 45789.47)"
+ },
+ {
+  "code": "K02",
+  "name": "Xuất 3: đơn giá xuất = BQ tại thời điểm lập phiếu, giá trị làm tròn đồng",
+  "st": "PASS",
+  "note": "vOut 137368 (3 × 45789.47)"
+ },
+ {
+  "code": "K03",
+  "name": "Sổ kho lưu đủ: tồn đầu, giá trị tồn đầu, SL/giá trị nhập, BQ, SL/đơn giá/giá trị xuất, tồn cuối, giá trị tồn cuối",
+  "st": "PASS",
+  "note": "['itemId', 'qOpen', 'vOpen', 'qIn', 'vIn', 'pIn', 'qOut', 'pOut', 'vOut', 'round', 'qClose', 'vClose', 'avgClose']"
+ },
+ {
+  "code": "K04",
+  "name": "Xuất cho công trình ghi chi phí vật tư CÙNG giao dịch, đúng giá trị xuất",
+  "st": "PASS",
+  "note": "chi phí 137368"
+ },
+ {
+  "code": "K05",
+  "name": "Giá nhập mới KHÔNG làm thay đổi giá trị phiếu xuất cũ",
+  "st": "PASS",
+  "note": "{\"same\":true}"
+ },
+ {
+  "code": "K06",
+  "name": "Hoàn trả liên kết phiếu xuất gốc, dùng đúng đơn giá xuất gốc, giảm chi phí công trình",
+  "st": "PASS",
+  "note": "{\"pIn\":45789.333333333336,\"pOut\":45789.333333333336,\"vIn\":91579,\"e\":-91579,\"returned\":{\"it1\":2}}"
+ },
+ {
+  "code": "K07",
+  "name": "Chặn hoàn trả vượt số lượng đã xuất (3 xuất, đã trả 2, trả thêm 2)",
+  "st": "PASS",
+  "note": "EXC  \"Đầu phun sprinkler hướng xuống 68°C\": chỉ còn hoàn trả tối đa 1 (đã xuất 3)."
+ },
+ {
+  "code": "K08",
+  "name": "Chặn tồn âm (xuất nhiều hơn tồn)",
+  "st": "PASS",
+  "note": "EXC  Không đủ hàng trong kho (không cho tồn âm):\nĐầu phun sprinkler hướng xuống 68°C: tồn 194, cần 195"
+ },
+ {
+  "code": "K09",
+  "name": "Xuất hết: giá trị tồn về 0, chênh lệch làm tròn được ghi lại (không để giá trị “treo”)",
+  "st": "PASS",
+  "note": "{\"q\":194,\"vOpen\":9104211,\"vOut\":9104211,\"round\":0,\"qClose\":0,\"vClose\":0,\"val\":0}"
+ },
+ {
+  "code": "K10",
+  "name": "Thủ kho không đổi được phương pháp tính giá",
+  "st": "PASS",
+  "note": "EXC permission-denied Missing or insufficient permissions."
+ },
+ {
+  "code": "C01",
+  "name": "Mua giao thẳng đã duyệt: chỉ ghi CAM KẾT (chưa phải chi phí thực tế)",
+  "st": "PASS",
+  "note": "{\"commit\":[\"commit:3180000\"],\"nh\":\"Giao thẳng công trình\"}"
+ },
+ {
+  "code": "C02",
+  "name": "Xác nhận thực nhận (giao nhiều lần): ghi chi phí thực tế theo SL × giá xác nhận",
+  "st": "PASS",
+  "note": "{\"ok\":true,\"amt\":75000,\"kind\":\"actual\",\"total\":75000}"
+ },
+ {
+  "code": "C03",
+  "name": "Chặn nhận vượt 110% số lượng đặt",
+  "st": "PASS",
+  "note": "EXC  \"Giấy A4\": nhận 100.018 vượt quá 110% số lượng đặt (20)."
+ },
+ {
+  "code": "C04",
+  "name": "Trả hàng NCC: thực nhận âm, giảm chi phí",
+  "st": "PASS",
+  "note": "{\"id\":\"nvjidx9bjrngb9\",\"total\":-75000}"
+ },
+ {
+  "code": "C05",
+  "name": "Đóng đơn / hủy phần còn lại: giải phóng cam kết bằng bút toán âm, không xóa",
+  "st": "PASS",
+  "note": "{\"cx\":-967500,\"kind\":\"commit\"}"
+ },
+ {
+  "code": "C06",
+  "name": "Thanh toán cho đơn mua (liên kết bằng ID): KHÔNG ghi chi phí lần 2, chỉ ghi sổ thanh toán",
+  "st": "PASS",
+  "note": "{\"n0\":0,\"refpo\":\"f6\",\"tx\":true}"
+ },
+ {
+  "code": "C07",
+  "name": "Duyệt lại / gọi lại ghi nhận: không sinh bút toán trùng (id theo chứng từ)",
+  "st": "PASS",
+  "note": "{\"n\":1}"
+ },
+ {
+  "code": "C08",
+  "name": "Phân bổ nhiều công trình / khoản mục: chặn tổng phân bổ vượt giá trị chứng từ",
+  "st": "PASS",
+  "note": "EXC Tổng phân bổ 1.100 đ vượt giá trị chứng từ 1.000 đ."
+ },
+ {
+  "code": "C09",
+  "name": "Đảo bút toán: ghi âm đúng bằng gốc, giữ bản gốc; không đảo 2 lần",
+  "st": "PASS",
+  "note": "{\"orig\":42400000,\"rev\":-42400000,\"again\":\"EXC permission-denied\"}"
+ },
+ {
+  "code": "C10",
+  "name": "Tách 7 chỉ tiêu: dự toán, cam kết còn lại, thực tế, đã thanh toán, công nợ NCC, tạm ứng, hoàn ứng",
+  "st": "PASS",
+  "note": "{\"estimate\":1031770000,\"commitOpen\":0,\"actual\":592012500,\"paid\":0,\"ap\":2212500,\"adv\":0,\"settled\":0,\"advOpen\":0}"
+ },
+ {
+  "code": "P01",
+  "name": "Thay đổi quyền qua giao diện: ghi nhật ký trước/sau, người thực hiện, lý do (cùng giao dịch)",
+  "st": "PASS",
+  "note": "{\"g\":{\"fin.estimate.view\":\"assigned\"},\"audit\":true,\"reason\":\"Thử cấp quyền xem dự toán\",\"before\":{},\"by\":\"u1\"}"
+ },
+ {
+  "code": "P02",
+  "name": "Xem nhật ký phân quyền trong Cài đặt",
+  "st": "PASS",
+  "note": "Mọi thay đổi hồ sơ quyền, ngoại lệ quyền, khóa / mở khóa đều phải ghi kèm một dòng nhật ký trong cùng giao dịch (Rules b"
+ },
+ {
+  "code": "P03",
+  "name": "Quản trị kỹ thuật mở tài khoản Kế toán: mọi ô quyền và ô khóa bị vô hiệu",
+  "st": "PASS",
+  "note": "{\"locked\":true,\"allDis\":true,\"lockDis\":true}"
+ },
+ {
+  "code": "P04",
+  "name": "Không tự sửa quyền của chính mình",
+  "st": "PASS",
+  "note": "{\"selfDis\":true,\"prof\":true}"
+ },
+ {
+  "code": "P05",
+  "name": "Tài khoản bị khóa: Rules từ chối mọi thao tác (kể cả đọc việc của mình)",
+  "st": "PASS",
+  "note": "permission-denied"
+ },
+ {
+  "code": "Z01",
+  "name": "Không có lỗi JavaScript trong toàn bộ kịch bản",
+  "st": "PASS",
+  "note": "[]"
+ }
+]

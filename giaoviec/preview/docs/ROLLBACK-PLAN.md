@@ -1,41 +1,53 @@
-# ROLLBACK PLAN – Quay lui khi triển khai gặp sự cố
+# ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
-> Nguyên tắc: mọi bước triển khai đều có đường quay lui, và **không xóa dữ liệu cũ cho tới khi bản mới chạy ổn định**. Migration chia 2 pha (sao chép trước, xóa sau) để giai đoạn đầu luôn quay lại được ngay.
+## Nguyên tắc bắt buộc
+1. **Quay lui không được làm tái xuất hiện lỗ hổng đã biết.** Không bao giờ dán lại Rules cũ (cho mọi người đọc giá nhập) hay ghi lại `price` vào `items`/`stock_moves`.
+2. **Không mất giao dịch mới**: mọi document phát sinh sau sao lưu được giữ lại và xử lý (mục 4). Không "khôi phục đè" toàn bộ database.
+3. **Phát hiện chênh lệch** bằng đối soát trước khi và sau khi quay lui.
+4. **Kiểm soát cả ghi phía máy chủ**: script migration và Apps Script cũng phải dừng / quay lui đồng bộ.
+5. **Diễn tập trên staging trước** (DEPLOYMENT-PLAN G4).
 
-## 1. Điều kiện kích hoạt quay lui
-- Người dùng không đăng nhập được, hoặc màn hình trắng trên diện rộng.
-- Lỗi `permission-denied` khiến nhân viên không xem được công việc hay đơn của mình.
-- Dữ liệu tài chính hiển thị cho người không có quyền (**quay lui ngay**).
-- Mất hoặc sai số liệu tồn kho, chi phí.
+## 1. Ba mức quay lui
 
-## 2. Thông tin cần có sẵn trước khi triển khai
-| Mục | Lưu ở đâu |
-|---|---|
-| Bản Rules đang chạy | `rules-production-<ngày>.txt` (máy anh) |
-| Commit nhánh chính trước khi merge | Ghi trong PR |
-| Phiên bản Apps Script đang chạy | Apps Script → Triển khai → Quản lý triển khai |
-| Bản sao lưu Firestore | `gs://<bucket>/giaoviec-<ngày>` hoặc thư mục JSON trên máy anh |
-| Log các migration | File log do script tạo |
-
-## 3. Quay lui theo từng bước
-
-| Bước đã làm | Cách quay lui | Thời gian | Mất dữ liệu? |
+| Mức | Khi nào | Làm gì | Bảo mật tài chính |
 |---|---|---|---|
-| Rules mới (6.2 / 6.5) | Firebase Console → Rules → dán bản cũ → Publish | ~2 phút | Không |
-| Giao diện mới (6.4) | GitHub: Revert PR → GitHub Pages tự cập nhật | ~5 phút | Không. Dữ liệu ghi thêm (`projectId`, `deps`, collection mới) được giao diện cũ bỏ qua |
-| Migration A (sao chép giá) | Không cần: dữ liệu cũ còn nguyên | — | Không |
-| Migration B (xóa giá cũ) | Chạy script khôi phục: đọc `item_costs` / `stock_move_costs` ghi ngược vào `items` / `stock_moves` | ~10 phút | Không, nếu Migration A đã chạy đủ |
-| Migration C (`projectId` dữ liệu cũ) | Script xóa `projectId` theo log | ~5 phút | Không: trường `project` / `congtrinh` dạng chữ vẫn giữ |
-| Apps Script mới | Quản lý triển khai → chọn lại phiên bản cũ | ~2 phút | Không |
-| `profile` / `finx` trên users | Giữ nguyên (giao diện cũ không dùng) hoặc xóa trường | — | Không |
+| **Q1 – Giao diện** | Lỗi hiển thị, lỗi thao tác | Revert PR giao diện về bản trước. Giữ Rules 2.2 và dữ liệu đã tách. Giao diện cũ chạy với **Rules tương thích** (Q1-R, mục 2) | **Giữ nguyên**: giá vẫn ở `item_costs` (giao diện cũ không thấy giá, chấp nhận mất cột giá tạm thời) |
+| **Q2 – Rules** | Rules chặn nhầm nghiệp vụ hợp lệ | Sửa **cục bộ** điều kiện gây lỗi (nới đúng 1 điều kiện, có lý do, ghi nhật ký). Không dán lại Rules cũ | **Giữ nguyên** các collection tài chính |
+| **Q3 – Dữ liệu** | Migration sai số liệu (đối soát lệch) | Dừng ghi (Rules bảo trì), sửa bằng script từ bản sao lưu **chỉ cho các trường bị sai**, đối soát lại | Giữ giá ở collection riêng; không ghi về `items` |
 
-## 4. Khôi phục toàn bộ từ bản sao lưu (trường hợp xấu nhất)
-1. Tạm khóa ghi: đưa Rules "chỉ đọc" (`allow write: if false`) để không phát sinh dữ liệu mới.
-2. Import bản sao lưu vào **dự án staging** trước để kiểm tra.
-3. Import vào production: `gcloud firestore import gs://<bucket>/giaoviec-<ngày>` (ghi đè các tài liệu cùng ID, không xóa tài liệu mới phát sinh).
-4. Dán lại Rules cũ, revert giao diện, chọn lại Apps Script cũ.
-5. Đối chiếu số liệu: số công việc, số đơn, tồn kho của 10 vật tư bất kỳ.
-6. Thông báo người dùng nhập lại các thao tác phát sinh trong khoảng thời gian sự cố (nếu có).
+## 2. Rules tương thích cho giao diện cũ (Q1-R)
+Giao diện cũ đọc `role`, `kho`, `ketoan`, `price` trong `items`. Bản Q1-R:
+- Giữ toàn bộ chặn đọc `item_costs`, `stock_move_costs`, `project_*`.
+- Cho giao diện cũ ghi phiếu kho **không có giá** (giá trị tồn tạm dừng cập nhật); ghi log để bổ sung sau.
+- Migration đã ghi `role` (suy từ hồ sơ) cho mọi user, nên giao diện cũ vẫn phân vai trò đúng.
+- Bản Q1-R phải được soạn và **kiểm thử Emulator cùng lúc** với Rules 2.2 (chưa làm, ghi ở PRODUCTION-READINESS).
 
-## 5. Đã kiểm thử quay lui chưa?
-**CHƯA KIỂM THỬ.** Phải diễn tập trên staging (DEPLOYMENT-PLAN bước 4–5) trước khi triển khai production.
+## 3. Phát hiện chênh lệch và kiểm tra toàn vẹn
+| Kiểm tra | Cách làm |
+|---|---|
+| Số document mỗi collection | So với số lúc sao lưu + số document mới (theo `createdAt`/`at` > thời điểm sao lưu) |
+| Tồn kho | `items.qty` ↔ `item_costs.qty`; Σ giá trị tồn ↔ Σ sổ giá (D-01, D-02) |
+| Chứng từ ↔ bút toán | Đơn duyệt xong ↔ `c_`/`tt_`/`fin_tx`; phiếu xuất có CT ↔ `px_` (D-03, D-04) |
+| Quyền | Mọi user có `profile` hợp lệ; mỗi thay đổi quyền sau triển khai có `perm_audit` tương ứng |
+| Mã băm | Mã băm từng document của các collection bất biến (phiếu kho, sổ giá, bút toán, nhật ký) trước / sau quay lui phải giống nhau |
+
+## 4. Document mới phát sinh sau sao lưu
+1. Liệt kê document có `createdAt`/`at` sau thời điểm sao lưu (mọi collection có trường thời gian; collection không có trường thời gian sẽ so danh sách ID với bản sao lưu).
+2. **Không xóa.** Phân loại:
+   - Hợp lệ → giữ.
+   - Phát sinh do lỗi → **đảo** (bút toán) hoặc đánh dấu hủy (đơn từ).
+3. Nếu phải khôi phục một trường từ bản sao lưu, script chỉ ghi đúng trường đó cho đúng document, và ghi log trước / sau.
+
+## 5. Kiểm soát tác vụ ghi phía máy chủ
+- Dừng script migration đang chạy (khóa bằng document `meta/maintenance` mà script kiểm tra trước mỗi lô).
+- Apps Script: chuyển về phiên bản **có kiểm tra quyền** gần nhất. Không quay về phiên bản không kiểm tra quyền; nếu lỗi thì tạm tắt chức năng tải file tài chính.
+- Không còn Cloud Functions (chưa dùng); nếu sau này dùng thì phải tắt trigger trước khi khôi phục dữ liệu.
+
+## 6. Thời gian và trách nhiệm (điền sau diễn tập)
+| Mức | Thời gian dự kiến | Người thực hiện | Người quyết định |
+|---|---|---|---|
+| Q1 | 5–10 phút | Claude / quản trị | Anh |
+| Q2 | 10–30 phút | Claude | Anh |
+| Q3 | 1–3 giờ (bảo trì) | Claude + kế toán đối soát | Anh |
+
+**Trạng thái diễn tập: CHƯA KIỂM THỬ.**

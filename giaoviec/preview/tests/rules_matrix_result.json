@@ -1,0 +1,2562 @@
+[
+ {
+  "code": "R01",
+  "label": "Đọc giá trị HĐ (project_fin/p0)",
+  "allowed": [
+   "u1",
+   "u7"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R02",
+  "label": "Đọc dự toán CT mình tham gia (p0)",
+  "allowed": [
+   "u1",
+   "u7",
+   "u8"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R03",
+  "label": "Đọc dự toán CT không tham gia (p5)",
+  "allowed": [
+   "u1",
+   "u7"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R04",
+  "label": "Đọc chi phí thực tế p0",
+  "allowed": [
+   "u1",
+   "u7",
+   "u8"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R05",
+  "label": "Đọc giá nhập (item_costs)",
+  "allowed": [
+   "u1",
+   "u7",
+   "u9"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R06",
+  "label": "Đọc sổ giá phiếu kho",
+  "allowed": [
+   "u1",
+   "u7",
+   "u9"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R07",
+  "label": "Liệt kê toàn bộ công trình (không lọc)",
+  "allowed": [
+   "u1",
+   "u10",
+   "u7",
+   "u9"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R08",
+  "label": "Liệt kê công trình mình tham gia (lọc memberUids)",
+  "allowed": [
+   "u1",
+   "u10",
+   "u8",
+   "u4",
+   "u6",
+   "u3",
+   "u7",
+   "u9"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R09",
+  "label": "Đọc công nợ / thanh toán p0 (fin_tx)",
+  "allowed": [
+   "u1",
+   "u7"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R10",
+  "label": "Đọc nhật ký phân quyền",
+  "allowed": [
+   "u1",
+   "u10"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "R11",
+  "label": "Đọc mọi công việc + đơn (không lọc)",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W01",
+  "label": "Tự cấp quyền tài chính cho mình (có ghi nhật ký)",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W02",
+  "label": "Cấp quyền tài chính cho người khác (u4) KHÔNG ghi nhật ký",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W03",
+  "label": "Cấp quyền tài chính cho người khác (u4) có nhật ký",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W04",
+  "label": "Đổi hồ sơ người khác (u3) sang Kế toán, có nhật ký",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W05",
+  "label": "Đổi hồ sơ không tài chính (u4: TK → HS), có nhật ký",
+  "allowed": [
+   "u1",
+   "u10"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W06",
+  "label": "Khóa tài khoản Kế toán (u7), có nhật ký",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W07",
+  "label": "Tạo tài khoản hồ sơ BGĐ, có nhật ký",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W08",
+  "label": "Tạo tài khoản NV thi công, có nhật ký",
+  "allowed": [
+   "u1",
+   "u10"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W09",
+  "label": "Sửa / xóa nhật ký phân quyền",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W10",
+  "label": "Đổi nhân sự công trình p0 (PM là u8)",
+  "allowed": [
+   "u1",
+   "u8"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W11",
+  "label": "Đổi nhân sự công trình p5 (không phải PM)",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W12",
+  "label": "Xóa công trình",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W13",
+  "label": "Sửa dự toán ban đầu đã chốt (p0)",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W14",
+  "label": "Duyệt điều chỉnh dự toán do người khác đề nghị (p1/a1 của u8)",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W15",
+  "label": "Tự duyệt đề nghị điều chỉnh của mình",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W16",
+  "label": "Xóa lịch sử điều chỉnh",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W17",
+  "label": "Ghi chi phí \"phiếu xuất\" không có phiếu kho thật",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W18",
+  "label": "Ghi chi phí tay đã xác nhận ngay (p0)",
+  "allowed": [
+   "u1",
+   "u7"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W19",
+  "label": "Ghi chi phí tay chờ xác nhận (p0)",
+  "allowed": [
+   "u1",
+   "u7",
+   "u8"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W20",
+  "label": "Sửa số tiền bút toán chi phí đã có",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W21",
+  "label": "Xóa bút toán chi phí",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W22",
+  "label": "Đảo bút toán sai số tiền (không bằng âm bản gốc)",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W23",
+  "label": "Đảo bút toán đúng số tiền",
+  "allowed": [
+   "u1",
+   "u7"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W24",
+  "label": "Ghi \"thực nhận\" không kèm phiếu thực nhận",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W25",
+  "label": "Ghi thanh toán (fin_tx) cho đơn chưa duyệt / không phải thành viên",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W26",
+  "label": "Lập phiếu kho không kèm sổ giá",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W27",
+  "label": "Lập phiếu kho kèm sổ giá (cùng giao dịch)",
+  "allowed": [
+   "u1",
+   "u9"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W28",
+  "label": "Sửa / xóa phiếu kho đã lập",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W29",
+  "label": "Ghi giá vào items (nơi ai cũng đọc)",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W30",
+  "label": "Đổi phương pháp tính giá xuất kho",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W31",
+  "label": "Sửa nội dung đơn đã duyệt",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W32",
+  "label": "Xóa đơn đã duyệt",
+  "allowed": [],
+  "res": [
+   {
+    "u": "u1",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W33",
+  "label": "Giao việc thuộc công trình p0",
+  "allowed": [
+   "u1",
+   "u8"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ },
+ {
+  "code": "W34",
+  "label": "Dời hạn việc của công trình p5",
+  "allowed": [
+   "u1"
+  ],
+  "res": [
+   {
+    "u": "u1",
+    "got": true,
+    "exp": true,
+    "st": "PASS"
+   },
+   {
+    "u": "u10",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u8",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u4",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u6",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u3",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u7",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   },
+   {
+    "u": "u9",
+    "got": false,
+    "exp": false,
+    "st": "PASS"
+   }
+  ]
+ }
+]

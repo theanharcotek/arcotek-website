@@ -1,13 +1,19 @@
 {
   "name": "arcotek-giaoviec-rules-test",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
+  "description": "Kiểm thử Firestore Rules (bản nháp GĐ 2.2) bằng Firebase Emulator – chỉ dùng project giả demo-arcotek",
+  "engines": { "node": ">=18" },
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-arcotek \"node --test rules.test.mjs\""
+    "gen": "node tools/gen-rules.mjs",
+    "check": "node tools/gen-rules.mjs --check",
+    "test": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=spec rules.test.mjs\"",
+    "test:report": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=tap rules.test.mjs > ket-qua-kiem-thu.tap\""
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^3.0.4",
-    "firebase": "^10.12.2",
-    "firebase-tools": "^13.0.0"
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.2",
+    "firebase-tools": "13.29.1"
   }
 }
