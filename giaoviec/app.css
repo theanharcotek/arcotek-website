@@ -227,7 +227,7 @@ textarea.in{min-height:84px;resize:vertical}
 .auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--blue-d)}
 .auth .box{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .auth .lg{display:flex;justify-content:center;margin-bottom:6px}
-.auth .lg img{height:54px}
+.auth .lg img{height:96px}
 .auth h1{font-size:19px;text-align:center;margin:6px 0 2px}
 .auth p.c{color:var(--mut);text-align:center;font-size:13.5px;margin:0 0 18px}
 .auth .grid{gap:12px}
