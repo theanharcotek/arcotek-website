@@ -1,4 +1,5 @@
 import * as CFG from './firebase-config.js';
+import { ic } from './icons.js';
 const { firebaseConfig, LOGIN_DOMAIN } = CFG;
 const UPLOAD_URL = CFG.UPLOAD_URL || '';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -84,7 +85,7 @@ const ICON = {
 /* ================= state ================= */
 const S = {
   me: null, users: {}, tasks: [], templates: [], items: {}, moves: [], chats: {}, reads: {}, loaded: false,
-  route: 'list', param: '', f: { st: 'all', q: '', scope: 'mine' }, lookupQ: '',
+  route: 'dash', param: '', f: { st: 'all', q: '', scope: 'mine', user: 'all', prio: 'all', time: 'all', page: 1 }, lookupQ: '', drawer: null, dirtyNew: false,
   profUnsub: null, dataUnsubs: [], dataRole: null, settingUp: false,
 };
 const isAdmin = () => S.me && S.me.role === 'admin';
@@ -108,7 +109,7 @@ if (!configured) {
 }
 
 function stopData() { S.dataUnsubs.forEach(u => { try { u(); } catch {} }); S.dataUnsubs = []; S.dataRole = null; S.loaded = false; }
-function stopAll() { stopData(); if (S.profUnsub) { S.profUnsub(); S.profUnsub = null; } S.me = null; S.users = {}; S.tasks = []; S.templates = []; S.items = {}; S.moves = []; S.chats = {}; S.reads = {}; closeRoom(); S.f = { st: 'all', q: '', scope: 'mine' }; }
+function stopAll() { stopData(); if (S.profUnsub) { S.profUnsub(); S.profUnsub = null; } S.me = null; S.users = {}; S.tasks = []; S.templates = []; S.items = {}; S.moves = []; S.chats = {}; S.reads = {}; closeRoom(); closeDrawer(); S.f = { st: 'all', q: '', scope: 'mine', user: 'all', prio: 'all', time: 'all', page: 1 }; S.view = S.sort = S.cols = null; }
 
 async function onAuth(u) {
   stopAll();
@@ -225,24 +226,6 @@ function viewSetup() {
 }
 
 /* ================= shell & routing ================= */
-function buildShell() {
-  $('#root').innerHTML = `
-    <header class="top"><div class="wrap top-in" id="hdr"></div></header>
-    <nav class="nav"><div class="wrap nav-in" id="nav"></div></nav>
-    <main class="wrap" id="app"></main>`;
-  buildHeader();
-}
-function buildHeader() {
-  if (!$('#hdr')) return;
-  $('#hdr').innerHTML = `
-    <a class="brand" href="#viec-cua-toi"><img src="${LOGO}" alt="ARCOTEK" onerror="this.style.display='none'"><span class="sep"></span>
-      <span class="tx"><div class="t1">Hệ thống giao việc</div><div class="t2">Giao nhiệm vụ · Báo cáo tiến độ</div></span></a>
-    <div class="who"><button id="whoBtn" type="button"><span class="av">${esc(initials(S.me.name))}</span><span class="nm">${esc(S.me.name)}</span></button></div>`;
-  $('#whoBtn').onclick = e => { e.stopPropagation(); toggleMenu(); };
-  const items = [['viec-cua-toi', 'list', 'Công việc'], ['chat', 'chat', 'Chat <span class="nbadge" id="chatBadge" hidden></span>'], ['don-tu', 'forms', 'Đơn từ <span class="nbadge" id="navBadge" hidden></span>'], ['kho', 'kho', 'Kho'], isMgr() && ['giao-viec', 'new', 'Giao việc mới'], ['tra-cuu', 'lookup', 'Tra cứu'], ['mau-quy-trinh', 'tpl', 'Mẫu quy trình'], isAdmin() && ['tai-khoan', 'users', 'Tài khoản']].filter(Boolean);
-  $('#nav').innerHTML = items.map(([h, r, l]) => `<a href="#${h}" data-r="${r}">${l}</a>`).join('');
-  markNav();
-}
 function toggleMenu(force) {
   const ex = $('.menu'); if (ex || force === false) { ex && ex.remove(); return; }
   const m = document.createElement('div'); m.className = 'menu';
@@ -255,7 +238,7 @@ function toggleMenu(force) {
 }
 document.addEventListener('click', () => toggleMenu(false));
 
-const HASH = { 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho', 'chat': 'chat' };
+const HASH = { 'tong-quan': 'dash', 'viec-cua-toi': 'list', 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho', 'chat': 'chat' };
 function parseHash() {
   const h = (location.hash || '').replace(/^#/, '');
   if (h.startsWith('hs-')) return ['detail', h.slice(3)];
@@ -263,30 +246,558 @@ function parseHash() {
   if (h.startsWith('in-')) return ['print', h.slice(3)];
   if (h.startsWith('pk-')) return ['movep', h.slice(3)];
   if (h.startsWith('chat-')) return ['chat', h.slice(5)];
-  return [HASH[h] || 'list', ''];
+  return [HASH[h] || 'dash', ''];
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function markNav() {
   const r = S.route === 'movep' ? 'kho' : ['formnew', 'print'].includes(S.route) || (S.route === 'detail' && isForm(getTask(S.param))) ? 'forms' : S.route === 'detail' ? 'list' : S.route;
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  $$('#nav a, #bnav [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  setCrumb();
   updateBadge();
 }
-function updateBadge() { const b = $('#navBadge'); if (!b || !S.me) return; const n = myPending().length; b.textContent = n; b.hidden = !n; updateChatBadge(); }
+function updateBadge() { const b = $('#navBadge'); if (!b || !S.me) return; const n = myPending().length; b.textContent = n; b.hidden = !n; updateChatBadge(); syncBell(); }
 function route() {
   if (!S.me) return;
   let [r, p] = parseHash();
   if ((r === 'new' && !isMgr()) || (r === 'users' && !isAdmin())) r = 'list';
+  if (S.route === 'new' && S.dirtyNew && r !== 'new') {
+    const target = location.hash; history.replaceState(null, '', '#giao-viec');
+    confirmBox('Rời trang giao việc?', 'Thông tin bạn đã nhập chưa được giao. Rời trang sẽ mất các thay đổi (bấm “Lưu nháp” nếu muốn giữ lại).', 'Rời trang', true).then(ok => { if (ok) { S.dirtyNew = false; if (target === location.hash) route(); else location.hash = target; } });
+    return;
+  }
+  closeDrawer(); ddClose(); sbMobile(false);
   if (r !== 'chat') closeRoom();
   if (r === 'chat' && S.route === 'chat' && $('.chatwrap')) { S.param = p; $('.chatwrap').classList.toggle('inroom', !!p); markNav(); drawChatList(); openRoom(p); return; }
   S.route = r; S.param = p; markNav(); render(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-function rerender(force) { if (S.me) { updateBadge(); if (S.route === 'chat' && !force) { drawChatList(); drawRoomHead(); return; } if (force || ['list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep'].includes(S.route)) render(); } }
+function rerender(force) { if (S.me) { updateBadge(); if (S.route === 'chat' && !force) { drawChatList(); drawRoomHead(); return; } if (force || ['dash', 'list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep', 'tpl'].includes(S.route)) render(); } }
 function render() {
   const a = $('#app'); if (!a) return;
-  if (!S.loaded) { a.innerHTML = '<div class="empty">Đang tải dữ liệu…</div>'; return; }
-  ({ list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint, chat: vChat })[S.route](a);
+  if (!S.loaded) { a.innerHTML = '<div class="skwrap"><div class="sk" style="width:30%;height:22px"></div><div class="sk" style="width:18%"></div><div class="skrow">' + '<div class="sk" style="height:76px"></div>'.repeat(5) + '</div><div class="sk" style="height:260px"></div></div>'; return; }
+  const keepY = ['dash', 'list', 'detail', 'forms', 'kho', 'lookup', 'users', 'tpl'].includes(S.route) && a.dataset.r === S.route ? scrollY : 0;
+  const ae = document.activeElement, aeId = ae && ae.id && a.contains(ae) ? ae.id : '', sel = aeId && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
+  a.dataset.r = S.route;
+  ({ dash: vDash, list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint, chat: vChat })[S.route](a);
   markNav();
+  if (keepY) scrollTo(0, keepY);
+  if (aeId) { const n = document.getElementById(aeId); if (n) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch {} } }
+  if (S.drawer && (S.route === 'dash' || S.route === 'list')) drawDrawer();
+}
+
+/* ================= UI v2 – nền tảng dùng chung ================= */
+const LSK = k => 'gv2-' + (S.me ? S.me.uid : '') + '-' + k;
+const lsGet = (k, d) => { try { const v = localStorage.getItem(LSK(k)); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(LSK(k)); else localStorage.setItem(LSK(k), JSON.stringify(v)); } catch {} };
+const AVC = ['#1C5FB8', '#0F766E', '#B45309', '#7C3AED', '#BE123C', '#4D7C0F', '#0369A1', '#9333EA', '#C2410C', '#0E7490'];
+const avColor = uid => { let h = 0; for (const c of String(uid || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; };
+const ini2 = n => { const p = (n || '?').trim().split(/\s+/); return ((p.length > 1 ? p[p.length - 2][0] : '') + p[p.length - 1][0]).toUpperCase(); };
+const avatar = (uid, name, cls = '') => `<span class="uav ${cls}" style="background:${avColor(uid)}" title="${esc(name || '')}">${esc(ini2(name))}</span>`;
+const person = (uid, name, cls = 'xs') => `<span class="person">${avatar(uid, name, cls)}<span>${esc(name || '—')}</span></span>`;
+const isWide = () => !matchMedia('(max-width:900px)').matches;
+const WD = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const STC = { doing: '#2563EB', soon: '#D97706', late: '#DC2626', done: '#15803D' };
+const fmtDs = s => s ? s.slice(8) + '/' + s.slice(5, 7) : '—';
+const relT = ts => { const m = Math.round((Date.now() - ts) / 60000); if (m < 1) return 'Vừa xong'; if (m < 60) return m + ' phút trước'; const h = Math.round(m / 60); if (h < 24) return h + ' giờ trước'; const d = Math.round(h / 24); return d === 1 ? 'Hôm qua' : d < 30 ? d + ' ngày trước' : fmtD(ymd(new Date(ts))); };
+const tip = (() => { let el; return { show(t, x, y) { el = el || Object.assign(document.createElement('div'), { className: 'tip' }); el.textContent = t; document.body.appendChild(el); el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('show'); }, hide() { el && el.classList.remove('show'); } }; })();
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]'); if (!el || !isWide()) return;
+  const inSb = el.closest('.sb'); if (inSb && !$('#shell.mini')) return;
+  const r = el.getBoundingClientRect();
+  tip.show(el.dataset.tip, inSb ? r.right + 10 : Math.min(innerWidth - 220, Math.max(8, r.left + r.width / 2 - 40)), inSb ? r.top + r.height / 2 - 13 : r.bottom + 8);
+});
+document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('[data-tip]')) tip.hide(); });
+function ddOpen(anchor, html, cls = '', align = 'right') {
+  ddClose(); const r = anchor.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'dd ' + cls; d.id = 'dd'; d.innerHTML = html; document.body.appendChild(d);
+  const w = d.offsetWidth; d.style.top = (r.bottom + scrollY + 6) + 'px';
+  d.style.left = Math.max(8, Math.min(innerWidth - w - 8, align === 'right' ? r.right - w : r.left)) + 'px';
+  setTimeout(() => document.addEventListener('click', ddOut), 0); return d;
+}
+function ddOut(e) { if (!e.target.closest('#dd')) ddClose(); }
+function ddClose() { const d = $('#dd'); d && d.remove(); document.removeEventListener('click', ddOut); }
+
+/* ================= UI v2 – khung: sidebar + topbar ================= */
+const CRUMB = { dash: ['Tổng quan', 'Dashboard'], list: ['Tổng quan', 'Công việc'], new: ['Điều hành', 'Giao việc mới'], tpl: ['Điều hành', 'Mẫu quy trình'], forms: ['Điều hành', 'Đơn từ'], formnew: ['Đơn từ', 'Tạo đơn'], kho: ['Điều hành', 'Quản lý kho'], movep: ['Quản lý kho', 'Phiếu kho'], chat: ['Trao đổi', 'Tin nhắn'], lookup: ['Quản lý', 'Tra cứu'], users: ['Quản lý', 'Tài khoản'], detail: ['Công việc', 'Chi tiết'], print: ['Đơn từ', 'Bản in'] };
+function buildShell() {
+  S.f.scope = isMgr() ? lsGet('scope', S.f.scope) : 'mine';
+  $('#root').innerHTML = `<div class="shell ${lsGet('mini', false) ? 'mini' : ''}" id="shell">
+    <aside class="sb" id="sb">
+      <a class="sb-brand" href="#tong-quan"><img src="${LOGO}" alt="ARCOTEK" onerror="this.style.display='none'"><div><b>ARCOTEK</b><span>Quản lý công việc</span></div></a>
+      <nav class="sb-nav" id="nav"></nav>
+      <div class="sb-me" id="sbMe"></div>
+    </aside>
+    <div class="main"><header class="top" id="hdr"></header><main id="app" class="content"></main></div>
+  </div><nav class="bnav" id="bnav"></nav>`;
+  buildHeader();
+}
+function buildHeader() {
+  if (!$('#hdr')) return;
+  const N = [
+    ['Tổng quan', [['tong-quan', 'dash', 'layout-dashboard', 'Dashboard'], ['viec-cua-toi', 'list', 'list-checks', 'Công việc']]],
+    ['Điều hành', [isMgr() && ['giao-viec', 'new', 'square-plus', 'Giao việc mới'], ['mau-quy-trinh', 'tpl', 'workflow', 'Mẫu quy trình'], ['don-tu', 'forms', 'file-text', 'Đơn từ', 'navBadge'], ['kho', 'kho', 'warehouse', 'Quản lý kho']]],
+    ['Trao đổi', [['chat', 'chat', 'message-square', 'Tin nhắn', 'chatBadge']]],
+    ['Quản lý', [['tra-cuu', 'lookup', 'search', 'Tra cứu'], isAdmin() && ['tai-khoan', 'users', 'users', 'Tài khoản']]],
+  ];
+  $('#nav').innerHTML = N.map(([sec, it]) => `<div class="sb-sec">${sec}</div>` + it.filter(Boolean).map(([h, r, icn, l, bid]) =>
+    `<a href="#${h}" data-r="${r}" data-tip="${l}">${ic(icn, 19)}<span class="lb">${l}</span>${bid ? `<span class="nbadge" id="${bid}" hidden></span>` : ''}</a>`).join('')).join('');
+  $('#sbMe').innerHTML = `${avatar(S.me.uid, S.me.name, 'lg')}<div class="sbw"><b>${esc(S.me.name)}</b><span>${ROLE[S.me.role] || ''}${S.me.unit ? ' · ' + esc(S.me.unit) : ''}</span></div>
+    <button class="ib sm sbset" type="button" id="sbPw" data-tip="Đổi mật khẩu" aria-label="Đổi mật khẩu">${ic('key-round', 17)}</button>
+    <button class="ib sm" type="button" id="sbOut" data-tip="Đăng xuất" aria-label="Đăng xuất">${ic('log-out', 17)}</button>`;
+  $('#hdr').innerHTML = `<button class="ib" id="sbToggle" type="button" aria-label="Thu gọn / mở menu" data-tip="Thu gọn / mở rộng menu">${ic('panel-left')}</button>
+    <div class="crumb" id="crumb"></div>
+    <div class="qs"><button type="button" id="qsBtn" aria-label="Tìm nhanh">${ic('search', 16)}<span>Tìm công việc, mã, người thực hiện…</span><kbd>Ctrl K</kbd></button></div>
+    ${isMgr() ? `<a class="btn hide-s" href="#giao-viec">${ic('plus', 16)}Giao việc</a>` : ''}
+    <button class="ib bell" id="bellBtn" type="button" aria-label="Thông báo" data-tip="Thông báo">${ic('bell')}<span class="bn" id="bellN" hidden></span></button>
+    <button id="whoBtn" type="button" class="whob" aria-label="Tài khoản">${avatar(S.me.uid, S.me.name)}</button>`;
+  $('#bnav').innerHTML = `<a href="#tong-quan" data-r="dash">${ic('layout-dashboard', 21)}<span>Tổng quan</span></a><a href="#viec-cua-toi" data-r="list">${ic('list-checks', 21)}<span>Công việc</span></a>
+    ${isMgr() ? `<a href="#giao-viec" data-r="new" class="fab" aria-label="Giao việc mới">${ic('plus', 22)}</a>` : `<a href="#don-tu" data-r="forms">${ic('file-text', 21)}<span>Đơn từ</span><i class="bc" id="formsBadgeM" hidden></i></a>`}
+    <a href="#chat" data-r="chat">${ic('message-square', 21)}<span>Tin nhắn</span><i class="bc" id="chatBadgeM" hidden></i></a>
+    <button type="button" id="bMenu">${ic('menu', 21)}<span>Menu</span></button>`;
+  $('#whoBtn').onclick = e => { e.stopPropagation(); toggleMenu(); };
+  $('#sbPw').onclick = () => pwDialog();
+  $('#sbOut').onclick = () => { signOut(auth); location.hash = ''; };
+  $('#sbToggle').onclick = () => { if (isWide()) { const m = !$('#shell').classList.contains('mini'); $('#shell').classList.toggle('mini', m); lsSet('mini', m); } else sbMobile(); };
+  $('#bMenu').onclick = () => sbMobile();
+  $('#qsBtn').onclick = cmdk;
+  $('#bellBtn').onclick = e => { e.stopPropagation(); bellMenu(e.currentTarget); };
+  markNav();
+}
+function sbMobile(force) {
+  const sb = $('#sb'); if (!sb) return; const open = force ?? !sb.classList.contains('open');
+  sb.classList.toggle('open', open); const o = $('.sbo'); o && o.remove();
+  if (open) { const ov = document.createElement('div'); ov.className = 'ovl sbo'; ov.onclick = () => sbMobile(false); document.body.appendChild(ov); }
+}
+function setCrumb() {
+  const c = $('#crumb'); if (!c) return;
+  const k = S.route === 'detail' && isForm(getTask(S.param)) ? ['Đơn từ', 'Chi tiết đơn'] : CRUMB[S.route] || ['', ''];
+  c.innerHTML = `<span class="c1">${k[0]}</span>${ic('chevron-right', 14)}<b>${k[1]}</b>`;
+}
+function bellData() {
+  const pend = myPending(), unread = Object.values(S.chats || {}).filter(chatUnread);
+  const late = S.tasks.filter(t => !isForm(t) && isMine(t) && info(t).st === 'late');
+  const turn = S.tasks.filter(t => !isForm(t) && info(t).st !== 'done' && (info(t).cur || {}).ownerUid === S.me.uid && t.assigneeUid !== S.me.uid);
+  return { pend, unread, late, turn, n: pend.length + unread.length + late.length };
+}
+function syncBell() {
+  if (!S.me) return; const b = $('#bellN'); if (!b) return;
+  const d = bellData(); b.textContent = d.n > 99 ? '99+' : d.n; b.hidden = !d.n;
+  const cm = $('#chatBadgeM'), cb = $('#chatBadge'); if (cm && cb) { cm.textContent = cb.textContent; cm.hidden = cb.hidden; }
+  const fm = $('#formsBadgeM'), fb = $('#navBadge'); if (fm && fb) { fm.textContent = fb.textContent; fm.hidden = fb.hidden; }
+}
+function bellMenu(btn) {
+  if ($('#dd.bellpop')) return ddClose();
+  const d = bellData();
+  const it = (href, icn, color, title, sub, key) => `<a href="${href}" ${key ? `data-k="${key}"` : ''}>${ic(icn, 18)}<div><b>${title}</b><small>${sub}</small></div></a>`;
+  const dd = ddOpen(btn, `<h4>Thông báo</h4>
+    ${d.pend.length ? it('#don-tu', 'file-pen-line', 'warn', `${d.pend.length} đơn đang chờ bạn duyệt`, esc(d.pend.slice(0, 3).map(t => (FORMS[t.formType] || {}).name || t.title).join(' · '))) : ''}
+    ${d.unread.length ? it('#chat', 'message-square', 'blue', `${d.unread.length} cuộc trò chuyện có tin mới`, esc(d.unread.slice(0, 3).map(chatName).join(' · '))) : ''}
+    ${d.late.length ? it('#viec-cua-toi', 'triangle-alert', 'bad', `${d.late.length} công việc của bạn quá hạn`, esc(d.late.slice(0, 3).map(t => t.code).join(', ')), 'late') : ''}
+    ${d.turn.length ? it('#viec-cua-toi', 'corner-up-left', 'blue', `${d.turn.length} công việc đến lượt bạn xử lý`, esc(d.turn.slice(0, 3).map(t => t.code).join(', ')), 'turn') : ''}
+    ${!d.n && !d.turn.length ? `<div class="empty sm">${ic('inbox', 28)}<b>Không có thông báo mới</b></div>` : ''}`, 'bellpop');
+  $$('a', dd).forEach(a => a.onclick = () => { ddClose(); if (a.dataset.k === 'late') { S.f.st = 'late'; S.f.scope = 'mine'; } if (a.dataset.k === 'turn') { S.f.st = 'all'; S.f.scope = 'mine'; } });
+}
+function cmdk() {
+  if ($('.cmdk')) return;
+  const o = document.createElement('div'); o.className = 'ovl'; const m = document.createElement('div'); m.className = 'cmdk'; m.setAttribute('role', 'dialog');
+  m.innerHTML = `<div class="kin">${ic('search', 18)}<input id="kq" placeholder="Tìm công việc, đơn theo mã, tên, người thực hiện… hoặc đi đến trang" autocomplete="off"></div><div class="res" id="kr"></div><div class="ft"><span><kbd>↑</kbd> <kbd>↓</kbd> chọn</span><span><kbd>Enter</kbd> mở</span><span><kbd>Esc</kbd> đóng</span></div>`;
+  document.body.append(o, m); let idx = 0, items = [];
+  const close = () => { o.remove(); m.remove(); document.removeEventListener('keydown', key, true); };
+  const pages = [['tong-quan', 'layout-dashboard', 'Dashboard'], ['viec-cua-toi', 'list-checks', 'Công việc'], isMgr() && ['giao-viec', 'square-plus', 'Giao việc mới'], ['mau-quy-trinh', 'workflow', 'Mẫu quy trình'], ['don-tu', 'file-text', 'Đơn từ'], ['kho', 'warehouse', 'Quản lý kho'], ['chat', 'message-square', 'Tin nhắn'], ['tra-cuu', 'search', 'Tra cứu'], isAdmin() && ['tai-khoan', 'users', 'Tài khoản']].filter(Boolean);
+  const draw = () => {
+    const q = $('#kq').value.trim().toLowerCase();
+    const pg = pages.filter(p => !q || p[2].toLowerCase().includes(q)).slice(0, q ? 5 : 9);
+    const ts = q ? S.tasks.filter(t => [t.code, t.title, uname(t.assigneeUid, t.assigneeName)].join(' ').toLowerCase().includes(q)).slice(0, 10) : [];
+    items = [...pg.map(p => ({ go: () => go(p[0]), html: `${ic(p[1], 17)}<span>${p[2]}</span>` })), ...ts.map(t => ({ go: () => isForm(t) ? go('hs-' + t.id) : openTask(t.id), html: `<span class="kc">${esc(t.code)}</span><span>${esc(isForm(t) ? ((FORMS[t.formType] || {}).name || t.title) : t.title)}</span>${isForm(t) ? `<span class="b2 b-gray">Đơn</span>` : stB(info(t))}` }))];
+    idx = Math.min(idx, Math.max(0, items.length - 1));
+    $('#kr').innerHTML = (pg.length ? '<h4>Trang</h4>' : '') + items.slice(0, pg.length).map((x, k) => `<a href="#" data-k="${k}" class="${k === idx ? 'on' : ''}">${x.html}</a>`).join('')
+      + (ts.length ? '<h4>Công việc & đơn</h4>' : '') + items.slice(pg.length).map((x, k) => `<a href="#" data-k="${k + pg.length}" class="${k + pg.length === idx ? 'on' : ''}">${x.html}</a>`).join('')
+      || '<div class="empty sm">Không tìm thấy kết quả</div>';
+    $$('#kr a').forEach(a => a.onclick = e => { e.preventDefault(); close(); items[+a.dataset.k].go(); });
+  };
+  const key = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); idx = (idx + 1) % items.length; draw(); }
+    else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); idx = (idx - 1 + items.length) % items.length; draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const x = items[idx]; close(); x && x.go(); }
+  };
+  document.addEventListener('keydown', key, true); o.onclick = close; $('#kq').oninput = () => { idx = 0; draw(); }; draw(); $('#kq').focus();
+}
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S.me) { e.preventDefault(); cmdk(); return; }
+  if (e.key === 'Escape' && $('#modal').hidden && !$('.cmdk')) { if ($('#dd')) ddClose(); else if ($('#drawer')) closeDrawer(); else if ($('#sb.open')) sbMobile(false); }
+});
+
+/* ================= UI v2 – badge, bộ lọc, danh sách ================= */
+const stB = i => i.st === 'done' ? `<span class="b2 b-done">${i.onTime === false ? 'Hoàn thành (trễ)' : 'Hoàn thành'}</span>` : `<span class="b2 b-${i.st}">${ST[i.st]}</span>`;
+const prB = p => p === 'hot' ? '<span class="b2 nd p-hot">Hỏa tốc</span>' : p === 'urgent' ? '<span class="b2 nd p-urgent">Gấp</span>' : '<span class="b2 nd p-normal">Bình thường</span>';
+const prBi = p => p === 'hot' || p === 'urgent' ? prB(p) + ' ' : '';
+const dueHint = i => i.st === 'late' ? `<small class="c-late">Trễ ${-i.left} ngày</small>` : i.st === 'soon' ? `<small class="c-soon">${i.left === 0 ? 'Hạn hôm nay' : 'Còn ' + i.left + ' ngày'}</small>` : '';
+const progH = i => `<span class="pg2"><span class="bar2 ${i.st}"><i style="width:${i.pct}%"></i></span><b>${i.pct}%</b></span>`;
+const PRI_ORD = { hot: 0, urgent: 1, normal: 2 }, ST_ORD = { late: 0, soon: 1, doing: 2, done: 3 };
+const TIME_OPT = [['all', 'Mọi thời gian'], ['7', 'Giao trong 7 ngày'], ['30', 'Giao trong 30 ngày'], ['90', 'Giao trong 90 ngày']];
+function scopedF() {
+  return scoped().filter(t => S.f.time === 'all' || !t.start || diffDays(t.start, ymd()) <= +S.f.time)
+    .filter(t => !isMgr() || S.f.user === 'all' || t.assigneeUid === S.f.user || (t.steps || []).some(s => s.ownerUid === S.f.user));
+}
+function listRows(base) {
+  const q = (S.f.q || '').trim().toLowerCase(), st = S.f.st;
+  const rows = base.map(t => ({ t, i: info(t) }))
+    .filter(x => st === 'all' || x.i.st === st)
+    .filter(x => S.f.prio === 'all' || (x.t.priority || 'normal') === S.f.prio)
+    .filter(x => !q || [x.t.code, x.t.title, uname(x.t.assigneeUid, x.t.assigneeName), x.t.unit, x.i.cur && x.i.cur.name].join(' ').toLowerCase().includes(q));
+  const so = S.sort || { k: 'def', d: 1 }, d = so.d;
+  const val = ({ t, i }) => ({ code: t.code, title: t.title, assignee: uname(t.assigneeUid, t.assigneeName), pct: i.pct, start: t.start || '', due: t.due || '9', prio: PRI_ORD[t.priority || 'normal'], st: ST_ORD[i.st], step: i.cur ? i.cur.name : '~' })[so.k];
+  if (so.k === 'def') rows.sort((a, b) => { const ad = a.i.st === 'done', bd = b.i.st === 'done'; if (ad !== bd) return ad ? 1 : -1; if (ad) return (b.t.completedAt || 0) - (a.t.completedAt || 0); return (a.t.due || '9').localeCompare(b.t.due || '9'); });
+  else rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, 'vi') : x - y) * d; });
+  return rows;
+}
+const TCOLS = [['code', 'Mã', 152], ['title', 'Tên công việc', 0], ['assignee', 'Người thực hiện', 172], ['step', 'Bước đang xử lý', 200, 'step'], ['pct', 'Tiến độ', 138], ['start', 'Ngày giao', 106, 'start'], ['due', 'Hạn hoàn thành', 122], ['prio', 'Ưu tiên', 112, 'prio'], ['st', 'Trạng thái', 132], ['acts', '', 82]];
+const PAGE = 50;
+function drawList(card, base, onDash) {
+  S.view = S.view || lsGet('view', 'list'); S.sort = S.sort || lsGet('sort', { k: 'def', d: 1 }); S.cols = S.cols || lsGet('cols', { step: true, start: false, prio: false });
+  const rows = listRows(base), pages = Math.max(1, Math.ceil(rows.length / PAGE)); S.f.page = Math.min(S.f.page || 1, pages);
+  const pageRows = S.view === 'list' ? rows.slice((S.f.page - 1) * PAGE, S.f.page * PAGE) : rows;
+  const cols = TCOLS.filter(c => !c[3] || S.cols[c[3]]);
+  const sel = (id, val, opts, label) => `<select class="in sm" id="${id}" aria-label="${label}">${opts.map(([k, l]) => `<option value="${k}" ${String(val) === String(k) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  card.innerHTML = `<div class="tb">
+      <div class="sbox">${ic('search', 16)}<input class="in sm" id="q" type="search" placeholder="Tìm mã, tên công việc, người thực hiện…" value="${esc(S.f.q)}"></div>
+      ${sel('fSt', S.f.st, [['all', 'Mọi trạng thái'], ...Object.entries(ST)], 'Trạng thái')}
+      ${isMgr() && !onDash ? sel('fUs', S.f.user, [['all', 'Mọi người thực hiện'], ...activeUsers().map(u => [u.uid, esc(u.name)])], 'Người thực hiện') : ''}
+      ${sel('fPr', S.f.prio, [['all', 'Mọi mức ưu tiên'], ...Object.entries(PRIO)], 'Ưu tiên')}
+      ${onDash ? '' : sel('fTi', S.f.time, TIME_OPT, 'Thời gian')}
+      <span class="grow"></span>
+      <div class="seg" id="vw">${[['list', 'list', 'Danh sách'], ['kanban', 'columns-3', 'Bảng'], ['gantt', 'chart-gantt', 'Tiến độ']].map(([k, icn, l]) => `<button type="button" data-v="${k}" class="${S.view === k ? 'on' : ''}" data-tip="${l}" aria-label="${l}">${ic(icn, 16)}<span class="hide-m">${l}</span></button>`).join('')}</div>
+      <button class="btn ghost sm hide-xs" id="colBtn" type="button" data-tip="Ẩn / hiện cột" aria-label="Ẩn / hiện cột">${ic('columns-2', 16)}</button>
+      <button class="btn ghost sm" id="copyRep" type="button" data-tip="Sao chép báo cáo">${ic('clipboard-copy', 16)}<span class="hide-m">Sao chép báo cáo</span></button>
+      ${isMgr() && !onDash ? `<a class="btn sm hide-xs" href="#giao-viec">${ic('plus', 16)}Giao việc</a>` : ''}
+    </div><div id="lv"></div>`;
+  const lv = $('#lv', card);
+  if (!rows.length) lv.innerHTML = `<div class="empty">${ic('inbox', 34)}<b>${base.length ? 'Không có công việc phù hợp' : 'Chưa có công việc nào'}</b>${base.length ? 'Thử bỏ bớt bộ lọc hoặc từ khóa tìm kiếm.' : isMgr() ? '<a class="btn sm" href="#giao-viec" style="margin-top:10px">' + ic('plus', 16) + 'Giao việc đầu tiên</a>' : 'Khi được giao việc, công việc sẽ hiện ở đây.'}</div>`;
+  else if (S.view === 'kanban') lv.innerHTML = kanbanH(rows);
+  else if (S.view === 'gantt') lv.innerHTML = ganttH(rows);
+  else lv.innerHTML = `<div class="tw"><table class="tbl2"><thead><tr>${cols.map(([k, l, w]) => `<th style="width:${w ? w + 'px' : 'auto'}" class="${k !== 'acts' ? 's' : ''} ${S.sort.k === k ? 'sorted' : ''}" data-k="${k}">${l}${k !== 'acts' ? `<span class="ar">${S.sort.k === k ? (S.sort.d > 0 ? '↑' : '↓') : '↕'}</span>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${pageRows.map(x => rowH(x, cols)).join('')}</tbody></table></div>
+    <div class="mcards">${pageRows.map(mcardH).join('')}</div>
+    <div class="tfoot"><span>Hiển thị <b>${pageRows.length}</b> / ${rows.length} công việc</span>${pages > 1 ? `<div class="pgn"><button class="ib sm" id="pPrev" ${S.f.page <= 1 ? 'disabled' : ''} aria-label="Trang trước">${ic('chevron-left', 16)}</button><span>Trang ${S.f.page} / ${pages}</span><button class="ib sm" id="pNext" ${S.f.page >= pages ? 'disabled' : ''} aria-label="Trang sau">${ic('chevron-right', 16)}</button></div>` : ''}</div>`;
+  const redraw = () => { const y = scrollY; drawList(card, base, onDash); scrollTo(0, y); if (onDash) drawKpis(); };
+  const q = $('#q', card); q.oninput = () => { S.f.q = q.value; S.f.page = 1; const p = q.selectionStart; redraw(); const n = $('#q', card); n.focus(); n.setSelectionRange(p, p); };
+  [['fSt', 'st'], ['fUs', 'user'], ['fPr', 'prio'], ['fTi', 'time']].forEach(([id, k]) => { const el = $('#' + id, card); if (el) el.onchange = () => { S.f[k] = el.value; S.f.page = 1; if (k === 'time' || k === 'user') { drawList(card, scopedF(), onDash); } else redraw(); }; });
+  $$('#vw button', card).forEach(b => b.onclick = () => { S.view = b.dataset.v; lsSet('view', S.view); redraw(); });
+  $$('th.s', card).forEach(th => th.onclick = () => { const k = th.dataset.k; S.sort = S.sort.k === k ? (S.sort.d > 0 ? { k, d: -1 } : { k: 'def', d: 1 }) : { k, d: 1 }; lsSet('sort', S.sort); redraw(); });
+  $$('[data-open]', card).forEach(x => { x.onclick = e => { if (e.target.closest('a,button')) return; openTask(x.dataset.open); }; x.onkeydown = e => { if (e.key === 'Enter') openTask(x.dataset.open); }; });
+  $$('[data-op]', card).forEach(b => b.onclick = e => { e.stopPropagation(); openTask(b.dataset.op); });
+  $('#pPrev', card) && ($('#pPrev', card).onclick = () => { S.f.page--; redraw(); card.scrollIntoView({ block: 'start' }); });
+  $('#pNext', card) && ($('#pNext', card).onclick = () => { S.f.page++; redraw(); card.scrollIntoView({ block: 'start' }); });
+  $('#copyRep', card).onclick = () => copyReport(rows);
+  $('#colBtn', card).onclick = e => {
+    e.stopPropagation(); const d = ddOpen(e.currentTarget, `<h4>Hiển thị cột</h4>${[['step', 'Bước đang xử lý'], ['start', 'Ngày giao'], ['prio', 'Mức độ ưu tiên']].map(([k, l]) => `<label class="it"><input type="checkbox" data-c="${k}" ${S.cols[k] ? 'checked' : ''}> ${l}</label>`).join('')}`);
+    $$('input', d).forEach(x => x.onchange = () => { S.cols[x.dataset.c] = x.checked; lsSet('cols', S.cols); const y = scrollY; drawList(card, base, onDash); scrollTo(0, y); });
+  };
+}
+function rowH({ t, i }, cols) {
+  const an = uname(t.assigneeUid, t.assigneeName), C = {
+    code: `<td class="code2">${esc(t.code)}</td>`,
+    title: `<td class="ttl2" title="${esc(t.title)}">${!S.cols.prio ? prBi(t.priority) : ''}${esc(t.title)}<small>${esc(t.unit || '')}${t.unit ? ' · ' : ''}Giao bởi ${esc(uname(t.assignerUid, t.assignerName))}</small></td>`,
+    assignee: `<td>${person(t.assigneeUid, an)}</td>`,
+    step: `<td class="stp" title="${esc(i.cur ? i.cur.name : '')}">${i.cur ? `${esc(i.cur.name)} <small>(${i.curIdx + 1}/${i.total})</small>${i.stepLate && i.st !== 'late' ? '<small class="c-late"> · bước trễ</small>' : ''}` : '<span class="c-ok">Đã xong các bước</span>'}</td>`,
+    pct: `<td>${progH(i)}</td>`, start: `<td class="num">${fmtD(t.start)}</td>`,
+    due: `<td class="num due2">${fmtD(t.due)}${dueHint(i)}</td>`, prio: `<td>${prB(t.priority || 'normal')}</td>`, st: `<td>${stB(i)}</td>`,
+    acts: `<td><span class="acts2"><a class="ib sm ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" href="#chat-task_${esc(t.id)}" data-tip="Chat công việc" aria-label="Chat công việc">${ic('message-square', 16)}</a><button class="ib sm" type="button" data-op="${esc(t.id)}" data-tip="Xem chi tiết" aria-label="Xem chi tiết">${ic('panel-right-open', 16)}</button></span></td>`,
+  };
+  return `<tr data-open="${esc(t.id)}" tabindex="0" class="${S.drawer === t.id ? 'sel' : ''}">${cols.map(c => C[c[0]]).join('')}</tr>`;
+}
+const mcardH = ({ t, i }) => `<div class="mc" data-open="${esc(t.id)}" tabindex="0"><div class="r"><span class="code2">${esc(t.code)}</span>${prBi(t.priority)}<span class="sp"></span>${stB(i)}</div><b>${esc(t.title)}</b>
+  <div class="r">${person(t.assigneeUid, uname(t.assigneeUid, t.assigneeName))}<span class="sp"></span><span class="${i.st === 'late' ? 'c-late' : i.st === 'soon' ? 'c-soon' : ''}">${i.st === 'late' ? 'Trễ ' + -i.left + ' ngày' : 'Hạn ' + fmtD(t.due)}</span></div>
+  ${progH(i)}${i.cur ? `<div class="r sm">Bước ${i.curIdx + 1}/${i.total}: ${esc(i.cur.name)}</div>` : ''}</div>`;
+function kanbanH(rows) {
+  return `<div class="kb">${['doing', 'soon', 'late', 'done'].map(st => { const l = rows.filter(x => x.i.st === st); return `<div class="kb-col"><div class="kb-h"><span class="b2 b-${st}">${ST[st]}</span><span class="n">${l.length}</span></div><div class="kb-b">${l.map(({ t, i }) =>
+    `<div class="kc" data-open="${esc(t.id)}" tabindex="0"><div class="r"><span class="code2">${esc(t.code)}</span><span class="sp"></span>${prBi(t.priority)}</div><b>${esc(t.title)}</b>${progH(i)}<div class="r">${avatar(t.assigneeUid, uname(t.assigneeUid, t.assigneeName), 'xs')}<span class="ell">${i.cur ? esc(i.cur.name) : 'Hoàn thành'}</span><span class="sp"></span><b class="${st === 'late' ? 'c-late' : st === 'soon' ? 'c-soon' : ''}">${fmtDs(t.due)}</b></div></div>`).join('') || '<div class="hint" style="padding:6px 4px">Trống</div>'}</div></div>`; }).join('')}</div>`;
+}
+function ganttH(rows) {
+  const today = ymd(), list = rows.filter(x => x.t.start && x.t.due);
+  if (!list.length) return '<div class="empty">Chưa có dữ liệu ngày để vẽ tiến độ.</div>';
+  let from = list.reduce((m, x) => x.t.start < m ? x.t.start : m, today), to = list.reduce((m, x) => x.t.due > m ? x.t.due : m, today);
+  if (diffDays(from, today) > 60) from = addDays(today, -60); if (diffDays(from, to) > 150) to = addDays(from, 150);
+  const n = diffDays(from, to) + 2, W = 100 / n, days = Array.from({ length: n }, (_, k) => addDays(from, k));
+  const pos = d => Math.max(0, Math.min(n, diffDays(from, d)));
+  return `<div class="gt"><div class="gt-in" style="min-width:${300 + n * 24}px">
+    <div class="gt-h"><div class="lab">Công việc</div><div class="gt-days" style="grid-template-columns:repeat(${n},1fr)">${days.map(d => { const w = parseD(d).getDay(); return `<div class="${w === 0 || w === 6 ? 'we' : ''} ${d === today ? 'td' : ''}"><span>${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][w]}</span><span>${d.slice(8)}/${d.slice(5, 7)}</span></div>`; }).join('')}</div></div>
+    ${list.map(({ t, i }) => { let prev = t.start; const segs = (t.steps || []).map((s, k) => { const len = Math.max(.4, diffDays(prev, s.due || prev) + (k === 0 ? 1 : 0)); prev = s.due || prev; const c = s.status === 'done' ? '#15803D' : k === i.curIdx ? (i.st === 'late' || i.stepLate ? '#DC2626' : '#185ABD') : '#B9C6D6'; return `<i style="flex:${len};background:${c}" title="${esc(s.name)} – hạn ${fmtD(s.due)}"></i>`; }).join('');
+      const l = pos(t.start), r = pos(addDays(t.due, 1));
+      return `<div class="gt-r" data-open="${esc(t.id)}" tabindex="0"><div class="lab">${avatar(t.assigneeUid, uname(t.assigneeUid, t.assigneeName), 'xs')}<span title="${esc(t.title)}">${esc(t.title)}</span></div><div class="gt-track">${days.map((d, k) => { const w = parseD(d).getDay(); return w === 0 || w === 6 ? `<span class="gt-we" style="left:${k * W}%;width:${W}%"></span>` : ''; }).join('')}<span class="gt-today" style="left:${(pos(today) + .5) * W}%"></span>${r > l ? `<div class="gt-bar" style="left:${l * W}%;width:${(r - l) * W}%">${segs}</div>` : ''}</div></div>`; }).join('')}
+  </div></div>`;
+}
+async function copyReport(rows) {
+  rows = rows || listRows(scopedF());
+  const lines = [`BÁO CÁO TIẾN ĐỘ CÔNG VIỆC – ARCOTEK – ${fmtD(ymd())}`, ''];
+  rows.forEach(({ t, i }, k) => {
+    lines.push(`${k + 1}. [${t.code}] ${t.title}`);
+    lines.push(`   - Người thực hiện: ${uname(t.assigneeUid, t.assigneeName)} | Hạn: ${fmtD(t.due)} | ${ST[i.st]} (${i.pct}%)${i.st === 'late' ? ` – trễ ${-i.left} ngày` : ''}`);
+    if (i.cur) lines.push(`   - Đang ở bước ${i.curIdx + 1}/${i.total}: ${i.cur.name}${i.stepLate ? ' (trễ hạn bước)' : ''}`);
+    const last = (t.log || []).find(l => l.type === 'report');
+    if (last) lines.push(`   - Báo cáo gần nhất (${fmtT(last.t)}, ${last.by}): ${last.text}`);
+  });
+  try { await navigator.clipboard.writeText(lines.join('\n')); toast(`Đã sao chép báo cáo ${rows.length} công việc — dán vào Zalo/email.`); }
+  catch { openModal(`<h3>Báo cáo tiến độ</h3><textarea class="in" style="min-height:300px">${esc(lines.join('\n'))}</textarea><div class="mact"><button class="btn" data-x>Đóng</button></div>`, b => b.querySelector('[data-x]').onclick = closeModal); }
+}
+
+/* ================= UI v2 – Dashboard & Công việc ================= */
+const scopeSeg = () => isMgr() ? `<div class="seg" id="scope">${[['mine', 'Việc của tôi'], ['given', 'Việc tôi giao'], ['all', 'Tất cả']].map(([k, l]) => `<button type="button" data-s="${k}" class="${S.f.scope === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
+function wireScope(a, redraw) { $$('#scope button', a).forEach(b => b.onclick = () => { S.f.scope = b.dataset.s; lsSet('scope', S.f.scope); S.f.page = 1; $$('#scope button', a).forEach(x => x.classList.toggle('on', x === b)); redraw(); }); }
+function vDash(a) {
+  const now = new Date();
+  a.innerHTML = `<div class="ph"><div><h1>Xin chào, ${esc(S.me.name)}</h1><div class="sub">${WD[now.getDay()]}, ngày ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}</div></div>
+      <div class="tools"><select class="in sm" id="dTime" aria-label="Thời gian">${TIME_OPT.map(([k, l]) => `<option value="${k}" ${S.f.time === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${isMgr() ? `<select class="in sm" id="dUser" aria-label="Nhân viên"><option value="all">Tất cả nhân viên</option>${activeUsers().map(u => `<option value="${esc(u.uid)}" ${S.f.user === u.uid ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
+        <a class="btn hide-xs" href="#giao-viec">${ic('plus', 16)}Giao việc mới</a>` : ''}</div></div>
+    ${isMgr() ? `<div class="scopebar">${scopeSeg()}</div>` : ''}
+    <div class="kpis" id="kpis"></div>
+    <div class="ovh"><h2>Tổng quan</h2><button class="btn ghost sm" id="ovT" type="button"></button></div>
+    <div id="ovWrap"><div class="ov" id="ov"></div><div class="ov ov2" id="ov2"></div></div>
+    <div class="card list-card" id="listCard"></div>`;
+  $('#dTime').onchange = e => { S.f.time = e.target.value; drawDash(); };
+  $('#dUser') && ($('#dUser').onchange = e => { S.f.user = e.target.value; drawDash(); });
+  wireScope(a, drawDash);
+  const ovSet = () => { const o = lsGet('ov', isWide()); $('#ovWrap').hidden = !o; $('#ovT').innerHTML = `${ic(o ? 'chevrons-up' : 'chevrons-down', 16)}${o ? 'Thu gọn' : 'Mở rộng'}`; };
+  $('#ovT').onclick = () => { lsSet('ov', !lsGet('ov', isWide())); ovSet(); };
+  ovSet(); drawDash();
+}
+function drawKpis() {
+  const base = scopedF(), cnt = { all: base.length, doing: 0, soon: 0, late: 0, done: 0 };
+  base.forEach(t => cnt[info(t).st]++);
+  const K = [['all', 'Tổng công việc', 'layers'], ['doing', 'Đang xử lý', 'loader'], ['soon', 'Sắp đến hạn (≤ 2 ngày)', 'clock-alert'], ['late', 'Quá hạn', 'triangle-alert'], ['done', 'Hoàn thành', 'circle-check-big']];
+  const box = $('#kpis'); if (!box) return cnt;
+  box.innerHTML = K.map(([k, l, icn]) => `<button type="button" class="kpi k-${k} ${S.f.st === k && k !== 'all' ? 'on' : ''}" data-k="${k}" aria-pressed="${S.f.st === k}"><span class="ki">${ic(icn, 20)}</span><b>${cnt[k]}</b><span>${l}</span></button>`).join('');
+  $$('.kpi', box).forEach(b => b.onclick = () => { S.f.st = S.f.st === b.dataset.k || b.dataset.k === 'all' ? 'all' : b.dataset.k; S.f.page = 1; drawDash(); $('#listCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  return cnt;
+}
+function drawDash() {
+  if (!$('#kpis')) return;
+  const base = scopedF(), cnt = drawKpis(), tot = base.length || 1, order = ['done', 'doing', 'soon', 'late'];
+  let acc = 0; const R = 50, C = 2 * Math.PI * R;
+  const arcs = order.map(k => { const f = cnt[k] / tot, s = f ? `<circle r="${R}" cx="64" cy="64" fill="none" stroke="${STC[k]}" stroke-width="15" stroke-dasharray="${f * C} ${C}" stroke-dashoffset="${-acc * C}"/>` : ''; acc += f; return s; }).join('');
+  const X = base.map(t => ({ t, i: info(t) }));
+  const urgent = X.filter(x => x.i.st === 'late' || (x.t.priority === 'hot' && x.i.st !== 'done')).sort((a, b) => (a.t.due || '9').localeCompare(b.t.due || '9')).slice(0, 6);
+  const soon = X.filter(x => x.i.st === 'soon' || (x.i.st === 'doing' && x.i.left !== null && x.i.left <= 7)).sort((a, b) => (a.t.due || '9').localeCompare(b.t.due || '9')).slice(0, 6);
+  const run = X.filter(x => x.i.st !== 'done').sort((a, b) => b.i.pct - a.i.pct).slice(0, 6);
+  const LT = { report: 'báo cáo tiến độ', done: 'hoàn thành bước', return: 'trả lại bước', create: 'giao việc', edit: 'chỉnh sửa' };
+  const acts = X.flatMap(x => (x.t.log || []).map(l => ({ l, t: x.t }))).sort((a, b) => b.l.t - a.l.t).slice(0, 7);
+  const li = (x, right, meta) => `<li data-open="${esc(x.t.id)}" tabindex="0"><span class="t">${esc(x.t.title)}</span><span class="r">${right}</span><span class="m">${meta}</span></li>`;
+  let mid;
+  if (isMgr()) {
+    const per = activeUsers().map(u => { const m = X.filter(x => x.t.assigneeUid === u.uid), c = { doing: 0, soon: 0, late: 0, done: 0 }; m.forEach(x => c[x.i.st]++); return { u, c, n: m.length }; }).filter(x => x.n).sort((a, b) => (b.n - b.c.done) - (a.n - a.c.done)).slice(0, 10);
+    const mx = Math.max(1, ...per.map(x => x.n));
+    mid = `<div class="card"><div class="ch"><h3>Khối lượng theo nhân viên</h3><span class="hint">Người thực hiện chính</span></div>
+      <div class="wl">${per.map(x => `<div class="wl-r"><span class="person">${avatar(x.u.uid, x.u.name, 'xs')}<span>${esc(x.u.name)}</span></span><span class="stk" style="width:${x.n / mx * 100}%">${order.map(k => x.c[k] ? `<i style="width:${x.c[k] / x.n * 100}%;background:${STC[k]}" title="${ST[k]}: ${x.c[k]}"></i>` : '').join('')}</span><b>${x.n}</b></div>`).join('') || '<div class="empty sm">Chưa có dữ liệu</div>'}</div>
+      <div class="wl-leg">${order.map(k => `<span><i style="background:${STC[k]}"></i>${ST[k]}</span>`).join('')}</div></div>`;
+  } else {
+    const turn = X.filter(x => x.i.cur && (x.i.cur.ownerUid || x.t.assigneeUid) === S.me.uid);
+    mid = `<div class="card"><div class="ch"><h3>Đến lượt tôi xử lý</h3><span class="b2 nd b-gray">${turn.length}</span></div><ul class="ul">${turn.slice(0, 6).map(x => li(x, `<span class="${x.i.stepLate ? 'c-late' : ''}">Hạn bước ${fmtDs(x.i.cur.due)}</span>`, `Bước ${x.i.curIdx + 1}/${x.i.total}: ${esc(x.i.cur.name)}`)).join('') || `<div class="empty sm">${ic('party-popper', 28)}<b>Không có bước nào chờ bạn</b></div>`}</ul></div>`;
+  }
+  $('#ov').innerHTML = `<div class="card"><div class="ch"><h3>Tỷ lệ hoàn thành</h3></div><div class="donut-w"><div class="donut"><svg viewBox="0 0 128 128"><circle r="${R}" cx="64" cy="64" fill="none" stroke="#EEF2F6" stroke-width="15"/>${arcs}</svg><div class="c"><b>${Math.round(cnt.done / tot * 100)}%</b><span>hoàn thành</span></div></div>
+      <div class="lg2">${order.map(k => `<div><i style="background:${STC[k]}"></i>${ST[k]}<b>${cnt[k]}</b><small>${Math.round(cnt[k] / tot * 100)}%</small></div>`).join('')}</div></div></div>
+    ${mid}
+    <div class="card"><div class="ch"><h3>Cần xử lý gấp</h3><span class="b2 nd b-late">${urgent.length}</span></div><ul class="ul">${urgent.map(x => li(x, x.i.st === 'late' ? `<span class="c-late">Trễ ${-x.i.left} ngày</span>` : `<span class="c-soon">Hạn ${fmtDs(x.t.due)}</span>`, `${avatar(x.t.assigneeUid, uname(x.t.assigneeUid, x.t.assigneeName), 'xs')}${esc(uname(x.t.assigneeUid, x.t.assigneeName))} ${prBi(x.t.priority)}`)).join('') || `<div class="empty sm">${ic('party-popper', 28)}<b>Không có việc gấp</b></div>`}</ul></div>`;
+  $('#ov2').innerHTML = `<div class="card"><div class="ch"><h3>Sắp đến hạn</h3><span class="hint">7 ngày tới</span></div><ul class="ul">${soon.map(x => li(x, `<span class="${x.i.st === 'soon' ? 'c-soon' : ''}">${x.i.left === 0 ? 'Hôm nay' : fmtDs(x.t.due)}</span>`, `${avatar(x.t.assigneeUid, uname(x.t.assigneeUid, x.t.assigneeName), 'xs')}${esc(x.i.cur ? x.i.cur.name : '')}`)).join('') || '<div class="empty sm"><b>Không có</b></div>'}</ul></div>
+    <div class="card"><div class="ch"><h3>Tiến độ việc đang chạy</h3></div><ul class="ul">${run.map(x => li(x, progH(x.i), `Bước ${x.i.curIdx + 1}/${x.i.total} · ${esc(x.i.cur ? x.i.cur.name : '')}`)).join('') || '<div class="empty sm"><b>Không có</b></div>'}</ul></div>
+    <div class="card"><div class="ch"><h3>Hoạt động gần đây</h3></div><ul class="act2">${acts.map(({ l, t }) => `<li data-open="${esc(t.id)}" tabindex="0">${avatar(l.byUid, l.by, 'xs')}<div><b>${esc((l.by || '').split(' ').slice(-1)[0])}</b> ${LT[l.type] || 'ghi chú'}${l.step ? ` “${esc(l.step)}”` : ''} · <span class="code2">${esc(t.code)}</span></div><time>${relT(l.t)}</time></li>`).join('') || '<div class="empty sm"><b>Chưa có hoạt động</b></div>'}</ul></div>`;
+  $$('#ovWrap [data-open]').forEach(x => { x.onclick = () => openTask(x.dataset.open); x.onkeydown = e => { if (e.key === 'Enter') openTask(x.dataset.open); }; });
+  drawList($('#listCard'), base, true);
+}
+function vList(a) {
+  a.innerHTML = `<div class="ph"><div><h1>Công việc</h1><div class="sub">Theo dõi, lọc và cập nhật tiến độ công việc</div></div><div class="tools">${scopeSeg()}</div></div><div class="card list-card" id="listCard"></div>`;
+  wireScope(a, () => drawList($('#listCard'), scopedF()));
+  drawList($('#listCard'), scopedF());
+}
+
+/* ================= UI v2 – Drawer chi tiết ================= */
+function openTask(id) {
+  const t = getTask(id); if (!t) return;
+  if (isForm(t) || !isWide() && false) { go('hs-' + id); return; }
+  S.drawer = id; drawDrawer();
+  $$('.tbl2 tr').forEach(r => r.classList.toggle('sel', r.dataset.open === id));
+}
+function drawDrawer() {
+  const t = getTask(S.drawer); if (!t) { closeDrawer(); return; }
+  let d = $('#drawer'), keep = 0;
+  if (d) keep = d.querySelector('.dw-b').scrollTop;
+  else {
+    const o = document.createElement('div'); o.className = 'ovl dwo'; o.onclick = () => closeDrawer();
+    d = document.createElement('aside'); d.id = 'drawer'; d.className = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    document.body.append(o, d); document.body.classList.add('noscroll2');
+  }
+  d.innerHTML = `<div class="dw-top"><span class="hint">Chi tiết công việc</span><span class="sp"></span>
+    <button class="ib sm" type="button" id="dwLink" data-tip="Sao chép liên kết" aria-label="Sao chép liên kết">${ic('link', 17)}</button>
+    <a class="ib sm" href="#hs-${esc(t.id)}" data-tip="Mở toàn trang" aria-label="Mở toàn trang">${ic('maximize-2', 17)}</a>
+    <button class="ib sm" type="button" id="dwX" data-tip="Đóng (Esc)" aria-label="Đóng">${ic('x', 18)}</button></div><div class="dw-b"></div>`;
+  const b = d.querySelector('.dw-b'); vDetail(b, t.id, true); b.scrollTop = keep;
+  $('#dwX').onclick = () => closeDrawer();
+  $('#dwLink').onclick = async () => { const u = location.origin + location.pathname + '#hs-' + t.id; try { await navigator.clipboard.writeText(u); toast('Đã sao chép liên kết công việc'); } catch { toast(u); } };
+}
+function closeDrawer() {
+  const d = $('#drawer'); d && d.remove(); const o = $('.dwo'); o && o.remove(); document.body.classList.remove('noscroll2');
+  S.drawer = null; $$('.tbl2 tr.sel').forEach(r => r.classList.remove('sel'));
+}
+
+/* ================= UI v2 – Giao việc mới ================= */
+const TPL_ICON = { 'b-thamdinh': 'file-check-2', 'b-thicong': 'hard-hat', 'b-thietke': 'drafting-compass', 'b-baotri': 'wrench', 'b-chung': 'clipboard-list' };
+function vNew(a) {
+  const draft = lsGet('draft', null), useId = S.useTpl || 'b-chung'; S.useTpl = null;
+  const tpl0 = allTemplates().find(x => x.id === useId) || BUILTIN[4];
+  const rows = tpl0.steps.map(s => ({ id: rid(6), name: s.name, ownerUid: '', days: s.days, status: 'pending' }));
+  let curTpl = tpl0.id;
+  a.innerHTML = `<div class="ph"><div><h1>Giao việc mới</h1><div class="sub">Điền thông tin, chọn quy trình – hệ thống tự tính hạn từng bước</div></div></div>
+    ${draft ? `<div class="note" id="draftNote">${ic('save', 16)}<span>Có bản nháp “${esc(draft.title || 'Chưa đặt tên')}” lưu lúc ${fmtT(draft.at)} trên máy này.</span><button class="btn ghost sm" type="button" id="dRestore">Khôi phục</button><button class="btn ghost sm" type="button" id="dDrop">Bỏ nháp</button></div>` : ''}
+    <form id="fNew" class="nf" novalidate>
+      <div class="nf-main">
+        <div class="card"><div class="ch"><h3>Thông tin công việc</h3></div><div class="cbody">
+          <div class="fg"><label class="f" for="nTitle">Tên công việc <span class="req">*</span></label><input class="in" id="nTitle" name="title" maxlength="200" placeholder="VD: Thi công hệ thống sprinkler nhà xưởng ABC"><div class="ferr" id="eTitle"></div></div>
+          <div class="fg"><label class="f" for="nDesc">Nội dung, yêu cầu</label><textarea class="in" id="nDesc" name="desc" placeholder="Mô tả yêu cầu, phạm vi, kết quả cần nộp, lưu ý cho người thực hiện…"></textarea></div>
+          ${filePicker()}
+        </div></div>
+        <div class="card"><div class="ch"><h3>Quy trình xử lý</h3><span class="hint" id="stCnt"></span></div><div class="cbody">
+          <label class="f">Chọn mẫu quy trình</label>
+          <div class="chips" id="tpls">${allTemplates().map(tp => `<button type="button" data-t="${esc(tp.id)}" class="${tp.id === curTpl ? 'on' : ''}">${ic(TPL_ICON[tp.id] || 'workflow', 15)}${esc(tp.name)}</button>`).join('')}</div>
+          <div id="se"></div>
+          <div class="ferr" id="eSteps"></div>
+          <div class="tlv" id="tlv"></div><div class="tlv-l" id="tlvL"></div><div class="warn2" id="tWarn"></div>
+          <button type="button" class="btn ghost sm" id="saveTpl" style="margin-top:12px">${ic('save', 16)}Lưu quy trình này làm mẫu</button>
+        </div></div>
+      </div>
+      <aside class="nf-side"><div class="card">
+        <div class="ch"><h3>Phân công & thời hạn</h3></div><div class="cbody">
+          <div class="fg"><label class="f" for="nAss">Người thực hiện chính <span class="req">*</span></label><select class="in" id="nAss" name="assignee">${userOptions('', '— Chọn người thực hiện —')}</select><div class="ferr" id="eAss"></div></div>
+          <div class="fg"><label class="f">Mức độ ưu tiên</label><input type="hidden" name="priority" value="normal"><div class="prio" id="prio">${[['normal', 'Bình thường'], ['urgent', 'Gấp'], ['hot', 'Hỏa tốc']].map(([k, l]) => `<button type="button" data-p="${k}" class="p-${k} ${k === 'normal' ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+          <div class="fg"><label class="f" for="nStart">Ngày giao / bắt đầu</label><input class="in" type="date" id="nStart" name="start" value="${ymd()}"><div class="hint" id="startTxt"></div></div>
+          <div class="fg"><label class="sw"><input type="checkbox" name="workdays" checked><span>Chỉ tính ngày làm việc (bỏ Thứ Bảy, Chủ nhật)</span></label></div>
+        </div>
+        <div class="sum"><dl id="sum"></dl></div>
+      </div></aside>
+    </form>
+    <div class="actbar"><span class="st" id="nSt">${ic('info', 16)}Chưa có thay đổi</span><a class="btn ghost" href="#viec-cua-toi">Hủy</a><button class="btn ghost" type="button" id="nDraft">${ic('save', 16)}<span class="hide-xs">Lưu nháp</span></button><button class="btn" type="submit" form="fNew" id="nSubmit">${ic('send', 16)}Giao việc</button></div>`;
+  const f = $('#fNew'), getStart = () => f.start.value || ymd(), getWork = () => f.workdays.checked;
+  const seBox = $('#se'), ed = stepEditor(seBox, rows, getStart, getWork);
+  const dues = () => { let d = getStart(); return validSteps(rows).map(r => (d = addDays(d, r.days, getWork()))); };
+  const pal = ['#0B203B', '#185ABD', '#2F74D0', '#5B93DD', '#8AB2E8', '#3A5A80', '#1F4E8C'];
+  function sum() {
+    const vs = validSteps(rows), dl = dues(), due = dl[dl.length - 1] || getStart(), tot = vs.reduce((s, r) => s + (+r.days || 0), 0);
+    $('#stCnt').textContent = `${vs.length} bước`;
+    $('#tlv').innerHTML = vs.map((r, k) => `<i style="flex:${Math.max(+r.days || 0, .35)};background:${pal[k % pal.length]}" title="${esc(r.name)} · ${r.days} ngày · hạn ${fmtD(dl[k])}">${k + 1}</i>`).join('');
+    $('#tlvL').innerHTML = `<span>Bắt đầu ${fmtD(getStart())}</span><span>Hoàn thành ${fmtD(due)}</span>`;
+    const w = []; if (rows.some(r => (r.name || '').trim() && !(+r.days > 0))) w.push('Có bước 0 ngày – hạn bước trùng với bước trước.');
+    if (diffDays(getStart(), ymd()) > 30) w.push('Ngày bắt đầu đã cách hôm nay hơn 30 ngày.');
+    if (diffDays(ymd(), getStart()) > 180) w.push('Ngày bắt đầu xa hơn 6 tháng tới.');
+    $('#tWarn').innerHTML = w.map(x => `<div>${ic('triangle-alert', 14)}${x}</div>`).join('');
+    const sd = parseD(getStart()); $('#startTxt').textContent = `${WD[sd.getDay()]}, ${fmtD(getStart())}`;
+    const an = f.assignee.value ? uname(f.assignee.value) : '';
+    $('#sum').innerHTML = `<dt>Người thực hiện</dt><dd>${an ? esc(an) : '<span class="hint">Chưa chọn</span>'}</dd><dt>Ưu tiên</dt><dd>${prB(f.priority.value)}</dd><dt>Tổng số bước</dt><dd>${vs.length}</dd><dt>Tổng thời gian</dt><dd>${tot} ngày${getWork() ? ' làm việc' : ''}</dd><dt>Số ngày lịch</dt><dd>${diffDays(getStart(), due)} ngày</dd><dt>Hạn hoàn thành</dt><dd class="big">${fmtD(due)}</dd>`;
+  }
+  seBox.addEventListener('duechange', sum); seBox.addEventListener('input', () => { dirty(); setTimeout(sum, 0); }); seBox.addEventListener('click', e => { if (e.target.closest('[data-a]')) { dirty(); setTimeout(sum, 0); } });
+  const dirty = () => { S.dirtyNew = true; $('#nSt').innerHTML = `${ic('circle-alert', 16)}Có thay đổi chưa lưu`; $('#nSt').className = 'st warn'; };
+  f.addEventListener('input', dirty); f.addEventListener('change', () => { dirty(); sum(); });
+  f.start.onchange = () => { ed.updDue(); sum(); }; f.workdays.onchange = () => { ed.updDue(); sum(); };
+  f.assignee.onchange = () => { $('#eAss').textContent = ''; f.assignee.classList.remove('err'); sum(); };
+  f.title.oninput = () => { if (f.title.value.trim()) { $('#eTitle').textContent = ''; f.title.classList.remove('err'); } };
+  $$('#prio button').forEach(b => b.onclick = () => { f.priority.value = b.dataset.p; $$('#prio button').forEach(x => x.classList.toggle('on', x === b)); dirty(); sum(); });
+  const loadTpl = id => { const tp = allTemplates().find(x => x.id === id); if (!tp) return; curTpl = id; rows.length = 0; tp.steps.forEach(s => rows.push({ id: rid(6), name: s.name, ownerUid: '', days: s.days, status: 'pending' })); ed.redraw(); $$('#tpls button').forEach(x => x.classList.toggle('on', x.dataset.t === id)); sum(); };
+  $$('#tpls button').forEach(b => b.onclick = async () => {
+    if (b.dataset.t === curTpl) return;
+    const custom = rows.some(r => r.ownerUid) || S.dirtyNew && rows.length && curTpl === '';
+    if (custom && !await confirmBox('Thay quy trình?', 'Các bước hiện tại, kể cả người phụ trách đã chỉ định, sẽ được thay bằng các bước của mẫu mới.', 'Thay quy trình')) return;
+    loadTpl(b.dataset.t); dirty();
+  });
+  $('#saveTpl').onclick = () => saveTemplateDialog(validSteps(rows));
+  const getPicked = wirePicker(f);
+  const restore = d => { f.title.value = d.title || ''; f.desc.value = d.desc || ''; f.assignee.value = d.assignee || ''; f.start.value = d.start || ymd(); f.workdays.checked = d.workdays !== false; f.priority.value = d.priority || 'normal'; $$('#prio button').forEach(x => x.classList.toggle('on', x.dataset.p === f.priority.value)); rows.length = 0; (d.rows || []).forEach(r => rows.push({ ...r, id: rid(6), status: 'pending' })); curTpl = d.tpl || ''; $$('#tpls button').forEach(x => x.classList.toggle('on', x.dataset.t === curTpl)); ed.redraw(); sum(); };
+  $('#dRestore') && ($('#dRestore').onclick = () => { restore(draft); $('#draftNote').remove(); dirty(); toast('Đã khôi phục bản nháp.'); });
+  $('#dDrop') && ($('#dDrop').onclick = () => { lsSet('draft', null); $('#draftNote').remove(); });
+  $('#nDraft').onclick = () => { lsSet('draft', { at: Date.now(), title: f.title.value, desc: f.desc.value, assignee: f.assignee.value, start: f.start.value, workdays: f.workdays.checked, priority: f.priority.value, tpl: curTpl, rows: rows.map(r => ({ name: r.name, ownerUid: r.ownerUid, days: r.days })) }); S.dirtyNew = false; $('#nSt').className = 'st ok'; $('#nSt').innerHTML = `${ic('circle-check', 16)}Đã lưu nháp lúc ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} (trên máy này)`; toast('Đã lưu nháp.'); };
+  let busy = false;
+  f.onsubmit = async e => {
+    e.preventDefault(); if (busy) return;
+    const title = f.title.value.trim(), assigneeUid = f.assignee.value, steps = validSteps(rows);
+    let bad = null;
+    if (!title) { $('#eTitle').innerHTML = ic('circle-alert', 14) + 'Nhập tên công việc.'; f.title.classList.add('err'); bad = bad || f.title; }
+    if (!assigneeUid) { $('#eAss').innerHTML = ic('circle-alert', 14) + 'Chọn người thực hiện chính.'; f.assignee.classList.add('err'); bad = bad || f.assignee; }
+    $('#eSteps').innerHTML = steps.length ? '' : ic('circle-alert', 14) + 'Quy trình cần ít nhất 1 bước có tên.'; if (!steps.length) bad = bad || seBox;
+    if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); bad.focus && bad.focus({ preventScroll: true }); toast('Vui lòng kiểm tra các trường được đánh dấu.'); return; }
+    const t = {
+      code: newCode(), title, desc: f.desc.value.trim(),
+      assignerUid: S.me.uid, assignerName: S.me.name, assigneeUid, assigneeName: uname(assigneeUid),
+      unit: (S.users[assigneeUid] || {}).unit || '', priority: f.priority.value,
+      start: getStart(), workdays: getWork(), createdAt: Date.now(), updatedAt: Date.now(),
+      steps: packSteps(steps.map(s => ({ ...s, status: 'pending', pct: 0 }))),
+      log: [logEntry('create', `Giao việc cho ${uname(assigneeUid)}. Quy trình ${steps.length} bước.`)],
+    };
+    recompute(t);
+    const id = rid(14), btn = $('#nSubmit'); busy = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Đang giao việc…';
+    try { await setDoc(doc(db, 'tasks', id), t); }
+    catch (err) { toast(errMsg(err)); busy = false; btn.disabled = false; btn.innerHTML = `${ic('send', 16)}Giao việc`; return; }
+    S.dirtyNew = false; lsSet('draft', null);
+    const picked = getPicked();
+    if (picked.length) {
+      try {
+        const files = await uploadAll(id, picked, btn); btn.textContent = 'Đang lưu…';
+        await mutateTask(id, x => { x.log = (x.log || []).map(l => l.type === 'create' ? { ...l, files: [...(l.files || []), ...files] } : l); }, ['log', 'updatedAt']);
+      } catch (err) {
+        toast(`Đã giao việc ${t.code} nhưng chưa đính kèm được file: ${err.message || errMsg(err)} – có thể đính kèm lại khi báo cáo.`);
+        go('viec-cua-toi'); setTimeout(() => openTask(id), 300); notify(id, 'assign'); return;
+      }
+    }
+    toast(`Đã giao việc · Mã ${t.code}`); go('viec-cua-toi'); setTimeout(() => openTask(id), 300); notify(id, 'assign');
+  };
+  S.dirtyNew = false; sum();
+}
+window.addEventListener('beforeunload', e => { if (S.route === 'new' && S.dirtyNew) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= UI v2 – Mẫu quy trình ================= */
+function vTpl(a) {
+  const w = isMgr(), q = (S.tplQ || '').trim().toLowerCase();
+  const list = allTemplates().filter(tp => !q || [tp.name, ...tp.steps.map(s => s.name)].join(' ').toLowerCase().includes(q));
+  a.innerHTML = `<div class="ph"><div><h1>Mẫu quy trình</h1><div class="sub">Chọn mẫu khi giao việc, hệ thống tự điền các bước và tính hạn</div></div>
+      <div class="tools"><div class="sbox">${ic('search', 16)}<input class="in sm" id="tQ" type="search" placeholder="Tìm mẫu, tên bước…" value="${esc(S.tplQ || '')}"></div>${w ? `<button class="btn" type="button" id="nTpl">${ic('plus', 16)}Tạo mẫu mới</button>` : ''}</div></div>
+    <div class="tpls2">${list.map(tp => { const tot = tp.steps.reduce((s, x) => s + (+x.days || 0), 0); return `<div class="card tc">
+      <div class="tc-h"><span class="tci">${ic(TPL_ICON[tp.id] || 'workflow', 20)}</span><div><h3>${esc(tp.name)}</h3><div class="hint">${tp.steps.length} bước · ${tot} ngày làm việc</div></div><span class="sp"></span><span class="b2 nd ${tp.builtin ? 'b-gray' : 'b-doing'}">${tp.builtin ? 'Có sẵn' : 'Tùy chỉnh'}</span></div>
+      <ol class="vtl">${tp.steps.map((s, k) => `<li><span class="n">${k + 1}</span><span class="nm">${esc(s.name)}</span><span class="d">${s.days} ngày</span></li>`).join('')}</ol>
+      <div class="tc-f">${w ? `<button class="btn sm" type="button" data-use="${esc(tp.id)}">${ic('send', 15)}Sử dụng mẫu</button>` : ''}<button class="btn ghost sm" type="button" data-view="${esc(tp.id)}">${ic('eye', 15)}Chi tiết</button><span class="sp"></span>${w ? `<button class="ib sm" type="button" data-menu="${esc(tp.id)}" aria-label="Thêm thao tác" data-tip="Thêm thao tác">${ic('ellipsis', 18)}</button>` : ''}</div>
+    </div>`; }).join('') || `<div class="card empty">${ic('search', 30)}<b>Không tìm thấy mẫu phù hợp</b></div>`}</div>`;
+  const tq = $('#tQ'); tq.oninput = () => { S.tplQ = tq.value; const p = tq.selectionStart; vTpl(a); const n = $('#tQ'); n.focus(); n.setSelectionRange(p, p); };
+  $('#nTpl') && ($('#nTpl').onclick = () => tplDialog());
+  $$('[data-use]', a).forEach(b => b.onclick = () => { S.useTpl = b.dataset.use; go('giao-viec'); });
+  $$('[data-view]', a).forEach(b => b.onclick = () => {
+    const tp = allTemplates().find(x => x.id === b.dataset.view); let d = ymd();
+    openModal(`<h3>${esc(tp.name)}</h3><p class="hint">${tp.steps.length} bước · ${tp.steps.reduce((s, x) => s + (+x.days || 0), 0)} ngày làm việc · ví dụ nếu bắt đầu hôm nay (${fmtD(ymd())})</p>
+      <table class="tblm"><thead><tr><th>#</th><th>Bước</th><th class="r">Số ngày</th><th class="r">Hạn dự kiến</th></tr></thead><tbody>${tp.steps.map((s, k) => `<tr><td>${k + 1}</td><td>${esc(s.name)}</td><td class="r">${s.days}</td><td class="r">${fmtD(d = addDays(d, s.days, true))}</td></tr>`).join('')}</tbody></table>
+      <div class="mact"><button class="btn ghost" data-x>Đóng</button>${w ? `<button class="btn" data-ok>${ic('send', 15)}Sử dụng mẫu</button>` : ''}</div>`, m => { m.classList.add('wide'); m.querySelector('[data-x]').onclick = closeModal; const ok = m.querySelector('[data-ok]'); ok && (ok.onclick = () => { closeModal(); S.useTpl = tp.id; go('giao-viec'); }); });
+  });
+  $$('[data-menu]', a).forEach(b => b.onclick = e => {
+    e.stopPropagation(); const tp = allTemplates().find(x => x.id === b.dataset.menu);
+    const d = ddOpen(b, `<button class="it" data-m="copy">${ic('copy', 16)}Sao chép thành mẫu mới</button>${tp.builtin ? '' : `<button class="it" data-m="edit">${ic('pencil', 16)}Sửa mẫu</button><button class="it danger" data-m="del">${ic('trash-2', 16)}Xóa mẫu</button>`}`);
+    $$('[data-m]', d).forEach(x => x.onclick = async () => {
+      ddClose(); const m = x.dataset.m;
+      if (m === 'copy') tplDialog(null, tp);
+      if (m === 'edit') tplDialog(tp);
+      if (m === 'del' && await confirmBox('Xóa mẫu?', `Xóa mẫu "${tp.name}"? Các việc đã giao không bị ảnh hưởng.`, 'Xóa', true)) { try { await deleteDoc(doc(db, 'templates', tp.id)); toast('Đã xóa mẫu.'); } catch (err) { toast(errMsg(err)); } }
+    });
+  });
+}
+function tplDialog(tp, from) {
+  const src = tp || from, rows = src ? src.steps.map(s => ({ id: rid(6), name: s.name, days: s.days, status: 'pending' })) : [{ id: rid(6), name: '', days: 1, status: 'pending' }];
+  openModal(`<h3>${tp ? 'Sửa mẫu quy trình' : from ? 'Sao chép mẫu quy trình' : 'Tạo mẫu quy trình'}</h3>
+    <div class="grid" style="margin-top:12px"><div><label class="f">Tên mẫu</label><input class="in" id="tN" value="${esc(tp ? tp.name : from ? from.name + ' (bản sao)' : '')}" placeholder="VD: Nghiệm thu hệ thống PCCC"></div><div id="tSe"></div></div>
+    <div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Lưu mẫu</button></div>`, b => {
+    b.classList.add('wide'); stepEditor(b.querySelector('#tSe'), rows, () => ymd(), () => true, false);
+    b.querySelector('#tN').focus(); b.querySelector('[data-x]').onclick = closeModal;
+    const ok = b.querySelector('[data-ok]');
+    ok.onclick = async () => {
+      const name = b.querySelector('#tN').value.trim(), steps = validSteps(rows);
+      if (!name) { toast('Nhập tên mẫu.'); return; } if (!steps.length) { toast('Cần ít nhất 1 bước.'); return; }
+      ok.disabled = true; const data = { name, steps: steps.map(s => ({ name: s.name, days: +s.days || 0 })) };
+      try { if (tp) await updateDoc(doc(db, 'templates', tp.id), data); else await setDoc(doc(db, 'templates', rid(10)), { ...data, createdAt: Date.now(), by: S.me.uid }); closeModal(); toast(tp ? 'Đã lưu mẫu.' : 'Đã tạo mẫu mới.'); }
+      catch (err) { ok.disabled = false; toast(errMsg(err)); }
+    };
+  });
 }
 
 /* ================= task logic ================= */
@@ -405,9 +916,10 @@ async function uploadFile(target, f, onProg = () => {}) {
   onProg(1);
   return { id: j.id, name: j.name, size: j.size, mime: j.mime, url: j.url };
 }
-const fileIcon = m => /^image\//.test(m) ? '🖼️' : /pdf/.test(m) ? '📄' : /sheet|excel|csv/.test(m) ? '📊' : /word|document/.test(m) ? '📝' : /dwg|dxf|acad/.test(m) ? '📐' : '📎';
+const fileKind = m => /^image\//.test(m) ? 'img' : /pdf/.test(m) ? 'pdf' : /sheet|excel|csv/.test(m) ? 'xls' : /word|document/.test(m) ? 'doc' : /dwg|dxf|acad/.test(m) ? 'cad' : /^audio|^video/.test(m) ? 'med' : 'oth';
+const fileIcon = m => `<span class="fic k-${fileKind(m || '')}">${ic('file-text', 14)}</span>`;
 const dlUrl = id => `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download`;
-const DL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
+const DL_ICON = ic('download', 16);
 const fileRow = (f, sub = '') => `<div class="file"><a class="fopen" href="${esc(f.url)}" target="_blank" rel="noopener" title="Xem file"><span>${fileIcon(f.mime || '')}</span><span class="fn">${esc(f.name)}${sub}</span><span class="fs">${fmtSize(f.size || 0)}</span></a>${f.id ? `<a class="fdl" href="${dlUrl(f.id)}" target="_blank" rel="noopener" title="Tải về">${DL_ICON}<span>Tải về</span></a>` : ''}</div>`;
 const filesHTML = fs => (fs && fs.length) ? `<div class="files">${fs.map(f => fileRow(f)).join('')}</div>` : '';
 const BIG_DL = 95 * 1024 * 1024; // Drive hỏi xác nhận quét virus với file > ~100 MB
@@ -430,15 +942,17 @@ async function openFolder(taskId) {
 }
 function filePicker() {
   if (!UPLOAD_URL) return '';
-  return `<div><label class="f">Đính kèm file (ảnh, PDF, bản vẽ, video… tối đa 2 GB/file)</label>
-    <label class="btn ghost sm" style="cursor:pointer"><input type="file" id="mF" multiple hidden> + Chọn file</label>
-    <div id="mFL" class="hint"></div></div>`;
+  return `<div class="fg"><label class="f">File đính kèm <span class="hint" style="font-weight:400">· ảnh, PDF, bản vẽ, video… tối đa 2 GB/file</span></label>
+    <label class="drop" id="mDrop"><input type="file" id="mF" multiple hidden>${ic('cloud-upload', 24)}<span>Kéo thả file vào đây hoặc <b>chọn file</b></span></label>
+    <div id="mFL" class="flist"></div></div>`;
 }
 function wirePicker(b) {
   const inp = b.querySelector('#mF'); if (!inp) return () => [];
-  const picked = [];
-  const draw = () => { b.querySelector('#mFL').innerHTML = picked.map((f, i) => `<div>${fileIcon(f.type)} ${esc(f.name)} (${fmtSize(f.size)}) <a href="#" data-rm="${i}">bỏ</a></div>`).join(''); $$('[data-rm]', b).forEach(a => a.onclick = e => { e.preventDefault(); picked.splice(+a.dataset.rm, 1); draw(); }); };
-  inp.onchange = () => { [...inp.files].forEach(f => picked.push(f)); inp.value = ''; draw(); };
+  const picked = [], drop = b.querySelector('#mDrop');
+  const draw = () => { b.querySelector('#mFL').innerHTML = picked.map((f, i) => `<div class="fchip">${fileIcon(f.type)}<span class="fn"><b>${esc(f.name)}</b><small>${fmtSize(f.size)}${f.type ? ' · ' + esc(f.type.split('/').pop()) : ''}</small></span><button type="button" class="ib sm" data-rm="${i}" aria-label="Bỏ file" data-tip="Bỏ file">${ic('x', 16)}</button></div>`).join(''); $$('[data-rm]', b).forEach(x => x.onclick = () => { picked.splice(+x.dataset.rm, 1); draw(); }); };
+  const add = list => { [...list].forEach(f => { if (f.size > 2 * 1024 ** 3) toast(`“${f.name}” vượt quá 2 GB.`); else picked.push(f); }); draw(); b.dispatchEvent(new Event('input', { bubbles: true })); };
+  inp.onchange = () => { add(inp.files); inp.value = ''; };
+  if (drop) { ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); })); ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); })); drop.addEventListener('drop', e => add(e.dataTransfer.files)); }
   return () => picked;
 }
 async function notify(taskId, type, extra = {}) {
@@ -487,77 +1001,10 @@ function stepperHTML(t, i) {
 const userOptions = (sel, empty) => (empty ? `<option value="">${empty}</option>` : '') +
   activeUsers().map(u => `<option value="${esc(u.uid)}" ${u.uid === sel ? 'selected' : ''}>${esc(u.name)}${u.unit ? ' – ' + esc(u.unit) : ''}</option>`).join('');
 
-/* ================= LIST ================= */
+/* ================= LIST (lọc phạm vi) ================= */
 function scoped() {
   const sc = isMgr() ? S.f.scope : 'mine';
   return S.tasks.filter(t => !isForm(t)).filter(t => sc === 'all' ? true : sc === 'given' ? t.assignerUid === S.me.uid : isMine(t));
-}
-function vList(a) {
-  const base = scoped().map(t => ({ t, i: info(t) }));
-  const cnt = { all: base.length, doing: 0, soon: 0, late: 0, done: 0 };
-  base.forEach(x => cnt[x.i.st]++);
-  const stat = (k, l, c) => `<button class="stat${S.f.st === k ? ' on' : ''}" data-f="${k}" style="--c:${c}"><div class="n">${cnt[k]}</div><div class="l">${l}</div></button>`;
-  a.innerHTML = `
-    <h2 class="pg">Xin chào, ${esc(S.me.name)}</h2>
-    <p class="sub">Theo dõi tình hình xử lý công việc.</p>
-    ${isMgr() ? `<div class="scope">${[['mine', 'Việc của tôi'], ['given', 'Việc tôi giao'], ['all', 'Tất cả']].map(([k, l]) => `<button data-sc="${k}" class="${S.f.scope === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
-    <div class="stats">
-      ${stat('all', 'Tổng số', '#1b2433')}${stat('doing', 'Đang xử lý', 'var(--blue)')}
-      ${stat('soon', 'Sắp đến hạn (≤ 2 ngày)', 'var(--amber)')}${stat('late', 'Quá hạn', 'var(--late)')}${stat('done', 'Hoàn thành', 'var(--green)')}
-    </div>
-    <div class="toolbar">
-      <input class="in" id="q" type="search" placeholder="Tìm theo mã, tên việc, người thực hiện…" value="${esc(S.f.q)}">
-      <button class="btn ghost" id="copyRep" type="button">Sao chép báo cáo</button>
-      ${isMgr() ? '<a class="btn" href="#giao-viec">+ Giao việc mới</a>' : ''}
-    </div>
-    <div class="items" id="items"></div>`;
-  $$('.stat', a).forEach(b => b.onclick = () => { S.f.st = b.dataset.f; vList(a); });
-  $$('[data-sc]', a).forEach(b => b.onclick = () => { S.f.scope = b.dataset.sc; S.f.st = 'all'; vList(a); });
-  $('#q').oninput = e => { S.f.q = e.target.value; drawItems(); };
-  $('#copyRep').onclick = copyReport;
-  drawItems();
-}
-function filtered() {
-  const q = S.f.q.trim().toLowerCase();
-  return scoped().map(t => ({ t, i: info(t) }))
-    .filter(x => S.f.st === 'all' || x.i.st === S.f.st)
-    .filter(x => !q || [x.t.code, x.t.title, uname(x.t.assigneeUid, x.t.assigneeName), x.t.unit].join(' ').toLowerCase().includes(q))
-    .sort((a, b) => {
-      const ad = a.i.st === 'done', bd = b.i.st === 'done';
-      if (ad !== bd) return ad ? 1 : -1;
-      if (ad) return (b.t.completedAt || 0) - (a.t.completedAt || 0);
-      return (a.t.due || '9').localeCompare(b.t.due || '9');
-    });
-}
-function drawItems() {
-  const box = $('#items'); if (!box) return;
-  const rows = filtered();
-  if (!rows.length) { box.innerHTML = `<div class="card empty">${scoped().length ? 'Không có công việc phù hợp bộ lọc.' : 'Chưa có công việc nào.'}</div>`; return; }
-  box.innerHTML = rows.map(({ t, i }) => `
-    <a class="card task" href="#hs-${esc(t.id)}">
-      <div class="row1"><span class="code">${esc(t.code)}</span>${stBadge(i)}${prioBadge(t.priority)}${i.stepLate && i.st !== 'late' ? '<span class="badge st-late">Bước trễ hạn</span>' : ''}</div>
-      <div class="ttl">${esc(t.title)}</div>
-      <div class="meta">
-        <span>Thực hiện: <b>${esc(uname(t.assigneeUid, t.assigneeName))}</b></span>
-        <span>Hạn: <b>${fmtD(t.due)}</b> · ${leftText(i)}</span>
-        ${i.cur ? `<span>Bước ${i.curIdx + 1}/${i.total}: <b>${esc(i.cur.name)}</b>${i.cur.ownerUid ? ' (' + esc(uname(i.cur.ownerUid, i.cur.ownerName)) + ')' : ''}</span>` : ''}
-      </div>
-      <div class="dots">${(t.steps || []).map((s, k) => `<span class="${s.status === 'done' ? 'd' : k === i.curIdx ? 'c' + (i.stepLate ? ' l' : '') : ''}"></span>`).join('')}</div>
-      <div class="prog"><div class="bar ${barCls(i)}"><i style="width:${i.pct}%"></i></div><span class="p">${i.pct}%</span></div>
-    </a>`).join('');
-}
-async function copyReport() {
-  const rows = filtered();
-  const lines = [`BÁO CÁO TIẾN ĐỘ CÔNG VIỆC – ARCOTEK – ${fmtD(ymd())}`, ''];
-  rows.forEach(({ t, i }, k) => {
-    lines.push(`${k + 1}. [${t.code}] ${t.title}`);
-    lines.push(`   - Người thực hiện: ${uname(t.assigneeUid, t.assigneeName)} | Hạn: ${fmtD(t.due)} | ${ST[i.st]} (${i.pct}%)`);
-    if (i.cur) lines.push(`   - Đang ở bước ${i.curIdx + 1}/${i.total}: ${i.cur.name}${i.stepLate ? ' (trễ hạn bước)' : ''}`);
-    const last = (t.log || []).find(l => l.type === 'report');
-    if (last) lines.push(`   - Báo cáo gần nhất (${fmtT(last.t)}, ${last.by}): ${last.text}`);
-  });
-  try { await navigator.clipboard.writeText(lines.join('\n')); toast('Đã sao chép báo cáo — dán vào Zalo/email.'); }
-  catch { openModal(`<h3>Báo cáo tiến độ</h3><textarea class="in" style="min-height:300px">${esc(lines.join('\n'))}</textarea><div class="mact"><button class="btn" data-x>Đóng</button></div>`, b => b.querySelector('[data-x]').onclick = closeModal); }
 }
 
 /* ================= STEP EDITOR ================= */
@@ -576,7 +1023,7 @@ function stepEditor(box, rows, getStart, getWork, withOwner = true) {
         <div class="se-row${r.status === 'done' ? ' locked' : ''}" data-k="${k}">
           <span class="no">${k + 1}</span>
           <input class="in nm" data-fld="name" placeholder="Tên bước" value="${esc(r.name)}">
-          ${withOwner ? `<select class="in ow" data-fld="ownerUid">${userOptions(r.ownerUid, '— Người thực hiện chính —')}</select>` : '<span class="ow"></span>'}
+          ${withOwner ? `<select class="in ow" data-fld="ownerUid" title="Để trống = người thực hiện chính">${userOptions(r.ownerUid, 'Theo người thực hiện')}</select>` : '<span class="ow"></span>'}
           <input class="in dy" data-fld="days" type="number" min="0" inputmode="numeric" value="${esc(r.days)}" title="Số ngày xử lý">
           <span class="due">${r.status === 'done' ? 'Đã xong' : 'Hạn'}<b>${fmtD(dl[k])}</b></span>
           <span class="tools">
@@ -619,85 +1066,6 @@ const packSteps = steps => steps.map(s => ({
   ...(s.doneAt ? { doneAt: s.doneAt, doneBy: s.doneBy || '' } : {}),
 }));
 
-/* ================= NEW TASK ================= */
-function vNew(a) {
-  const rows = BUILTIN[4].steps.map(s => ({ id: rid(6), name: s.name, ownerUid: '', days: s.days, status: 'pending' }));
-  a.innerHTML = `
-    <h2 class="pg">Giao việc mới</h2>
-    <p class="sub">Nhập thông tin và thiết lập quy trình các bước xử lý riêng cho công việc.</p>
-    <form id="fNew" class="grid" novalidate>
-      <div class="card pad grid">
-        <div class="sec-h"><h3>1. Thông tin công việc</h3></div>
-        <div><label class="f">Tên công việc <span class="req">*</span></label><input class="in" name="title" placeholder="VD: Thiết kế PCCC – Nhà xưởng ABC"></div>
-        <div><label class="f">Nội dung, yêu cầu</label><textarea class="in" name="desc" placeholder="Mô tả, yêu cầu kết quả, tài liệu kèm theo…"></textarea></div>
-        <div class="grid g3">
-          <div><label class="f">Người thực hiện chính <span class="req">*</span></label><select class="in" name="assignee">${userOptions('', '— Chọn người —')}</select></div>
-          <div><label class="f">Mức độ</label><select class="in" name="priority">${Object.entries(PRIO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
-          <div><label class="f">Ngày giao / bắt đầu</label><input class="in" type="date" name="start" value="${ymd()}"></div>
-        </div>
-        <div class="grid g2">
-          <div><label class="f">Hạn hoàn thành</label><input class="in" id="dueOut" readonly><div class="hint">Tự tính theo tổng số ngày các bước.</div></div>
-          <div style="align-self:center"><label class="chk"><input type="checkbox" name="workdays" checked> Chỉ tính ngày làm việc (trừ T7, CN)</label></div>
-        </div>
-        ${filePicker()}
-      </div>
-      <div class="card pad">
-        <div class="sec-h"><h3>2. Quy trình xử lý</h3><select class="in" id="tplSel" style="max-width:280px"></select></div>
-        <div id="se"></div>
-        <p class="hint">Mỗi bước có thể giao cho một người phụ trách khác; người đó sẽ thấy công việc trong mục "Việc của tôi"${UPLOAD_URL ? ' và nhận email thông báo' : ''}.</p>
-        <button type="button" class="btn ghost sm" id="saveTpl">Lưu quy trình này làm mẫu</button>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-        <a class="btn ghost" href="#viec-cua-toi">Hủy</a><button class="btn" type="submit">Giao việc</button>
-      </div>
-    </form>`;
-  const f = $('#fNew');
-  const getStart = () => f.start.value || ymd(), getWork = () => f.workdays.checked;
-  const seBox = $('#se');
-  seBox.addEventListener('duechange', e => { $('#dueOut').value = fmtD(e.detail); });
-  const ed = stepEditor(seBox, rows, getStart, getWork);
-  f.start.onchange = ed.updDue; f.workdays.onchange = ed.updDue;
-  const sel = $('#tplSel'); fillTplSelect(sel, 'b-chung');
-  sel.onchange = () => {
-    const tp = allTemplates().find(x => x.id === sel.value); if (!tp) return;
-    rows.length = 0; tp.steps.forEach(s => rows.push({ id: rid(6), name: s.name, ownerUid: '', days: s.days, status: 'pending' }));
-    ed.redraw();
-  };
-  $('#saveTpl').onclick = () => saveTemplateDialog(validSteps(rows));
-  const getPicked = wirePicker(f);
-  f.onsubmit = async e => {
-    e.preventDefault();
-    const title = f.title.value.trim(), assigneeUid = f.assignee.value, steps = validSteps(rows);
-    if (!title) { toast('Vui lòng nhập tên công việc.'); f.title.focus(); return; }
-    if (!assigneeUid) { toast('Vui lòng chọn người thực hiện.'); f.assignee.focus(); return; }
-    if (!steps.length) { toast('Quy trình cần ít nhất 1 bước.'); return; }
-    const t = {
-      code: newCode(), title, desc: f.desc.value.trim(),
-      assignerUid: S.me.uid, assignerName: S.me.name, assigneeUid, assigneeName: uname(assigneeUid),
-      unit: (S.users[assigneeUid] || {}).unit || '', priority: f.priority.value,
-      start: getStart(), workdays: getWork(), createdAt: Date.now(), updatedAt: Date.now(),
-      steps: packSteps(steps.map(s => ({ ...s, status: 'pending', pct: 0 }))),
-      log: [logEntry('create', `Giao việc cho ${uname(assigneeUid)}. Quy trình ${steps.length} bước.`)],
-    };
-    recompute(t);
-    const id = rid(14); const btn = f.querySelector('[type=submit]'); const label = btn.textContent; btn.disabled = true;
-    try { await setDoc(doc(db, 'tasks', id), t); }
-    catch (err) { toast(errMsg(err)); btn.disabled = false; return; }
-    const picked = getPicked();
-    if (picked.length) {
-      try {
-        const files = await uploadAll(id, picked, btn);
-        btn.textContent = 'Đang lưu…';
-        await mutateTask(id, x => { x.log = (x.log || []).map(l => l.type === 'create' ? { ...l, files: [...(l.files || []), ...files] } : l); }, ['log', 'updatedAt']);
-      } catch (err) {
-        btn.textContent = label;
-        toast(`Đã giao việc ${t.code} nhưng chưa đính kèm được file: ${err.message || errMsg(err)} – có thể đính kèm lại khi báo cáo.`);
-        go('hs-' + id); notify(id, 'assign'); return;
-      }
-    }
-    toast(`Đã giao việc · Mã ${t.code}`); go('hs-' + id); notify(id, 'assign');
-  };
-}
 function saveTemplateDialog(steps) {
   if (!steps.length) { toast('Quy trình đang trống.'); return; }
   openModal(`<h3>Lưu làm mẫu quy trình</h3>
@@ -714,16 +1082,16 @@ function saveTemplateDialog(steps) {
 }
 
 /* ================= DETAIL ================= */
-function vDetail(a) {
-  const t = getTask(S.param);
+function vDetail(a, id = S.param, inDrawer = false) {
+  const t = getTask(id);
   if (isForm(t)) return vFormDetail(a, t);
   if (!t) { a.innerHTML = `<div class="crumb"><a href="#viec-cua-toi">← Công việc</a></div><div class="card empty">Không tìm thấy công việc này, hoặc bạn không có quyền xem.</div>`; return; }
   const i = info(t), act = canAct(t), mgr = isMgr();
   const LOGT = { report: 'Báo cáo', done: 'Hoàn thành bước', return: 'Trả lại', create: 'Giao việc', edit: 'Chỉnh sửa' };
   a.innerHTML = `
-    <div class="crumb"><a href="#viec-cua-toi">← Công việc</a> / Chi tiết</div>
-    <div class="card dhead">
-      <div class="row1"><span class="code">${esc(t.code)}</span><button class="btn ghost sm" id="cpCode" type="button">Sao chép mã</button>${stBadge(i)}${prioBadge(t.priority)}</div>
+    ${inDrawer ? '' : '<div class="crumb"><a href="#viec-cua-toi">← Công việc</a> / Chi tiết</div>'}
+    <div class="card dhead ${inDrawer ? 'in-dw' : ''}">
+      <div class="row1"><span class="code">${esc(t.code)}</span><button class="ib sm" id="cpCode" type="button" data-tip="Sao chép mã" aria-label="Sao chép mã">${ic('copy', 15)}</button>${stB(i)}${t.priority && t.priority !== 'normal' ? prB(t.priority) : ''}${i.st === 'late' ? `<span class="b2 nd b-late">Trễ ${-i.left} ngày</span>` : ''}</div>
       <h1>${esc(t.title)}</h1>
       ${t.desc ? `<p class="desc">${esc(t.desc)}</p>` : ''}
       <div class="info">
@@ -737,8 +1105,8 @@ function vDetail(a) {
         ${i.cur ? `<button class="btn" id="aRep">Báo cáo tiến độ</button><button class="btn green" id="aDone">Hoàn thành bước ${i.curIdx + 1}</button>` : ''}
         ${i.doneN > 0 ? '<button class="btn warn" id="aBack">Trả lại bước trước</button>' : ''}
         ${mgr ? '<button class="btn ghost" id="aEdit">Chỉnh sửa / quy trình</button><button class="btn dghost" id="aDel">Xóa</button>' : ''}
-        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat công việc</a>
-      </div>` : `<div class="actions"><a class="btn ghost chatbtn" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat công việc</a></div>`}
+        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">${ic('message-square', 16)}Chat công việc</a>
+      </div>` : `<div class="actions"><a class="btn ghost chatbtn" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">${ic('message-square', 16)}Chat công việc</a></div>`}
     </div>
     <div class="cols">
       <div class="card pad">
@@ -924,43 +1292,6 @@ function vLookup(a) {
   };
   $('#lkF').onsubmit = e => { e.preventDefault(); S.lookupQ = $('#lkQ').value; draw(); };
   draw();
-}
-
-/* ================= TEMPLATES ================= */
-function vTpl(a) {
-  const w = isMgr();
-  a.innerHTML = `
-    <div class="sec-h" style="margin-bottom:4px"><h2 class="pg" style="margin:0">Mẫu quy trình</h2>${w ? '<button class="btn" id="nTpl">+ Tạo mẫu mới</button>' : ''}</div>
-    <p class="sub">Khi giao việc, chọn mẫu rồi tùy chỉnh thêm bước riêng.</p>
-    <div class="tpls">${allTemplates().map(tp => `
-      <div class="card tpl">
-        <div class="sec-h" style="margin:0"><h3>${esc(tp.name)}</h3>${tp.builtin ? '<span class="badge st-pend">Có sẵn</span>' : (w ? `<button class="btn dghost sm" data-del="${esc(tp.id)}">Xóa</button>` : '')}</div>
-        <div class="hint">${tp.steps.length} bước · ${tp.steps.reduce((s, x) => s + (+x.days || 0), 0)} ngày</div>
-        <ol>${tp.steps.map(s => `<li>${esc(s.name)} <span>(${s.days} ngày)</span></li>`).join('')}</ol>
-      </div>`).join('')}</div>`;
-  $$('[data-del]', a).forEach(b => b.onclick = async () => {
-    const tp = S.templates.find(x => x.id === b.dataset.del); if (!tp) return;
-    if (await confirmBox('Xóa mẫu?', `Xóa mẫu "${tp.name}"? Các việc đã giao không bị ảnh hưởng.`, 'Xóa', true)) {
-      try { await deleteDoc(doc(db, 'templates', tp.id)); toast('Đã xóa mẫu.'); } catch (err) { toast(errMsg(err)); }
-    }
-  });
-  const nb = $('#nTpl'); if (nb) nb.onclick = () => {
-    const rows = [{ id: rid(6), name: '', days: 1, status: 'pending' }];
-    openModal(`<h3>Tạo mẫu quy trình</h3>
-      <div class="grid" style="margin-top:12px"><div><label class="f">Tên mẫu</label><input class="in" id="tN" placeholder="VD: Nghiệm thu hệ thống PCCC"></div><div id="tSe"></div></div>
-      <div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Lưu mẫu</button></div>`, b => {
-      b.classList.add('wide');
-      stepEditor(b.querySelector('#tSe'), rows, () => ymd(), () => true, false);
-      b.querySelector('#tN').focus(); b.querySelector('[data-x]').onclick = closeModal;
-      b.querySelector('[data-ok]').onclick = async () => {
-        const name = b.querySelector('#tN').value.trim(), steps = validSteps(rows);
-        if (!name) { toast('Nhập tên mẫu.'); return; } if (!steps.length) { toast('Cần ít nhất 1 bước.'); return; }
-        closeModal();
-        try { await setDoc(doc(db, 'templates', rid(10)), { name, steps: steps.map(s => ({ name: s.name, days: +s.days || 0 })), createdAt: Date.now(), by: S.me.uid }); toast('Đã lưu mẫu.'); }
-        catch (err) { toast(errMsg(err)); }
-      };
-    });
-  };
 }
 
 /* ================= USERS (admin) ================= */
@@ -1426,7 +1757,7 @@ function vFormDetail(a, t) {
         ${!closed && isReq ? `<button class="btn ghost" id="fAdd">Bổ sung / trao đổi</button><button class="btn dghost" id="fCancel">Hủy đơn</button>` : ''}
         ${!closed && !isReq && !canApprove && (isMgr() || (t.memberUids || []).includes(me)) ? `<button class="btn ghost" id="fAdd">Trao đổi</button>` : ''}
         ${t.formType === 'mua' && s.k === 'ok' && isKho() && !movesOfTask(t.id).some(m => m.type === 'in') ? '<button class="btn green" id="fImp">📥 Nhập kho từ đơn này</button>' : ''}
-        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat về đơn</a>
+        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">${ic('message-square', 16)}Chat về đơn</a>
         <a class="btn ghost" href="#in-${esc(t.id)}">🖨 In / Lưu PDF</a>
         ${isMgr() ? '<button class="btn dghost" id="fDel">Xóa</button>' : ''}
       </div>
@@ -1887,6 +2218,7 @@ function updateChatBadge() {
   const n = Object.values(S.chats).filter(chatUnread).length;
   const b = $('#chatBadge'); if (b) { b.textContent = n; b.hidden = !n; }
   document.title = (n ? `(${n}) ` : '') + CHAT_TITLE;
+  syncBell();
 }
 function chatNotify(c) {
   try {
@@ -2058,7 +2390,7 @@ function drawMsgs(keep) {
     html += `<div class="cmsg ${mine ? 'me' : ''} ${cont ? 'cont' : ''} ${pinned.has(m.id) ? 'pinned' : ''}" data-mid="${esc(m.id)}">
       ${!mine && !cont ? `<span class="av sm">${esc(initials(uname(m.uid, m.name)))}</span>` : !mine ? '<span class="avsp"></span>' : ''}
       <div class="cbw">${!mine && !cont && c.type !== 'dm' ? `<div class="cname">${esc(uname(m.uid, m.name))}</div>` : ''}
-        <div class="crow">${acts}<div class="cb">${body}</div></div>${rxHtml}
+        <div class="crow">${acts}<div class="cbody">${body}</div></div>${rxHtml}
         <div class="cmeta">${pad(new Date(m.t).getHours())}:${pad(new Date(m.t).getMinutes())}${m.edited && !m.deleted ? ' · đã sửa' : ''}${pinned.has(m.id) ? ' · 📌' : ''}</div></div></div>`;
     prev = m;
   });
