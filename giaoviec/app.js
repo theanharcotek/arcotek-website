@@ -9,7 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where,
-  onSnapshot, writeBatch, runTransaction, deleteField, orderBy, limit,
+  onSnapshot, writeBatch, runTransaction, deleteField, orderBy, limit, arrayUnion, arrayRemove,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ================= helpers ================= */
@@ -83,7 +83,7 @@ const ICON = {
 
 /* ================= state ================= */
 const S = {
-  me: null, users: {}, tasks: [], templates: [], items: {}, moves: [], loaded: false,
+  me: null, users: {}, tasks: [], templates: [], items: {}, moves: [], chats: {}, reads: {}, loaded: false,
   route: 'list', param: '', f: { st: 'all', q: '', scope: 'mine' }, lookupQ: '',
   profUnsub: null, dataUnsubs: [], dataRole: null, settingUp: false,
 };
@@ -108,7 +108,7 @@ if (!configured) {
 }
 
 function stopData() { S.dataUnsubs.forEach(u => { try { u(); } catch {} }); S.dataUnsubs = []; S.dataRole = null; S.loaded = false; }
-function stopAll() { stopData(); if (S.profUnsub) { S.profUnsub(); S.profUnsub = null; } S.me = null; S.users = {}; S.tasks = []; S.templates = []; S.items = {}; S.moves = []; S.f = { st: 'all', q: '', scope: 'mine' }; }
+function stopAll() { stopData(); if (S.profUnsub) { S.profUnsub(); S.profUnsub = null; } S.me = null; S.users = {}; S.tasks = []; S.templates = []; S.items = {}; S.moves = []; S.chats = {}; S.reads = {}; closeRoom(); S.f = { st: 'all', q: '', scope: 'mine' }; }
 
 async function onAuth(u) {
   stopAll();
@@ -168,6 +168,7 @@ function startData() {
     own = snap.docs.map(d => ({ ...clone(d.data()), id: d.id })); mergeTasks();
     if (!f3) { f3 = true; ready(); } else rerender();
   }, onErr));
+  chatSubscribe();
 }
 
 /* ================= auth screens ================= */
@@ -238,7 +239,7 @@ function buildHeader() {
       <span class="tx"><div class="t1">Hệ thống giao việc</div><div class="t2">Giao nhiệm vụ · Báo cáo tiến độ</div></span></a>
     <div class="who"><button id="whoBtn" type="button"><span class="av">${esc(initials(S.me.name))}</span><span class="nm">${esc(S.me.name)}</span></button></div>`;
   $('#whoBtn').onclick = e => { e.stopPropagation(); toggleMenu(); };
-  const items = [['viec-cua-toi', 'list', 'Công việc'], ['don-tu', 'forms', 'Đơn từ <span class="nbadge" id="navBadge" hidden></span>'], ['kho', 'kho', 'Kho'], isMgr() && ['giao-viec', 'new', 'Giao việc mới'], ['tra-cuu', 'lookup', 'Tra cứu'], ['mau-quy-trinh', 'tpl', 'Mẫu quy trình'], isAdmin() && ['tai-khoan', 'users', 'Tài khoản']].filter(Boolean);
+  const items = [['viec-cua-toi', 'list', 'Công việc'], ['chat', 'chat', 'Chat <span class="nbadge" id="chatBadge" hidden></span>'], ['don-tu', 'forms', 'Đơn từ <span class="nbadge" id="navBadge" hidden></span>'], ['kho', 'kho', 'Kho'], isMgr() && ['giao-viec', 'new', 'Giao việc mới'], ['tra-cuu', 'lookup', 'Tra cứu'], ['mau-quy-trinh', 'tpl', 'Mẫu quy trình'], isAdmin() && ['tai-khoan', 'users', 'Tài khoản']].filter(Boolean);
   $('#nav').innerHTML = items.map(([h, r, l]) => `<a href="#${h}" data-r="${r}">${l}</a>`).join('');
   markNav();
 }
@@ -254,13 +255,14 @@ function toggleMenu(force) {
 }
 document.addEventListener('click', () => toggleMenu(false));
 
-const HASH = { 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho' };
+const HASH = { 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho', 'chat': 'chat' };
 function parseHash() {
   const h = (location.hash || '').replace(/^#/, '');
   if (h.startsWith('hs-')) return ['detail', h.slice(3)];
   if (h.startsWith('don-moi-')) return ['formnew', h.slice(8)];
   if (h.startsWith('in-')) return ['print', h.slice(3)];
   if (h.startsWith('pk-')) return ['movep', h.slice(3)];
+  if (h.startsWith('chat-')) return ['chat', h.slice(5)];
   return [HASH[h] || 'list', ''];
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
@@ -269,19 +271,21 @@ function markNav() {
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r));
   updateBadge();
 }
-function updateBadge() { const b = $('#navBadge'); if (!b || !S.me) return; const n = myPending().length; b.textContent = n; b.hidden = !n; }
+function updateBadge() { const b = $('#navBadge'); if (!b || !S.me) return; const n = myPending().length; b.textContent = n; b.hidden = !n; updateChatBadge(); }
 function route() {
   if (!S.me) return;
   let [r, p] = parseHash();
   if ((r === 'new' && !isMgr()) || (r === 'users' && !isAdmin())) r = 'list';
+  if (r !== 'chat') closeRoom();
+  if (r === 'chat' && S.route === 'chat' && $('.chatwrap')) { S.param = p; $('.chatwrap').classList.toggle('inroom', !!p); markNav(); drawChatList(); openRoom(p); return; }
   S.route = r; S.param = p; markNav(); render(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-function rerender(force) { if (S.me) { updateBadge(); if (force || ['list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep'].includes(S.route)) render(); } }
+function rerender(force) { if (S.me) { updateBadge(); if (S.route === 'chat' && !force) { drawChatList(); drawRoomHead(); return; } if (force || ['list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep'].includes(S.route)) render(); } }
 function render() {
   const a = $('#app'); if (!a) return;
   if (!S.loaded) { a.innerHTML = '<div class="empty">Đang tải dữ liệu…</div>'; return; }
-  ({ list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint })[S.route](a);
+  ({ list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint, chat: vChat })[S.route](a);
   markNav();
 }
 
@@ -371,8 +375,8 @@ function putChunk(url, blob, start, total, onProg) {
     x.send(blob || null);
   });
 }
-async function bigUpload(taskId, p, onProg) {
-  const { uploadUrl } = await callScript({ action: 'start', taskId, name: p.name, mime: p.type, size: p.blob.size });
+async function bigUpload(tg, p, onProg) {
+  const { uploadUrl } = await callScript({ action: 'start', ...tg, name: p.name, mime: p.type, size: p.blob.size });
   const total = p.blob.size; let pos = 0, fails = 0, file = null;
   while (!file) {
     try {
@@ -386,17 +390,18 @@ async function bigUpload(taskId, p, onProg) {
       try { const q = await putChunk(uploadUrl, null, 0, total); if (q.done) file = q.file; else pos = q.next; } catch {}
     }
   }
-  return await callScript({ action: 'finish', taskId, fileId: file.id });
+  return await callScript({ action: 'finish', ...tg, fileId: file.id });
 }
-async function uploadFile(taskId, f, onProg = () => {}) {
+async function uploadFile(target, f, onProg = () => {}) {
+  const tg = typeof target === 'string' ? { taskId: target } : target;
   const p = await prepFile(f);
   if (p.blob.size > BIG_MAX) throw new Error(`"${f.name}" vượt quá 2 GB.`);
   if (p.blob.size > SMALL_MAX) {
-    const j = await bigUpload(taskId, p, b => onProg(b / p.blob.size));
+    const j = await bigUpload(tg, p, b => onProg(b / p.blob.size));
     return { id: j.id, name: j.name, size: j.size, mime: j.mime, url: j.url };
   }
   onProg(0.3);
-  const j = await callScript({ taskId, name: p.name, mime: p.type, data: await toB64(p.blob) });
+  const j = await callScript({ ...tg, name: p.name, mime: p.type, data: await toB64(p.blob) });
   onProg(1);
   return { id: j.id, name: j.name, size: j.size, mime: j.mime, url: j.url };
 }
@@ -732,7 +737,8 @@ function vDetail(a) {
         ${i.cur ? `<button class="btn" id="aRep">Báo cáo tiến độ</button><button class="btn green" id="aDone">Hoàn thành bước ${i.curIdx + 1}</button>` : ''}
         ${i.doneN > 0 ? '<button class="btn warn" id="aBack">Trả lại bước trước</button>' : ''}
         ${mgr ? '<button class="btn ghost" id="aEdit">Chỉnh sửa / quy trình</button><button class="btn dghost" id="aDel">Xóa</button>' : ''}
-      </div>` : ''}
+        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat công việc</a>
+      </div>` : `<div class="actions"><a class="btn ghost chatbtn" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat công việc</a></div>`}
     </div>
     <div class="cols">
       <div class="card pad">
@@ -1420,6 +1426,7 @@ function vFormDetail(a, t) {
         ${!closed && isReq ? `<button class="btn ghost" id="fAdd">Bổ sung / trao đổi</button><button class="btn dghost" id="fCancel">Hủy đơn</button>` : ''}
         ${!closed && !isReq && !canApprove && (isMgr() || (t.memberUids || []).includes(me)) ? `<button class="btn ghost" id="fAdd">Trao đổi</button>` : ''}
         ${t.formType === 'mua' && s.k === 'ok' && isKho() && !movesOfTask(t.id).some(m => m.type === 'in') ? '<button class="btn green" id="fImp">📥 Nhập kho từ đơn này</button>' : ''}
+        <a class="btn ghost chatbtn ${chatUnread(S.chats['task_' + t.id]) ? 'dot' : ''}" id="taskChatBtn" data-tid="${esc(t.id)}" href="#chat-task_${esc(t.id)}">💬 Chat về đơn</a>
         <a class="btn ghost" href="#in-${esc(t.id)}">🖨 In / Lưu PDF</a>
         ${isMgr() ? '<button class="btn dghost" id="fDel">Xóa</button>' : ''}
       </div>
@@ -1824,6 +1831,256 @@ function importFromForm(t) {
   const d = (t.form && t.form.data) || {};
   const lines = (d.items || []).map(r => { const it = findItem(r.ten); return { itemId: it ? it.uid : null, name: it ? it.name : (r.ten || ''), unit: it ? it.unit : (r.dvt || ''), qty: parseQ(r.sl), price: +r.gia || 0 }; });
   stockDialog('in', { lines, ncc: d.ncc, congtrinh: d.congtrinh, note: `Nhập theo đề nghị mua hàng ${t.code}`, refTask: t.id, refCode: t.code });
+}
+
+/* ================= CHAT ================= */
+const CHAT_TITLE = 'Giao việc – ARCOTEK';
+const coarse = () => window.matchMedia && matchMedia('(pointer:coarse)').matches;
+const dmId = (a, b) => 'dm_' + [a, b].sort().join('_');
+const chatUnread = c => !!c && (c.lastAt || 0) > (S.reads[c.id] || 0) && c.lastBy && c.lastBy !== S.me.uid;
+const chatList = () => Object.values(S.chats).sort((a, b) => (a.id === 'all' ? -1 : b.id === 'all' ? 1 : (b.lastAt || 0) - (a.lastAt || 0)));
+function chatName(c) {
+  if (!c) return '';
+  if (c.type === 'all') return 'Cả công ty';
+  if (c.type === 'dm') { const o = (c.memberUids || []).find(u => u !== S.me.uid); return uname(o, 'Người dùng'); }
+  if (c.type === 'task') { const t = getTask(c.taskId); return t ? `${t.code} – ${isForm(t) ? (FORMS[t.formType] || {}).name || t.title : t.title}` : (c.name || 'Công việc'); }
+  return c.name || 'Nhóm';
+}
+function chatAvatar(c) {
+  if (c.type === 'all') return '<span class="cav all">🏢</span>';
+  if (c.type === 'task') return '<span class="cav task">📋</span>';
+  if (c.type === 'group') return '<span class="cav grp">👥</span>';
+  return `<span class="av">${esc(initials(chatName(c)))}</span>`;
+}
+const shortT = ts => { if (!ts) return ''; const d = new Date(ts); return ymd(d) === ymd() ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+/* ---------- data ---------- */
+let chatMine = {}, chatAllDoc = null, chatSeen = null, chatAllCreating = false;
+function chatSubscribe() {
+  chatMine = {}; chatAllDoc = null; chatSeen = null; S.chats = {}; S.reads = {};
+  S.dataUnsubs.push(onSnapshot(query(collection(db, 'chats'), where('memberUids', 'array-contains', S.me.uid)), snap => {
+    chatMine = {}; snap.docs.forEach(d => chatMine[d.id] = { ...d.data(), id: d.id }); chatMerge();
+  }, () => {}));
+  S.dataUnsubs.push(onSnapshot(doc(db, 'chats', 'all'), snap => {
+    if (snap.exists()) chatAllDoc = { ...snap.data(), id: 'all' };
+    else if (!chatAllCreating) { chatAllCreating = true; setDoc(doc(db, 'chats', 'all'), { type: 'all', name: 'Cả công ty', createdBy: S.me.uid, createdAt: Date.now(), lastAt: 0 }).catch(() => {}); }
+    chatMerge();
+  }, () => {}));
+  S.dataUnsubs.push(onSnapshot(doc(db, 'reads', S.me.uid), snap => { S.reads = (snap.exists() && snap.data()) || {}; chatChanged(false); }, () => {}));
+}
+function chatMerge() { S.chats = { ...(chatAllDoc ? { all: chatAllDoc } : {}), ...chatMine }; chatChanged(true); }
+function chatChanged(fromChats) {
+  // thông báo tin mới (khi đang ở tab khác / không mở đúng phòng)
+  if (fromChats) {
+    const now = {}; Object.values(S.chats).forEach(c => now[c.id] = c.lastAt || 0);
+    if (chatSeen) Object.values(S.chats).forEach(c => {
+      if ((c.lastAt || 0) > (chatSeen[c.id] || 0) && c.lastBy !== S.me.uid && (document.hidden || !(S.route === 'chat' && S.param === c.id))) chatNotify(c);
+    });
+    chatSeen = now;
+  }
+  updateChatBadge();
+  if (S.route === 'chat') { drawChatList(); drawRoomHead(); }
+  const tb = $('#taskChatBtn'); if (tb) tb.classList.toggle('dot', chatUnread(S.chats['task_' + tb.dataset.tid]));
+}
+function updateChatBadge() {
+  const n = Object.values(S.chats).filter(chatUnread).length;
+  const b = $('#chatBadge'); if (b) { b.textContent = n; b.hidden = !n; }
+  document.title = (n ? `(${n}) ` : '') + CHAT_TITLE;
+}
+function chatNotify(c) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const n = new Notification(`${c.type === 'dm' ? '' : chatName(c) + ' · '}${c.lastName || ''}`, { body: c.lastText || '', icon: '/assets/img/logo.png', tag: c.id });
+    n.onclick = () => { window.focus(); go('chat-' + c.id); n.close(); };
+  } catch {}
+}
+async function markRead(id) {
+  const c = S.chats[id]; if (!c) return;
+  if ((S.reads[id] || 0) >= (c.lastAt || 0) && S.reads[id]) return;
+  S.reads = { ...S.reads, [id]: Date.now() }; updateChatBadge();
+  try { await setDoc(doc(db, 'reads', S.me.uid), { [id]: Date.now() }, { merge: true }); } catch {}
+}
+async function ensureChat(id, tpl) {
+  if (S.chats[id]) return S.chats[id];
+  const ref = doc(db, 'chats', id), snap = await getDoc(ref);
+  if (snap.exists()) { const c = { ...snap.data(), id }; S.chats[id] = c; return c; }
+  const c = { ...tpl, createdBy: S.me.uid, createdAt: Date.now(), lastAt: 0 };
+  await setDoc(ref, c); S.chats[id] = { ...c, id }; return S.chats[id];
+}
+function chatTemplateFor(id) {
+  if (id === 'all') return { type: 'all', name: 'Cả công ty' };
+  if (id.startsWith('dm_')) { const [a, b] = id.slice(3).split('_'); return { type: 'dm', name: '', memberUids: [a, b] }; }
+  if (id.startsWith('task_')) { const t = getTask(id.slice(5)); if (!t) return null; return { type: 'task', taskId: t.id, name: `${t.code} – ${t.title}`, memberUids: [...new Set([...(t.memberUids || []), S.me.uid])] }; }
+  return null;
+}
+
+/* ---------- page ---------- */
+const room = { id: null, unsub: null, msgs: [], pend: [], first: true };
+function closeRoom() { if (room.unsub) { try { room.unsub(); } catch {} } room.unsub = null; room.id = null; room.msgs = []; }
+function vChat(a) {
+  a.innerHTML = `<div class="chatwrap ${S.param ? 'inroom' : ''}">
+    <aside class="clist card">
+      <div class="clhead"><b>Tin nhắn</b><div><button class="btn ghost sm" id="cDm" type="button" title="Nhắn riêng">✏️ Nhắn riêng</button><button class="btn sm" id="cGrp" type="button">+ Nhóm</button></div></div>
+      <input class="in" id="cSearch" type="search" placeholder="Tìm người, nhóm, công việc…" value="${esc(S.f.cq || '')}">
+      ${('Notification' in window) && Notification.permission === 'default' ? '<button class="cnotif" id="cNotif" type="button">🔔 Bật thông báo khi có tin nhắn mới</button>' : ''}
+      <div id="cItems" class="citems"></div>
+    </aside>
+    <section class="croom card" id="cRoom"></section>
+  </div>`;
+  $('#cSearch').oninput = e => { S.f.cq = e.target.value; drawChatList(); };
+  $('#cDm').onclick = dmDialog; $('#cGrp').onclick = () => groupDialog(null);
+  $('#cNotif') && ($('#cNotif').onclick = async () => { try { await Notification.requestPermission(); } catch {} $('#cNotif').remove(); });
+  drawChatList();
+  openRoom(S.param);
+}
+function drawChatList() {
+  const box = $('#cItems'); if (!box) return;
+  const q = (S.f.cq || '').trim().toLowerCase();
+  const rows = chatList().filter(c => !q || chatName(c).toLowerCase().includes(q)).filter(c => c.type !== 'task' || c.lastAt || c.id === S.param);
+  box.innerHTML = rows.map(c => {
+    const un = chatUnread(c), who = c.lastBy === S.me.uid ? 'Bạn: ' : (c.type !== 'dm' && c.lastName ? c.lastName.split(' ').slice(-1)[0] + ': ' : '');
+    return `<a class="citem ${c.id === S.param ? 'on' : ''} ${un ? 'un' : ''}" href="#chat-${esc(c.id)}">${chatAvatar(c)}
+      <span class="cmid"><b>${esc(chatName(c))}</b><span>${c.lastAt ? esc(who + (c.lastText || '')) : '<i>Chưa có tin nhắn</i>'}</span></span>
+      <span class="cside"><small>${shortT(c.lastAt)}</small>${un ? '<i class="udot"></i>' : ''}</span></a>`;
+  }).join('') || '<div class="empty" style="padding:24px 10px">Chưa có cuộc trò chuyện.</div>';
+}
+async function openRoom(id) {
+  const box = $('#cRoom'); if (!box) return;
+  if (!id) { closeRoom(); box.innerHTML = '<div class="cempty"><div style="font-size:42px">💬</div><b>Chọn một cuộc trò chuyện</b><span>hoặc bấm “Nhắn riêng” / “+ Nhóm” để bắt đầu</span></div>'; return; }
+  if (room.id === id && room.unsub) { drawRoomHead(); drawMsgs(true); return; }
+  closeRoom(); room.id = id; room.first = true; room.pend = [];
+  box.innerHTML = `<div class="rhead" id="rHead"></div><div class="cmsgs" id="cMsgs"><div class="empty">Đang tải…</div></div>
+    <div class="cpend" id="cPend"></div>
+    <form class="ccomp" id="cComp"><label class="ib catt" title="Gửi ảnh / file"><input type="file" id="cFile" multiple hidden>📎</label>
+      <textarea class="in" id="cText" rows="1" placeholder="Nhập tin nhắn…" title="${coarse() ? '' : 'Enter để gửi, Shift+Enter xuống dòng'}"></textarea>
+      <button class="btn" type="submit" id="cSend">Gửi</button></form>`;
+  let c = S.chats[id];
+  try {
+    if (!c) { const tpl = chatTemplateFor(id); if (!tpl) throw new Error('Không tìm thấy cuộc trò chuyện.'); c = await ensureChat(id, tpl); }
+  } catch (err) { if (room.id === id) box.innerHTML = `<div class="cempty"><b>Không mở được cuộc trò chuyện</b><span>${esc(err.code ? errMsg(err) : err.message)}</span><a class="btn ghost sm" href="#chat">← Danh sách</a></div>`; return; }
+  if (room.id !== id) return;
+  drawRoomHead(); drawChatList();
+  room.unsub = onSnapshot(query(collection(db, 'chats', id, 'messages'), orderBy('t', 'desc'), limit(200)), snap => {
+    if (room.id !== id) return;
+    room.msgs = snap.docs.map(d => ({ ...d.data(), id: d.id })).reverse();
+    drawMsgs(); if (!document.hidden) markRead(id);
+  }, err => { const m = $('#cMsgs'); if (m) m.innerHTML = `<div class="empty">${esc(errMsg(err))}</div>`; });
+  wireComposer(id);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.route === 'chat' && room.id) markRead(room.id); });
+function drawRoomHead() {
+  const h = $('#rHead'), c = S.chats[room.id]; if (!h || !c) return;
+  const t = c.type === 'task' ? getTask(c.taskId) : null;
+  const sub = c.type === 'all' ? `${activeUsers().length} thành viên` : c.type === 'group' ? `${(c.memberUids || []).length} thành viên` : c.type === 'dm' ? esc(((S.users[(c.memberUids || []).find(u => u !== S.me.uid)] || {}).unit) || 'Tin nhắn riêng') : t ? `${esc(uname(t.assigneeUid, t.assigneeName))} · ${isForm(t) ? fstat(t).l : ST[info(t).st]}` : '';
+  h.innerHTML = `<a class="ib rback" href="#chat" title="Danh sách">←</a>${chatAvatar(c)}<div class="rti"><b>${esc(chatName(c))}</b><span>${sub}</span></div>
+    ${t ? `<a class="btn ghost sm" href="#hs-${esc(t.id)}">Mở ${isForm(t) ? 'đơn' : 'công việc'}</a>` : ''}
+    ${c.type === 'group' ? '<button class="btn ghost sm" id="rMem" type="button">Thành viên</button>' : ''}`;
+  $('#rMem') && ($('#rMem').onclick = () => groupDialog(room.id));
+}
+function drawMsgs(keep) {
+  const box = $('#cMsgs'); if (!box) return;
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  const c = S.chats[room.id] || {};
+  if (!room.msgs.length) { box.innerHTML = `<div class="cempty sm"><span>Chưa có tin nhắn. Hãy gửi lời chào 👋</span></div>`; return; }
+  let html = '', lastDay = '', prev = null;
+  room.msgs.forEach(m => {
+    const day = ymd(new Date(m.t || Date.now()));
+    if (day !== lastDay) { html += `<div class="cday"><span>${day === ymd() ? 'Hôm nay' : fmtD(day)}</span></div>`; lastDay = day; prev = null; }
+    const mine = m.uid === S.me.uid, cont = prev && prev.uid === m.uid && (m.t - prev.t) < 5 * 60000;
+    const files = (m.files || []);
+    const body = m.deleted ? '<i class="cdel">Tin nhắn đã được thu hồi</i>' :
+      (m.text ? `<div class="ctx">${linkify(m.text)}</div>` : '') +
+      files.map(f => /^image\//.test(f.mime || '') && f.id
+        ? `<a class="cimg" href="${esc(f.url)}" target="_blank" rel="noopener"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w480" alt="${esc(f.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'🖼️ ${esc(f.name).replace(/'/g, '')}'}))"></a>`
+        : fileRow(f)).join('');
+    html += `<div class="cmsg ${mine ? 'me' : ''} ${cont ? 'cont' : ''}" data-mid="${esc(m.id)}">
+      ${!mine && !cont ? `<span class="av sm">${esc(initials(uname(m.uid, m.name)))}</span>` : !mine ? '<span class="avsp"></span>' : ''}
+      <div class="cbw">${!mine && !cont && c.type !== 'dm' ? `<div class="cname">${esc(uname(m.uid, m.name))}</div>` : ''}
+        <div class="cb">${body}</div>
+        <div class="cmeta">${shortT(m.t).includes('/') ? '' : ''}${pad(new Date(m.t).getHours())}:${pad(new Date(m.t).getMinutes())}${mine && !m.deleted ? ` · <a href="#" data-recall="${esc(m.id)}">Thu hồi</a>` : ''}</div></div></div>`;
+    prev = m;
+  });
+  box.innerHTML = html;
+  $$('[data-recall]', box).forEach(x => x.onclick = async e => {
+    e.preventDefault();
+    if (!await confirmBox('Thu hồi tin nhắn?', 'Mọi người sẽ thấy "Tin nhắn đã được thu hồi".', 'Thu hồi', true)) return;
+    try { await updateDoc(doc(db, 'chats', room.id, 'messages', x.dataset.recall), { deleted: true, text: '', files: [] }); } catch (err) { toast(errMsg(err)); }
+  });
+  if (room.first || nearBottom || keep) { box.scrollTop = box.scrollHeight; room.first = false; }
+  $$('img', box).forEach(im => im.addEventListener('load', () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }, { once: true }));
+}
+function wireComposer(id) {
+  const f = $('#cComp'), ta = $('#cText'), fi = $('#cFile');
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
+  ta.addEventListener('input', grow);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !coarse()) { e.preventDefault(); f.requestSubmit(); } });
+  const drawPend = () => { $('#cPend').innerHTML = room.pend.map((p, i) => `<span class="pchip">${fileIcon(p.type)} ${esc(p.name)} <small>${fmtSize(p.size)}</small><a href="#" data-rp="${i}">✕</a></span>`).join(''); $$('[data-rp]').forEach(a => a.onclick = e => { e.preventDefault(); room.pend.splice(+a.dataset.rp, 1); drawPend(); }); };
+  fi.onchange = () => { [...fi.files].forEach(x => room.pend.push(x)); fi.value = ''; drawPend(); };
+  ta.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); fs.forEach(x => room.pend.push(x.name === 'image.png' ? new File([x], `anh-${Date.now()}.png`, { type: x.type }) : x)); drawPend(); } });
+  if (!UPLOAD_URL) $('.catt').style.display = 'none';
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const text = ta.value.trim(), list = room.pend.slice();
+    if (!text && !list.length) return;
+    const btn = $('#cSend'); btn.disabled = true;
+    try {
+      let files = [];
+      if (list.length) files = await uploadAll({ chatId: id }, list, btn);
+      await sendMsg(id, text, files);
+      ta.value = ''; grow(); room.pend = []; drawPend();
+    } catch (err) { toast(err.code ? errMsg(err) : (err.message || 'Gửi thất bại.')); }
+    finally { btn.disabled = false; btn.textContent = 'Gửi'; if (!coarse()) ta.focus(); }
+  };
+  if (!coarse()) ta.focus();
+}
+async function sendMsg(id, text, files) {
+  const c = S.chats[id], now = Date.now(), b = writeBatch(db);
+  b.set(doc(db, 'chats', id, 'messages', rid(18)), { uid: S.me.uid, name: S.me.name, text, files: files || [], t: now });
+  const upd = { lastAt: now, lastBy: S.me.uid, lastName: S.me.name, lastText: text ? text.slice(0, 140) : '📎 ' + files.map(x => x.name).join(', ').slice(0, 120) };
+  if (c && c.type === 'task' && !(c.memberUids || []).includes(S.me.uid)) upd.memberUids = arrayUnion(S.me.uid);
+  b.update(doc(db, 'chats', id), upd);
+  await b.commit();
+  S.reads = { ...S.reads, [id]: now + 1 };
+  setDoc(doc(db, 'reads', S.me.uid), { [id]: now + 1 }, { merge: true }).catch(() => {});
+}
+
+/* ---------- dialogs ---------- */
+function dmDialog() {
+  const us = activeUsers().filter(u => u.uid !== S.me.uid);
+  openModal(`<h3>Nhắn riêng</h3><input class="in" id="dmQ" placeholder="Tìm tên…" style="margin-top:10px">
+    <div class="ulist" id="dmL" style="margin-top:10px;max-height:55vh;overflow:auto"></div><div class="mact"><button class="btn ghost" data-x>Đóng</button></div>`, b => {
+    const draw = () => { const q = b.querySelector('#dmQ').value.trim().toLowerCase(); b.querySelector('#dmL').innerHTML = us.filter(u => !q || (u.name + ' ' + (u.unit || '')).toLowerCase().includes(q)).map(u => `<a class="card urow" href="#chat-${esc(dmId(S.me.uid, u.uid))}" style="text-decoration:none;color:inherit"><span class="av">${esc(initials(u.name))}</span><div class="ui"><b>${esc(u.name)}</b><span>${esc(u.unit || ROLE[u.role] || '')}</span></div>${chatUnread(S.chats[dmId(S.me.uid, u.uid)]) ? '<i class="udot"></i>' : ''}</a>`).join('') || '<p class="hint">Không có ai.</p>'; $$('a', b).forEach(a => a.addEventListener('click', closeModal)); };
+    b.querySelector('#dmQ').oninput = draw; b.querySelector('[data-x]').onclick = closeModal; draw(); b.querySelector('#dmQ').focus();
+  });
+}
+function groupDialog(id) {
+  const c = id ? S.chats[id] : null, canEdit = !c || c.createdBy === S.me.uid || isAdmin();
+  const sel = new Set(c ? c.memberUids : [S.me.uid]);
+  const us = activeUsers();
+  openModal(`<h3>${c ? 'Nhóm: ' + esc(c.name) : 'Tạo nhóm chat'}</h3>
+    <div class="grid" style="margin-top:12px">
+      <div><label class="f">Tên nhóm</label><input class="in" id="gN" value="${esc(c ? c.name : '')}" placeholder="VD: Đội thi công Amata, Phòng thiết kế" ${canEdit ? '' : 'disabled'}></div>
+      <div><label class="f">Thành viên <span class="hint" id="gCnt" style="font-weight:400"></span></label><div class="gmem">${us.map(u => `<label class="chk"><input type="checkbox" value="${esc(u.uid)}" ${sel.has(u.uid) ? 'checked' : ''} ${!canEdit || u.uid === S.me.uid && !c ? 'disabled' : ''}> ${esc(u.name)} <span class="hint" style="margin:0">${esc(u.unit || '')}</span></label>`).join('')}</div></div>
+    </div>
+    <div class="mact">${c && !canEdit ? '<button class="btn dghost" id="gLeave" style="margin-right:auto">Rời nhóm</button>' : ''}${c && canEdit ? '<button class="btn dghost" id="gDel" style="margin-right:auto">Xóa nhóm</button>' : ''}<button class="btn ghost" data-x>Đóng</button>${canEdit ? `<button class="btn" data-ok>${c ? 'Lưu' : 'Tạo nhóm'}</button>` : ''}</div>`, b => {
+    const cnt = () => b.querySelector('#gCnt').textContent = `(${$$('.gmem input:checked', b).length} người)`; cnt();
+    $$('.gmem input', b).forEach(x => x.onchange = cnt);
+    b.querySelector('[data-x]').onclick = closeModal;
+    const ok = b.querySelector('[data-ok]');
+    ok && (ok.onclick = async () => {
+      const name = b.querySelector('#gN').value.trim(), mem = [...new Set([...$$('.gmem input:checked', b).map(x => x.value), ...(c ? [] : [S.me.uid])])];
+      if (!name) { toast('Nhập tên nhóm.'); return; } if (mem.length < 2) { toast('Chọn ít nhất 1 thành viên khác.'); return; }
+      try {
+        if (c) { await updateDoc(doc(db, 'chats', id), { name, memberUids: mem }); closeModal(); toast('Đã lưu nhóm.'); }
+        else { const nid = 'grp_' + rid(12); await setDoc(doc(db, 'chats', nid), { type: 'group', name, memberUids: mem, createdBy: S.me.uid, createdAt: Date.now(), lastAt: 0 }); closeModal(); go('chat-' + nid); }
+      } catch (err) { toast(errMsg(err)); }
+    });
+    const lv = b.querySelector('#gLeave');
+    lv && (lv.onclick = async () => { if (!await confirmBox('Rời nhóm?', `Bạn sẽ không nhận tin nhắn của nhóm "${c.name}" nữa.`, 'Rời nhóm', true)) return; try { await updateDoc(doc(db, 'chats', id), { memberUids: arrayRemove(S.me.uid) }); go('chat'); } catch (err) { toast(errMsg(err)); } });
+    const dl = b.querySelector('#gDel');
+    dl && (dl.onclick = async () => { if (!await confirmBox('Xóa nhóm?', `Nhóm "${c.name}" sẽ biến mất khỏi danh sách của mọi người.`, 'Xóa nhóm', true)) return; try { await deleteDoc(doc(db, 'chats', id)); go('chat'); } catch (err) { toast(errMsg(err)); } });
+  });
 }
 
 /* ================= modal ================= */
