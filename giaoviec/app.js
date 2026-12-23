@@ -26,9 +26,10 @@ function rid(n = 10, A = 'abcdefghijkmnpqrstuvwxyz23456789') {
 function ymd(d = new Date()) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function parseD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 function addDays(s, n, work) {
-  const dt = parseD(s); n = Math.max(0, Math.round(+n || 0));
-  if (!work) { dt.setDate(dt.getDate() + n); return ymd(dt); }
-  while (n > 0) { dt.setDate(dt.getDate() + 1); const w = dt.getDay(); if (w !== 0 && w !== 6) n--; }
+  const dt = parseD(s); n = Math.round(+n || 0);
+  if (!work || n < 0) { dt.setDate(dt.getDate() + n); return ymd(dt); }
+  const H = typeof S !== 'undefined' && S.holiCfg && S.holiCfg.skip !== false ? S.holiSet : null;
+  while (n > 0) { dt.setDate(dt.getDate() + 1); const w = dt.getDay(); if (w !== 0 && w !== 6 && !(H && H.has(ymd(dt)))) n--; }
   return ymd(dt);
 }
 const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
@@ -169,6 +170,8 @@ function startData() {
     own = snap.docs.map(d => ({ ...clone(d.data()), id: d.id })); mergeTasks();
     if (!f3) { f3 = true; ready(); } else rerender();
   }, onErr));
+  S.dataUnsubs.push(onSnapshot(collection(db, 'projects'), snap => { S.projects = {}; snap.docs.forEach(d => S.projects[d.id] = { ...d.data(), id: d.id }); rerender(); }, () => { S.projects = {}; }));
+  S.dataUnsubs.push(onSnapshot(doc(db, 'meta', 'holidays'), snap => { S.holiCfg = snap.exists() ? snap.data() : { skip: true, days: [] }; S.holiSet = new Set((S.holiCfg.days || []).map(x => x.d)); if (S.route === 'settings' || S.route === 'cal') render(); }, () => {}));
   chatSubscribe();
 }
 
@@ -238,10 +241,12 @@ function toggleMenu(force) {
 }
 document.addEventListener('click', () => toggleMenu(false));
 
-const HASH = { 'tong-quan': 'dash', 'viec-cua-toi': 'list', 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho', 'chat': 'chat' };
+const HASH = { 'tong-quan': 'dash', 'viec-cua-toi': 'list', 'cong-trinh': 'prj', 'cong-trinh-moi': 'prjnew', 'lich-lam-viec': 'cal', 'bao-cao': 'report', 'cai-dat': 'settings', 'giao-viec': 'new', 'tra-cuu': 'lookup', 'mau-quy-trinh': 'tpl', 'tai-khoan': 'users', 'don-tu': 'forms', 'kho': 'kho', 'chat': 'chat' };
 function parseHash() {
   const h = (location.hash || '').replace(/^#/, '');
   if (h.startsWith('hs-')) return ['detail', h.slice(3)];
+  if (h.startsWith('ct-')) return ['prjd', h.slice(3)];
+  if (h.startsWith('sua-ct-')) return ['prjnew', h.slice(7)];
   if (h.startsWith('don-moi-')) return ['formnew', h.slice(8)];
   if (h.startsWith('in-')) return ['print', h.slice(3)];
   if (h.startsWith('pk-')) return ['movep', h.slice(3)];
@@ -250,7 +255,7 @@ function parseHash() {
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function markNav() {
-  const r = S.route === 'movep' ? 'kho' : ['formnew', 'print'].includes(S.route) || (S.route === 'detail' && isForm(getTask(S.param))) ? 'forms' : S.route === 'detail' ? 'list' : S.route;
+  const r = S.route === 'prjd' || S.route === 'prjnew' ? 'prj' : S.route === 'movep' ? 'kho' : ['formnew', 'print'].includes(S.route) || (S.route === 'detail' && isForm(getTask(S.param))) ? 'forms' : S.route === 'detail' ? 'list' : S.route;
   $$('#nav a, #bnav [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r));
   setCrumb();
   updateBadge();
@@ -259,7 +264,10 @@ function updateBadge() { const b = $('#navBadge'); if (!b || !S.me) return; cons
 function route() {
   if (!S.me) return;
   let [r, p] = parseHash();
-  if ((r === 'new' && !isMgr()) || (r === 'users' && !isAdmin())) r = 'list';
+  if ((r === 'new' && !isMgr()) || (r === 'users' && !isAdmin()) || (r === 'report' && !isMgr()) || (r === 'settings' && !isAdmin())) r = 'list';
+  if (r === 'prjnew' && !p && !isMgr()) r = 'prj';
+  if (r !== 'prjd' && S._pcUnsub) { S._pcUnsub(); S._pcUnsub = null; }
+  if (r === 'prjd' && p !== S.param) S.pdtab = 'ov';
   if (S.route === 'new' && S.dirtyNew && r !== 'new') {
     const target = location.hash; history.replaceState(null, '', '#giao-viec');
     confirmBox('Rời trang giao việc?', 'Thông tin bạn đã nhập chưa được giao. Rời trang sẽ mất các thay đổi (bấm “Lưu nháp” nếu muốn giữ lại).', 'Rời trang', true).then(ok => { if (ok) { S.dirtyNew = false; if (target === location.hash) route(); else location.hash = target; } });
@@ -271,18 +279,18 @@ function route() {
   S.route = r; S.param = p; markNav(); render(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-function rerender(force) { if (S.me) { updateBadge(); if (S.route === 'chat' && !force) { drawChatList(); drawRoomHead(); return; } if (force || ['dash', 'list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep', 'tpl'].includes(S.route)) render(); } }
+function rerender(force) { if (S.me) { updateBadge(); if (S.route === 'chat' && !force) { drawChatList(); drawRoomHead(); return; } if (force || ['dash', 'list', 'detail', 'lookup', 'users', 'forms', 'print', 'kho', 'movep', 'tpl', 'prj', 'prjd', 'cal', 'report'].includes(S.route)) render(); } }
 function render() {
   const a = $('#app'); if (!a) return;
   if (!S.loaded) { a.innerHTML = '<div class="skwrap"><div class="sk" style="width:30%;height:22px"></div><div class="sk" style="width:18%"></div><div class="skrow">' + '<div class="sk" style="height:76px"></div>'.repeat(5) + '</div><div class="sk" style="height:260px"></div></div>'; return; }
-  const keepY = ['dash', 'list', 'detail', 'forms', 'kho', 'lookup', 'users', 'tpl'].includes(S.route) && a.dataset.r === S.route ? scrollY : 0;
+  const keepY = ['dash', 'list', 'detail', 'forms', 'kho', 'lookup', 'users', 'tpl', 'prj', 'prjd', 'cal', 'report', 'settings'].includes(S.route) && a.dataset.r === S.route ? scrollY : 0;
   const ae = document.activeElement, aeId = ae && ae.id && a.contains(ae) ? ae.id : '', sel = aeId && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   a.dataset.r = S.route;
-  ({ dash: vDash, list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint, chat: vChat })[S.route](a);
+  ({ prj: vPrj, prjnew: vPrjForm, prjd: vPrjD, cal: vCal, report: vReport, settings: vSettings, dash: vDash, list: vList, new: vNew, lookup: vLookup, tpl: vTpl, detail: vDetail, users: vUsers, forms: vForms, formnew: vFormNew, print: vPrint, kho: vKho, movep: vMovePrint, chat: vChat })[S.route](a);
   markNav();
   if (keepY) scrollTo(0, keepY);
   if (aeId) { const n = document.getElementById(aeId); if (n) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch {} } }
-  if (S.drawer && (S.route === 'dash' || S.route === 'list')) drawDrawer();
+  if (S.drawer && ['dash', 'list', 'prjd', 'cal'].includes(S.route)) drawDrawer();
 }
 
 /* ================= UI v2 – nền tảng dùng chung ================= */
@@ -319,12 +327,13 @@ function ddOut(e) { if (!e.target.closest('#dd')) ddClose(); }
 function ddClose() { const d = $('#dd'); d && d.remove(); document.removeEventListener('click', ddOut); }
 
 /* ================= UI v2 – khung: sidebar + topbar ================= */
-const CRUMB = { dash: ['Tổng quan'], list: ['Công việc'], new: ['Giao việc mới'], tpl: ['Mẫu quy trình'], forms: ['Đơn từ'], formnew: ['Đơn từ', 'Tạo đơn'], kho: ['Quản lý kho'], movep: ['Quản lý kho', 'Phiếu kho'], chat: ['Tin nhắn'], lookup: ['Tra cứu'], users: ['Tài khoản'], detail: ['Công việc', 'Chi tiết'], print: ['Đơn từ', 'Bản in'] };
+const CRUMB = { prj: ['Công trình'], prjnew: ['Công trình', 'Tạo / sửa công trình'], prjd: ['Công trình', 'Chi tiết'], cal: ['Lịch làm việc'], report: ['Báo cáo'], settings: ['Cài đặt'], dash: ['Tổng quan'], list: ['Công việc'], new: ['Giao việc mới'], tpl: ['Mẫu quy trình'], forms: ['Đơn từ'], formnew: ['Đơn từ', 'Tạo đơn'], kho: ['Quản lý kho'], movep: ['Quản lý kho', 'Phiếu kho'], chat: ['Tin nhắn'], lookup: ['Tra cứu'], users: ['Tài khoản'], detail: ['Công việc', 'Chi tiết'], print: ['Đơn từ', 'Bản in'] };
 const NAVDEF = () => [
-  ['Làm việc', [['tong-quan', 'dash', 'layout-dashboard', 'Tổng quan'], ['viec-cua-toi', 'list', 'list-checks', 'Công việc']]],
-  ['Điều hành', [isMgr() && ['giao-viec', 'new', 'square-plus', 'Giao việc mới'], ['mau-quy-trinh', 'tpl', 'workflow', 'Mẫu quy trình'], ['don-tu', 'forms', 'file-text', 'Đơn từ', 'navBadge'], ['kho', 'kho', 'warehouse', 'Quản lý kho']]],
+  ['Tổng quan', [['tong-quan', 'dash', 'layout-dashboard', 'Tổng quan'], ['lich-lam-viec', 'cal', 'calendar-days', 'Lịch làm việc'], isMgr() && ['bao-cao', 'report', 'chart-gantt', 'Báo cáo']]],
+  ['Dự án', [['cong-trinh', 'prj', 'building-2', 'Công trình'], ['viec-cua-toi', 'list', 'list-checks', 'Công việc'], isMgr() && ['giao-viec', 'new', 'square-plus', 'Giao việc mới'], ['mau-quy-trinh', 'tpl', 'workflow', 'Mẫu quy trình']]],
+  ['Điều hành', [['don-tu', 'forms', 'file-text', 'Đơn từ', 'navBadge'], ['kho', 'kho', 'warehouse', 'Quản lý kho']]],
   ['Trao đổi', [['chat', 'chat', 'message-square', 'Tin nhắn', 'chatBadge']]],
-  ['Quản lý', [['tra-cuu', 'lookup', 'search', 'Tra cứu'], isAdmin() && ['tai-khoan', 'users', 'users', 'Tài khoản']]],
+  ['Hệ thống', [['tra-cuu', 'lookup', 'search', 'Tra cứu'], isAdmin() && ['tai-khoan', 'users', 'users', 'Tài khoản'], isAdmin() && ['cai-dat', 'settings', 'settings', 'Cài đặt']]],
 ];
 /* 3 thuộc tính độc lập: trạng thái xử lý (proc) · thời hạn (dl) · ưu tiên (pr).
    grp = nhóm KHÔNG trùng lặp dùng cho biểu đồ tỷ trọng (tổng = 100%). */
@@ -352,9 +361,11 @@ function buildShell() {
 function buildHeader() {
   if (!$('#hdr')) return;
   const N = NAVDEF();
-  $('#nav').innerHTML = N.map(([sec, it]) => `<div class="sb-sec">${sec}</div>` + it.filter(Boolean).map(([h, r, icn, l, bid]) =>
-    `<a href="#${h}" data-r="${r}" data-tip="${l}">${ic(icn, 19)}<span class="lb">${l}</span>${bid ? `<span class="nbadge" id="${bid}" hidden></span>` : ''}</a>`).join('')).join('');
-  $('#sbMe').innerHTML = `${avatar(S.me.uid, S.me.name, 'lg')}<div class="sbw"><b>${esc(S.me.name)}</b><span>${ROLE[S.me.role] || ''}${S.me.unit ? ' · ' + esc(S.me.unit) : ''}</span></div>
+  const col = lsGet('navcol', {});
+  $('#nav').innerHTML = N.map(([sec, it]) => `<div class="sb-grp ${col[sec] ? 'col' : ''}"><button type="button" class="sb-sec" data-sec="${sec}" aria-expanded="${!col[sec]}">${sec}${ic('chevron-down', 14)}</button><div class="sb-items">` + it.filter(Boolean).map(([h, r, icn, l, bid]) =>
+    `<a href="#${h}" data-r="${r}" data-tip="${l}">${ic(icn, 19)}<span class="lb">${l}</span>${bid ? `<span class="nbadge" id="${bid}" hidden></span>` : ''}</a>`).join('') + '</div></div>').join('');
+  $$('#nav [data-sec]').forEach(b => b.onclick = () => { const c = lsGet('navcol', {}); c[b.dataset.sec] = !c[b.dataset.sec]; lsSet('navcol', c); b.parentNode.classList.toggle('col', !!c[b.dataset.sec]); b.setAttribute('aria-expanded', !c[b.dataset.sec]); });
+  $('#sbMe').innerHTML = `${avatar(S.me.uid, S.me.name, 'lg')}<div class="sbw"><b>${esc(S.me.name)}</b><span>${esc(S.me.position || ROLE[S.me.role] || '')}${S.me.unit ? ' · ' + esc(S.me.unit) : ''}</span></div>
     <button class="ib sm" type="button" id="sbOut" data-tip="Đăng xuất" aria-label="Đăng xuất">${ic('log-out', 17)}</button>`;
   $('#hdr').innerHTML = `<button class="ib" id="sbToggle" type="button" aria-label="Thu gọn / mở menu" data-tip="Thu gọn / mở rộng menu">${ic('panel-left')}</button>
     <div class="crumb" id="crumb"></div>
@@ -383,7 +394,7 @@ function sbMobile(force) {
 function setCrumb() {
   const c = $('#crumb'); if (!c) return;
   const k = S.route === 'detail' && isForm(getTask(S.param)) ? ['Đơn từ', 'Chi tiết đơn'] : CRUMB[S.route] || [''];
-  const href = { 'Công việc': '#viec-cua-toi', 'Đơn từ': '#don-tu', 'Quản lý kho': '#kho' };
+  const href = { 'Công việc': '#viec-cua-toi', 'Đơn từ': '#don-tu', 'Quản lý kho': '#kho', 'Công trình': '#cong-trinh' };
   c.innerHTML = k.length > 1 ? `<a class="c1" href="${href[k[0]] || '#'}">${k[0]}</a>${ic('chevron-right', 14)}<b>${k[1]}</b>` : `<b>${k[0]}</b>`;
   const nb = $('#topNew'); if (nb) nb.hidden = S.route === 'new';
 }
@@ -453,14 +464,14 @@ const TIME_OPT = [['all', 'Mọi thời gian'], ['7', 'Giao trong 7 ngày'], ['3
 function scopedF() {
   return scoped().filter(t => S.f.time === 'all' || !t.start || diffDays(t.start, ymd()) <= +S.f.time)
     .filter(t => !isMgr() || S.f.user === 'all' || t.assigneeUid === S.f.user || (t.steps || []).some(s => s.ownerUid === S.f.user))
-    .filter(t => !S.f.proj || S.f.proj === 'all' || (t.project || '') === S.f.proj);
+    .filter(t => !S.f.proj || S.f.proj === 'all' || (S.f.proj === '-' ? !t.projectId : t.projectId === S.f.proj));
 }
 function listRows(base) {
   const q = (S.f.q || '').trim().toLowerCase(), st = S.f.st;
   const rows = base.map(t => { const a = attrs(t); return { t, i: a.i, a }; })
     .filter(x => matchSt(x.a, st))
     .filter(x => S.f.prio === 'all' || (S.f.prio === 'gap' ? x.a.pr !== 'normal' : x.a.pr === S.f.prio))
-    .filter(x => !q || [x.t.code, x.t.title, uname(x.t.assigneeUid, x.t.assigneeName), x.t.unit, x.t.project, x.i.cur && x.i.cur.name].join(' ').toLowerCase().includes(q));
+    .filter(x => !q || [x.t.code, x.t.title, uname(x.t.assigneeUid, x.t.assigneeName), x.t.unit, projName(x.t), x.i.cur && x.i.cur.name].join(' ').toLowerCase().includes(q));
   const so = S.sort || { k: 'def', d: 1 }, d = so.d;
   const val = ({ t, i }) => ({ code: t.code, title: t.title, assignee: uname(t.assigneeUid, t.assigneeName), pct: i.pct, start: t.start || '', due: t.due || '9', prio: PRI_ORD[t.priority || 'normal'], st: ST_ORD[i.st], step: i.cur ? i.cur.name : '~' })[so.k];
   if (so.k === 'def') rows.sort((a, b) => { const ad = a.i.st === 'done', bd = b.i.st === 'done'; if (ad !== bd) return ad ? 1 : -1; if (ad) return (b.t.completedAt || 0) - (a.t.completedAt || 0); return (a.t.due || '9').localeCompare(b.t.due || '9'); });
@@ -469,7 +480,7 @@ function listRows(base) {
 }
 const TCOLS = [['code', 'Mã', 138], ['title', 'Tên công việc', 0], ['assignee', 'Người thực hiện', 168], ['step', 'Bước đang xử lý', 200, 'step'], ['pct', 'Tiến độ', 150], ['start', 'Ngày giao', 106, 'start'], ['due', 'Hạn hoàn thành', 122], ['prio', 'Ưu tiên', 108, 'prio'], ['st', 'Trạng thái', 140], ['acts', '', 74]];
 const PAGE = 50;
-function drawList(card, base) {
+function drawList(card, base, getBase = scopedF) {
   S.view = S.view || lsGet('view', 'list'); S.sort = S.sort || lsGet('sort', { k: 'def', d: 1 }); S.cols = S.cols || lsGet('cols2', { step: 'auto', start: false, prio: false });
   const rows = listRows(base), pages = Math.max(1, Math.ceil(rows.length / PAGE)); S.f.page = Math.min(S.f.page || 1, pages);
   const pageRows = S.view === 'list' ? rows.slice((S.f.page - 1) * PAGE, S.f.page * PAGE) : rows;
@@ -478,7 +489,7 @@ function drawList(card, base) {
   const cols = TCOLS.filter(c => !c[3] || (c[3] === 'step' ? showStep : S.cols[c[3]])).filter(c => !(S._compact && c[0] === 'acts')).map(c => S._compact && c[0] === 'assignee' ? ['assignee', 'Người TH', 80] : S._compact && c[0] === 'pct' ? ['pct', 'Tiến độ', 116] : S._compact && c[0] === 'code' ? ['code', 'Mã', 122] : c);
   const minW = cols.reduce((s, c) => s + (c[2] || (S._compact ? 230 : 280)), 0);
   S._showStep = showStep;
-  const projs = [...new Set(S.tasks.map(t => t.project).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const projs = projList();
   const nf = [S.f.st !== 'all', isMgr() && S.f.user !== 'all', S.f.prio !== 'all', S.f.time !== 'all', S.f.proj && S.f.proj !== 'all'].filter(Boolean).length;
   card.innerHTML = `<div class="tb">
       <div class="sbox">${ic('search', 16)}<input class="in sm" id="q" type="search" placeholder="Lọc trong danh sách: mã, tên, người thực hiện…" value="${esc(S.f.q)}" aria-label="Lọc trong danh sách"></div>
@@ -497,7 +508,7 @@ function drawList(card, base) {
     <tbody>${pageRows.map(x => rowH(x, cols)).join('')}</tbody></table></div>
     <div class="mcards">${pageRows.map(mcardH).join('')}</div>
     <div class="tfoot"><span>Hiển thị <b>${pageRows.length}</b> / ${rows.length} công việc${rows.length !== base.length ? ` (lọc từ ${base.length})` : ''}</span>${pages > 1 ? `<div class="pgn"><button class="ib sm" id="pPrev" ${S.f.page <= 1 ? 'disabled' : ''} aria-label="Trang trước">${ic('chevron-left', 16)}</button><span>Trang ${S.f.page} / ${pages}</span><button class="ib sm" id="pNext" ${S.f.page >= pages ? 'disabled' : ''} aria-label="Trang sau">${ic('chevron-right', 16)}</button></div>` : ''}</div>`;
-  const redraw = () => { const y = scrollY; drawList(card, scopedF()); scrollTo(0, y); };
+  const redraw = () => { const y = scrollY; drawList(card, getBase(), getBase); scrollTo(0, y); };
   const q = $('#q', card); q.oninput = () => { S.f.q = q.value; S.f.page = 1; const p = q.selectionStart; redraw(); const n = $('#q', card); n.focus(); n.setSelectionRange(p, p); };
   $('#fBtn', card).onclick = e => {
     e.stopPropagation(); if ($('#dd.fpanel')) return ddClose();
@@ -507,7 +518,7 @@ function drawList(card, base) {
       ${isMgr() ? sel('fUs', S.f.user, [['all', 'Mọi người thực hiện'], ...activeUsers().map(u => [u.uid, esc(u.name)])], 'Người thực hiện / phụ trách bước') : ''}
       ${sel('fPr', S.f.prio, [['all', 'Mọi mức ưu tiên'], ['gap', 'Gấp + Hỏa tốc'], ...Object.entries(PRIO)], 'Mức độ ưu tiên')}
       ${sel('fTi', S.f.time, TIME_OPT, 'Thời gian giao')}
-      ${projs.length ? sel('fPj', S.f.proj || 'all', [['all', 'Mọi công trình'], ...projs.map(p => [esc(p), esc(p)])], 'Công trình') : ''}
+      ${projs.length ? sel('fPj', S.f.proj || 'all', [['all', 'Mọi công trình'], ['-', 'Việc nội bộ (không thuộc công trình)'], ...projs.map(p => [esc(p.id), esc(p.code + ' – ' + p.name)])], 'Công trình') : ''}
       <div class="fact"><button class="btn ghost sm" type="button" id="fReset">Xóa bộ lọc</button><button class="btn sm" type="button" id="fDone">Xong</button></div>`, 'fpanel', 'left');
     [['fSt', 'st'], ['fUs', 'user'], ['fPr', 'prio'], ['fTi', 'time'], ['fPj', 'proj']].forEach(([id, k]) => { const el = $('#' + id, d); if (el) el.onchange = () => { S.f[k] = el.value; S.f.page = 1; redraw(); $('#fBtn').click(); }; });
     $('#fReset', d).onclick = () => { Object.assign(S.f, { st: 'all', user: 'all', prio: 'all', time: 'all', proj: 'all', page: 1 }); ddClose(); redraw(); };
@@ -523,13 +534,13 @@ function drawList(card, base) {
   $('#copyRep', card).onclick = () => copyReport(rows);
   $('#colBtn', card).onclick = e => {
     e.stopPropagation(); const d = ddOpen(e.currentTarget, `<h4>Hiển thị cột</h4>${[['step', 'Bước đang xử lý'], ['start', 'Ngày giao'], ['prio', 'Mức độ ưu tiên']].map(([k, l]) => `<label class="it"><input type="checkbox" data-c="${k}" ${(k === 'step' ? S._showStep : S.cols[k]) ? 'checked' : ''}> ${l}</label>`).join('')}<div class="hint" style="padding:4px 9px">Cột “Bước” tự ẩn khi màn hình hẹp, tên bước hiện dưới tên công việc.</div>`);
-    $$('input', d).forEach(x => x.onchange = () => { S.cols[x.dataset.c] = x.checked; lsSet('cols2', S.cols); const y = scrollY; drawList(card, scopedF()); scrollTo(0, y); });
+    $$('input', d).forEach(x => x.onchange = () => { S.cols[x.dataset.c] = x.checked; lsSet('cols2', S.cols); const y = scrollY; drawList(card, getBase(), getBase); scrollTo(0, y); });
   };
 }
 function rowH({ t, i }, cols) {
   const an = uname(t.assigneeUid, t.assigneeName), C = {
     code: `<td class="code2">${esc(t.code)}</td>`,
-    title: `<td class="ttl2" title="${esc(t.title)}"><span class="tl1">${!S.cols.prio ? prBi(t.priority) : ''}<span>${esc(t.title)}</span></span><small>${!S._showStep ? (i.cur ? `Bước ${i.curIdx + 1}/${i.total}: ${esc(i.cur.name)}` : 'Đã xong các bước') + ' · ' : ''}${t.project ? esc(t.project) + ' · ' : ''}Giao bởi ${esc(uname(t.assignerUid, t.assignerName))}</small></td>`,
+    title: `<td class="ttl2" title="${esc(t.title)}"><span class="tl1">${!S.cols.prio ? prBi(t.priority) : ''}<span>${esc(t.title)}</span></span><small>${!S._showStep ? (i.cur ? `Bước ${i.curIdx + 1}/${i.total}: ${esc(i.cur.name)}` : 'Đã xong các bước') + ' · ' : ''}${projName(t) ? esc(projName(t)) + ' · ' : ''}Giao bởi ${esc(uname(t.assignerUid, t.assignerName))}</small></td>`,
     assignee: `<td>${S._compact ? avatar(t.assigneeUid, an) : person(t.assigneeUid, an)}</td>`,
     step: `<td class="stp" title="${esc(i.cur ? i.cur.name : '')}">${i.cur ? `<span class="tl1"><span>${esc(i.cur.name)}</span></span><small>Bước ${i.curIdx + 1}/${i.total}${i.cur.ownerUid && i.cur.ownerUid !== t.assigneeUid ? ' · ' + esc(uname(i.cur.ownerUid, i.cur.ownerName)) : ''}${i.stepLate && i.st !== 'late' ? ' · <b class="c-late">bước trễ</b>' : ''}</small>` : '<span class="c-ok">Đã xong các bước</span>'}</td>`,
     pct: `<td>${progH(i)}</td>`, start: `<td class="num">${fmtD(t.start)}</td>`,
@@ -632,17 +643,17 @@ function drawDash() {
   const forms = `<div class="card"><div class="ch"><h3>Đơn từ chờ tôi phê duyệt</h3><span class="b2 nd ${pend.length ? 'b-soon' : 'b-gray'}">${pend.length}</span></div>
     ${pend.length ? `<ul class="flist2">${pend.slice(0, 5).map(t => { const F = FORMS[t.formType] || {}; return `<li><a href="#hs-${esc(t.id)}"><span class="fti">${ic(F.lic || 'file-text', 17)}</span><span class="fb"><b>${esc(F.name || t.title)}</b><small>${esc(uname(t.assigneeUid, t.assigneeName))} · ${esc(F.sub ? F.sub(t.form?.data || {}) : '')}</small></span><span class="fr">${relT(t.createdAt)}${prBi(t.priority)}</span></a></li>`; }).join('')}</ul>${pend.length > 5 ? `<a class="more-l" href="#don-tu">Xem tất cả ${pend.length} đơn ${ic('chevron-right', 14)}</a>` : ''}` : `<div class="empty sm">${ic('inbox', 24)}<b>Không có đơn nào chờ bạn duyệt</b></div>`}</div>`;
   // Hàng 4: tiến độ công trình hoặc việc đang thực hiện
-  const projs = {}; base.forEach(x => { if (x.t.project) (projs[x.t.project] = projs[x.t.project] || []).push(x); });
+  const PL = projList().filter(p => ['active', 'plan', 'paused'].includes(p.status));
   let row4;
-  if (Object.keys(projs).length) {
-    const P = Object.entries(projs).map(([n, arr]) => ({ n, arr, done: arr.filter(x => x.a.done).length, late: arr.filter(x => x.a.dl === 'late').length, pct: Math.round(arr.reduce((s, x) => s + x.i.pct, 0) / arr.length), due: arr.reduce((m, x) => x.t.due > m ? x.t.due : m, '') })).sort((a, b) => b.late - a.late || a.pct - b.pct);
-    row4 = `<div class="card"><div class="ch"><h3>Tiến độ công trình</h3><span class="hint">${P.length} công trình · tiến độ = trung bình các việc</span></div><div class="ptbl"><div class="pr ph2"><span>Công trình</span><span>Công việc</span><span>Tiến độ</span><span>Quá hạn</span><span>Hạn cuối</span></div>${P.slice(0, S.pAll ? 99 : 6).map(p => `<div class="pr" data-proj="${esc(p.n)}" tabindex="0"><span class="pn" title="${esc(p.n)}">${ic('hard-hat', 15)}<span>${esc(p.n)}</span></span><span class="mut">${p.done}/${p.arr.length} xong</span><span>${progH({ pct: p.pct, st: p.done === p.arr.length ? 'done' : 'doing', left: p.late ? -1 : 9 })}</span><span class="${p.late ? 'c-late' : 'mut'}"><b>${p.late}</b></span><span class="num mut">${fmtD(p.due)}</span></div>`).join('')}</div>${P.length > 6 ? `<button class="more-l" type="button" id="pMore">${S.pAll ? 'Thu gọn' : `Xem tất cả ${P.length} công trình`} ${ic(S.pAll ? 'chevrons-up' : 'chevron-down', 14)}</button>` : ''}</div>`;
+  if (PL.length) {
+    const P = PL.map(p => ({ p, s: projStats(p) })).sort((a, b) => ({ overdue: 0, risk: 1, ok: 2 })[a.s.st] - ({ overdue: 0, risk: 1, ok: 2 })[b.s.st] || b.s.gap - a.s.gap);
+    row4 = `<div class="card"><div class="ch"><h3>Tiến độ công trình</h3><span class="hint">${P.length} công trình đang thực hiện · tiến độ theo trọng số khối lượng</span><a class="btn ghost sm" href="#cong-trinh" style="margin-left:8px">Tất cả</a></div><div class="ptbl"><div class="pr ph2"><span>Công trình</span><span>Công việc</span><span>Tiến độ thực tế / kế hoạch</span><span>Quá hạn</span><span>Hạn hoàn thành</span></div>${P.slice(0, S.pAll ? 99 : 6).map(({ p, s }) => `<div class="pr" data-proj="${esc(p.id)}" tabindex="0"><span class="pn" title="${esc(p.name)}">${ic('building-2', 15)}<span>${esc(p.name)}</span>${pRisk(s)}</span><span class="mut">${s.done}/${s.total} xong</span><span>${progH({ pct: s.pct, st: 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<small class="mut">KH ${s.plan}%</small></span><span class="${s.late ? 'c-late' : 'mut'}"><b>${s.late}</b></span><span class="num ${s.st === 'overdue' ? 'c-late' : 'mut'}">${fmtD((p.dates || {}).end)}</span></div>`).join('')}</div>${P.length > 6 ? `<button class="more-l" type="button" id="pMore">${S.pAll ? 'Thu gọn' : `Xem tất cả ${P.length} công trình`} ${ic(S.pAll ? 'chevrons-up' : 'chevron-down', 14)}</button>` : ''}</div>`;
   } else {
     const run = base.filter(x => !x.a.done).sort((a, b) => b.i.pct - a.i.pct).slice(0, 6);
     row4 = `<div class="card"><div class="ch"><h3>Tiến độ công việc đang thực hiện</h3></div>${run.length ? `<ul class="tlist">${run.map(x => trow(x, progH(x.i))).join('')}</ul>` : '<div class="empty sm"><b>Không có việc đang thực hiện</b></div>'}</div>`;
   }
   // Hàng 5: hoạt động
-  const LT = { report: 'báo cáo tiến độ', done: 'hoàn thành bước', return: 'trả lại bước', create: 'giao việc', edit: 'chỉnh sửa' };
+  const LT = { report: 'báo cáo tiến độ', done: 'hoàn thành bước', return: 'trả lại bước', create: 'giao việc', edit: 'chỉnh sửa' }, LF = { create: 'gửi', done: 'duyệt bước', return: 'từ chối' };
   const acts = base.flatMap(x => (x.t.log || []).map(l => ({ l, t: x.t }))).sort((a, b) => b.l.t - a.l.t).slice(0, S.actAll ? 20 : 5);
   const act = `<div class="card"><div class="ch"><h3>Hoạt động gần đây</h3></div><ul class="act2">${acts.map(({ l, t }) => `<li data-open="${esc(t.id)}" tabindex="0">${avatar(l.byUid, l.by, 'xs')}<div><b>${esc(l.by || '')}</b> ${LT[l.type] || 'ghi chú'}${l.step ? ` “${esc(l.step)}”` : ''}${l.type === 'report' && l.pct != null ? ` (${l.pct}%)` : ''} · <span class="code2">${esc(t.code)}</span> <span class="mut">${esc(t.title)}</span></div><time>${relT(l.t)}</time></li>`).join('') || '<div class="empty sm"><b>Chưa có hoạt động</b></div>'}</ul>
     ${base.some(x => (x.t.log || []).length) ? `<button class="more-l" type="button" id="actMore">${S.actAll ? 'Thu gọn' : 'Xem thêm'} ${ic(S.actAll ? 'chevrons-up' : 'chevron-down', 14)}</button>` : ''}</div>`;
@@ -651,7 +662,7 @@ function drawDash() {
   $$('[data-open]', dg).forEach(x => { x.onclick = () => openTask(x.dataset.open); x.onkeydown = e => { if (e.key === 'Enter') openTask(x.dataset.open); }; });
   $$('[data-pt]', dg).forEach(b => b.onclick = () => { S.ptab = b.dataset.pt; drawDash(); });
   $$('[data-user]', dg).forEach(r => r.onclick = () => { S.f.user = r.dataset.user; S.f.st = 'all'; go('viec-cua-toi'); });
-  $$('[data-proj]', dg).forEach(r => r.onclick = () => { S.f.proj = r.dataset.proj; S.f.st = 'all'; go('viec-cua-toi'); });
+  $$('[data-proj]', dg).forEach(r => r.onclick = () => go('ct-' + r.dataset.proj));
   $('#prioMore') && ($('#prioMore').onclick = e => { e.preventDefault(); if (S.ptab === 'gap') { S.f.prio = 'gap'; S.f.st = 'doing'; } else if (S.ptab === 'step') S.f.st = 'doing'; else S.f.st = S.ptab; go('viec-cua-toi'); });
   $('#actMore') && ($('#actMore').onclick = () => { S.actAll = !S.actAll; drawDash(); });
   $('#pMore') && ($('#pMore').onclick = () => { S.pAll = !S.pAll; drawDash(); });
@@ -697,7 +708,7 @@ const TPL_TINT = { 'b-thamdinh': ['#EEF2FF', '#4338CA'], 'b-thicong': ['#FFF4E5'
 const tplTint = tp => TPL_TINT[tp.id] || [['#F3E8FF', '#7C3AED'], ['#E0F2FE', '#0369A1'], ['#FCE7F3', '#BE185D'], ['#ECFDF5', '#047857']][[...String(tp.id)].reduce((h, c) => h + c.charCodeAt(0), 0) % 4];
 /* Ngày lễ cố định (dương lịch) – chỉ dùng để CẢNH BÁO, chưa thay đổi quy tắc tính hạn */
 const HOLI = { '01-01': 'Tết Dương lịch', '04-30': 'ngày lễ 30/4', '05-01': 'ngày Quốc tế Lao động 1/5', '09-02': 'Quốc khánh 2/9', '09-01': 'kỳ nghỉ Quốc khánh' };
-const holidayName = d => d ? HOLI[d.slice(5)] || '' : '';
+const holidayName = d => { if (!d) return ''; const c = S.holiCfg && (S.holiCfg.days || []).find(x => x.d === d); return c ? c.n : HOLI[d.slice(5)] || ''; };
 /* Ô ngày dd/mm/yyyy: thay hiển thị của mọi input[type=date] (giữ input gốc để lưu ISO, không đổi dữ liệu) */
 function upgradeDates(root = document) {
   $$('input[type=date]:not([data-dmy])', root).forEach(inp => {
@@ -737,6 +748,7 @@ function vNew(a) {
     <form id="fNew" class="nf" novalidate>
       <div class="nf-main">
         <div class="card"><div class="ch"><h3>Thông tin công việc</h3></div><div class="cbody">
+          <div class="fg"><label class="f" for="nProj">Thuộc công trình</label>${projPick('nProj', S.newProj || '')}</div>
           <div class="fg"><label class="f" for="nTitle">Tên công việc <span class="req">*</span></label><input class="in" id="nTitle" name="title" maxlength="200" placeholder="VD: Thi công hệ thống sprinkler nhà xưởng ABC"><div class="ferr" id="eTitle"></div></div>
           <div class="fg"><label class="f" for="nDesc">Nội dung, yêu cầu</label><textarea class="in" id="nDesc" name="desc" placeholder="Mô tả yêu cầu, phạm vi, kết quả cần nộp, lưu ý cho người thực hiện…"></textarea></div>
           ${filePicker()}
@@ -753,6 +765,7 @@ function vNew(a) {
       <aside class="nf-side"><div class="card">
         <div class="ch"><h3>Phân công & thời hạn</h3></div><div class="cbody">
           <div class="fg"><label class="f" for="nAss">Người thực hiện chính <span class="req">*</span></label><select class="in" id="nAss" name="assignee">${userOptions('', '— Chọn người thực hiện —')}</select><div class="ferr" id="eAss"></div><div class="aload" id="assLoad"></div></div>
+          <div class="fg"><label class="f">Người phối hợp <span class="hint" style="font-weight:400">(được xem, báo cáo, nhận thông báo)</span></label>${coPick('nCo')}</div>
           <div class="fg"><label class="f">Mức độ ưu tiên</label><input type="hidden" name="priority" value="normal"><div class="prio" id="prio">${[['normal', 'Bình thường'], ['urgent', 'Gấp'], ['hot', 'Hỏa tốc']].map(([k, l]) => `<button type="button" data-p="${k}" class="p-${k} ${k === 'normal' ? 'on' : ''}">${l}</button>`).join('')}</div></div>
           <div class="fg"><label class="f" for="nStart">Ngày giao / bắt đầu</label><input class="in" type="date" id="nStart" name="start" value="${ymd()}"><div class="hint" id="startTxt"></div></div>
           <div class="fg"><label class="sw"><input type="checkbox" name="workdays" checked><span>Chỉ tính ngày làm việc (bỏ Thứ Bảy, Chủ nhật)</span></label></div>
@@ -778,7 +791,8 @@ function vNew(a) {
     $('#tWarn').innerHTML = w.map(x => `<div>${ic('triangle-alert', 14)}${x}</div>`).join('');
     const sd = parseD(getStart()); $('#startTxt').textContent = `${WD[sd.getDay()]}, ${fmtD(getStart())}`;
     const an = f.assignee.value ? uname(f.assignee.value) : '';
-    $('#sum').innerHTML = `<dt>Người thực hiện</dt><dd>${an ? esc(an) : '<span class="hint">Chưa chọn</span>'}</dd><dt>Ưu tiên</dt><dd>${prB(f.priority.value)}</dd><dt>Tổng số bước</dt><dd>${vs.length}</dd><dt>Tổng thời gian</dt><dd>${tot} ngày${getWork() ? ' làm việc' : ''}</dd><dt>Số ngày lịch</dt><dd>${diffDays(getStart(), due)} ngày</dd><dt>Hạn hoàn thành</dt><dd class="big">${fmtD(due)}</dd>`;
+    const pj = findProj(($('#nProj') || {}).value || '');
+    $('#sum').innerHTML = `${pj ? `<dt>Công trình</dt><dd>${esc(pj.code)}</dd>` : ''}<dt>Người thực hiện</dt><dd>${an ? esc(an) : '<span class="hint">Chưa chọn</span>'}</dd><dt>Ưu tiên</dt><dd>${prB(f.priority.value)}</dd><dt>Tổng số bước</dt><dd>${vs.length}</dd><dt>Tổng thời gian</dt><dd>${tot} ngày${getWork() ? ' làm việc' : ''}</dd><dt>Số ngày lịch</dt><dd>${diffDays(getStart(), due)} ngày</dd><dt>Hạn hoàn thành</dt><dd class="big">${fmtD(due)}</dd>`;
   }
   let stepsEdited = false;
   seBox.addEventListener('duechange', sum); seBox.addEventListener('input', () => { stepsEdited = true; dirty(); setTimeout(sum, 0); }); seBox.addEventListener('change', () => { stepsEdited = true; }); seBox.addEventListener('click', e => { if (e.target.closest('[data-a]')) { stepsEdited = true; dirty(); setTimeout(sum, 0); } });
@@ -797,6 +811,14 @@ function vNew(a) {
   });
   $('#saveTpl').onclick = () => saveTemplateDialog(validSteps(rows));
   const getPicked = wirePicker(f);
+  wireCo($('#nCo'));
+  const projChk = () => { const v = $('#nProj').value.trim(), p = findProj(v), h = $('#nProjH');
+    if (!v) { h.innerHTML = 'Việc nội bộ – không gắn công trình.'; h.className = 'hint'; return null; }
+    if (!p) { h.innerHTML = ic('circle-alert', 13) + ' Không tìm thấy công trình. Chọn trong danh sách gợi ý.'; h.className = 'ferr'; return undefined; }
+    const lead = (p.team || {}).lead || (p.team || {}).pm; h.innerHTML = `${ic('check', 13)} ${esc(p.client || '')} · phụ trách ${esc(uname(lead))} · ${teamUids(p).length} nhân sự`; h.className = 'hint ok'; return p; };
+  $('#nProj').addEventListener('change', () => { const p = projChk(); if (p) { const tm = teamUids(p); if (!f.assignee.value) { const ld = (p.team || {}).lead; if (ld && S.users[ld]) { f.assignee.value = ld; wload(); } } $$('#nCo input').forEach(x => { if (tm.includes(x.value) && x.value !== f.assignee.value && !x.checked && [].concat((p.team || {}).co || []).includes(x.value)) { x.checked = true; x.closest('.mchip').classList.add('on'); } }); sum(); } });
+  $('#nProj').addEventListener('input', () => { if (findProj($('#nProj').value)) $('#nProj').dispatchEvent(new Event('change')); });
+  if (S.newProj) { S.newProj = null; setTimeout(() => $('#nProj').dispatchEvent(new Event('change')), 0); } else projChk();
   const restore = d => { f.title.value = d.title || ''; f.desc.value = d.desc || ''; f.assignee.value = d.assignee || ''; f.start.value = d.start || ymd(); f.workdays.checked = d.workdays !== false; f.priority.value = d.priority || 'normal'; $$('#prio button').forEach(x => x.classList.toggle('on', x.dataset.p === f.priority.value)); rows.length = 0; (d.rows || []).forEach(r => rows.push({ ...r, id: rid(6), status: 'pending' })); curTpl = d.tpl || ''; $$('#tpls button').forEach(x => x.classList.toggle('on', x.dataset.t === curTpl)); ed.redraw(); sum(); };
   $('#dRestore') && ($('#dRestore').onclick = () => { restore(draft); stepsEdited = true; wload(); $('#draftNote').remove(); dirty(); toast('Đã khôi phục bản nháp.'); });
   $('#dDrop') && ($('#dDrop').onclick = () => { lsSet('draft', null); $('#draftNote').remove(); });
@@ -809,8 +831,11 @@ function vNew(a) {
     if (!title) { $('#eTitle').innerHTML = ic('circle-alert', 14) + 'Nhập tên công việc.'; f.title.classList.add('err'); bad = bad || f.title; }
     if (!assigneeUid) { $('#eAss').innerHTML = ic('circle-alert', 14) + 'Chọn người thực hiện chính.'; f.assignee.classList.add('err'); bad = bad || f.assignee; }
     $('#eSteps').innerHTML = steps.length ? '' : ic('circle-alert', 14) + 'Quy trình cần ít nhất 1 bước có tên.'; if (!steps.length) bad = bad || seBox;
+    const proj = projChk(); if (proj === undefined) bad = bad || $('#nProj');
     if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); bad.focus && bad.focus({ preventScroll: true }); toast('Vui lòng kiểm tra các trường được đánh dấu.'); return; }
+    const coUids = coVal($('#nCo')).filter(u => u !== assigneeUid);
     const t = {
+      ...(proj ? { projectId: proj.id, project: proj.name } : {}), ...(coUids.length ? { coUids } : {}),
       code: newCode(), title, desc: f.desc.value.trim(),
       assignerUid: S.me.uid, assignerName: S.me.name, assigneeUid, assigneeName: uname(assigneeUid),
       unit: (S.users[assigneeUid] || {}).unit || '', priority: f.priority.value,
@@ -891,6 +916,480 @@ function tplDialog(tp, from) {
   });
 }
 
+/* ================= QUẢN LÝ CÔNG TRÌNH (Project-based) ================= */
+const SVC = { tkpccc: 'Tư vấn thiết kế PCCC', tkxd: 'Tư vấn thiết kế xây dựng', hspccc: 'Tư vấn hồ sơ PCCC', tcpccc: 'Thi công hệ thống PCCC', tcxd: 'Thi công xây dựng', tb: 'Cung cấp thiết bị', nt: 'Tư vấn nghiệm thu', bt: 'Bảo trì, bảo dưỡng', ct: 'Cải tạo hệ thống', khac: 'Dịch vụ khác' };
+const PST = { plan: ['Chuẩn bị', 'b-gray'], active: ['Đang thực hiện', 'b-doing'], paused: ['Tạm dừng', 'b-soon'], done: ['Hoàn thành', 'b-done'], warranty: ['Đang bảo hành', 'b-wty'], cancel: ['Đã hủy', 'b-gray'] };
+const TEAM = [['pm', 'Quản lý công trình', 1], ['lead', 'Phụ trách chính', 1], ['design', 'Thiết kế'], ['docs', 'Hồ sơ'], ['super', 'Giám sát'], ['build', 'Thi công'], ['co', 'Phối hợp']];
+const DOCF = ['01. Hợp đồng và báo giá', '02. Hồ sơ pháp lý', '03. Hồ sơ kiến trúc', '04. Hồ sơ thiết kế PCCC', '05. Hồ sơ thẩm duyệt, thẩm định', '06. Hồ sơ thi công', '07. Hồ sơ vật tư, thiết bị', '08. Hồ sơ nghiệm thu', '09. Hồ sơ hoàn công', '10. Hồ sơ thanh toán', '11. Hồ sơ bảo hành', '12. Tài liệu khác'];
+const getP = id => (S.projects || {})[id];
+const projName = t => { const p = getP(t && (t.projectId || (t.form && t.form.data && t.form.data.projectId))); return p ? p.name : (t && t.project) || ''; };
+const isFin = () => isAdmin() || !!(S.me && (S.me.ketoan || S.me.fin));
+const teamUids = p => [...new Set(TEAM.flatMap(([k]) => [].concat((p.team || {})[k] || [])).filter(Boolean))];
+const canSeeP = p => isMgr() || isFin() || teamUids(p).includes(S.me.uid) || S.tasks.some(t => t.projectId === p.id && (t.memberUids || []).includes(S.me.uid));
+const canEditP = p => isMgr() || (p && (p.team || {}).pm === S.me.uid);
+const projList = () => Object.values(S.projects || {}).filter(canSeeP).sort((a, b) => (b.code || '').localeCompare(a.code || ''));
+const projTasks = pid => S.tasks.filter(t => !isForm(t) && t.projectId === pid);
+const projForms = pid => S.tasks.filter(t => isForm(t) && t.form && t.form.data && t.form.data.projectId === pid);
+const projMoves = pid => S.moves.filter(m => m.projectId === pid);
+const projOpts = (sel = '') => `<datalist id="dlProj">${projList().filter(p => p.status !== 'cancel').map(p => `<option value="${esc(p.code + ' – ' + p.name)}">${esc(p.client || '')}</option>`).join('')}</datalist>`;
+const findProj = s => { s = (s || '').trim(); if (!s) return null; const code = s.split(' – ')[0].trim().toUpperCase(); return Object.values(S.projects || {}).find(p => (p.code || '').toUpperCase() === code || p.name === s || p.code + ' – ' + p.name === s) || null; };
+const projLabel = p => p ? p.code + ' – ' + p.name : '';
+const projPick = (id, pid, ph = 'Gõ mã hoặc tên công trình… (bỏ trống nếu là việc nội bộ)') => `<div class="ppick"><span class="ppi">${ic('building-2', 16)}</span><input class="in" id="${id}" list="dlProj" autocomplete="off" placeholder="${ph}" value="${esc(projLabel(getP(pid)))}">${projOpts()}</div><div class="hint" id="${id}H"></div>`;
+const coPick = (id, sel = [], excl = []) => `<div class="msel sm" id="${id}">${activeUsers().filter(u => !excl.includes(u.uid)).map(u => `<label class="mchip ${sel.includes(u.uid) ? 'on' : ''}"><input type="checkbox" value="${esc(u.uid)}" ${sel.includes(u.uid) ? 'checked' : ''}>${avatar(u.uid, u.name, 'xs')}${esc(u.name)}</label>`).join('')}</div>`;
+const coVal = box => $$('input:checked', box).map(x => x.value);
+const wireCo = box => $$('input', box).forEach(x => x.onchange = () => x.closest('.mchip').classList.toggle('on', x.checked));
+const contractTotal = p => (p.contracts || []).reduce((s, c) => s + (+c.total || 0), 0);
+const paidTotal = p => (p.contracts || []).reduce((s, c) => s + (c.pays || []).reduce((x, y) => x + (y.paid ? +y.amount || 0 : 0), 0), 0);
+/* Tiến độ tổng thể: trung bình CÓ TRỌNG SỐ theo khối lượng kế hoạch (tổng số ngày các bước) của từng công việc.
+   Tiến độ kế hoạch: tỷ lệ thời gian đã trôi qua của mỗi công việc (theo ngày bắt đầu → hạn), cũng lấy trọng số như trên. */
+function projStats(p, method) {
+  method = method || p.method || 'weight';
+  const ts = projTasks(p.id).map(t => { const a = attrs(t), w = (t.steps || []).reduce((s, x) => s + (+x.days || 0), 0) || 1; let plan = 0; if (t.start && t.due) { const tot = Math.max(1, diffDays(t.start, t.due)), el = diffDays(t.start, ymd()); plan = Math.max(0, Math.min(100, Math.round(el / tot * 100))); } return { t, a, w: method === 'equal' ? 1 : w, plan }; });
+  const W = ts.reduce((s, x) => s + x.w, 0) || 1;
+  const pct = ts.length ? Math.round(ts.reduce((s, x) => s + x.a.i.pct * x.w, 0) / W) : 0;
+  const plan = ts.length ? Math.round(ts.reduce((s, x) => s + (x.a.done ? 100 : x.plan) * x.w, 0) / W) : 0;
+  const late = ts.filter(x => x.a.dl === 'late').length, done = ts.filter(x => x.a.done).length;
+  const today = ymd(), end = (p.dates || {}).end;
+  const st = p.status === 'active' || p.status === 'plan' ? (end && end < today ? 'overdue' : (late || plan - pct >= 15) ? 'risk' : 'ok') : p.status;
+  const left = end ? diffDays(today, end) : null;
+  return { ts, pct, plan, late, done, total: ts.length, st, left, gap: plan - pct };
+}
+const pRisk = s => s.st === 'overdue' ? '<span class="b2 b-late">Quá hạn</span>' : s.st === 'risk' ? '<span class="b2 b-soon">Nguy cơ chậm</span>' : '';
+const avGroup = (uids, max = 4) => `<span class="avg">${uids.slice(0, max).map(u => avatar(u, uname(u), 'xs')).join('')}${uids.length > max ? `<span class="uav xs more">+${uids.length - max}</span>` : ''}</span>`;
+const svcText = p => (p.services || []).map(k => SVC[k]).filter(Boolean);
+
+/* ---------- Danh sách công trình ---------- */
+function vPrj(a) {
+  S.pf = S.pf || { q: '', client: '', pm: '', svc: '', st: '', area: '', time: 'all', view: lsGet('pview', 'list') };
+  const all = projList(), st = Object.fromEntries(all.map(p => [p.id, projStats(p)]));
+  const K = { all: all.length, active: all.filter(p => p.status === 'active').length, risk: all.filter(p => st[p.id].st === 'risk').length, overdue: all.filter(p => st[p.id].st === 'overdue').length, done: all.filter(p => p.status === 'done').length, warranty: all.filter(p => p.status === 'warranty').length };
+  const f = S.pf, uniq = arr => [...new Set(arr.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'vi'));
+  const q = f.q.trim().toLowerCase();
+  const rows = all.filter(p => !q || [p.code, p.name, p.client, p.owner].join(' ').toLowerCase().includes(q))
+    .filter(p => !f.client || p.client === f.client).filter(p => !f.pm || (p.team || {}).pm === f.pm || (p.team || {}).lead === f.pm)
+    .filter(p => !f.svc || (p.services || []).includes(f.svc)).filter(p => !f.area || p.area === f.area)
+    .filter(p => !f.st || (['risk', 'overdue'].includes(f.st) ? st[p.id].st === f.st : p.status === f.st))
+    .filter(p => f.time === 'all' || ((p.dates || {}).start || '') >= addDays(ymd(), -(+f.time)));
+  const nf = ['client', 'pm', 'svc', 'st', 'area'].filter(k => f[k]).length + (f.time !== 'all' ? 1 : 0);
+  a.innerHTML = `<div class="ph"><div><h1>Công trình</h1><div class="sub">Trung tâm liên kết công việc, vật tư, đơn từ, tài liệu và chi phí theo từng công trình</div></div>
+      ${isMgr() ? `<div class="tools"><a class="btn" href="#cong-trinh-moi">${ic('plus', 16)}Tạo công trình</a></div>` : ''}</div>
+    <div class="kpis k6">${[['all', 'Tổng công trình', 'building-2', ''], ['active', 'Đang thực hiện', 'loader', 'active'], ['risk', 'Nguy cơ chậm tiến độ', 'clock-alert', 'risk'], ['overdue', 'Đã quá hạn', 'triangle-alert', 'overdue'], ['done', 'Đã hoàn thành', 'circle-check-big', 'done'], ['warranty', 'Đang bảo hành', 'shield-check', 'warranty']].map(([k, l, icn, fv]) => `<button type="button" class="kpi k-${{ all: 'all', active: 'doing', risk: 'soon', overdue: 'late', done: 'done', warranty: 'wty' }[k]} ${f.st === fv && fv ? 'on' : ''}" data-pk="${fv}"><span class="ki">${ic(icn, 20)}</span><b>${K[k]}</b><span>${l}</span></button>`).join('')}</div>
+    <div class="card list-card"><div class="tb">
+      <div class="sbox">${ic('search', 16)}<input class="in sm" id="pq" type="search" placeholder="Lọc theo mã, tên công trình, khách hàng…" value="${esc(f.q)}"></div>
+      <button class="btn ghost sm fbtn ${nf ? 'on' : ''}" id="pfBtn" type="button">${ic('list-filter', 16)}Bộ lọc${nf ? `<span class="fc">${nf}</span>` : ''}</button>
+      ${nf ? `<button class="btn ghost sm" id="pfClr" type="button">${ic('x', 15)}<span class="hide-m">Xóa lọc</span></button>` : ''}
+      <span class="grow"></span>
+      <div class="seg" id="pvw">${[['list', 'list', 'Danh sách'], ['cards', 'layout-grid', 'Thẻ'], ['timeline', 'chart-gantt', 'Timeline']].map(([k, icn, l]) => `<button type="button" data-v="${k}" class="${f.view === k ? 'on' : ''}" aria-label="${l}">${ic(icn, 16)}<span class="hide-l">${l}</span></button>`).join('')}</div>
+    </div><div id="plv"></div></div>`;
+  const lv = $('#plv'), fin = isFin();
+  if (!rows.length) lv.innerHTML = `<div class="empty">${ic('building-2', 30)}<b>${all.length ? 'Không có công trình phù hợp' : 'Chưa có công trình nào'}</b></div>`;
+  else if (f.view === 'cards') lv.innerHTML = `<div class="pcards">${rows.map(p => { const s = st[p.id]; return `<a class="pcard" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span>${pRisk(s)}<span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span></div><b>${esc(p.name)}</b><div class="mut sm">${esc(p.client || '')}${p.area ? ' · ' + esc(p.area) : ''}</div>
+      <div class="svcs">${svcText(p).slice(0, 3).map(x => `<span class="chip2">${esc(x)}</span>`).join('')}${svcText(p).length > 3 ? `<span class="chip2">+${svcText(p).length - 3}</span>` : ''}</div>
+      ${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<div class="r sm"><span>${s.done}/${s.total} việc xong</span>${s.late ? `<span class="c-late">· ${s.late} quá hạn</span>` : ''}<span class="sp"></span>${avGroup(teamUids(p))}</div>
+      <div class="r sm mut">${ic('calendar-days', 14)} ${fmtD((p.dates || {}).start)} → ${fmtD((p.dates || {}).end)}${s.left !== null && !['done', 'warranty', 'cancel'].includes(p.status) ? ` · <b class="${s.left < 0 ? 'c-late' : s.left <= 14 ? 'c-soon' : ''}">${s.left < 0 ? 'trễ ' + -s.left + ' ngày' : 'còn ' + s.left + ' ngày'}</b>` : ''}</div></a>`; }).join('')}</div>`;
+  else if (f.view === 'timeline') lv.innerHTML = prjTimeline(rows, st);
+  else {
+    const cp = (lv.clientWidth || 1200) < 1320;
+    const cols = [['code', 'Mã', 128], ['name', 'Tên công trình', 0], !cp && ['client', 'Khách hàng', 170], !cp && ['svc', 'Loại dịch vụ', 150], ['lead', cp ? 'Phụ trách / nhân sự' : 'Phụ trách', cp ? 170 : 150], !cp && ['team', 'Nhân sự', 104], ['pct', 'Tiến độ', 136], !cp && ['start', 'Bắt đầu', 100], ['due', cp ? 'Thời gian' : 'Hạn hoàn thành', cp ? 128 : 118], ['st', 'Trạng thái', 128], fin && ['val', 'Giá trị HĐ', 150], ['act', '', 40]].filter(Boolean);
+    const mw = cols.reduce((s, c) => s + c[2], 0) + 230;
+    lv.innerHTML = `<div class="tw"><table class="tbl2" style="min-width:${mw}px"><thead><tr>${cols.map(([k, l, w]) => `<th class="${k === 'val' ? 'r' : ''}" ${w ? `style="width:${w}px"` : ''}>${l}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(p => { const s = st[p.id], lead = (p.team || {}).lead || (p.team || {}).pm, sv = svcText(p), d = p.dates || {}; const C = {
+      code: `<td class="code2">${esc(p.code)}</td>`,
+      name: `<td class="ttl2" title="${esc(p.name)}"><span class="tl1"><span>${esc(p.name)}</span></span><small>${cp ? esc(p.client || '') + (sv.length ? ' · ' + esc(sv[0]) + (sv.length > 1 ? ` +${sv.length - 1}` : '') : '') : esc(p.area || '') + (p.owner && p.owner !== p.client ? ' · CĐT: ' + esc(p.owner) : '')}</small></td>`,
+      client: `<td class="ttl2" title="${esc(p.client || '')}"><span class="tl1"><span>${esc(p.client || '—')}</span></span></td>`,
+      svc: `<td class="ttl2" title="${esc(sv.join(', '))}"><span class="tl1"><span>${esc(sv[0] || '—')}</span></span>${sv.length > 1 ? `<small>+${sv.length - 1} dịch vụ khác</small>` : ''}</td>`,
+      lead: `<td>${lead ? person(lead, uname(lead)) : '—'}${cp ? `<div style="margin-top:4px">${avGroup(teamUids(p), 5)}</div>` : ''}</td>`,
+      team: `<td>${avGroup(teamUids(p), 3)}</td>`,
+      pct: `<td>${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<small class="mut">KH ${s.plan}%${s.gap >= 15 && p.status === 'active' ? ` · <b class="c-soon">chậm ${s.gap}%</b>` : ''}</small></td>`,
+      start: `<td class="num">${fmtD(d.start)}</td>`,
+      due: `<td class="num due2">${fmtD(d.end)}${s.left !== null && ['active', 'plan'].includes(p.status) && (s.left < 0 || s.left <= 14) ? (s.left < 0 ? `<small class="c-late">Trễ ${-s.left} ngày</small>` : `<small class="c-soon">Còn ${s.left} ngày</small>`) : cp ? `<small class="mut">từ ${fmtDs(d.start)}</small>` : ''}</td>`,
+      st: `<td class="stc"><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span>${pRisk(s) ? '<br>' + pRisk(s) : ''}</td>`,
+      val: `<td class="num r">${contractTotal(p) ? fmtMoney(contractTotal(p)) : '<span class="mut">Chưa có HĐ</span>'}</td>`,
+      act: `<td><a class="ib sm" href="#ct-${esc(p.id)}" aria-label="Mở công trình">${ic('chevron-right', 16)}</a></td>` };
+      return `<tr data-href="#ct-${esc(p.id)}" tabindex="0" class="${s.st === 'overdue' ? 'rlate' : ''}">${cols.map(c => C[c[0]]).join('')}</tr>`; }).join('')}</tbody></table></div>
+    <div class="mcards">${rows.map(p => { const s = st[p.id]; return `<a class="mc" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span></div><b>${esc(p.name)}</b><div class="r sm">${esc(p.client || '')}</div>${progH({ pct: s.pct, st: 'doing', left: s.st === 'overdue' ? -1 : 9 })}<div class="r sm">${pRisk(s)}<span class="sp"></span>Hạn ${fmtD((p.dates || {}).end)}</div></a>`; }).join('')}</div>
+    <div class="tfoot"><span>${rows.length} / ${all.length} công trình</span></div>`;
+  }
+  $$('tr[data-href]', lv).forEach(r => { r.onclick = e => { if (!e.target.closest('a')) go(r.dataset.href.slice(1)); }; r.onkeydown = e => { if (e.key === 'Enter') go(r.dataset.href.slice(1)); }; });
+  $$('[data-open]', lv).forEach(x => x.onclick = () => go('ct-' + x.dataset.open));
+  const re = () => vPrj(a);
+  $$('[data-pk]', a).forEach(b => b.onclick = () => { f.st = f.st === b.dataset.pk ? '' : b.dataset.pk; re(); });
+  $('#pq').oninput = e => { f.q = e.target.value; const p = e.target.selectionStart; re(); const n = $('#pq'); n.focus(); n.setSelectionRange(p, p); };
+  $$('#pvw button').forEach(b => b.onclick = () => { f.view = b.dataset.v; lsSet('pview', f.view); re(); });
+  $('#pfClr') && ($('#pfClr').onclick = () => { Object.assign(f, { client: '', pm: '', svc: '', st: '', area: '', time: 'all' }); re(); });
+  $('#pfBtn').onclick = e => {
+    e.stopPropagation(); if ($('#dd.fpanel')) return ddClose();
+    const sel = (id, val, opts, label) => `<label class="fl"><span>${label}</span><select class="in sm" id="${id}">${opts.map(([k, l]) => `<option value="${esc(k)}" ${val === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+    const d = ddOpen(e.currentTarget, `<h4>Bộ lọc công trình</h4>
+      ${sel('pfC', f.client, [['', 'Mọi khách hàng'], ...uniq(all.map(p => p.client)).map(x => [x, x])], 'Khách hàng')}
+      ${sel('pfM', f.pm, [['', 'Mọi người phụ trách'], ...activeUsers().map(u => [u.uid, u.name])], 'Người phụ trách / quản lý')}
+      ${sel('pfS', f.svc, [['', 'Mọi loại dịch vụ'], ...Object.entries(SVC)], 'Loại dịch vụ')}
+      ${sel('pfT', f.st, [['', 'Mọi trạng thái'], ...Object.entries(PST).map(([k, v]) => [k, v[0]]), ['risk', 'Nguy cơ chậm tiến độ'], ['overdue', 'Đã quá hạn']], 'Trạng thái')}
+      ${sel('pfA', f.area, [['', 'Mọi khu vực'], ...uniq(all.map(p => p.area)).map(x => [x, x])], 'Khu vực')}
+      ${sel('pfI', f.time, [['all', 'Mọi thời gian'], ['90', 'Bắt đầu trong 3 tháng'], ['180', 'Bắt đầu trong 6 tháng'], ['365', 'Bắt đầu trong 12 tháng']], 'Thời gian')}
+      <div class="fact"><button class="btn ghost sm" type="button" id="pfR">Xóa bộ lọc</button><button class="btn sm" type="button" id="pfD">Xong</button></div>`, 'fpanel', 'left');
+    [['pfC', 'client'], ['pfM', 'pm'], ['pfS', 'svc'], ['pfT', 'st'], ['pfA', 'area'], ['pfI', 'time']].forEach(([id, k]) => { $('#' + id, d).onchange = ev => { f[k] = ev.target.value; ddClose(); re(); $('#pfBtn').click(); }; });
+    $('#pfR', d).onclick = () => { Object.assign(f, { client: '', pm: '', svc: '', st: '', area: '', time: 'all' }); ddClose(); re(); };
+    $('#pfD', d).onclick = ddClose;
+  };
+}
+function prjTimeline(rows, st) {
+  const ds = rows.flatMap(p => [(p.dates || {}).start, (p.dates || {}).end, (p.dates || {}).wEnd]).filter(Boolean).concat(ymd()).sort();
+  let from = ds[0].slice(0, 8) + '01', to = ds[ds.length - 1]; if (diffDays(from, to) > 730) to = addDays(from, 730);
+  const months = []; for (let d = from; d <= to; d = (() => { const x = parseD(d); x.setMonth(x.getMonth() + 1); return ymd(x); })()) months.push(d);
+  const n = diffDays(from, addDays(months[months.length - 1], 31)), W = 100 / n, pos = d => Math.max(0, Math.min(n, diffDays(from, d)));
+  return `<div class="gt"><div class="gt-in" style="min-width:${300 + months.length * 80}px"><div class="gt-h"><div class="lab">Công trình</div><div class="gt-days" style="grid-template-columns:repeat(${months.length},1fr)">${months.map(m => `<div><span>${m.slice(5, 7)}/${m.slice(0, 4)}</span></div>`).join('')}</div></div>
+    ${rows.map(p => { const d = p.dates || {}, s = st[p.id], l = pos(d.start || ymd()), r = pos(d.end || d.start || ymd()), w = d.wStart && d.wEnd ? `<span class="gt-wty" style="left:${pos(d.wStart) * W}%;width:${(pos(d.wEnd) - pos(d.wStart)) * W}%" title="Bảo hành ${fmtD(d.wStart)} → ${fmtD(d.wEnd)}"></span>` : '';
+      return `<div class="gt-r" data-open="${esc(p.id)}" tabindex="0"><div class="lab"><span class="code2">${esc(p.code)}</span><span title="${esc(p.name)}">${esc(p.name)}</span></div><div class="gt-track"><span class="gt-today" style="left:${(pos(ymd()) + .5) * W}%"></span>${w}<div class="gt-bar pb ${s.st}" style="left:${l * W}%;width:${Math.max(.6, (r - l) * W)}%" title="${esc(p.name)}: ${fmtD(d.start)} → ${fmtD(d.end)} · ${s.pct}% (KH ${s.plan}%)"><i style="width:${s.pct}%"></i></div></div></div>`; }).join('')}
+  </div></div>`;
+}
+
+/* ---------- Tạo / sửa công trình ---------- */
+function nextProjCode() { const y = new Date().getFullYear(), n = Object.values(S.projects || {}).filter(p => (p.code || '').startsWith(`ACT-${y}-`)).map(p => +p.code.slice(9) || 0); return `ACT-${y}-${pad3((n.length ? Math.max(...n) : 0) + 1)}`; }
+const pad3 = n => String(n).padStart(3, '0');
+function vPrjForm(a) {
+  const p0 = S.param ? getP(S.param) : null; if (S.param && (!p0 || !canEditP(p0))) { a.innerHTML = `<div class="card empty"><b>Không tìm thấy công trình hoặc bạn không có quyền sửa.</b></div>`; return; }
+  const p = p0 ? clone(p0) : { code: nextProjCode(), status: 'plan', services: [], team: {}, dates: { recv: ymd() }, contracts: [] };
+  const fin = isFin(), us = activeUsers();
+  const uSel = (k, multi) => multi ? `<div class="msel" data-team="${k}">${us.map(u => `<label class="mchip ${[].concat(p.team[k] || []).includes(u.uid) ? 'on' : ''}"><input type="checkbox" value="${esc(u.uid)}" ${[].concat(p.team[k] || []).includes(u.uid) ? 'checked' : ''}>${avatar(u.uid, u.name, 'xs')}${esc(u.name)}</label>`).join('')}</div>` : `<select class="in" data-team="${k}"><option value="">— Chọn —</option>${us.map(u => `<option value="${esc(u.uid)}" ${p.team[k] === u.uid ? 'selected' : ''}>${esc(u.name)}${u.position ? ' – ' + esc(u.position) : u.unit ? ' – ' + esc(u.unit) : ''}</option>`).join('')}</select>`;
+  const inp = (k, l, o = {}) => `<div class="fg ${o.full ? 'full' : ''}"><label class="f" for="p_${k}">${l}${o.req ? ' <span class="req">*</span>' : ''}</label>${o.ta ? `<textarea class="in" id="p_${k}" data-k="${k}">${esc(p[k] || '')}</textarea>` : `<input class="in" id="p_${k}" data-k="${k}" value="${esc(p[k] || '')}" ${o.ph ? `placeholder="${o.ph}"` : ''} ${o.list ? `list="${o.list}"` : ''}>`}${o.req ? `<div class="ferr" id="e_${k}"></div>` : ''}</div>`;
+  const dt = (k, l) => `<div class="fg"><label class="f" for="d_${k}">${l}</label><input class="in" type="date" id="d_${k}" data-d="${k}" value="${esc((p.dates || {})[k] || '')}"></div>`;
+  const clients = [...new Set(Object.values(S.projects || {}).flatMap(x => [x.client, x.owner]).filter(Boolean))];
+  a.innerHTML = `<div class="ph"><div><h1>${p0 ? 'Sửa công trình' : 'Tạo công trình'}</h1><div class="sub">${esc(p.code)} · Thông tin nhập một lần, tự kế thừa sang công việc, đơn từ, kho và chat</div></div></div>
+    <datalist id="dlCli">${clients.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <form id="pForm" class="pform" novalidate>
+      <div class="card"><div class="ch"><h3>1. Thông tin chung</h3><span class="hint">Mã công trình tự động: <b>${esc(p.code)}</b></span></div><div class="cbody g2f">
+        ${inp('name', 'Tên công trình', { req: 1, full: 1, ph: 'VD: Nhà xưởng Amata – lô C4' })}${inp('address', 'Địa chỉ', { full: 1 })}${inp('kcn', 'Khu công nghiệp')}${inp('area', 'Khu vực (tỉnh / thành)', { ph: 'VD: Đồng Nai' })}
+        ${inp('owner', 'Chủ đầu tư', { list: 'dlCli' })}${inp('client', 'Khách hàng ký hợp đồng', { list: 'dlCli', ph: 'Có thể là tổng thầu' })}
+        <div class="fg full hint" style="margin-top:-6px">Chủ đầu tư và khách hàng ký hợp đồng có thể khác nhau khi ARCOTEK làm việc qua tổng thầu / nhà thầu khác.</div>
+        ${inp('contact', 'Người liên hệ')}${inp('phone', 'Số điện thoại')}${inp('email', 'Email')}
+        <div class="fg"><label class="f">Trạng thái</label><select class="in" id="p_status">${Object.entries(PST).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+        ${inp('note', 'Ghi chú', { ta: 1, full: 1 })}</div></div>
+      <div class="card"><div class="ch"><h3>2. Loại dịch vụ</h3><span class="hint">Chọn được nhiều loại</span></div><div class="cbody"><div class="msel" id="pSvc">${Object.entries(SVC).map(([k, v]) => `<label class="mchip ${(p.services || []).includes(k) ? 'on' : ''}"><input type="checkbox" value="${k}" ${(p.services || []).includes(k) ? 'checked' : ''}>${esc(v)}</label>`).join('')}</div></div></div>
+      <div class="card"><div class="ch"><h3>3. Nhân sự</h3><span class="hint">Lấy từ danh sách tài khoản – không nhập lại</span></div><div class="cbody g2f">
+        ${TEAM.map(([k, l, one]) => `<div class="fg ${one ? '' : 'full'}"><label class="f">${l}</label>${uSel(k, !one)}</div>`).join('')}</div></div>
+      <div class="card"><div class="ch"><h3>4. Thời gian</h3></div><div class="cbody g3f">${dt('recv', 'Ngày tiếp nhận')}${dt('start', 'Ngày bắt đầu')}${dt('end', 'Ngày hoàn thành dự kiến')}${dt('actualEnd', 'Ngày hoàn thành thực tế')}${dt('wStart', 'Bắt đầu bảo hành')}${dt('wEnd', 'Kết thúc bảo hành')}</div></div>
+      ${fin ? `<div class="card"><div class="ch"><h3>${ic('lock', 15)} 5. Hợp đồng & thanh toán</h3><span class="hint">Chỉ người có quyền tài chính mới thấy · không bắt buộc</span></div><div class="cbody" id="pCon"></div></div>` : ''}
+    </form>
+    <div class="actbar"><span class="st">${ic('info', 16)}${p0 ? 'Đang sửa ' + esc(p.code) : 'Công trình mới'}</span><a class="btn ghost" href="${p0 ? '#ct-' + esc(p0.id) : '#cong-trinh'}">Hủy</a><button class="btn" type="button" id="pSave">${ic('save', 16)}${p0 ? 'Lưu thay đổi' : 'Tạo công trình'}</button></div>`;
+  $$('.msel input', a).forEach(x => x.onchange = () => x.closest('.mchip').classList.toggle('on', x.checked));
+  const drawCon = () => {
+    const box = $('#pCon'); if (!box) return;
+    box.innerHTML = (p.contracts || []).map((c, i) => `<div class="con" data-ci="${i}"><div class="g4f">
+        <div class="fg"><label class="f">Loại</label><select class="in" data-c="kind"><option ${c.kind !== 'Phụ lục' ? 'selected' : ''}>Hợp đồng</option><option ${c.kind === 'Phụ lục' ? 'selected' : ''}>Phụ lục</option></select></div>
+        <div class="fg"><label class="f">Số hợp đồng / phụ lục</label><input class="in" data-c="no" value="${esc(c.no || '')}"></div><div class="fg"><label class="f">Ngày ký</label><input class="in" type="date" data-c="date" value="${esc(c.date || '')}"></div>
+        <div class="fg"><label class="f">Giá trị trước thuế (đ)</label><input class="in num" data-c="preTax" inputmode="numeric" value="${c.preTax ? (+c.preTax).toLocaleString('vi-VN') : ''}"></div>
+        <div class="fg"><label class="f">Thuế GTGT (%)</label><input class="in num" data-c="vat" inputmode="numeric" value="${c.vat ?? 8}"></div><div class="fg"><label class="f">Tổng giá trị</label><div class="calcv" data-tot>${fmtMoney(c.total || 0)}</div></div>
+        <div class="fg"><label class="f">Đã thu</label><div class="calcv">${fmtMoney((c.pays || []).reduce((s, y) => s + (y.paid ? +y.amount || 0 : 0), 0))}</div></div><div class="fg"><label class="f">&nbsp;</label><button type="button" class="btn dghost sm" data-del>${ic('trash-2', 15)}Xóa</button></div></div>
+      <div class="pays"><div class="hint" style="margin-bottom:6px">Các đợt thanh toán</div>${(c.pays || []).map((y, j) => `<div class="pay" data-pj="${j}"><input class="in sm" data-y="name" value="${esc(y.name || '')}" placeholder="Tên đợt"><input class="in sm num" data-y="pct" value="${y.pct || ''}" placeholder="%" style="width:70px"><span class="calcv sm">${fmtMoney(y.amount || 0)}</span><input class="in sm" type="date" data-y="due" value="${esc(y.due || '')}"><label class="chk sm"><input type="checkbox" data-y="paid" ${y.paid ? 'checked' : ''}> Đã thu</label><button type="button" class="ib sm" data-ydel aria-label="Xóa đợt">${ic('x', 14)}</button></div>`).join('')}<button type="button" class="btn ghost sm" data-yadd>${ic('plus', 14)}Thêm đợt</button></div></div>`).join('')
+      + `<button type="button" class="btn ghost sm" id="cAdd">${ic('plus', 15)}Thêm hợp đồng / phụ lục</button>`;
+    const calc = c => { c.total = Math.round((+c.preTax || 0) * (1 + (+c.vat || 0) / 100)); (c.pays || []).forEach(y => y.amount = Math.round(c.total * (+y.pct || 0) / 100)); };
+    $$('.con', box).forEach(el => { const c = p.contracts[+el.dataset.ci];
+      $$('[data-c]', el).forEach(x => x.onchange = () => { const k = x.dataset.c; c[k] = k === 'preTax' ? parseMoney(x.value) : k === 'vat' ? +x.value || 0 : x.value; calc(c); drawCon(); });
+      $$('[data-y]', el).forEach(x => x.onchange = () => { const y = c.pays[+x.closest('.pay').dataset.pj], k = x.dataset.y; y[k] = k === 'paid' ? x.checked : k === 'pct' ? +x.value || 0 : x.value; if (k === 'paid') y.paidAt = x.checked ? ymd() : ''; calc(c); drawCon(); });
+      el.querySelector('[data-del]').onclick = () => { p.contracts.splice(+el.dataset.ci, 1); drawCon(); };
+      el.querySelector('[data-yadd]').onclick = () => { (c.pays = c.pays || []).push({ name: 'Đợt ' + (c.pays.length + 1), pct: 0, amount: 0 }); drawCon(); };
+      $$('[data-ydel]', el).forEach(x => x.onclick = () => { c.pays.splice(+x.closest('.pay').dataset.pj, 1); calc(c); drawCon(); }); });
+    $('#cAdd').onclick = () => { (p.contracts = p.contracts || []).push({ kind: p.contracts.length ? 'Phụ lục' : 'Hợp đồng', vat: 8, pays: [] }); drawCon(); };
+  };
+  drawCon();
+  let busy = false;
+  $('#pSave').onclick = async () => {
+    if (busy) return;
+    $$('[data-k]', a).forEach(x => p[x.dataset.k] = x.value.trim());
+    p.status = $('#p_status').value; p.services = $$('#pSvc input:checked').map(x => x.value);
+    p.dates = p.dates || {}; $$('[data-d]', a).forEach(x => { if (x.value) p.dates[x.dataset.d] = x.value; else delete p.dates[x.dataset.d]; });
+    TEAM.forEach(([k, , one]) => { const el = a.querySelector(`[data-team="${k}"]`); p.team[k] = one ? el.value : $$('input:checked', el).map(x => x.value); });
+    if (!p.name) { $('#e_name').innerHTML = ic('circle-alert', 14) + 'Nhập tên công trình.'; $('#p_name').classList.add('err'); $('#p_name').focus(); return; }
+    if (p.dates.start && p.dates.end && p.dates.end < p.dates.start) { toast('Ngày hoàn thành dự kiến phải sau ngày bắt đầu.'); return; }
+    p.memberUids = teamUids(p); p.updatedAt = Date.now(); p.updatedBy = S.me.uid;
+    const id = p0 ? p0.id : rid(12); if (!p0) { p.createdAt = Date.now(); p.createdBy = S.me.uid; }
+    delete p.id; busy = true; $('#pSave').disabled = true;
+    try { await setDoc(doc(db, 'projects', id), p); toast(p0 ? 'Đã lưu công trình.' : `Đã tạo công trình ${p.code}`); go('ct-' + id); }
+    catch (err) { busy = false; $('#pSave').disabled = false; toast(errMsg(err)); }
+  };
+}
+/* ---------- Chi tiết công trình ---------- */
+const PTABS = [['ov', 'Tổng quan', 'layout-dashboard'], ['tasks', 'Công việc', 'list-checks'], ['gantt', 'Tiến độ', 'chart-gantt'], ['mat', 'Vật tư', 'package'], ['fin', 'Chi phí & công nợ', 'wallet', 1], ['docs', 'Hồ sơ & tài liệu', 'folder-open'], ['chat', 'Trao đổi', 'message-square'], ['wty', 'Bảo hành & bảo trì', 'shield-check']];
+function vPrjD(a) {
+  const p = getP(S.param);
+  if (!p || !canSeeP(p)) { a.innerHTML = `<div class="card empty">${ic('building-2', 28)}<b>Không tìm thấy công trình hoặc bạn không có quyền xem.</b><a class="btn ghost sm" href="#cong-trinh" style="margin-top:8px">Danh sách công trình</a></div>`; return; }
+  const s = projStats(p), fin = isFin(), tabs = PTABS.filter(t => !t[3] || fin);
+  S.pdtab = tabs.some(t => t[0] === S.pdtab) ? S.pdtab : 'ov';
+  const lead = (p.team || {}).lead || (p.team || {}).pm, team = teamUids(p);
+  a.innerHTML = `<div class="card phd"><div class="phd1"><span class="tci big">${ic('building-2', 24)}</span><div class="phm"><div class="r"><span class="code2">${esc(p.code)}</span><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span>${pRisk(s)}</div><h1>${esc(p.name)}</h1>
+      <div class="mut sm">${esc(p.client || '')}${p.address ? ' · ' + esc(p.address) : ''}</div></div>
+      <div class="phact">${isMgr() ? `<button class="btn" type="button" id="pNewTask">${ic('plus', 16)}Giao việc</button>` : ''}<button class="btn ghost" type="button" id="pChat">${ic('message-square', 16)}Nhắn tin</button>${canEditP(p) ? `<a class="btn ghost" href="#sua-ct-${esc(p.id)}">${ic('pencil', 16)}Chỉnh sửa</a>` : ''}</div></div>
+    <div class="phd2"><div><span class="mut">Tiến độ tổng thể</span>${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<small class="mut">Kế hoạch ${s.plan}% · ${p.method === 'equal' ? 'bình quân' : 'theo trọng số khối lượng'}</small></div>
+      <div><span class="mut">Phụ trách</span>${lead ? person(lead, uname(lead)) : '—'}</div><div><span class="mut">Nhân sự (${team.length})</span>${avGroup(team, 6)}</div>
+      <div><span class="mut">Thời gian</span><b>${fmtD((p.dates || {}).start)} → ${fmtD((p.dates || {}).end)}</b>${s.left !== null && ['active', 'plan'].includes(p.status) ? `<small class="${s.left < 0 ? 'c-late' : s.left <= 14 ? 'c-soon' : 'mut'}">${s.left < 0 ? 'Trễ ' + -s.left + ' ngày' : 'Còn ' + s.left + ' ngày'}</small>` : ''}</div>
+      <div><span class="mut">Công việc</span><b>${s.done}/${s.total} xong</b>${s.late ? `<small class="c-late">${s.late} quá hạn</small>` : ''}</div></div>
+    <div class="tabs2 ptabs">${tabs.map(([k, l, icn]) => `<button type="button" data-t="${k}" class="${S.pdtab === k ? 'on' : ''}">${ic(icn, 15)}${l}</button>`).join('')}</div></div>
+  <div id="ptb"></div>`;
+  $$('.ptabs button', a).forEach(b => b.onclick = () => { S.pdtab = b.dataset.t; vPrjD(a); });
+  $('#pNewTask') && ($('#pNewTask').onclick = () => { S.newProj = p.id; go('giao-viec'); });
+  $('#pChat').onclick = () => openProjChat(p);
+  ({ ov: pOv, tasks: pTasks, gantt: pGantt, mat: pMat, fin: pFin, docs: pDocs, chat: pChatTab, wty: pWty })[S.pdtab]($('#ptb'), p, s);
+}
+async function openProjChat(p) {
+  const id = 'prj_' + p.id;
+  if (!S.chats[id]) { try { await setDoc(doc(db, 'chats', id), { type: 'group', name: p.code + ' · ' + p.name, projectId: p.id, memberUids: [...new Set([...teamUids(p), S.me.uid])], createdBy: S.me.uid, createdAt: Date.now(), lastAt: 0 }); } catch (err) { toast(errMsg(err)); return; } }
+  go('chat-' + id);
+}
+const fmtShort = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e9 ? s + (a / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ' : a >= 1e6 ? s + (a / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' triệu' : fmtMoney(v); };
+const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+function pOv(box, p, s) {
+  const fin = isFin(), forms = projForms(p.id), pend = forms.filter(t => fstat(t).k === 'wait');
+  const pri = s.ts.filter(x => !x.a.done && (x.a.dl !== 'ok' || x.a.pr !== 'normal')).sort((a, b) => ({ late: 0, soon: 1, ok: 2 })[a.a.dl] - ({ late: 0, soon: 1, ok: 2 })[b.a.dl]).slice(0, 6);
+  const LT = { report: 'báo cáo tiến độ', done: 'hoàn thành bước', return: 'trả lại bước', create: 'giao việc', edit: 'chỉnh sửa' }, LF = { create: 'gửi', done: 'duyệt bước', return: 'từ chối' };
+  const acts = [...s.ts.flatMap(x => (x.t.log || []).map(l => ({ l, t: x.t }))), ...forms.flatMap(t => (t.log || []).map(l => ({ l, t })))].sort((a, b) => b.l.t - a.l.t).slice(0, 6);
+  const ct = contractTotal(p), paid = paidTotal(p);
+  box.innerHTML = `<div class="drow r6535"><div class="dgrid">
+      <div class="kpis k4 sm2">${[['Tổng công việc', s.total, 'layers', 'all'], ['Hoàn thành', s.done, 'circle-check-big', 'done'], ['Quá hạn', s.late, 'triangle-alert', 'late'], ['Đơn chờ duyệt', pend.length, 'file-pen-line', 'soon']].map(([l, n, icn, k]) => `<div class="kpi k-${k} nb"><span class="ki">${ic(icn, 18)}</span><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="card"><div class="ch"><h3>Công việc cần ưu tiên</h3><button class="btn ghost sm" type="button" data-go="tasks">Tất cả công việc</button></div>${pri.length ? `<ul class="tlist">${pri.map(x => `<li data-open="${esc(x.t.id)}" tabindex="0"><span class="code2">${esc(x.t.code)}</span><span class="t">${prBi(x.t.priority)}${esc(x.t.title)}</span>${avatar(x.t.assigneeUid, uname(x.t.assigneeUid, x.t.assigneeName), 'xs')}<span class="st2">${x.a.i.cur ? esc(x.a.i.cur.name) : ''}</span><span class="r">${x.a.dl === 'late' ? `<span class="c-late">Trễ ${-x.a.i.left} ngày</span>` : x.a.dl === 'soon' ? `<span class="c-soon">Còn ${x.a.i.left} ngày</span>` : 'Hạn ' + fmtDs(x.t.due)}</span></li>`).join('')}</ul>` : `<div class="empty sm">${ic('circle-check-big', 22)}<b>Không có việc cần ưu tiên</b></div>`}</div>
+      <div class="card"><div class="ch"><h3>Hoạt động gần đây</h3></div><ul class="act2">${acts.map(({ l, t }) => `<li ${isForm(t) ? `data-href="#hs-${esc(t.id)}"` : `data-open="${esc(t.id)}"`} tabindex="0">${avatar(l.byUid, l.by, 'xs')}<div><b>${esc(l.by || '')}</b> ${(isForm(t) ? LF[l.type] : 0) || LT[l.type] || 'cập nhật'}${l.step ? ` “${esc(l.step)}”` : ''} · <span class="code2">${esc(t.code)}</span> <span class="mut">${esc(isForm(t) ? (FORMS[t.formType] || {}).name || '' : t.title)}</span></div><time>${relT(l.t)}</time></li>`).join('') || '<div class="empty sm"><b>Chưa có hoạt động</b></div>'}</ul></div>
+    </div><div class="dgrid">
+      <div class="card"><div class="ch"><h3>Thông tin công trình</h3></div><div class="cbody kvs">${kv('Mã', esc(p.code))}${kv('Địa chỉ', esc(p.address || ''))}${kv('Khu công nghiệp', esc(p.kcn || ''))}${kv('Khu vực', esc(p.area || ''))}${kv('Loại dịch vụ', svcText(p).map(esc).join('<br>'))}${kv('Ngày tiếp nhận', fmtD((p.dates || {}).recv))}${kv('Bảo hành', (p.dates || {}).wStart ? fmtD(p.dates.wStart) + ' → ' + fmtD(p.dates.wEnd) : '')}</div></div>
+      <div class="card"><div class="ch"><h3>Khách hàng</h3></div><div class="cbody kvs">${kv('Chủ đầu tư', esc(p.owner || ''))}${kv('Khách hàng ký HĐ', esc(p.client || ''))}${kv('Người liên hệ', esc(p.contact || ''))}${kv('Điện thoại', esc(p.phone || ''))}${kv('Email', esc(p.email || ''))}</div></div>
+      ${pend.length ? `<div class="card"><div class="ch"><h3>Đơn từ chờ duyệt</h3><span class="b2 nd b-soon">${pend.length}</span></div><ul class="flist2">${pend.map(t => { const F = FORMS[t.formType] || {}; return `<li><a href="#hs-${esc(t.id)}"><span class="fti">${ic(F.lic || 'file-text', 16)}</span><span class="fb"><b>${esc(F.name || '')}</b><small>${esc(uname(t.assigneeUid, t.assigneeName))} · chờ ${esc(uname((fstat(t).i.cur || {}).ownerUid))}</small></span></a></li>`; }).join('')}</ul></div>` : ''}
+      ${fin ? `<div class="card"><div class="ch"><h3>${ic('lock', 14)} Tóm tắt tài chính</h3><button class="btn ghost sm" type="button" data-go="fin">Chi tiết</button></div><div class="cbody kvs">${kv('Giá trị hợp đồng', ct ? fmtMoney(ct) : '<span class="mut">Chưa có hợp đồng</span>')}${ct ? kv('Đã thu', fmtMoney(paid)) + kv('Còn phải thu', `<span class="c-soon">${fmtMoney(ct - paid)}</span>`) : ''}${kv('Chi phí đã ghi nhận', fmtMoney(finCalc(p).totalCost))}</div></div>` : ''}
+    </div></div>`;
+  wireP(box);
+}
+function wireP(box) {
+  $$('[data-open]', box).forEach(x => { x.onclick = () => openTask(x.dataset.open); x.onkeydown = e => { if (e.key === 'Enter') openTask(x.dataset.open); }; });
+  $$('[data-href]', box).forEach(x => x.onclick = () => go(x.dataset.href.slice(1)));
+  $$('[data-go]', box).forEach(x => x.onclick = () => { S.pdtab = x.dataset.go; render(); });
+}
+function pTasks(box, p) {
+  box.innerHTML = `<div class="card list-card" id="listCard"></div>`;
+  drawList($('#listCard'), projTasks(p.id), () => projTasks(p.id));
+  const tb = $('#listCard .tb'); if (tb && isMgr()) tb.insertAdjacentHTML('beforeend', `<button class="btn sm" type="button" id="ptNew">${ic('plus', 15)}<span class="hide-m">Giao việc cho công trình</span></button>`);
+  $('#ptNew') && ($('#ptNew').onclick = () => { S.newProj = p.id; go('giao-viec'); });
+}
+function pGantt(box, p, s) {
+  S.gscale = S.gscale || 'day'; const px = { day: 30, week: 9, month: 3.2 }[S.gscale];
+  const ts = s.ts.filter(x => x.t.start && x.t.due).sort((a, b) => a.t.start.localeCompare(b.t.start)), d0 = p.dates || {};
+  const all = [d0.start, d0.end, ...ts.flatMap(x => [x.t.start, x.t.due]), ymd()].filter(Boolean).sort();
+  const from = addDays(all[0], -3), to = addDays(all[all.length - 1], 7), n = diffDays(from, to), Wt = n * px;
+  const x = d => diffDays(from, d) * px;
+  let hdr = ''; if (S.gscale === 'day') for (let k = 0; k < n; k++) { const d = addDays(from, k), w = parseD(d).getDay(); hdr += `<span style="left:${k * px}px;width:${px}px" class="${w === 0 || w === 6 ? 'we' : ''} ${d === ymd() ? 'td' : ''}">${d.slice(8)}<br><small>${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][w]}</small></span>`; }
+  else { const step = S.gscale === 'week' ? 7 : 0; let d = from; if (step) { while (parseD(d).getDay() !== 1) d = addDays(d, 1); for (; d < to; d = addDays(d, 7)) hdr += `<span style="left:${x(d)}px;width:${7 * px}px">${fmtDs(d)}</span>`; } else { d = from.slice(0, 8) + '01'; while (d < to) { const nx = (() => { const t = parseD(d); t.setMonth(t.getMonth() + 1); return ymd(t); })(); hdr += `<span style="left:${Math.max(0, x(d))}px;width:${diffDays(d, nx) * px}px">${d.slice(5, 7)}/${d.slice(0, 4)}</span>`; d = nx; } } }
+  const ms = [[d0.start, 'Khởi công'], [d0.end, 'Hoàn thành dự kiến'], [d0.wStart, 'Bắt đầu bảo hành'], ...(isFin() ? (p.contracts || []).flatMap(c => (c.pays || []).filter(y => y.due).map(y => [y.due, 'Thanh toán: ' + y.name])) : [])].filter(m => m[0] && m[0] >= from && m[0] <= to);
+  box.innerHTML = `<div class="card"><div class="ch"><h3>Tiến độ công trình</h3><span class="hint">Thanh nhạt = kế hoạch · phần đậm = thực tế · ◆ mốc quan trọng</span><span class="sp"></span>
+      <div class="seg" id="gs">${[['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng']].map(([k, l]) => `<button type="button" data-g="${k}" class="${S.gscale === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${canEditP(p) ? `<select class="in sm" id="gm" aria-label="Phương pháp tính" style="width:auto"><option value="weight" ${p.method !== 'equal' ? 'selected' : ''}>Tính theo trọng số khối lượng</option><option value="equal" ${p.method === 'equal' ? 'selected' : ''}>Tính bình quân</option></select>` : ''}</div>
+    <div class="pg-sum"><div><b>${s.pct}%</b><span>Thực tế</span></div><div><b>${s.plan}%</b><span>Kế hoạch đến hôm nay</span></div><div><b class="${s.gap >= 15 ? 'c-late' : s.gap > 0 ? 'c-soon' : 'c-ok'}">${s.gap > 0 ? 'Chậm ' + s.gap + '%' : s.gap < 0 ? 'Vượt ' + -s.gap + '%' : 'Đúng kế hoạch'}</b><span>Chênh lệch</span></div><p class="hint">Trọng số mỗi công việc = tổng số ngày kế hoạch của các bước (việc 27 ngày nặng gấp 9 lần việc 3 ngày). Có thể chuyển sang tính bình quân. Đề xuất bổ sung trường “khối lượng / giá trị” để tính chính xác hơn.</p></div>
+    ${ts.length ? `<div class="pgt"><div class="pgt-l"><div class="pgt-hd">Công việc</div>${ts.map(r => `<div class="pgt-row" data-open="${esc(r.t.id)}" tabindex="0">${avatar(r.t.assigneeUid, uname(r.t.assigneeUid, r.t.assigneeName), 'xs')}<span title="${esc(r.t.title)}">${esc(r.t.title.replace(' – ' + p.name, ''))}</span>${r.a.dl === 'late' ? ic('triangle-alert', 14, 'c-late') : ''}</div>`).join('')}</div>
+      <div class="pgt-r"><div style="width:${Wt}px;position:relative"><div class="pgt-hd sc ${S.gscale}">${hdr}</div>
+        <span class="gt-today" style="left:${x(ymd()) + px / 2}px"></span>${ms.map(m => `<span class="pms" style="left:${x(m[0]) + px / 2}px" data-tip="${esc(m[1])}: ${fmtD(m[0])}"></span>`).join('')}
+        ${ts.map(r => { const l = x(r.t.start), w = Math.max(px, x(addDays(r.t.due, 1)) - l); return `<div class="pgt-row" data-open="${esc(r.t.id)}"><div class="pbar ${r.a.done ? 'done' : r.a.dl}" style="left:${l}px;width:${w}px" data-tip="${esc(r.t.title)} · ${fmtD(r.t.start)} → ${fmtD(r.t.due)} · thực tế ${r.a.i.pct}% / kế hoạch ${r.a.done ? 100 : r.plan}% · ${esc(uname(r.t.assigneeUid, r.t.assigneeName))}"><i style="width:${r.a.i.pct}%"></i><em style="left:${r.a.done ? 100 : r.plan}%"></em></div></div>`; }).join('')}</div></div></div>
+      <div class="hint" style="padding:8px 16px">Vạch đỏ dọc: hôm nay · vạch đen trên thanh: tiến độ kế hoạch đến hôm nay. Liên kết phụ thuộc giữa các công việc chưa có trong dữ liệu (đề xuất bổ sung).</div>` : `<div class="empty sm"><b>Công trình chưa có công việc có ngày bắt đầu / hạn</b></div>`}</div>`;
+  $$('#gs button', box).forEach(b => b.onclick = () => { S.gscale = b.dataset.g; render(); });
+  $('#gm') && ($('#gm').onchange = async e => { try { await updateDoc(doc(db, 'projects', p.id), { method: e.target.value }); } catch (err) { toast(errMsg(err)); } });
+  wireP(box);
+  const r = $('.pgt-r', box); if (r) r.scrollLeft = Math.max(0, x(ymd()) - r.clientWidth / 2);
+}
+function matCalc(p) {
+  const M = {}, key = (name, spec) => (name || '').trim().toLowerCase() + '|' + (spec || '').trim().toLowerCase();
+  const get = (name, spec, unit) => { const k = key(name, spec); return M[k] = M[k] || { name, spec: spec || '', unit: unit || '', est: 0, req: 0, ok: 0, out: 0, ret: 0, price: 0 }; };
+  (p.budget || []).forEach(b => { const m = get(b.name, b.spec, b.unit); m.est += +b.qty || 0; m.price = +b.price || m.price; });
+  projForms(p.id).filter(t => ['mua', 'vattu'].includes(t.formType) && !t.rejected && !t.cancelled).forEach(t => (t.form.data.items || []).forEach(r => { const it = findItem(r.ten), m = get(it ? it.name : r.ten, it ? it.spec : r.qc, it ? it.unit : r.dvt); if (t.formType === 'mua') { m.req += +r.sl || 0; if (fstat(t).k === 'ok') m.ok += +r.sl || 0; m.price = m.price || +r.gia || 0; } }));
+  projMoves(p.id).forEach(mv => (mv.items || []).forEach(x => { const it = S.items[x.itemId], m = get(it ? it.name : x.name, it ? it.spec : x.spec, x.unit); if (mv.type === 'out') m.out += +x.qty || 0; if (mv.type === 'in' && mv.ret) m.ret += +x.qty || 0; m.price = m.price || (it ? +it.price : 0); }));
+  return Object.values(M).map(m => ({ ...m, short: Math.max(0, m.est - (m.out - m.ret)) })).sort((a, b) => b.short - a.short || a.name.localeCompare(b.name, 'vi'));
+}
+function pMat(box, p) {
+  const rows = matCalc(p), fin = isFin(), sum = k => rows.reduce((s, m) => s + m[k] * (m.price || 0), 0);
+  box.innerHTML = `<div class="card list-card"><div class="ch"><h3>Vật tư công trình</h3><span class="hint">Tổng hợp từ dự toán, đề nghị mua, phiếu xuất / hoàn trả kho có gắn công trình</span><span class="sp"></span>
+      <a class="btn ghost sm" href="#don-moi-mua" data-pre="1">${ic('shopping-cart', 15)}Đề nghị mua hàng</a><a class="btn ghost sm" href="#don-moi-vattu" data-pre="1">${ic('package-open', 15)}Đề nghị xuất vật tư</a></div>
+    ${rows.length ? `<div class="tw"><table class="tbl2" style="min-width:${fin ? 1080 : 900}px"><thead><tr><th>Vật tư / quy cách</th><th style="width:64px">ĐVT</th><th class="r" style="width:86px">Dự toán</th><th class="r" style="width:100px">Đề nghị mua</th><th class="r" style="width:86px">Đã duyệt</th><th class="r" style="width:86px">Đã xuất</th><th class="r" style="width:86px">Hoàn trả</th><th class="r" style="width:90px">Còn thiếu</th>${fin ? '<th class="r" style="width:136px">Giá trị đã dùng</th>' : ''}</tr></thead><tbody>
+      ${rows.map(m => `<tr><td class="ttl2"><b>${esc(m.name)}</b>${m.spec ? `<small>${esc(m.spec)}</small>` : ''}</td><td>${esc(m.unit)}</td><td class="num r">${m.est ? fmtQ(m.est) : '<span class="mut">—</span>'}</td><td class="num r">${m.req ? fmtQ(m.req) : '<span class="mut">—</span>'}</td><td class="num r">${m.ok ? fmtQ(m.ok) : '<span class="mut">—</span>'}</td><td class="num r"><b>${m.out ? fmtQ(m.out) : '<span class="mut">—</span>'}</b></td><td class="num r">${m.ret ? fmtQ(m.ret) : '<span class="mut">—</span>'}</td><td class="num r">${m.short ? `<b class="c-late">${fmtQ(m.short)}</b>` : m.est ? '<span class="c-ok">Đủ</span>' : '<span class="mut">—</span>'}</td>${fin ? `<td class="num r">${m.price && m.out - m.ret ? fmtMoney((m.out - m.ret) * m.price) : '<span class="mut">—</span>'}</td>` : ''}</tr>`).join('')}</tbody>
+      ${fin ? `<tfoot><tr><td colspan="8" class="r"><b>Giá trị vật tư đã sử dụng (xuất − hoàn trả, theo giá nhập)</b></td><td class="num r"><b>${fmtMoney(sum('out') - sum('ret'))}</b></td></tr></tfoot>` : ''}</table></div>` : `<div class="empty sm">${ic('package', 26)}<b>Chưa có vật tư nào gắn với công trình</b></div>`}</div>`;
+  $$('[data-pre]', box).forEach(x => x.onclick = () => { S.formPre = { projectId: p.id }; });
+}
+/* Chi phí: KHÔNG tính trùng – vật tư lấy theo phiếu XUẤT kho (giá nhập), không cộng đề nghị mua / phiếu nhập;
+   đề nghị thanh toán chỉ tính các chi phí ngoài kho; tạm ứng chưa quyết toán không phải chi phí. */
+function finCalc(p) {
+  const fs = projForms(p.id), okF = t => fstat(t).k === 'ok';
+  const mat = projMoves(p.id).reduce((s, m) => s + (m.items || []).reduce((x, it) => x + (m.type === 'out' ? 1 : m.type === 'in' && m.ret ? -1 : 0) * (+it.qty || 0) * (+(S.items[it.itemId] || {}).price || +it.price || 0), 0), 0);
+  const C = { nc: 0, tp: 0, vc: 0, ct: 0, khac: 0 }; (p.costs || []).filter(c => c.confirmed !== false).forEach(c => C[c.type] = (C[c.type] || 0) + (+c.amount || 0));
+  const tt = fs.filter(t => t.formType === 'thanhtoan' && okF(t)).reduce((s, t) => s + (t.form.total || 0), 0);
+  const ctac = fs.filter(t => t.formType === 'congtac' && okF(t)).reduce((s, t) => s + (+(t.form.data || {}).chiphi || 0), 0);
+  const adv = fs.filter(t => t.formType === 'tamung' && okF(t)).reduce((s, t) => s + (+(t.form.data || {}).sotien || 0), 0);
+  const settled = fs.filter(t => t.formType === 'thanhtoan' && okF(t)).reduce((s, t) => s + (+(t.form.data || {}).datamung || 0), 0);
+  const debt = fs.filter(t => t.formType === 'mua' && okF(t) && (t.form.data || {}).thanhtoan === 'Công nợ').reduce((s, t) => s + (t.form.total || 0), 0);
+  const ct = contractTotal(p), pre = (p.contracts || []).reduce((s, c) => s + (+c.preTax || 0), 0), paid = paidTotal(p);
+  const rev = (p.contracts || []).reduce((s, c) => s + (c.pays || []).reduce((x, y) => x + (y.recognized || y.paid ? Math.round((+y.amount || 0) / (1 + (+c.vat || 0) / 100)) : 0), 0), 0);
+  const est = Object.values(p.estCost || {}).reduce((s, v) => s + (+v || 0), 0);
+  const totalCost = mat + C.nc + C.tp + C.vc + C.khac + ctac + tt;
+  return { mat, C, tt, ctac, adv, settled, advOpen: Math.max(0, adv - settled), debt, ct, pre, paid, rev, est, totalCost, profitPlan: pre - est, profitAct: rev - totalCost };
+}
+function pFin(box, p) {
+  if (!isFin()) { box.innerHTML = `<div class="card empty">${ic('lock', 26)}<b>Bạn không có quyền xem tài chính công trình.</b></div>`; return; }
+  const f = finCalc(p), E = p.estCost || {}, m = v => fmtMoney(v);
+  const line = (l, v, est, note) => `<tr><td>${l}${note ? `<small class="mut">${note}</small>` : ''}</td><td class="num r">${est != null ? (est ? m(est) : '<span class="mut">—</span>') : ''}</td><td class="num r"><b>${v ? m(v) : '<span class="mut">0 đ</span>'}</b></td></tr>`;
+  box.innerHTML = `<div class="kpis k6 sm2">${[['Giá trị hợp đồng', f.ct, 'receipt', 'all'], ['Doanh thu ghi nhận', f.rev, 'activity', 'doing'], ['Đã thu', f.paid, 'wallet', 'done'], ['Còn phải thu', f.ct - f.paid, 'clock-alert', 'soon'], ['Tổng chi phí', f.totalCost, 'layers', 'late'], ['Lợi nhuận thực tế', f.profitAct, 'chart-gantt', f.profitAct >= 0 ? 'done' : 'late']].map(([l, v, icn, k]) => `<div class="kpi k-${k} nb"><span class="ki">${ic(icn, 18)}</span><b class="money2" title="${m(v)}">${fmtShort(v)}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="drow r6535"><div class="card"><div class="ch"><h3>Chi phí theo khoản mục</h3><span class="hint">Dự toán · thực tế đã xác nhận</span></div><div class="tw"><table class="tbl2 fin"><thead><tr><th>Khoản mục</th><th class="r" style="width:150px">Dự toán</th><th class="r" style="width:150px">Thực tế</th></tr></thead><tbody>
+      ${line('Vật tư', f.mat, E.vt, 'Theo phiếu xuất kho − hoàn trả, giá nhập. Không cộng đề nghị mua / phiếu nhập để tránh tính trùng.')}${line('Nhân công', f.C.nc, E.nc)}${line('Nhà thầu phụ', f.C.tp, E.tp)}${line('Vận chuyển', f.C.vc, E.vc)}${line('Công tác', f.ctac, E.ct, 'Đề nghị đi công tác đã duyệt')}${line('Thanh toán / hoàn ứng', f.tt, null, 'Đề nghị thanh toán đã duyệt (chi phí ngoài kho)')}${line('Chi phí khác', f.C.khac, E.khac)}</tbody>
+      <tfoot><tr><td><b>Tổng chi phí</b></td><td class="num r"><b>${m(f.est)}</b></td><td class="num r"><b>${m(f.totalCost)}</b></td></tr></tfoot></table></div></div>
+      <div class="dgrid"><div class="card"><div class="ch"><h3>Lợi nhuận</h3></div><div class="cbody kvs">${kv('Giá trị HĐ trước thuế', m(f.pre))}${kv('Lợi nhuận dự kiến', `<span class="${f.profitPlan >= 0 ? 'c-ok' : 'c-late'}">${m(f.profitPlan)}</span>`)}${kv('Doanh thu ghi nhận (trước thuế)', m(f.rev))}${kv('Lợi nhuận thực tế', `<span class="${f.profitAct >= 0 ? 'c-ok' : 'c-late'}">${m(f.profitAct)}</span>`)}<p class="hint">Lợi nhuận thực tế = doanh thu ghi nhận − chi phí đã xác nhận.</p></div></div>
+        <div class="card"><div class="ch"><h3>Tạm ứng & công nợ</h3></div><div class="cbody kvs">${kv('Tạm ứng đã chi', m(f.adv))}${kv('Đã hoàn ứng / quyết toán', m(f.settled))}${kv('Tạm ứng chưa quyết toán', `<span class="c-soon">${m(f.advOpen)}</span>`)}${kv('Công nợ nhà cung cấp', `<span class="${f.debt ? 'c-late' : ''}">${m(f.debt)}</span>`)}<p class="hint">Tạm ứng chưa quyết toán KHÔNG được tính là chi phí.</p></div></div></div></div>
+    <div class="card list-card"><div class="ch"><h3>Hợp đồng & đợt thanh toán</h3>${canEditP(p) ? `<a class="btn ghost sm" href="#sua-ct-${esc(p.id)}">${ic('pencil', 14)}Sửa</a>` : ''}</div>${(p.contracts || []).length ? `<div class="tw"><table class="tbl2" style="min-width:900px"><thead><tr><th style="width:170px">Hợp đồng / phụ lục</th><th>Đợt thanh toán</th><th class="r" style="width:70px">%</th><th class="r" style="width:150px">Số tiền</th><th style="width:118px">Hạn thu</th><th style="width:140px">Trạng thái</th></tr></thead><tbody>
+      ${(p.contracts || []).flatMap(c => [`<tr class="grp"><td colspan="3"><b>${esc(c.kind || 'Hợp đồng')} ${esc(c.no || '')}</b> <span class="mut">· ký ${fmtD(c.date)}</span></td><td class="num r"><b>${m(c.total)}</b></td><td colspan="2" class="mut">Trước thuế ${m(c.preTax)} · VAT ${c.vat || 0}%</td></tr>`, ...(c.pays || []).map(y => `<tr><td></td><td>${esc(y.name)}</td><td class="num r">${y.pct || ''}</td><td class="num r">${m(y.amount)}</td><td class="num">${fmtD(y.due)}</td><td>${y.paid ? `<span class="b2 b-done">Đã thu ${fmtDs(y.paidAt)}</span>` : y.due && y.due < ymd() ? '<span class="b2 b-late">Quá hạn thu</span>' : '<span class="b2 b-gray">Chưa thu</span>'}</td></tr>`)]).join('')}</tbody></table></div>` : '<div class="empty sm"><b>Chưa có hợp đồng</b>Công trình vẫn được tạo và theo dõi bình thường.</div>'}</div>
+    <div class="card list-card"><div class="ch"><h3>Chi phí ghi nhận thủ công</h3><span class="hint">Nhân công, nhà thầu phụ, vận chuyển, khác</span>${canEditP(p) ? `<button class="btn ghost sm" type="button" id="cAdd2">${ic('plus', 14)}Thêm chi phí</button>` : ''}</div>${(p.costs || []).length ? `<div class="tw"><table class="tbl2"><thead><tr><th style="width:110px">Ngày</th><th style="width:150px">Khoản mục</th><th>Nội dung</th><th class="r" style="width:150px">Số tiền</th><th style="width:130px">Trạng thái</th></tr></thead><tbody>${(p.costs || []).map(c => `<tr><td class="num">${fmtD(c.date)}</td><td>${{ nc: 'Nhân công', tp: 'Nhà thầu phụ', vc: 'Vận chuyển', khac: 'Khác' }[c.type] || c.type}</td><td class="ttl2">${esc(c.desc || '')}</td><td class="num r">${m(c.amount)}</td><td>${c.confirmed === false ? '<span class="b2 b-soon">Chờ xác nhận</span>' : '<span class="b2 b-done">Đã xác nhận</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty sm"><b>Chưa có chi phí thủ công</b></div>'}</div>`;
+  $('#cAdd2') && ($('#cAdd2').onclick = () => openModal(`<h3>Thêm chi phí</h3><div class="grid" style="margin-top:12px"><div class="grid g2"><div><label class="f">Khoản mục</label><select class="in" id="xT"><option value="nc">Nhân công</option><option value="tp">Nhà thầu phụ</option><option value="vc">Vận chuyển</option><option value="khac">Khác</option></select></div><div><label class="f">Ngày</label><input class="in" type="date" id="xD" value="${ymd()}"></div></div><div><label class="f">Nội dung</label><input class="in" id="xN"></div><div><label class="f">Số tiền (đ)</label><input class="in num" id="xA" inputmode="numeric"></div></div><div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Lưu</button></div>`, b => {
+    b.querySelector('[data-x]').onclick = closeModal; const A = b.querySelector('#xA'); A.oninput = () => { const n = parseMoney(A.value); A.value = n ? n.toLocaleString('vi-VN') : ''; };
+    b.querySelector('[data-ok]').onclick = async () => { const c = { type: b.querySelector('#xT').value, date: b.querySelector('#xD').value, desc: b.querySelector('#xN').value.trim(), amount: parseMoney(A.value), by: S.me.uid, confirmed: true }; if (!c.amount) { toast('Nhập số tiền.'); return; } try { await updateDoc(doc(db, 'projects', p.id), { costs: [...(p.costs || []), c] }); closeModal(); toast('Đã thêm chi phí.'); } catch (err) { toast(errMsg(err)); } };
+  }));
+}
+function pDocs(box, p) {
+  const fromTasks = projTasks(p.id).flatMap(t => (t.log || []).flatMap(l => (l.files || []).map(f => ({ ...f, folder: /bản vẽ|ban-ve|dwg|thiết kế/i.test(f.name + t.title) ? DOCF[3] : /nghiệm thu/i.test(t.title) ? DOCF[7] : DOCF[5], by: l.by, at: l.t, src: t.code, ver: 1 }))));
+  const fromForms = projForms(p.id).flatMap(t => (t.log || []).flatMap(l => (l.files || []).map(f => ({ ...f, folder: ['thanhtoan', 'tamung'].includes(t.formType) ? DOCF[9] : DOCF[6], by: l.by, at: l.t, src: t.code, ver: 1 }))));
+  const docs = [...(p.docs || []).map(d => ({ ...d, src: 'Công trình' })), ...fromTasks, ...fromForms];
+  S.pdf = S.pdf || { folder: '', q: '' };
+  const q = S.pdf.q.trim().toLowerCase(), list = docs.filter(d => (!S.pdf.folder || d.folder === S.pdf.folder) && (!q || [d.name, d.by, d.src].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.at || 0) - (a.at || 0));
+  box.innerHTML = `<div class="card docs"><div class="dtree"><div class="dth">Thư mục hồ sơ</div><a href="#" data-f="" class="${!S.pdf.folder ? 'on' : ''}">${ic('folder-open', 16)}<span>Tất cả tài liệu</span><b>${docs.length}</b></a>${DOCF.map(fd => { const n = docs.filter(d => d.folder === fd).length; return `<a href="#" data-f="${esc(fd)}" class="${S.pdf.folder === fd ? 'on' : ''} ${n ? '' : 'emp'}">${ic('folder-open', 16)}<span>${esc(fd)}</span><b>${n || ''}</b></a>`; }).join('')}
+      ${p.driveUrl ? `<a href="${esc(p.driveUrl)}" target="_blank" rel="noopener" class="dlink">${ic('external-link', 15)}<span>Thư mục Google Drive</span></a>` : ''}</div>
+    <div class="dmain"><div class="tb"><div class="sbox">${ic('search', 16)}<input class="in sm" id="dq" type="search" placeholder="Tìm tài liệu, người cập nhật, mã việc…" value="${esc(S.pdf.q)}"></div><span class="grow"></span>${canEditP(p) || teamUids(p).includes(S.me.uid) ? `<label class="btn sm" style="cursor:pointer"><input type="file" id="dUp" multiple hidden>${ic('cloud-upload', 15)}Tải lên${S.pdf.folder ? ' vào thư mục' : ''}</label>` : ''}</div>
+      ${list.length ? `<div class="tw"><table class="tbl2" style="min-width:760px"><thead><tr><th>Tên tài liệu</th><th style="width:70px">Phiên bản</th><th style="width:90px">Dung lượng</th><th style="width:170px">Người cập nhật</th><th style="width:110px">Ngày</th><th style="width:120px">Nguồn</th><th style="width:44px"></th></tr></thead><tbody>${list.map(d => `<tr><td class="ttl2"><span class="tl1">${fileIcon(d.mime || '')}<span>${esc(d.name)}</span></span><small>${esc(d.folder || '')}</small></td><td>v${d.ver || 1}</td><td class="num">${d.size ? fmtSize(d.size) : ''}</td><td>${esc(d.by || '')}</td><td class="num">${d.at ? fmtD(ymd(new Date(d.at))) : ''}</td><td class="code2">${esc(d.src || '')}</td><td>${d.url && d.url !== '#' ? `<a class="ib sm" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Mở">${ic('download', 15)}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty sm">${ic('folder-open', 26)}<b>Thư mục trống</b></div>`}
+      <p class="hint" style="padding:8px 14px">File đính kèm trong công việc và đơn từ của công trình tự hiện ở đây (không sao chép file). Phân quyền xem/tải theo nhân sự công trình. Phiên bản tăng khi tải lên file trùng tên.</p></div></div>`;
+  $$('[data-f]', box).forEach(x => x.onclick = e => { e.preventDefault(); S.pdf.folder = x.dataset.f; pDocs(box, p); });
+  const dq = $('#dq', box); dq.oninput = () => { S.pdf.q = dq.value; const pp = dq.selectionStart; pDocs(box, p); const n = $('#dq'); n.focus(); n.setSelectionRange(pp, pp); };
+  const up = $('#dUp', box); up && (up.onchange = async () => {
+    const files = [...up.files]; if (!files.length) return; const folder = S.pdf.folder || DOCF[11];
+    try { toast('Đang tải lên…'); const out = []; for (const f of files) { const j = await uploadFile({ projectId: p.id }, f); const same = (p.docs || []).filter(d => d.name === j.name && d.folder === folder); out.push({ ...j, folder, by: S.me.name, at: Date.now(), ver: same.length + 1 }); }
+      await updateDoc(doc(db, 'projects', p.id), { docs: [...(p.docs || []), ...out] }); toast(`Đã tải lên ${out.length} tài liệu.`); } catch (err) { toast(err.message || errMsg(err)); }
+  });
+}
+function pChatTab(box, p) {
+  const id = 'prj_' + p.id, c = S.chats[id];
+  box.innerHTML = `<div class="drow r6535"><div class="card"><div class="ch"><h3>Nhóm chat công trình</h3><span class="sp"></span><button class="btn sm" type="button" id="pcOpen">${ic('message-square', 15)}${c ? 'Mở phòng chat' : 'Tạo nhóm chat công trình'}</button></div><div id="pcMsgs" class="pcm">${c ? '<div class="empty sm">Đang tải…</div>' : `<div class="empty sm">${ic('users', 24)}<b>Chưa có nhóm chat</b>Thành viên tự lấy theo nhân sự công trình (${teamUids(p).length} người).</div>`}</div></div>
+    <div class="dgrid"><div class="card"><div class="ch"><h3>Thành viên</h3></div><div class="cbody">${teamUids(p).map(u => `<div class="mrow">${person(u, uname(u))}<span class="mut sm">${TEAM.filter(([k]) => [].concat((p.team || {})[k] || []).includes(u)).map(t => t[1]).join(', ')}</span></div>`).join('')}</div></div>
+      <div class="card"><div class="ch"><h3>Tin ghim & tài liệu đã chia sẻ</h3></div><div class="cbody" id="pcSide"><span class="mut sm">—</span></div></div></div></div>`;
+  $('#pcOpen').onclick = () => openProjChat(p);
+  if (!c) return;
+  if (S._pcUnsub) S._pcUnsub();
+  S._pcUnsub = onSnapshot(query(collection(db, 'chats', id, 'messages'), orderBy('t', 'desc'), limit(30)), snap => {
+    const ms = snap.docs.map(d => ({ ...d.data(), id: d.id })).reverse(), mb = $('#pcMsgs'); if (!mb) { S._pcUnsub && S._pcUnsub(); return; }
+    mb.innerHTML = ms.slice(-8).map(m => `<div class="pcmsg ${m.uid === S.me.uid ? 'me' : ''}">${avatar(m.uid, uname(m.uid, m.name), 'xs')}<div><b>${esc(uname(m.uid, m.name))}</b> <time>${relT(m.t)}</time><div>${m.deleted ? '<i class="mut">Đã thu hồi</i>' : esc(m.text || '') + ((m.files || []).length ? ` <span class="mut">${ic('paperclip', 12)} ${m.files.length} tệp</span>` : '')}</div></div></div>`).join('') || '<div class="empty sm"><b>Chưa có tin nhắn</b></div>';
+    const files = ms.flatMap(m => (m.files || []).map(f => ({ ...f, by: uname(m.uid, m.name) }))), pins = (S.chats[id] || {}).pins || [];
+    $('#pcSide').innerHTML = (pins.length ? pins.map(x => `<div class="mrow">${ic('pin', 14)}<span class="sm"><b>${esc(x.name)}:</b> ${esc(x.text)}</span></div>`).join('') : '') + (files.length ? files.slice(-8).reverse().map(f => `<div class="mrow">${fileIcon(f.mime || '')}<span class="sm">${esc(f.name)}<br><span class="mut">${esc(f.by)}</span></span></div>`).join('') : (pins.length ? '' : '<span class="mut sm">Chưa có tin ghim hoặc tài liệu.</span>'));
+  }, () => {});
+}
+function pWty(box, p) {
+  const d = p.dates || {}, today = ymd(), left = d.wEnd ? diffDays(today, d.wEnd) : null;
+  const mt = projTasks(p.id).filter(t => /bảo trì|bảo dưỡng|kiểm tra định kỳ/i.test(t.title)).map(t => ({ date: t.due, note: t.title, done: info(t).st === 'done', task: t.id, who: uname(t.assigneeUid, t.assigneeName) }));
+  const plan = [...(p.maint || []).map(m => ({ ...m, who: uname(m.by) })), ...mt].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const up = plan.filter(m => !m.done && m.date >= today), soon = up.filter(m => diffDays(today, m.date) <= 14);
+  box.innerHTML = `<div class="kpis k4 sm2"><div class="kpi k-wty nb"><span class="ki">${ic('shield-check', 18)}</span><b>${d.wEnd ? (left >= 0 ? left + ' ngày' : 'Hết hạn') : '—'}</b><span>${d.wEnd ? 'Bảo hành đến ' + fmtD(d.wEnd) : 'Chưa nhập thời gian bảo hành'}</span></div>
+      <div class="kpi k-doing nb"><span class="ki">${ic('calendar-days', 18)}</span><b>${up.length}</b><span>Lịch bảo trì sắp tới</span></div><div class="kpi k-soon nb"><span class="ki">${ic('bell', 18)}</span><b>${soon.length}</b><span>Cần nhắc trong 14 ngày</span></div>
+      <div class="kpi k-late nb"><span class="ki">${ic('wrench', 18)}</span><b>${(p.repairs || []).filter(r => r.status !== 'done').length}</b><span>Yêu cầu sửa chữa đang mở</span></div></div>
+    <div class="drow r6535"><div class="card list-card"><div class="ch"><h3>Lịch & lịch sử bảo trì</h3>${canEditP(p) ? `<button class="btn ghost sm" type="button" id="mAdd">${ic('plus', 14)}Thêm lịch</button>` : ''}</div>${plan.length ? `<div class="tw"><table class="tbl2 sm0"><thead><tr><th style="width:116px">Ngày</th><th>Nội dung</th><th style="width:150px">Phụ trách</th><th style="width:150px">Trạng thái</th></tr></thead><tbody>${plan.map(m => `<tr ${m.task ? `data-open="${esc(m.task)}"` : ''}><td class="num">${fmtD(m.date)}</td><td class="ttl2">${esc(m.note || '')}${m.report ? `<small>${ic('paperclip', 11)} ${esc(m.report)}</small>` : ''}</td><td>${esc(m.who || '')}</td><td>${m.done ? '<span class="b2 b-done">Đã thực hiện</span>' : m.date < today ? '<span class="b2 b-late">Quá hạn</span>' : diffDays(today, m.date) <= 14 ? `<span class="b2 b-soon">Còn ${diffDays(today, m.date)} ngày</span>` : '<span class="b2 b-gray">Kế hoạch</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty sm"><b>Chưa có lịch bảo trì</b></div>'}</div>
+      <div class="card list-card"><div class="ch"><h3>Yêu cầu sửa chữa</h3>${canEditP(p) || teamUids(p).includes(S.me.uid) ? `<button class="btn ghost sm" type="button" id="rAdd">${ic('plus', 14)}Thêm</button>` : ''}</div>${(p.repairs || []).length ? `<ul class="flist2">${(p.repairs || []).map(r => `<li><a><span class="fti ${r.status === 'done' ? '' : 'warn'}">${ic('wrench', 16)}</span><span class="fb"><b>${esc(r.desc)}</b><small>${fmtD(r.date)} · ${esc(uname(r.by))}${isFin() && r.cost ? ' · chi phí ' + fmtMoney(r.cost) : ''}</small></span><span class="fr">${r.status === 'done' ? '<span class="b2 b-done">Đã xử lý</span>' : '<span class="b2 b-soon">Đang xử lý</span>'}</span></a></li>`).join('')}</ul>` : '<div class="empty sm"><b>Chưa có yêu cầu</b></div>'}</div></div>`;
+  wireP(box);
+  const addM = (title, fields, onSave) => openModal(`<h3>${title}</h3><div class="grid" style="margin-top:12px">${fields}</div><div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Lưu</button></div>`, b => { b.querySelector('[data-x]').onclick = closeModal; b.querySelector('[data-ok]').onclick = () => onSave(b); });
+  $('#mAdd') && ($('#mAdd').onclick = () => addM('Thêm lịch bảo trì', `<div><label class="f">Ngày</label><input class="in" type="date" id="mD"></div><div><label class="f">Nội dung</label><input class="in" id="mN" placeholder="VD: Bảo trì định kỳ quý 1"></div>`, async b => { const m = { date: b.querySelector('#mD').value, note: b.querySelector('#mN').value.trim(), by: S.me.uid, done: false }; if (!m.date || !m.note) { toast('Nhập ngày và nội dung.'); return; } try { await updateDoc(doc(db, 'projects', p.id), { maint: [...(p.maint || []), m] }); closeModal(); } catch (err) { toast(errMsg(err)); } }));
+  $('#rAdd') && ($('#rAdd').onclick = () => addM('Thêm yêu cầu sửa chữa', `<div><label class="f">Nội dung</label><input class="in" id="rN"></div>${isFin() ? '<div><label class="f">Chi phí dự kiến (đ)</label><input class="in num" id="rC" inputmode="numeric"></div>' : ''}`, async b => { const r = { date: ymd(), desc: b.querySelector('#rN').value.trim(), by: S.me.uid, status: 'open', cost: b.querySelector('#rC') ? parseMoney(b.querySelector('#rC').value) : 0 }; if (!r.desc) { toast('Nhập nội dung.'); return; } try { await updateDoc(doc(db, 'projects', p.id), { repairs: [...(p.repairs || []), r] }); closeModal(); } catch (err) { toast(errMsg(err)); } }));
+}
+/* ================= LỊCH LÀM VIỆC ================= */
+function vCal(a) {
+  S.cal = S.cal || { m: ymd().slice(0, 7), mine: !isMgr(), kinds: { task: true, step: true, prj: true, form: true } };
+  const c = S.cal, first = c.m + '-01', d0 = parseD(first), startW = (d0.getDay() + 6) % 7, gridStart = addDays(first, -startW), today = ymd();
+  const ev = {}; const add = (d, e) => { if (d) (ev[d] = ev[d] || []).push(e); };
+  const tasks = (c.mine ? S.tasks.filter(t => !isForm(t) && isMine(t)) : scoped());
+  if (c.kinds.task) tasks.forEach(t => { const a2 = attrs(t); add(t.due, { k: a2.done ? 'done' : a2.dl, l: t.title, open: t.id, ic: 'flag' }); });
+  if (c.kinds.step) tasks.forEach(t => { const i = info(t); if (i.cur && i.cur.due && i.cur.due !== t.due && (!c.mine || (i.cur.ownerUid || t.assigneeUid) === S.me.uid)) add(i.cur.due, { k: i.stepLate ? 'late' : 'step', l: 'Bước: ' + i.cur.name + ' – ' + t.title, open: t.id, ic: 'list-ordered' }); });
+  if (c.kinds.prj) projList().forEach(p => { const d = p.dates || {}; add(d.start, { k: 'prj', l: 'Khởi công: ' + p.name, href: 'ct-' + p.id, ic: 'building-2' }); add(d.end, { k: 'prj', l: 'Hạn hoàn thành: ' + p.name, href: 'ct-' + p.id, ic: 'building-2' }); (p.maint || []).filter(m => !m.done).forEach(m => add(m.date, { k: 'prj', l: 'Bảo trì: ' + p.name, href: 'ct-' + p.id, ic: 'wrench' })); });
+  if (c.kinds.form) S.tasks.filter(t => isForm(t) && fstat(t).k !== 'cancel' && fstat(t).k !== 'reject').forEach(t => { const dd = t.form.data || {}; if (t.formType === 'nghi' && dd.tu) for (let x = dd.tu; x <= (dd.den || dd.tu); x = addDays(x, 1)) add(x, { k: 'leave', l: 'Nghỉ: ' + uname(t.assigneeUid, t.assigneeName), href: 'hs-' + t.id, ic: 'calendar-days' }); if (t.formType === 'congtac' && dd.tu) add(dd.tu, { k: 'leave', l: 'Công tác: ' + uname(t.assigneeUid, t.assigneeName) + ' – ' + (dd.diadiem || ''), href: 'hs-' + t.id, ic: 'briefcase-business' }); });
+  const days = Array.from({ length: 42 }, (_, k) => addDays(gridStart, k)), mLabel = `Tháng ${+c.m.slice(5)}/${c.m.slice(0, 4)}`;
+  const shift = n => { const x = parseD(first); x.setMonth(x.getMonth() + n); c.m = ymd(x).slice(0, 7); vCal(a); };
+  a.innerHTML = `<div class="ph"><div><h1>Lịch làm việc</h1><div class="sub">Hạn công việc, hạn từng bước, mốc công trình, lịch nghỉ / công tác và ngày lễ</div></div>
+      <div class="tools">${isMgr() ? `<div class="seg" id="cMine"><button type="button" data-m="0" class="${!c.mine ? 'on' : ''}">Toàn bộ</button><button type="button" data-m="1" class="${c.mine ? 'on' : ''}">Của tôi</button></div>` : ''}
+        <button class="ib" id="cPrev" aria-label="Tháng trước">${ic('chevron-left')}</button><b class="mlab">${mLabel}</b><button class="ib" id="cNext" aria-label="Tháng sau">${ic('chevron-right')}</button><button class="btn ghost sm" id="cToday">Hôm nay</button></div></div>
+    <div class="card"><div class="calf">${[['task', 'Hạn công việc'], ['step', 'Hạn bước'], ['prj', 'Mốc công trình'], ['form', 'Nghỉ phép / công tác']].map(([k, l]) => `<label class="chk sm"><input type="checkbox" data-k="${k}" ${c.kinds[k] ? 'checked' : ''}> ${l}</label>`).join('')}<span class="sp"></span><span class="cleg"><i class="late"></i>Quá hạn<i class="soon"></i>Sắp đến hạn<i class="ok"></i>Trong hạn<i class="done"></i>Hoàn thành<i class="prj"></i>Công trình<i class="leave"></i>Nghỉ / công tác</span></div>
+      <div class="calg"><div class="calh">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('')}</div><div class="cald">${days.map(d => { const e = ev[d] || [], w = parseD(d).getDay(), h = holidayName(d); return `<div class="cd ${d.slice(0, 7) !== c.m ? 'out' : ''} ${w === 0 || w === 6 ? 'we' : ''} ${d === today ? 'td' : ''} ${h ? 'hol' : ''}"><div class="cdn"><b>${+d.slice(8)}</b>${h ? `<small title="${esc(h)}">${esc(h)}</small>` : ''}</div>${e.slice(0, 4).map(x => `<a href="#" class="ce ${x.k}" ${x.open ? `data-open="${esc(x.open)}"` : `data-href="${esc(x.href)}"`} title="${esc(x.l)}">${ic(x.ic, 11)}<span>${esc(x.l)}</span></a>`).join('')}${e.length > 4 ? `<a href="#" class="ce more" data-day="${d}">+${e.length - 4} mục</a>` : ''}</div>`; }).join('')}</div></div>
+      <div class="cal-ag">${days.filter(d => d.slice(0, 7) === c.m && (ev[d] || []).length).map(d => `<div class="agd"><b>${WD[parseD(d).getDay()]}, ${fmtD(d)}${holidayName(d) ? ' · ' + esc(holidayName(d)) : ''}</b>${ev[d].map(x => `<a href="#" class="ce ${x.k}" ${x.open ? `data-open="${esc(x.open)}"` : `data-href="${esc(x.href)}"`}>${ic(x.ic, 12)}<span>${esc(x.l)}</span></a>`).join('')}</div>`).join('') || '<div class="empty sm"><b>Không có sự kiện trong tháng</b></div>'}</div></div>`;
+  $('#cPrev').onclick = () => shift(-1); $('#cNext').onclick = () => shift(1); $('#cToday').onclick = () => { c.m = ymd().slice(0, 7); vCal(a); };
+  $$('#cMine button').forEach(b => b.onclick = () => { c.mine = b.dataset.m === '1'; vCal(a); });
+  $$('.calf input').forEach(x => x.onchange = () => { c.kinds[x.dataset.k] = x.checked; vCal(a); });
+  $$('[data-open]', a).forEach(x => x.onclick = e => { e.preventDefault(); openTask(x.dataset.open); });
+  $$('[data-href]', a).forEach(x => x.onclick = e => { e.preventDefault(); go(x.dataset.href); });
+  $$('[data-day]', a).forEach(x => x.onclick = e => { e.preventDefault(); const d = x.dataset.day; openModal(`<h3>${WD[parseD(d).getDay()]}, ${fmtD(d)}</h3><div class="cal-ag" style="display:block;margin-top:10px">${ev[d].map((y, k) => `<a href="#" class="ce ${y.k}" data-i="${k}">${ic(y.ic, 12)}<span>${esc(y.l)}</span></a>`).join('')}</div><div class="mact"><button class="btn ghost" data-x>Đóng</button></div>`, b => { b.querySelector('[data-x]').onclick = closeModal; $$('[data-i]', b).forEach(z => z.onclick = ev2 => { ev2.preventDefault(); closeModal(); const y = ev[d][+z.dataset.i]; y.open ? openTask(y.open) : go(y.href); }); }); });
+}
+
+/* ================= BÁO CÁO ================= */
+function vReport(a) {
+  if (!isMgr()) { a.innerHTML = '<div class="card empty"><b>Chỉ Quản lý / Quản trị xem được báo cáo.</b></div>'; return; }
+  const today = ymd(), now = new Date();
+  S.rp = S.rp || { p: 'month', from: today.slice(0, 8) + '01', to: today, by: 'user' };
+  const r = S.rp, P = { month: ['Tháng này', today.slice(0, 8) + '01', today], last: ['Tháng trước', ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)), ymd(new Date(now.getFullYear(), now.getMonth(), 0))], quarter: ['Quý này', ymd(new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1)), today], year: ['Năm nay', now.getFullYear() + '-01-01', today] };
+  if (P[r.p]) { r.from = P[r.p][1]; r.to = P[r.p][2]; }
+  const T = S.tasks.filter(t => !isForm(t)), inR = d => d && d >= r.from && d <= r.to;
+  const row = list => { const A = list.map(t => ({ t, a: attrs(t) })), comp = A.filter(x => x.a.done && x.t.completedAt && inR(ymd(new Date(x.t.completedAt)))); return { given: A.filter(x => inR(x.t.start)).length, comp: comp.length, ontime: comp.filter(x => !x.a.lateDone).length, late: comp.filter(x => x.a.lateDone).length, open: A.filter(x => !x.a.done).length, overdue: A.filter(x => x.a.dl === 'late').length }; };
+  const groups = r.by === 'user' ? activeUsers().map(u => ({ k: u.uid, n: u.name, sub: u.position || u.unit || '', av: avatar(u.uid, u.name, 'xs'), ...row(T.filter(t => t.assigneeUid === u.uid)) }))
+    : r.by === 'proj' ? [...projList().map(p => ({ k: p.id, n: p.name, sub: p.code, av: `<span class="fti sm">${ic('building-2', 14)}</span>`, ...row(projTasks(p.id)) })), { k: '-', n: 'Công việc nội bộ (không thuộc công trình)', sub: '', av: `<span class="fti sm">${ic('briefcase-business', 14)}</span>`, ...row(T.filter(t => !t.projectId)) }]
+    : [...new Set(activeUsers().map(u => u.unit || 'Khác'))].map(un => ({ k: un, n: un, sub: '', av: `<span class="fti sm">${ic('users', 14)}</span>`, ...row(T.filter(t => ((S.users[t.assigneeUid] || {}).unit || 'Khác') === un)) }));
+  const rows = groups.filter(g => g.given || g.comp || g.open), tot = rows.reduce((s, g) => { ['given', 'comp', 'ontime', 'late', 'open', 'overdue'].forEach(k => s[k] += g[k]); return s; }, { given: 0, comp: 0, ontime: 0, late: 0, open: 0, overdue: 0 });
+  const pctOn = g => g.comp ? Math.round(g.ontime / g.comp * 100) : null, mx = Math.max(1, ...rows.map(g => g.comp + g.open));
+  a.innerHTML = `<div class="ph"><div><h1>Báo cáo</h1><div class="sub">Từ ${fmtD(r.from)} đến ${fmtD(r.to)} · tính trên công việc (không gồm đơn từ)</div></div>
+      <div class="tools"><div class="seg" id="rpP">${Object.entries(P).map(([k, v]) => `<button type="button" data-p="${k}" class="${r.p === k ? 'on' : ''}">${v[0]}</button>`).join('')}<button type="button" data-p="custom" class="${r.p === 'custom' ? 'on' : ''}">Tùy chọn</button></div>
+        ${r.p === 'custom' ? `<input class="in sm" type="date" id="rpF" value="${r.from}" style="width:150px"><input class="in sm" type="date" id="rpT" value="${r.to}" style="width:150px">` : ''}</div></div>
+    <div class="kpis k6 sm2">${[['Giao trong kỳ', tot.given, 'square-plus', 'all'], ['Hoàn thành trong kỳ', tot.comp, 'circle-check-big', 'done'], ['Đúng hạn', tot.comp ? Math.round(tot.ontime / tot.comp * 100) + '%' : '—', 'check', 'done'], ['Hoàn thành trễ', tot.late, 'clock-alert', 'soon'], ['Đang xử lý', tot.open, 'loader', 'doing'], ['Đang quá hạn', tot.overdue, 'triangle-alert', 'late']].map(([l, v, icn, k]) => `<div class="kpi k-${k} nb"><span class="ki">${ic(icn, 18)}</span><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="card list-card"><div class="tb"><div class="seg" id="rpB">${[['user', 'Theo nhân viên'], ['proj', 'Theo công trình'], ['unit', 'Theo bộ phận']].map(([k, l]) => `<button type="button" data-b="${k}" class="${r.by === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="grow"></span><button class="btn ghost sm" id="rpCopy">${ic('clipboard-copy', 15)}Sao chép</button><button class="btn ghost sm" id="rpCsv">${ic('file-spreadsheet', 15)}Xuất Excel (CSV)</button></div>
+      <div class="tw"><table class="tbl2" style="min-width:980px"><thead><tr><th>${{ user: 'Nhân viên', proj: 'Công trình', unit: 'Bộ phận' }[r.by]}</th><th class="r" style="width:96px">Giao trong kỳ</th><th class="r" style="width:110px">Hoàn thành</th><th class="r" style="width:90px">Đúng hạn</th><th class="r" style="width:90px">Trễ hạn</th><th class="r" style="width:90px">Đang xử lý</th><th class="r" style="width:90px">Quá hạn</th><th style="width:200px">Khối lượng</th></tr></thead><tbody>
+      ${rows.map(g => `<tr><td><span class="person">${g.av}<span>${esc(g.n)}${g.sub ? ` <small class="mut">${esc(g.sub)}</small>` : ''}</span></span></td><td class="num r">${g.given}</td><td class="num r"><b>${g.comp}</b></td><td class="num r">${pctOn(g) === null ? '<span class="mut">—</span>' : `<b class="${pctOn(g) >= 80 ? 'c-ok' : pctOn(g) >= 50 ? 'c-soon' : 'c-late'}">${pctOn(g)}%</b>`}</td><td class="num r ${g.late ? 'c-soon' : 'mut'}">${g.late}</td><td class="num r">${g.open}</td><td class="num r ${g.overdue ? 'c-late' : 'mut'}"><b>${g.overdue}</b></td><td><span class="stk2" style="width:${(g.comp + g.open) / mx * 100}%"><i style="flex:${g.comp};background:#15803D" title="Hoàn thành ${g.comp}"></i><i style="flex:${g.open - g.overdue};background:#2563EB" title="Đang xử lý ${g.open - g.overdue}"></i><i style="flex:${g.overdue};background:#DC2626" title="Quá hạn ${g.overdue}"></i></span></td></tr>`).join('') || '<tr><td colspan="8"><div class="empty sm"><b>Không có dữ liệu trong kỳ</b></div></td></tr>'}</tbody>
+      <tfoot><tr><td><b>Tổng</b></td><td class="num r"><b>${tot.given}</b></td><td class="num r"><b>${tot.comp}</b></td><td class="num r"><b>${tot.comp ? Math.round(tot.ontime / tot.comp * 100) + '%' : '—'}</b></td><td class="num r"><b>${tot.late}</b></td><td class="num r"><b>${tot.open}</b></td><td class="num r"><b>${tot.overdue}</b></td><td></td></tr></tfoot></table></div></div>`;
+  $$('#rpP button').forEach(b => b.onclick = () => { r.p = b.dataset.p; vReport(a); });
+  $$('#rpB button').forEach(b => b.onclick = () => { r.by = b.dataset.b; vReport(a); });
+  $('#rpF') && ($('#rpF').onchange = e => { r.from = e.target.value; vReport(a); }); $('#rpT') && ($('#rpT').onchange = e => { r.to = e.target.value; vReport(a); });
+  const lines = () => [[{ user: 'Nhân viên', proj: 'Công trình', unit: 'Bộ phận' }[r.by], 'Giao trong kỳ', 'Hoàn thành', 'Đúng hạn (%)', 'Trễ hạn', 'Đang xử lý', 'Quá hạn'], ...rows.map(g => [g.n, g.given, g.comp, pctOn(g) ?? '', g.late, g.open, g.overdue])];
+  $('#rpCopy').onclick = async () => { const t = `BÁO CÁO CÔNG VIỆC ${fmtD(r.from)} – ${fmtD(r.to)}\n` + lines().map(l => l.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); toast('Đã sao chép báo cáo.'); } catch { toast('Không sao chép được.'); } };
+  $('#rpCsv').onclick = () => { const csv = '\ufeff' + lines().map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n'); const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); el.download = `bao-cao-${r.from}-${r.to}.csv`; document.body.appendChild(el); el.click(); setTimeout(() => el.remove(), 500); };
+}
+
+/* ================= CÀI ĐẶT ================= */
+const PERM = [
+  ['Quản trị hệ thống', 'Tất cả', 'Tất cả', 'Tất cả', 'Tất cả', 'Tất cả', 'Có', 'Có', 'Có', 'Có'],
+  ['Ban giám đốc', 'Tất cả', 'Tất cả', 'Tất cả', 'Tất cả', 'Công trình, mẫu', 'Có', 'Có', 'Có', 'Có'],
+  ['Quản lý công trình', 'CT được giao', 'Việc, đơn trong CT', 'CT được giao', 'Bước được giao', 'Không', 'CT được giao', 'Nếu được cấp', 'CT được giao', 'Không'],
+  ['Nhân viên thiết kế', 'CT tham gia', 'Báo cáo, đơn của mình', 'Việc của mình', 'Bước được giao', 'Không', 'Không', 'Không', 'Không', 'Không'],
+  ['Nhân viên hồ sơ', 'CT tham gia', 'Báo cáo, tài liệu, đơn', 'Việc của mình', 'Bước được giao', 'Không', 'Không', 'Không', 'Không', 'Không'],
+  ['Nhân viên thi công', 'CT tham gia', 'Báo cáo, đề nghị vật tư', 'Việc của mình', 'Bước được giao', 'Không', 'Không', 'Không', 'Không', 'Không'],
+  ['Kế toán', 'Tất cả (tài chính)', 'Thanh toán, công nợ', 'Chứng từ tài chính', 'Bước kế toán', 'Không', 'Có', 'Có', 'Có', 'Không'],
+  ['Thủ kho', 'Kho, vật tư CT', 'Phiếu nhập / xuất', 'Phiếu kho', 'Bước thủ kho', 'Không', 'Kho', 'Không', 'Giá trị kho', 'Không'],
+];
+function vSettings(a) {
+  if (!isAdmin()) { a.innerHTML = '<div class="card empty"><b>Chỉ Quản trị truy cập được Cài đặt.</b></div>'; return; }
+  S.stab = S.stab || 'holi';
+  const H = S.holiCfg || { skip: true, days: [] };
+  a.innerHTML = `<div class="ph"><div><h1>Cài đặt</h1><div class="sub">Cấu hình dùng chung cho toàn hệ thống</div></div></div>
+    <div class="card list-card"><div class="ch tabs-h"><div class="tabs2">${[['holi', 'Ngày nghỉ lễ'], ['perm', 'Phân quyền (đề xuất)']].map(([k, l]) => `<button type="button" data-st="${k}" class="${S.stab === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="stb"></div></div>`;
+  $$('[data-st]', a).forEach(b => b.onclick = () => { S.stab = b.dataset.st; vSettings(a); });
+  const box = $('#stb');
+  if (S.stab === 'perm') {
+    box.innerHTML = `<div class="cbody"><p class="hint" style="margin-top:0">Bảng phân quyền đề xuất cho giai đoạn triển khai thật. Quyền phải được kiểm soát ở Firestore Rules (backend), không chỉ ẩn nút trên giao diện. Nhân viên thông thường mặc định không xem giá trị hợp đồng, chi phí, lợi nhuận.</p></div>
+      <div class="tw"><table class="tbl2 perm" style="min-width:1200px"><thead><tr><th style="width:170px">Vai trò</th><th>Xem công trình</th><th>Tạo</th><th>Chỉnh sửa</th><th>Phê duyệt</th><th>Xóa</th><th>Xuất dữ liệu</th><th>Xem giá trị HĐ</th><th>Xem chi phí</th><th>Xem lợi nhuận</th></tr></thead><tbody>${PERM.map(r => `<tr>${r.map((c, i) => `<td class="${i ? (c === 'Không' ? 'mut' : c === 'Có' || c === 'Tất cả' ? 'c-ok' : '') : ''}">${i ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const yr = new Date().getFullYear(), days = (H.days || []).slice().sort((x, y) => x.d.localeCompare(y.d));
+  box.innerHTML = `<div class="cbody"><label class="sw"><input type="checkbox" id="hSkip" ${H.skip !== false ? 'checked' : ''}><span><b>Tự lùi hạn qua ngày nghỉ lễ</b> khi tính “chỉ ngày làm việc”. Áp dụng cho việc giao mới và khi sửa quy trình; việc đã giao không tự đổi hạn.</span></label>
+      <div class="hrow"><input class="in sm" type="date" id="hD" style="width:160px"><input class="in sm" id="hN" placeholder="Tên ngày lễ" style="max-width:260px"><button class="btn sm" type="button" id="hAdd">${ic('plus', 15)}Thêm</button><button class="btn ghost sm" type="button" id="hDef">${ic('rotate-ccw', 15)}Nạp ngày lễ ${yr}–${yr + 1} theo quy định</button></div></div>
+    ${days.length ? `<div class="tw"><table class="tbl2" style="min-width:600px"><thead><tr><th style="width:130px">Ngày</th><th style="width:110px">Thứ</th><th>Tên ngày lễ</th><th style="width:60px"></th></tr></thead><tbody>${days.map((x, k) => `<tr class="${x.d < ymd() ? 'off' : ''}"><td class="num">${fmtD(x.d)}</td><td>${WD[parseD(x.d).getDay()]}</td><td>${esc(x.n)}</td><td><button class="ib sm" data-hdel="${esc(x.d)}" aria-label="Xóa">${ic('trash-2', 15)}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty sm"><b>Chưa cấu hình ngày lễ</b>Bấm “Nạp ngày lễ theo quy định” để thêm nhanh.</div>'}
+    <p class="hint" style="padding:8px 16px">Ngày Tết âm lịch và Giỗ Tổ lấy theo lịch dương tương ứng – hãy đối chiếu thông báo nghỉ lễ chính thức hằng năm và chỉnh lại nếu cần.</p>`;
+  const save = async v => { const nx = { ...H, ...v }; try { await setDoc(doc(db, 'meta', 'holidays'), nx); } catch (err) { toast(errMsg(err)); } };
+  $('#hSkip').onchange = e => save({ skip: e.target.checked });
+  $('#hAdd').onclick = () => { const d = $('#hD').value, n = $('#hN').value.trim(); if (!d || !n) { toast('Chọn ngày và nhập tên.'); return; } save({ days: [...(H.days || []).filter(x => x.d !== d), { d, n }] }); };
+  $('#hDef').onclick = () => { const add = defaultHolidays(yr).concat(defaultHolidays(yr + 1)); const m = new Map((H.days || []).map(x => [x.d, x])); add.forEach(x => m.set(x.d, x)); save({ days: [...m.values()] }); toast('Đã nạp ngày lễ.'); };
+  $$('[data-hdel]', box).forEach(b => b.onclick = () => save({ days: (H.days || []).filter(x => x.d !== b.dataset.hdel) }));
+}
+/* Ngày lễ theo Bộ luật Lao động: Tết DL, Tết ÂL (5 ngày), Giỗ Tổ, 30/4, 1/5, Quốc khánh (2 ngày) */
+const LUNAR = { 2025: ['2025-01-29', '2025-04-07'], 2026: ['2026-02-17', '2026-04-26'], 2027: ['2027-02-06', '2027-04-16'], 2028: ['2028-01-26', '2028-04-04'], 2029: ['2029-02-13', '2029-04-23'], 2030: ['2030-02-03', '2030-04-12'] };
+function defaultHolidays(y) {
+  const out = [{ d: `${y}-01-01`, n: 'Tết Dương lịch' }, { d: `${y}-04-30`, n: 'Ngày Giải phóng miền Nam' }, { d: `${y}-05-01`, n: 'Quốc tế Lao động' }, { d: `${y}-09-01`, n: 'Nghỉ lễ Quốc khánh' }, { d: `${y}-09-02`, n: 'Quốc khánh' }];
+  const L = LUNAR[y]; if (L) { for (let k = -1; k <= 3; k++) out.push({ d: addDays(L[0], k, false), n: k < 0 ? 'Tết Nguyên đán (30 Tết)' : `Tết Nguyên đán (mùng ${k + 1})` }); out.push({ d: L[1], n: 'Giỗ Tổ Hùng Vương' }); }
+  return out;
+}
+
 /* ================= task logic ================= */
 function info(t) {
   const steps = t.steps || []; const total = steps.length;
@@ -912,13 +1411,13 @@ function recompute(t) {
   let d = t.start || ymd();
   (t.steps || []).forEach(s => { d = addDays(d, s.days, t.workdays); s.due = d; });
   t.due = t.steps && t.steps.length ? t.steps[t.steps.length - 1].due : t.start;
-  t.memberUids = [...new Set([t.assignerUid, t.assigneeUid, ...(t.steps || []).map(s => s.ownerUid)].filter(Boolean))];
+  t.memberUids = [...new Set([t.assignerUid, t.assigneeUid, ...(t.steps || []).map(s => s.ownerUid), ...(t.coUids || [])].filter(Boolean))];
 }
 function newCode() {
   const d = new Date();
   return 'GV' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + rid(4, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
 }
-const isMine = t => t.assigneeUid === S.me.uid || (t.steps || []).some(s => s.ownerUid === S.me.uid);
+const isMine = t => t.assigneeUid === S.me.uid || (t.steps || []).some(s => s.ownerUid === S.me.uid) || (t.coUids || []).includes(S.me.uid);
 const canAct = t => isMgr() || (t.memberUids || []).includes(S.me.uid);
 
 const STAFF_KEYS = ['steps', 'log', 'completedAt', 'updatedAt'];
@@ -1328,6 +1827,7 @@ function editDialog(id) {
   const rows = t0.steps.map(s => ({ ...s }));
   openModal(`<h3>Chỉnh sửa công việc</h3><p class="hint">Các bước đã hoàn thành được giữ nguyên trạng thái.</p>
     <div class="grid" style="margin-top:12px">
+      <div><label class="f">Thuộc công trình</label>${projPick('eJ', t0.projectId || '')}</div>
       <div><label class="f">Tên công việc</label><input class="in" id="eT" value="${esc(t0.title)}"></div>
       <div><label class="f">Nội dung, yêu cầu</label><textarea class="in" id="eD">${esc(t0.desc || '')}</textarea></div>
       <div class="grid g3">
@@ -1335,6 +1835,7 @@ function editDialog(id) {
         <div><label class="f">Mức độ</label><select class="in" id="eP">${Object.entries(PRIO).map(([k, v]) => `<option value="${k}" ${t0.priority === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
         <div><label class="f">Ngày bắt đầu</label><input class="in" type="date" id="eS" value="${esc(t0.start)}"></div>
       </div>
+      <div><label class="f">Người phối hợp</label>${coPick('eCo', t0.coUids || [])}</div>
       <label class="chk"><input type="checkbox" id="eW" ${t0.workdays ? 'checked' : ''}> Chỉ tính ngày làm việc</label>
       <div><label class="f">Quy trình xử lý · Hạn hoàn thành: <span id="eDue"></span></label><div id="eSe"></div></div>
     </div>
@@ -1344,8 +1845,9 @@ function editDialog(id) {
     se.addEventListener('duechange', e => b.querySelector('#eDue').textContent = fmtD(e.detail));
     const ed = stepEditor(se, rows, () => b.querySelector('#eS').value || ymd(), () => b.querySelector('#eW').checked);
     b.querySelector('#eS').onchange = ed.updDue; b.querySelector('#eW').onchange = ed.updDue;
-    b.querySelector('[data-x]').onclick = closeModal;
+    b.querySelector('[data-x]').onclick = closeModal; wireCo(b.querySelector('#eCo'));
     b.querySelector('[data-ok]').onclick = async e => {
+      const jv = b.querySelector('#eJ').value.trim(), pj = findProj(jv); if (jv && !pj) { toast('Không tìm thấy công trình – chọn trong danh sách gợi ý.'); return; }
       const steps = validSteps(rows); if (!steps.length) { toast('Quy trình cần ít nhất 1 bước.'); return; }
       const title = b.querySelector('#eT').value.trim(); if (!title) { toast('Nhập tên công việc.'); return; }
       const v = { title, desc: b.querySelector('#eD').value.trim(), assigneeUid: b.querySelector('#eA').value, priority: b.querySelector('#eP').value, start: b.querySelector('#eS').value, workdays: b.querySelector('#eW').checked };
@@ -1353,6 +1855,8 @@ function editDialog(id) {
       try {
         await mutateTask(id, t => {
           Object.assign(t, v); if (!t.start) t.start = ymd();
+          if (pj) { t.projectId = pj.id; t.project = pj.name; } else { delete t.projectId; delete t.project; }
+          const co = coVal(b.querySelector('#eCo')).filter(u => u !== t.assigneeUid); if (co.length) t.coUids = co; else delete t.coUids;
           t.assigneeName = uname(t.assigneeUid, t.assigneeName); t.unit = (S.users[t.assigneeUid] || {}).unit || t.unit || '';
           // keep live step status from server where step ids match
           const live = Object.fromEntries((t.steps || []).map(s => [s.id, s]));
@@ -1360,7 +1864,7 @@ function editDialog(id) {
           if (t.steps.every(x => x.status === 'done')) t.completedAt = t.completedAt || Date.now(); else delete t.completedAt;
           recompute(t);
           t.log = [logEntry('edit', `Cập nhật thông tin / quy trình (${t.steps.length} bước, hạn ${fmtD(t.due)}).`), ...(t.log || [])];
-        }, ['title', 'desc', 'assigneeUid', 'assigneeName', 'unit', 'priority', 'start', 'workdays', 'steps', 'due', 'memberUids', 'log', 'completedAt', 'updatedAt']);
+        }, ['title', 'desc', 'assigneeUid', 'assigneeName', 'unit', 'priority', 'start', 'workdays', 'steps', 'due', 'memberUids', 'log', 'completedAt', 'updatedAt', 'projectId', 'project', 'coUids']);
         closeModal(); toast('Đã lưu thay đổi.');
         if (v.assigneeUid && v.assigneeUid !== t0.assigneeUid) notify(id, 'assign');
       } catch (err) { e.target.disabled = false; toast(errMsg(err)); }
@@ -1415,7 +1919,7 @@ function vUsers(a) {
     const work = uid => { const ts = S.tasks.filter(t => !isForm(t) && (t.assigneeUid === uid || (t.steps || []).some(s => s.ownerUid === uid))).map(attrs); return { open: ts.filter(x => !x.done).length, late: ts.filter(x => x.dl === 'late').length }; };
     const RB = { admin: 'b-late', manager: 'b-doing', staff: 'b-gray' };
     $('#ul').innerHTML = list.length ? `<div class="tw"><table class="tbl2 utbl" style="min-width:1060px"><thead><tr><th>Nhân viên</th><th style="width:200px">Email / tên đăng nhập</th><th style="width:140px">Bộ phận</th><th style="width:100px">Vai trò</th><th style="width:112px">Quyền bổ sung</th><th style="width:90px" class="r">Đang xử lý</th><th style="width:76px" class="r">Quá hạn</th><th style="width:112px">Trạng thái</th><th style="width:52px"></th></tr></thead><tbody>
-      ${list.map(u => { const w = work(u.uid); return `<tr class="${u.active ? '' : 'off'}"><td>${person(u.uid, u.name, '')}</td><td class="mut">${esc(u.email || '')}</td><td>${esc(u.unit || '—')}</td><td><span class="b2 nd ${RB[u.role] || 'b-gray'}">${ROLE[u.role] || u.role}</span></td><td>${u.kho ? `<span class="b2 nd b-done">${ic('warehouse', 13)} Thủ kho</span>` : '<span class="mut">—</span>'}</td>
+      ${list.map(u => { const w = work(u.uid); return `<tr class="${u.active ? '' : 'off'}"><td><span class="person">${avatar(u.uid, u.name, 'sm')}<span class="ttl2"><b>${esc(u.name)}</b>${u.position ? `<small>${esc(u.position)}</small>` : ''}</span></span></td><td class="mut">${esc(u.email || '')}</td><td>${esc(u.unit || '—')}${u.ketoan ? ' <span class="b2 nd b-wty">Kế toán</span>' : ''}</td><td><span class="b2 nd ${RB[u.role] || 'b-gray'}">${ROLE[u.role] || u.role}</span></td><td>${u.kho ? `<span class="b2 nd b-done">${ic('warehouse', 13)} Thủ kho</span>` : '<span class="mut">—</span>'}</td>
         <td class="num r"><b>${w.open}</b></td><td class="num r"><b class="${w.late ? 'c-late' : 'mut'}">${w.late}</b></td><td>${u.active ? '<span class="b2 b-done">Hoạt động</span>' : `<span class="b2 b-gray">${ic('lock', 12)} Đã khóa</span>`}</td>
         <td class="r"><button class="ib sm" data-ed="${esc(u.uid)}" data-tip="Sửa tài khoản" aria-label="Sửa">${ic('pencil', 16)}</button></td></tr>`; }).join('')}</tbody></table></div>
       <div class="mcards">${list.map(u => { const w = work(u.uid); return `<div class="mc" data-ed="${esc(u.uid)}"><div class="r">${person(u.uid, u.name, '')}<span class="sp"></span><span class="b2 nd ${RB[u.role] || 'b-gray'}">${ROLE[u.role] || u.role}</span></div><div class="r sm">${esc(u.email || '')} · ${esc(u.unit || '—')}${u.kho ? ' · Thủ kho' : ''}</div><div class="r sm">Đang xử lý <b>${w.open}</b> · Quá hạn <b class="${w.late ? 'c-late' : ''}">${w.late}</b><span class="sp"></span>${u.active ? '' : '<span class="b2 b-gray">Đã khóa</span>'}</div></div>`; }).join('')}</div>
@@ -1437,6 +1941,7 @@ function newUserDialog() {
         <div class="hint">Gõ <b>linh</b> → đăng nhập bằng <i>linh@${esc(LOGIN_DOMAIN)}</i>. Nên dùng email thật nếu muốn tự đặt lại mật khẩu qua email.</div></div>
       <div><label class="f">Mật khẩu ban đầu <span class="req">*</span></label><input class="in" id="uP" value="${rid(8, 'abcdefghjkmnpqrstuvwxyz23456789')}"><div class="hint">Gửi cho nhân viên; họ có thể tự đổi sau khi đăng nhập.</div></div>
       <div class="grid g2"><div><label class="f">Vai trò</label>${roleSelect('staff')}</div><div><label class="f">Bộ phận</label><input class="in" id="uU" placeholder="VD: Thiết kế, Thi công"></div></div>
+      <div><label class="f">Chức vụ</label><input class="in" id="uPo" placeholder="VD: Kỹ sư thiết kế, Đội trưởng thi công"></div>
     </div>
     <div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Tạo tài khoản</button></div>`, b => {
     b.querySelector('[data-x]').onclick = closeModal; b.querySelector('#uN').focus();
@@ -1449,7 +1954,7 @@ function newUserDialog() {
         const sa = await getSecAuth();
         const cred = await createUserWithEmailAndPassword(sa, email, pw);
         const uid = cred.user.uid; await signOut(sa);
-        await setDoc(doc(db, 'users', uid), { name, email, role: b.querySelector('#uR').value, unit: b.querySelector('#uU').value.trim(), active: true, createdAt: Date.now(), createdBy: S.me.uid });
+        await setDoc(doc(db, 'users', uid), { name, email, role: b.querySelector('#uR').value, unit: b.querySelector('#uU').value.trim(), position: b.querySelector('#uPo').value.trim(), active: true, createdAt: Date.now(), createdBy: S.me.uid });
         closeModal();
         const msg = `Tài khoản hệ thống giao việc ARCOTEK\nTrang: ${location.origin}${location.pathname}\nĐăng nhập: ${login.includes('@') ? email : login}\nMật khẩu: ${pw}`;
         openModal(`<h3>Đã tạo tài khoản</h3><p class="hint">Gửi thông tin này cho ${esc(name)} (qua Zalo):</p>
@@ -1468,7 +1973,10 @@ function editUserDialog(uid) {
     <div class="grid" style="margin-top:12px">
       <div><label class="f">Họ tên</label><input class="in" id="uN" value="${esc(u.name)}"></div>
       <div class="grid g2"><div><label class="f">Vai trò</label>${self ? `<input class="in" value="${ROLE[u.role]}" disabled>` : roleSelect(u.role)}</div><div><label class="f">Bộ phận</label><input class="in" id="uU" value="${esc(u.unit || '')}"></div></div>
+      <div><label class="f">Chức vụ</label><input class="in" id="uPo" value="${esc(u.position || '')}"></div>
       <label class="chk"><input type="checkbox" id="uK" ${u.kho ? 'checked' : ''}> Thủ kho (được nhập, xuất kho và kiểm kê)</label>
+      <label class="chk"><input type="checkbox" id="uKt" ${u.ketoan ? 'checked' : ''}> Kế toán (xem giá trị hợp đồng, chi phí, công nợ công trình)</label>
+      ${u.role === 'manager' ? `<label class="chk"><input type="checkbox" id="uFi" ${u.fin ? 'checked' : ''}> Quản lý được xem tài chính công trình</label>` : ''}
       ${self ? '' : `<label class="chk"><input type="checkbox" id="uA" ${u.active ? '' : 'checked'}> Khóa tài khoản (không đăng nhập, không xem được dữ liệu)</label>`}
       <div><button class="btn ghost sm" id="uRs" type="button">Gửi email đặt lại mật khẩu</button><div class="hint">Chỉ dùng được khi tài khoản là email thật.</div></div>
     </div>
@@ -1476,7 +1984,7 @@ function editUserDialog(uid) {
     b.querySelector('[data-x]').onclick = closeModal;
     b.querySelector('#uRs').onclick = async () => { try { await sendPasswordResetEmail(auth, u.email); toast('Đã gửi email đặt lại mật khẩu tới ' + u.email); } catch (err) { toast(errMsg(err)); } };
     b.querySelector('[data-ok]').onclick = async e => {
-      const upd = { name: b.querySelector('#uN').value.trim() || u.name, unit: b.querySelector('#uU').value.trim(), kho: b.querySelector('#uK').checked };
+      const upd = { name: b.querySelector('#uN').value.trim() || u.name, unit: b.querySelector('#uU').value.trim(), position: b.querySelector('#uPo').value.trim(), kho: b.querySelector('#uK').checked, ketoan: b.querySelector('#uKt').checked, ...(b.querySelector('#uFi') ? { fin: b.querySelector('#uFi').checked } : {}) };
       if (!self) { upd.role = b.querySelector('#uR').value; upd.active = !b.querySelector('#uA').checked; }
       e.target.disabled = true;
       try { await updateDoc(doc(db, 'users', uid), upd); closeModal(); toast('Đã lưu.'); } catch (err) { e.target.disabled = false; toast(errMsg(err)); }
@@ -1736,6 +2244,7 @@ function drawForms() {
 }
 
 /* ---------- NEW FORM ---------- */
+const PFORMS = ['mua', 'vattu', 'tamung', 'thanhtoan', 'congtac'];
 function vFormNew(a) {
   const type = S.param, F = FORMS[type];
   if (!F) { go('don-tu'); return; }
@@ -1763,6 +2272,7 @@ function vFormNew(a) {
       <div class="card pad">
         <div class="ginfo"><div><span>Người đề nghị</span><b>${esc(S.me.name)}</b></div><div><span>Bộ phận</span><b>${esc(S.me.unit || '—')}</b></div><div><span>Ngày lập</span><b>${fmtD(ymd())}</b></div>
           <div><span>Mức độ</span><select class="in" id="fPrio"><option value="normal">Bình thường</option><option value="urgent">Gấp</option><option value="hot">Hỏa tốc</option></select></div></div>
+        ${PFORMS.includes(type) ? `<div class="fg" style="margin:14px 0 4px"><label class="f">Thuộc công trình${type === 'vattu' ? ' <span class="req">*</span>' : ''}</label>${projPick('fProj', (S.formPre || {}).projectId || '', 'Gõ mã hoặc tên công trình…')}</div>` : ''}
         <div class="fgrid2">${F.fields.map(fieldHTML).join('')}</div>
         ${UPLOAD_URL ? `<div style="margin-top:14px"><label class="f">${F.files || 'Đính kèm file'}${F.filesReq ? ' <span class="req">*</span>' : ''}</label>
           <label class="btn ghost sm" style="cursor:pointer"><input type="file" id="mF" multiple hidden accept="${F.filesReq || F.files?.includes('Ảnh') ? 'image/*,application/pdf,.doc,.docx,.xls,.xlsx' : ''}">${ic('camera', 16)}Chụp / chọn file</label>
@@ -1786,9 +2296,16 @@ function vFormNew(a) {
   });
   $$('[data-items]', f).forEach(box => { const fd = F.fields.find(x => x.k === box.dataset.items); data[fd.k] = []; itemsEditor(box, data[fd.k], fd.cols, read); });
   const getPicked = wirePicker(f);
+  const fpj = $('#fProj'), ctIn = f.querySelector('[data-k="congtrinh"]');
+  const fpChk = () => { if (!fpj) return null; const v = fpj.value.trim(), p = findProj(v), h = $('#fProjH'); if (!v) { h.textContent = ''; return null; } if (!p) { h.innerHTML = ic('circle-alert', 13) + ' Không tìm thấy công trình – chọn trong gợi ý.'; h.className = 'ferr'; return undefined; } h.innerHTML = `${ic('check', 13)} ${esc(p.client || '')}`; h.className = 'hint ok'; if (ctIn && (!ctIn.value || ctIn.dataset.auto)) { ctIn.value = p.name; ctIn.dataset.auto = 1; } return p; };
+  if (fpj) { fpj.addEventListener('change', () => { fpChk(); read(); }); fpj.addEventListener('input', () => { if (findProj(fpj.value)) { fpChk(); read(); } }); fpChk(); }
+  S.formPre = null;
   read();
   f.onsubmit = async e => {
     e.preventDefault(); read();
+    const fp = fpChk(); if (fp === undefined) { toast('Công trình chưa đúng – chọn trong danh sách gợi ý.'); fpj.focus(); return; }
+    if (type === 'vattu' && !fp) { toast('Chọn công trình nhận vật tư.'); fpj.focus(); return; }
+    if (fp) { data.projectId = fp.id; data.projectCode = fp.code; if (!data.congtrinh) data.congtrinh = fp.name; }
     for (const fd of F.fields) {
       if (!fd.req) continue;
       if (fd.t === 'items') { data[fd.k] = (data[fd.k] || []).filter(r => Object.values(r).some(v => String(v).trim())); if (!data[fd.k].length) { toast(`Vui lòng nhập "${fd.l}".`); return; } }
@@ -1988,7 +2505,7 @@ function vPrint(a) {
       ${s.k === 'reject' ? `<p class="sres bad">ĐƠN BỊ TỪ CHỐI – ${esc(t.rejected.by)}: ${esc(t.rejected.reason)}</p>` : s.k === 'cancel' ? '<p class="sres bad">ĐƠN ĐÃ HỦY</p>' : s.k === 'ok' ? '<p class="sres ok">ĐÃ DUYỆT</p>' : ''}
       <p class="sdate"><i>Đồng Nai, ngày ${pad(cd.getDate())} tháng ${pad(cd.getMonth() + 1)} năm ${cd.getFullYear()}</i></p>
       <div class="signs" style="grid-template-columns:repeat(${Math.min(sign.length, 4)},1fr)">${sign.map(x => `<div><b>${esc(x.r.toUpperCase())}</b>
-        <div class="sig ${x.ok ? 'ok' : x.rej ? 'bad' : ''}">${x.ok ? `✓ ${x === sign[0] ? 'Đã gửi' : 'Đã duyệt'} điện tử<br><small>${fmtT(x.at)}</small>` : x.rej ? '✗ Từ chối' : ''}</div><span>${esc(x.n)}</span></div>`).join('')}</div>
+        <div class="sig ${x.ok ? 'ok' : x.rej ? 'bad' : ''}">${x.ok ? `${ic('check', 14)} ${x === sign[0] ? 'Đã gửi' : 'Đã duyệt'} điện tử<br><small>${fmtT(x.at)}</small>` : x.rej ? ic('x', 14) + ' Từ chối' : ''}</div><span>${esc(x.n)}</span></div>`).join('')}</div>
       <p class="sfoot">Đơn lập trên Hệ thống giao việc ARCOTEK – arcotek.vn/giaoviec · Mã ${esc(t.code)}</p>
     </div>`;
   $('#pGo').onclick = () => window.print();
@@ -2076,18 +2593,18 @@ function vKho(a) {
 function drawTon() {
   const box = $('#kBody'); if (!box) return;
   const groups = [...new Set(itemList().map(i => i.group).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'vi'));
-  const projs = [...new Set(S.moves.filter(m => m.type === 'out' && m.congtrinh).map(m => m.congtrinh))].sort((x, y) => x.localeCompare(y, 'vi'));
+  const projs = projList().filter(p => S.moves.some(m => m.projectId === p.id));
   box.innerHTML = `<div class="card list-card"><div class="tb"><div class="sbox">${ic('search', 16)}<input class="in sm" id="kq" type="search" placeholder="Lọc mã, tên, quy cách…" value="${esc(S.f.kq || '')}"></div>
     <div class="seg" id="kf">${[['', 'Tất cả'], ['ok', 'Còn hàng'], ['low', 'Sắp hết'], ['zero', 'Hết hàng']].map(([k, l]) => `<button type="button" data-kf="${k}" class="${(S.f.kfil || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${groups.length ? `<select class="in sm" id="kg" aria-label="Nhóm vật tư"><option value="">Mọi nhóm</option>${groups.map(g => `<option ${S.f.kgrp === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
-    ${projs.length ? `<select class="in sm" id="kp" aria-label="Công trình"><option value="">Mọi công trình</option>${projs.map(g => `<option ${S.f.kproj === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
+    ${projs.length ? `<select class="in sm" id="kp" aria-label="Công trình"><option value="">Mọi công trình</option>${projs.map(p => `<option value="${esc(p.id)}" ${S.f.kproj === p.id ? 'selected' : ''}>${esc(p.code + ' – ' + p.name)}</option>`).join('')}</select>` : ''}
     <span class="grow"></span><button class="btn ghost sm" id="kCsv" type="button">${ic('file-spreadsheet', 16)}Xuất Excel</button></div><div id="kTbl"></div></div>`;
   const draw = () => {
     const q = (S.f.kq || '').trim().toLowerCase();
     const rows = itemList().filter(i => !q || [i.code, i.name, i.spec, i.group].join(' ').toLowerCase().includes(q))
       .filter(i => S.f.kfil === 'low' ? lowStock(i) && (+i.qty || 0) > 0 : S.f.kfil === 'zero' ? (+i.qty || 0) <= 0 : S.f.kfil === 'ok' ? (+i.qty || 0) > 0 && !lowStock(i) : true)
       .filter(i => !S.f.kgrp || i.group === S.f.kgrp)
-      .filter(i => !S.f.kproj || S.moves.some(m => m.type === 'out' && m.congtrinh === S.f.kproj && (m.itemIds || []).includes(i.uid)));
+      .filter(i => !S.f.kproj || S.moves.some(m => m.type === 'out' && m.projectId === S.f.kproj && (m.itemIds || []).includes(i.uid)));
     $('#kTbl').innerHTML = rows.length ? `<div><div class="tw"><table class="tbl2 ktbl2" style="min-width:1040px"><thead><tr><th style="width:90px">Mã</th><th>Tên vật tư / quy cách</th><th style="width:136px">Nhóm</th><th style="width:62px">ĐVT</th><th class="r" style="width:80px">Tồn</th><th class="r" style="width:84px">Tối thiểu</th><th style="width:106px">Tình trạng</th><th class="r" style="width:110px">Giá nhập</th><th class="r" style="width:128px">Giá trị</th></tr></thead><tbody>
       ${rows.map(i => `<tr data-it="${esc(i.uid)}" class="${(+i.qty || 0) <= 0 ? 'zero' : lowStock(i) ? 'low' : ''}"><td class="code2">${esc(i.code || '')}</td><td class="ttl2" title="${esc(i.name)}${i.spec ? ' – ' + esc(i.spec) : ''}"><b>${esc(i.name)}</b>${i.spec ? `<small>${esc(i.spec)}</small>` : ''}</td><td class="mut">${esc(i.group || '')}</td><td>${esc(i.unit || '')}</td>
         <td class="num r"><b>${fmtQ(i.qty)}</b></td><td class="num r mut">${i.min ? fmtQ(i.min) : ''}</td><td>${(+i.qty || 0) <= 0 ? '<span class="b2 b-late">Hết hàng</span>' : lowStock(i) ? '<span class="b2 b-soon">Sắp hết</span>' : '<span class="b2 b-done">Còn hàng</span>'}</td><td class="num r">${i.price ? fmtMoney(i.price) : ''}</td><td class="num r">${i.price ? fmtMoney((+i.qty || 0) * i.price) : ''}</td></tr>`).join('')}</tbody></table></div></div>`
@@ -2130,13 +2647,15 @@ function drawPhieu() {
 function stockDialog(type, pre = {}, onDone) {
   const IN = type === 'in';
   const lines = (pre.lines && pre.lines.length ? pre.lines : [{}]).map(l => ({ ...l }));
+  const pctV = pre.projectId && getP(pre.projectId) ? projLabel(getP(pre.projectId)) : pre.congtrinh || '';
   openModal(`<h3>${IN ? ic('arrow-down-to-line', 18) + ' Phiếu nhập kho' : ic('arrow-up-from-line', 18) + ' Phiếu xuất kho'}${pre.refCode ? ` <span class="hint">– từ đơn ${esc(pre.refCode)}</span>` : ''}</h3>
     <div class="grid" style="margin-top:12px">
       <div class="grid g3">
         <div><label class="f">Ngày ${IN ? 'nhập' : 'xuất'}</label><input class="in" type="date" id="sDate" value="${ymd()}"></div>
-        <div><label class="f">${IN ? 'Nhà cung cấp' : 'Công trình nhận'}${IN ? '' : ' <span class="req">*</span>'}</label><input class="in" id="sA" value="${esc(IN ? pre.ncc || '' : pre.congtrinh || '')}"></div>
-        <div><label class="f">${IN ? 'Cho công trình (nếu có)' : 'Người nhận'}</label><input class="in" id="sB" value="${esc(IN ? pre.congtrinh || '' : pre.nguoinhan || '')}"></div>
-      </div>
+        <div><label class="f">${IN ? 'Nhà cung cấp' : 'Công trình nhận'}${IN ? '' : ' <span class="req">*</span>'}</label><input class="in" id="sA" ${IN ? '' : 'list="dlProj" placeholder="Gõ mã / tên công trình"'} value="${esc(IN ? pre.ncc || '' : pctV)}"></div>
+        <div><label class="f">${IN ? 'Cho công trình (nếu có)' : 'Người nhận'}</label><input class="in" id="sB" ${IN ? 'list="dlProj" placeholder="Gõ mã / tên công trình"' : ''} value="${esc(IN ? pctV : pre.nguoinhan || '')}"></div>
+      </div>${projOpts()}
+      ${IN ? `<label class="chk"><input type="checkbox" id="sRet" ${pre.ret ? 'checked' : ''}> Vật tư <b>hoàn trả</b> từ công trình về kho (trừ vào vật tư đã dùng của công trình)</label>` : ''}
       <div><label class="f">Danh sách vật tư <span class="hint" style="font-weight:400">– gõ tên để chọn từ danh mục${IN ? '; tên mới sẽ được thêm vào danh mục' : ''}</span></label><div id="sLines"></div></div>
       <div><label class="f">Ghi chú</label><input class="in" id="sNote" value="${esc(pre.note || '')}"></div>
     </div>${itemsDatalist()}
@@ -2178,7 +2697,9 @@ function stockDialog(type, pre = {}, onDone) {
       const bad = ls.find(l => !(l.qty > 0)); if (bad) { toast(`Số lượng của "${bad.name}" phải lớn hơn 0.`); return; }
       const A = b.querySelector('#sA').value.trim(), B = b.querySelector('#sB').value.trim();
       if (!IN && !A) { toast('Nhập công trình nhận.'); return; }
-      const m = { type, date: b.querySelector('#sDate').value || ymd(), note: b.querySelector('#sNote').value.trim(), ...(IN ? { ncc: A, congtrinh: B } : { congtrinh: A, nguoinhan: B }), ...(pre.refTask ? { refTask: pre.refTask, refCode: pre.refCode } : {}) };
+      const ctv = IN ? B : A, pj = findProj(ctv), ret = IN && b.querySelector('#sRet').checked;
+      if (ret && !pj) { toast('Phiếu hoàn trả phải chọn công trình trong danh sách.'); return; }
+      const m = { ...(pj ? { projectId: pj.id } : {}), ...(ret ? { ret: true } : {}), type, date: b.querySelector('#sDate').value || ymd(), note: b.querySelector('#sNote').value.trim(), ...(IN ? { ncc: A, congtrinh: pj ? pj.name : B } : { congtrinh: pj ? pj.name : A, nguoinhan: B }), ...(pre.refTask ? { refTask: pre.refTask, refCode: pre.refCode } : {}) };
       const btn = e.target; btn.disabled = true; btn.textContent = 'Đang lưu…';
       try { const r = await saveMove(m, ls); closeModal(); toast(`Đã lưu ${MV[type].l.toLowerCase()} ${r.code}.`); onDone && onDone(r); }
       catch (err) { btn.disabled = false; btn.textContent = IN ? 'Lưu phiếu nhập' : 'Lưu phiếu xuất'; toast(err.code ? errMsg(err) : err.message); }
@@ -2263,7 +2784,7 @@ function vMovePrint(a) {
 function exportFromForm(t) {
   const d = (t.form && t.form.data) || {};
   const lines = (d.items || []).map(r => { const it = (r.itemId && S.items[r.itemId]) || findItem(r.ten); return { itemId: it ? it.uid : null, name: it ? it.name : (r.ten || ''), spec: r.qc || (it && it.spec) || '', unit: it ? it.unit : (r.dvt || ''), qty: parseQ(r.sl) }; });
-  stockDialog('out', { lines, congtrinh: d.congtrinh, nguoinhan: d.nguoinhan, note: `Theo đề nghị xuất vật tư ${t.code} của ${t.assigneeName}`, refTask: t.id, refCode: t.code }, async r => {
+  stockDialog('out', { lines, projectId: d.projectId, congtrinh: d.congtrinh, nguoinhan: d.nguoinhan, note: `Theo đề nghị xuất vật tư ${t.code} của ${t.assigneeName}`, refTask: t.id, refCode: t.code }, async r => {
     try {
       let finished = false;
       await mutateTask(t.id, x => {
@@ -2279,7 +2800,7 @@ function exportFromForm(t) {
 function importFromForm(t) {
   const d = (t.form && t.form.data) || {};
   const lines = (d.items || []).map(r => { const it = findItem(r.ten); return { itemId: it ? it.uid : null, name: it ? it.name : (r.ten || ''), unit: it ? it.unit : (r.dvt || ''), qty: parseQ(r.sl), price: +r.gia || 0 }; });
-  stockDialog('in', { lines, ncc: d.ncc, congtrinh: d.congtrinh, note: `Nhập theo đề nghị mua hàng ${t.code}`, refTask: t.id, refCode: t.code });
+  stockDialog('in', { lines, ncc: d.ncc, projectId: d.projectId, congtrinh: d.congtrinh, note: `Nhập theo đề nghị mua hàng ${t.code}`, refTask: t.id, refCode: t.code });
 }
 
 /* ================= CHAT ================= */

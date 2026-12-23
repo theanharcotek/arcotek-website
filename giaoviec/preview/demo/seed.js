@@ -1,0 +1,272 @@
+/* ============================================================
+   DỮ LIỆU MINH HỌA – chỉ dùng cho bản xem trước (không ghi vào database thật)
+   ============================================================ */
+(function () {
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const T0 = new Date(); T0.setHours(0, 0, 0, 0);
+  const day = n => { const d = new Date(T0); d.setDate(d.getDate() + n); return d; };
+  const addW = (d0, n) => { const d = new Date(d0); let k = n; while (k > 0) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w && w !== 6) k--; } return d; };
+  let seed = 20261223; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+
+  const USERS = [
+    ['u1', 'Vũ Thế Anh', 'admin', 'Ban giám đốc', 'anh'], ['u2', 'Trần Tuấn Linh', 'manager', 'Ban giám đốc', 'linh'],
+    ['u3', 'Nguyễn Văn Cường', 'staff', 'Đội thi công', 'cuong'], ['u4', 'Lê Thị Hồng', 'staff', 'Phòng thiết kế', 'hong'],
+    ['u5', 'Phạm Minh Đức', 'staff', 'Đội bảo trì', 'duc'], ['u6', 'Đỗ Quang Huy', 'staff', 'Phòng thiết kế', 'huy'],
+    ['u7', 'Hoàng Thu Trang', 'staff', 'Kế toán – Kho', 'trang'],
+  ];
+  const N = uid => USERS.find(u => u[0] === uid)[1], UNIT = uid => USERS.find(u => u[0] === uid)[3];
+  const fb = window.__fb = { accounts: {}, n: 100 }, db = window.__db = { docs: {}, ls: [] }, D = db.docs;
+  USERS.forEach(([uid, name, role, unit, u]) => { fb.accounts[u + '@arcotek.vn'] = { uid, pw: '123456' }; D['users/' + uid] = { name, role, unit, email: u + '@arcotek.vn', active: true, kho: uid === 'u7', createdAt: day(-200).getTime() }; });
+  D['meta/setup'] = { done: true };
+  let as = 'u1'; try { as = sessionStorage.getItem('pv-as') || 'u1'; } catch {}
+  const me = USERS.find(x => x[0] === as) || USERS[0];
+  window.__autoUser = { uid: me[0], email: me[4] + '@arcotek.vn' };
+
+  /* ---------- 12 công trình ---------- */
+  const PROJ = ['Nhà xưởng Amata – lô C4', 'Kho lạnh Tân Phú', 'Trường Mầm non Hoa Sen', 'Siêu thị Co.op Biên Hòa', 'Nhà máy Sonadezi Long Bình', 'Chung cư Biên Hòa Center',
+    'Xưởng Hải Long – KCN Long Đức', 'Bệnh viện Thống Nhất Đồng Nai', 'Kho Tân Cảng Long Bình', 'Trường THPT Ngô Quyền', 'Nhà xưởng Taekwang Vina', 'Kho hàng Lazada Biên Hòa'];
+  const TPL = {
+    td: [['Tiếp nhận hồ sơ', 1], ['Kiểm tra thành phần hồ sơ', 1], ['Lập bảng đối chiếu', 3], ['Dự thảo văn bản kiến nghị / báo cáo', 2], ['Trình lãnh đạo ký', 1], ['Trả kết quả', 1]],
+    tc: [['Khảo sát hiện trạng', 2], ['Chuẩn bị vật tư, thiết bị', 5], ['Thi công lắp đặt', 15], ['Chạy thử, nghiệm thu nội bộ', 3], ['Bàn giao, hồ sơ hoàn công', 2]],
+    tk: [['Khảo sát, nhận hồ sơ kiến trúc', 2], ['Thiết kế cơ sở / bản vẽ', 7], ['Thuyết minh, tính toán', 3], ['Kiểm tra nội bộ', 2], ['Nộp hồ sơ thẩm duyệt', 1]],
+    bt: [['Lập kế hoạch bảo trì', 1], ['Kiểm tra hệ thống', 2], ['Khắc phục lỗi, thay thế', 3], ['Lập biên bản, báo cáo', 1]],
+    ch: [['Tiếp nhận', 1], ['Thực hiện', 5], ['Báo cáo kết quả', 1]],
+    nh: [['Chuẩn bị', 1], ['Thực hiện', 1]],
+  };
+  /* người phụ trách riêng cho một số bước (nhiều người cùng tham gia) */
+  const OWN = { td: { 4: 'u2' }, tk: { 3: 'u6' }, tc: { 1: 'u7', 3: 'u4' }, bt: {}, ch: {}, nh: {} };
+  // [tiêu đề, mẫu, người thực hiện, người giao, ngày bắt đầu (so với hôm nay), ưu tiên, số bước đã xong, công trình, hoàn thành trễ (ngày)]
+  const SPEC = [
+    ['Thiết kế PCCC nhà xưởng', 'tk', 'u4', 'u1', -12, 'urgent', 2, 0], ['Thi công sprinkler nhà xưởng', 'tc', 'u3', 'u1', -16, 'normal', 2, 0], ['Thẩm duyệt thiết kế PCCC', 'td', 'u2', 'u1', -30, 'normal', 6, 0, 3],
+    ['Thi công hệ thống sprinkler kho lạnh', 'tc', 'u3', 'u1', -45, 'hot', 3, 1], ['Lắp đặt báo cháy địa chỉ kho lạnh', 'ch', 'u3', 'u2', -9, 'urgent', 1, 1], ['Mua bổ sung đầu phun nhiệt độ thấp', 'nh', 'u7', 'u1', -3, 'hot', 0, 1],
+    ['Bảo trì định kỳ Q4', 'bt', 'u5', 'u2', -9, 'normal', 3, 2], ['Kiểm tra bình chữa cháy, đèn EXIT', 'nh', 'u5', 'u2', -2, 'normal', 1, 2], ['Huấn luyện PCCC cho giáo viên', 'ch', 'u2', 'u1', -20, 'normal', 3, 2],
+    ['Thi công họng nước vách tường', 'tc', 'u3', 'u2', -30, 'urgent', 3, 3], ['Thiết kế cải tạo hệ thống báo cháy', 'tk', 'u6', 'u1', -25, 'normal', 5, 3, 2], ['Nghiệm thu hệ thống chữa cháy', 'ch', 'u2', 'u1', -14, 'hot', 1, 3],
+    ['Nghiệm thu hệ thống chữa cháy tự động', 'ch', 'u2', 'u1', -14, 'hot', 1, 4], ['Bảo trì máy bơm chữa cháy', 'bt', 'u5', 'u1', -2, 'normal', 0, 4], ['Thay thế tủ trung tâm báo cháy', 'ch', 'u3', 'u2', -40, 'normal', 3, 4, 5],
+    ['Thiết kế cải tạo PCCC chung cư', 'tk', 'u6', 'u1', -3, 'normal', 0, 5], ['Thẩm định hồ sơ chung cư', 'td', 'u1', 'u2', -11, 'urgent', 4, 5], ['Khảo sát hệ thống hút khói', 'nh', 'u4', 'u1', 1, 'normal', 0, 5],
+    ['Lắp đặt đèn EXIT, chiếu sáng sự cố', 'ch', 'u3', 'u1', -12, 'normal', 3, 6], ['Thi công sprinkler xưởng', 'tc', 'u3', 'u1', -6, 'normal', 1, 6], ['Lập dự toán hệ thống PCCC', 'ch', 'u7', 'u1', -1, 'urgent', 0, 6],
+    ['Kiểm tra bình chữa cháy định kỳ', 'bt', 'u5', 'u2', -12, 'urgent', 2, 7], ['Bảo trì hệ thống báo cháy', 'bt', 'u5', 'u2', -33, 'normal', 4, 7, 4], ['Thiết kế PCCC khoa cấp cứu mới', 'tk', 'u4', 'u1', -18, 'normal', 3, 7],
+    ['Hồ sơ hoàn công', 'ch', 'u6', 'u2', -8, 'normal', 2, 8], ['Thi công hệ thống chữa cháy kho', 'tc', 'u3', 'u2', -26, 'normal', 3, 8], ['Thẩm định thiết kế mở rộng kho', 'td', 'u1', 'u2', -4, 'normal', 1, 8],
+    ['Thi công báo cháy địa chỉ', 'tc', 'u3', 'u1', -5, 'normal', 1, 9], ['Thiết kế PCCC nhà đa năng', 'tk', 'u6', 'u1', -15, 'urgent', 2, 9], ['Báo giá thiết bị báo cháy', 'nh', 'u7', 'u1', -1, 'normal', 1, 9],
+    ['Lập dự toán PCCC nhà xưởng', 'ch', 'u7', 'u1', -1, 'urgent', 0, 10], ['Thiết kế PCCC nhà xưởng số 3', 'tk', 'u4', 'u1', -8, 'normal', 1, 10], ['Thi công hệ thống chữa cháy nhà xưởng', 'tc', 'u3', 'u2', 2, 'normal', 0, 10],
+    ['Thiết kế PCCC kho hàng', 'tk', 'u6', 'u1', -30, 'normal', 5, 11], ['Thi công sprinkler kho hàng', 'tc', 'u3', 'u1', -10, 'urgent', 1, 11], ['Bảo trì hệ thống FM200 phòng server', 'bt', 'u5', 'u1', -6, 'hot', 2, 11],
+    ['Đào tạo nội bộ phần mềm thiết kế', 'ch', 'u4', 'u1', -4, 'normal', 1, -1], ['Cập nhật hồ sơ năng lực công ty', 'ch', 'u6', 'u2', -10, 'normal', 2, -1], ['Quyết toán vật tư tháng 11', 'ch', 'u7', 'u2', -18, 'normal', 3, -1, 2],
+    ['Gia hạn chứng chỉ hành nghề PCCC', 'nh', 'u2', 'u1', -6, 'urgent', 0, -1], ['Kiểm kê kho cuối năm', 'ch', 'u7', 'u1', 3, 'normal', 0, -1], ['Báo cáo tình hình bảo trì quý', 'nh', 'u5', 'u2', -1, 'normal', 1, -1],
+    ['Thẩm định hồ sơ xưởng gỗ Hưng Thịnh', 'td', 'u1', 'u2', -9, 'normal', 3, -1], ['Thẩm định cửa hàng xăng dầu Tam Phước', 'td', 'u1', 'u2', -20, 'normal', 6, -1], ['Thẩm định nhà hàng tiệc cưới Lan Anh', 'td', 'u1', 'u2', -2, 'urgent', 0, -1],
+    ['Sửa chữa máy bơm diesel dự phòng', 'bt', 'u5', 'u1', -4, 'hot', 1, 0], ['Lắp đặt bình chữa cháy văn phòng mới', 'nh', 'u3', 'u2', -1, 'normal', 1, -1], ['Thiết kế báo cháy tự động văn phòng Arcotek', 'tk', 'u4', 'u1', -25, 'normal', 5, -1],
+    ['Kiểm tra định kỳ trạm bơm', 'bt', 'u5', 'u2', -7, 'normal', 2, 2], ['Chuẩn bị hồ sơ nghiệm thu PCCC', 'ch', 'u6', 'u1', -6, 'urgent', 1, 0],
+  ];
+  const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = (p, d) => p + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Array.from({ length: 4 }, () => pick(CODE)).join('');
+  const REP = ['Đang triển khai theo kế hoạch.', 'Đã hoàn thành phần lớn khối lượng, chờ vật tư bổ sung.', 'Vướng mặt bằng, đã báo chủ đầu tư.', 'Đã gửi bản vẽ cho chủ đầu tư góp ý.', 'Đang chờ kết quả kiểm tra.'];
+  SPEC.forEach(([title, tk, ass, by, off, prio, doneN, pi, lateBy], i) => {
+    const project = pi >= 0 ? PROJ[pi] : '';
+    const s0 = day(off), created = Math.min(s0.getTime() + (8 + (i % 3)) * 3600e3, Date.now() - (i % 7 + 2) * 3600e3);
+    let d = s0; const log = [{ id: 'c' + i, t: created, byUid: by, by: N(by), type: 'create', text: `Giao việc cho ${N(ass)}. Quy trình ${TPL[tk].length} bước.`, files: i % 4 === 0 ? [{ name: 'Ban-ve-mat-bang-PCCC.pdf', size: 8.4e6, mime: 'application/pdf', url: '#' }] : i % 4 === 1 ? [{ name: 'Ho-so-hien-trang.docx', size: 1.3e6, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', url: '#' }] : [] }];
+    const nSteps = TPL[tk].length, allDone = doneN >= nSteps;
+    const steps = TPL[tk].map(([nm, days], k) => {
+      d = addW(d, days); const owner = OWN[tk][k] && OWN[tk][k] !== ass ? OWN[tk][k] : ass, done = k < doneN;
+      const st = { id: 's' + i + '_' + k, name: nm, ownerUid: owner === ass ? '' : owner, ownerName: owner === ass ? '' : N(owner), days, status: done ? 'done' : 'pending', pct: done ? 100 : k === doneN ? [10, 25, 40, 60, 75, 90][i % 6] : 0, due: ymd(d) };
+      if (done) {
+        let at = Math.min(Date.now() - 3600e3 * (i % 9 + 1), d.getTime() + 15 * 3600e3);
+        if (allDone && lateBy && k === nSteps - 1) at = addW(d, lateBy).getTime() + 10 * 3600e3;
+        st.doneAt = at; st.doneBy = N(owner);
+        log.unshift({ id: 'd' + i + k, t: at, byUid: owner, by: N(owner), type: 'done', step: nm, text: 'Đã hoàn thành, gửi kết quả kèm theo.' });
+      } else if (k === doneN && st.pct) log.unshift({ id: 'r' + i, t: Date.now() - ((i * 47) % 2600 + 20) * 60e3, byUid: owner, by: N(owner), type: 'report', step: nm, pct: st.pct, text: REP[i % REP.length] });
+      return st;
+    });
+    const t = { code: code('GV', s0), title: project ? `${title} – ${project}` : title, desc: 'Thực hiện theo hồ sơ đính kèm. Báo cáo tiến độ hằng ngày trên hệ thống, chụp ảnh hiện trường ở mỗi bước.', assignerUid: by, assignerName: N(by), assigneeUid: ass, assigneeName: N(ass), unit: UNIT(ass), priority: prio, start: ymd(s0), workdays: true, createdAt: created, updatedAt: created, steps, due: steps[steps.length - 1].due, memberUids: [...new Set([by, ass, ...steps.map(s => s.ownerUid).filter(Boolean)])], log };
+    if (project) t.project = project; /* trường đề xuất – hiện chưa có trong database thật */
+    if (allDone) t.completedAt = steps[steps.length - 1].doneAt;
+    D['tasks/t' + i] = t;
+  });
+  D['templates/tp1'] = { name: 'Nghiệm thu hệ thống PCCC', steps: [{ name: 'Chuẩn bị hồ sơ nghiệm thu', days: 2 }, { name: 'Kiểm tra nội bộ, chạy thử', days: 2 }, { name: 'Mời cơ quan PCCC kiểm tra', days: 3 }, { name: 'Khắc phục kiến nghị', days: 3 }, { name: 'Nhận văn bản chấp thuận', days: 2 }], createdAt: Date.now(), by: 'u1' };
+  D['templates/tp2'] = { name: 'Lắp đặt bình chữa cháy, đèn EXIT', steps: [{ name: 'Khảo sát số lượng, vị trí', days: 1 }, { name: 'Xuất vật tư', days: 1 }, { name: 'Lắp đặt', days: 2 }, { name: 'Bàn giao, hướng dẫn sử dụng', days: 1 }], createdAt: Date.now(), by: 'u2' };
+
+  /* ---------- 30 vật tư ---------- */
+  const ITEMS = [
+    ['VT001', 'Đầu phun sprinkler hướng lên 68°C', 'K80, DN15', 'Sprinkler', 'cái', 420, 200, 45000], ['VT002', 'Đầu phun sprinkler hướng xuống 68°C', 'K80, DN15', 'Sprinkler', 'cái', 180, 200, 45000],
+    ['VT003', 'Đầu phun sprinkler quay ngang', 'K80, DN15', 'Sprinkler', 'cái', 60, 50, 62000], ['VT004', 'Đầu phun nhiệt độ thấp 57°C', 'K80, DN15', 'Sprinkler', 'cái', 0, 40, 68000],
+    ['VT005', 'Van báo động ướt', 'DN100', 'Van & thiết bị', 'bộ', 3, 2, 18500000], ['VT006', 'Công tắc dòng chảy', 'DN100', 'Van & thiết bị', 'cái', 6, 5, 1450000],
+    ['VT007', 'Van cổng tín hiệu', 'DN150', 'Van & thiết bị', 'cái', 2, 2, 6200000], ['VT008', 'Van một chiều', 'DN100', 'Van & thiết bị', 'cái', 8, 4, 1900000],
+    ['VT009', 'Ống thép tráng kẽm', 'DN25 x 6m', 'Ống & phụ kiện', 'cây', 240, 100, 285000], ['VT010', 'Ống thép tráng kẽm', 'DN50 x 6m', 'Ống & phụ kiện', 'cây', 85, 60, 560000],
+    ['VT011', 'Ống thép tráng kẽm', 'DN100 x 6m', 'Ống & phụ kiện', 'cây', 30, 30, 1180000], ['VT012', 'Khớp nối mềm', 'DN100', 'Ống & phụ kiện', 'cái', 14, 10, 420000],
+    ['VT013', 'Tê ren', 'DN25', 'Ống & phụ kiện', 'cái', 520, 300, 18000], ['VT014', 'Co ren 90°', 'DN25', 'Ống & phụ kiện', 'cái', 610, 300, 15000],
+    ['VT015', 'Tủ trung tâm báo cháy địa chỉ', '2 loop', 'Báo cháy', 'bộ', 2, 1, 42000000], ['VT016', 'Tủ trung tâm báo cháy thường', '8 kênh', 'Báo cháy', 'bộ', 4, 2, 7800000],
+    ['VT017', 'Đầu báo khói quang địa chỉ', '', 'Báo cháy', 'cái', 130, 80, 690000], ['VT018', 'Đầu báo khói quang thường', '', 'Báo cháy', 'cái', 45, 100, 210000],
+    ['VT019', 'Đầu báo nhiệt gia tăng', '', 'Báo cháy', 'cái', 75, 50, 185000], ['VT020', 'Nút ấn báo cháy', '', 'Báo cháy', 'cái', 38, 30, 160000],
+    ['VT021', 'Chuông báo cháy', '24VDC, 6 inch', 'Báo cháy', 'cái', 22, 30, 145000], ['VT022', 'Cáp chống cháy', '2x1.5 mm²', 'Báo cháy', 'm', 1800, 1000, 18500],
+    ['VT023', 'Bình bột chữa cháy ABC', '4 kg', 'Bình chữa cháy', 'bình', 160, 100, 265000], ['VT024', 'Bình bột chữa cháy ABC', '8 kg', 'Bình chữa cháy', 'bình', 48, 60, 395000],
+    ['VT025', 'Bình khí CO2', '5 kg', 'Bình chữa cháy', 'bình', 36, 30, 690000], ['VT026', 'Kệ đựng bình chữa cháy', 'Đôi', 'Bình chữa cháy', 'cái', 70, 40, 95000],
+    ['VT027', 'Đèn EXIT 1 mặt', 'LED, có pin', 'Chiếu sáng sự cố', 'cái', 90, 50, 210000], ['VT028', 'Đèn chiếu sáng sự cố', '2 bóng LED', 'Chiếu sáng sự cố', 'cái', 0, 40, 240000],
+    ['VT029', 'Vòi chữa cháy', 'D50 x 20m', 'Họng nước', 'cuộn', 26, 20, 650000], ['VT030', 'Lăng phun chữa cháy', 'D50', 'Họng nước', 'cái', 31, 20, 185000],
+  ];
+  const IT = {}; ITEMS.forEach(([c, name, spec, group, unit, qty, min, price], k) => { const id = 'it' + k; IT[c] = id; D['items/' + id] = { code: c, name, spec, group, unit, qty, min, price, createdAt: day(-150).getTime(), updatedAt: day(-2).getTime() }; });
+  const it = c => { const x = D['items/' + IT[c]]; return { itemId: IT[c], name: x.name, spec: x.spec, unit: x.unit, price: x.price }; };
+  const MOVES = [
+    ['in', -40, '', 'Công ty Thiết bị PCCC Sao Việt', [['VT001', 500], ['VT002', 400], ['VT013', 800], ['VT014', 800]], 'u7'],
+    ['out', -38, PROJ[1], '', [['VT001', 120], ['VT009', 60], ['VT013', 150]], 'u7'],
+    ['in', -30, '', 'Công ty TNHH Hưng Long', [['VT017', 150], ['VT015', 2], ['VT022', 2000]], 'u7'],
+    ['out', -28, PROJ[3], '', [['VT029', 6], ['VT030', 6], ['VT011', 12]], 'u7'],
+    ['out', -21, PROJ[9], '', [['VT017', 40], ['VT020', 10], ['VT021', 8], ['VT022', 600]], 'u7'],
+    ['in', -18, '', 'Đại lý Dahua Đồng Nai', [['VT016', 4], ['VT018', 100], ['VT019', 80]], 'u7'],
+    ['out', -15, PROJ[6], '', [['VT027', 30], ['VT028', 25]], 'u7'],
+    ['out', -12, PROJ[0], '', [['VT002', 220], ['VT010', 25], ['VT005', 1]], 'u7'],
+    ['adjust', -10, '', '', [['VT004', 0]], 'u7', 'Kiểm kê định kỳ – hỏng 12 đầu phun 57°C'],
+    ['in', -7, '', 'Công ty Bình chữa cháy Thăng Long', [['VT023', 200], ['VT024', 60], ['VT025', 40]], 'u7'],
+    ['out', -5, PROJ[7], '', [['VT023', 40], ['VT024', 12], ['VT026', 20]], 'u7'],
+    ['out', -2, PROJ[11], '', [['VT001', 160], ['VT009', 40], ['VT014', 190]], 'u3'],
+  ];
+  MOVES.forEach(([type, off, congtrinh, ncc, lines, by, note], k) => {
+    const items = lines.map(([c, q]) => ({ ...it(c), qty: q, price: type === 'in' ? it(c).price : 0 })), dd = day(off);
+    D['stock_moves/mv' + k] = { type, date: ymd(dd), congtrinh, ncc, note: note || '', nguoinhan: type === 'out' ? N('u3') : '', code: { in: 'PN', out: 'PX', adjust: 'KK' }[type] + code('', dd).slice(0), byUid: by, by: N(by), createdAt: dd.getTime() + 9 * 3600e3, items, itemIds: items.map(x => x.itemId), total: items.reduce((s, x) => s + x.qty * x.price, 0) };
+  });
+
+  /* ---------- 15 đơn đề nghị ---------- */
+  const FS = {
+    mua: ['Trưởng bộ phận duyệt', 'Giám đốc duyệt', 'Kế toán thanh toán'], nghi: ['Trưởng bộ phận duyệt', 'Giám đốc duyệt'], tamung: ['Trưởng bộ phận duyệt', 'Giám đốc duyệt', 'Kế toán chi tiền'],
+    thanhtoan: ['Trưởng bộ phận duyệt', 'Giám đốc duyệt', 'Kế toán thanh toán'], vattu: ['Chỉ huy trưởng / TBP duyệt', 'Thủ kho xuất kho'], congtac: ['Trưởng bộ phận duyệt', 'Giám đốc duyệt'],
+  };
+  const FN = { mua: 'Đề nghị mua hàng', nghi: 'Đơn xin nghỉ phép', tamung: 'Đề nghị tạm ứng', thanhtoan: 'Đề nghị thanh toán / hoàn ứng', vattu: 'Đề nghị xuất vật tư', congtac: 'Đề nghị đi công tác' };
+  const APPR = { mua: ['u2', 'u1', 'u7'], nghi: ['u2', 'u1'], tamung: ['u2', 'u1', 'u7'], thanhtoan: ['u2', 'u1', 'u7'], vattu: ['u2', 'u7'], congtac: ['u2', 'u1'] };
+  // [loại, người đề nghị, ngày gửi, số bước đã duyệt, trạng thái: wait|ok|reject|cancel, ưu tiên, dữ liệu]
+  const FORMS = [
+    ['mua', 'u3', -1, 1, 'wait', 'urgent', { congtrinh: PROJ[1], ncc: 'Công ty Thiết bị PCCC Sao Việt', items: [{ ten: 'Đầu phun nhiệt độ thấp 57°C', qc: 'K80, DN15', dvt: 'cái', sl: 80, gia: 68000 }, { ten: 'Khớp nối mềm', qc: 'DN100', dvt: 'cái', sl: 6, gia: 420000 }], thanhtoan: 'Chuyển khoản' }],
+    ['mua', 'u5', -2, 0, 'wait', 'normal', { congtrinh: PROJ[7], ncc: 'Công ty Bình chữa cháy Thăng Long', items: [{ ten: 'Đèn chiếu sáng sự cố', qc: '2 bóng LED', dvt: 'cái', sl: 40, gia: 240000 }], thanhtoan: 'Công nợ' }],
+    ['nghi', 'u4', -1, 1, 'wait', 'normal', { loai: 'Nghỉ phép năm', tu: ymd(day(5)), den: ymd(day(6)), tubuoi: 'Sáng', denbuoi: 'Chiều', lydo: 'Về quê giải quyết việc gia đình.', bangiao: 'u6' }],
+    ['tamung', 'u3', 0, 0, 'wait', 'hot', { sotien: 15000000, mucdich: 'Tạm ứng mua vật tư phụ thi công kho lạnh', congtrinh: PROJ[1], hinhthuc: 'Chuyển khoản' }],
+    ['vattu', 'u3', -1, 0, 'wait', 'urgent', { congtrinh: PROJ[11], ngaynhan: ymd(day(1)), items: [{ ten: 'Đầu phun sprinkler hướng lên 68°C', qc: 'K80, DN15', dvt: 'cái', sl: 120 }, { ten: 'Ống thép tráng kẽm', qc: 'DN25 x 6m', dvt: 'cây', sl: 30 }], nguoinhan: 'Nguyễn Văn Cường' }],
+    ['congtac', 'u6', -3, 1, 'wait', 'normal', { diadiem: 'Bình Dương – KCN VSIP', tu: ymd(day(2)), den: ymd(day(3)), mucdich: 'Khảo sát hiện trạng nhà xưởng khách hàng mới', phuongtien: 'Xe công ty', chiphi: 2500000 }],
+    ['mua', 'u7', -12, 3, 'ok', 'normal', { congtrinh: 'Văn phòng công ty', ncc: 'Văn phòng phẩm Hồng Hà', items: [{ ten: 'Giấy A4', dvt: 'ram', sl: 20, gia: 75000 }, { ten: 'Mực in', dvt: 'hộp', sl: 4, gia: 420000 }], thanhtoan: 'Tiền mặt' }],
+    ['nghi', 'u5', -15, 2, 'ok', 'normal', { loai: 'Nghỉ ốm', tu: ymd(day(-13)), den: ymd(day(-12)), tubuoi: 'Sáng', denbuoi: 'Chiều', lydo: 'Sốt, có giấy khám bệnh.' }],
+    ['thanhtoan', 'u3', -9, 3, 'ok', 'normal', { noidung: 'Hoàn ứng mua phụ kiện thi công Co.op', congtrinh: PROJ[3], items: [{ ngay: ymd(day(-11)), so: 'HD0021', nd: 'Phụ kiện ren', tien: 3250000 }, { ngay: ymd(day(-10)), so: 'HD0034', nd: 'Que hàn, đá cắt', tien: 860000 }], datamung: 5000000, hinhthuc: 'Chuyển khoản' }],
+    ['vattu', 'u3', -13, 2, 'ok', 'normal', { congtrinh: PROJ[0], ngaynhan: ymd(day(-12)), items: [{ ten: 'Đầu phun sprinkler hướng xuống 68°C', dvt: 'cái', sl: 220 }, { ten: 'Ống thép tráng kẽm', qc: 'DN50 x 6m', dvt: 'cây', sl: 25 }] }],
+    ['congtac', 'u2', -20, 2, 'ok', 'normal', { diadiem: 'TP. Hồ Chí Minh', tu: ymd(day(-18)), den: ymd(day(-18)), mucdich: 'Họp với đối tác Dahua', phuongtien: 'Xe công ty', chiphi: 800000 }],
+    ['tamung', 'u6', -6, 1, 'reject', 'normal', { sotien: 30000000, mucdich: 'Tạm ứng mua bản quyền phần mềm thiết kế', hinhthuc: 'Chuyển khoản' }, 'Đã có tài khoản dùng chung, chưa cần mua thêm.'],
+    ['mua', 'u4', -8, 0, 'reject', 'normal', { congtrinh: 'Phòng thiết kế', ncc: 'Phong Vũ', items: [{ ten: 'Màn hình 27 inch', dvt: 'cái', sl: 2, gia: 5900000 }] }, 'Để sang quý 1 năm sau.'],
+    ['nghi', 'u3', -4, 1, 'reject', 'urgent', { loai: 'Nghỉ việc riêng có lương (cưới, tang…)', tu: ymd(day(1)), den: ymd(day(3)), tubuoi: 'Sáng', denbuoi: 'Chiều', lydo: 'Đám cưới em trai' }, 'Công trình kho lạnh đang gấp, đề nghị dời lịch sang tuần sau.'],
+    ['congtac', 'u5', -10, 0, 'cancel', 'normal', { diadiem: 'Vũng Tàu', tu: ymd(day(-7)), den: ymd(day(-6)), mucdich: 'Bảo trì cho khách hàng', phuongtien: 'Xe công ty' }],
+  ];
+  const money = n => (Math.round(+n || 0)).toLocaleString('vi-VN') + ' đ';
+  FORMS.forEach(([type, req, off, okN, st, prio, data, reason], k) => {
+    const dd = day(off), created = dd.getTime() + (9 + k % 6) * 3600e3, names = FS[type], appr = APPR[type].map(u => u === req ? 'u1' : u);
+    const steps = names.map((n, j) => { const done = j < okN; const s = { id: 'fs' + k + j, name: n, ownerUid: appr[j], ownerName: N(appr[j]), days: 1, status: done ? 'done' : 'pending', pct: done ? 100 : 0, due: ymd(addW(dd, j + 1)) }; if (done) { s.doneAt = created + (j + 1) * 5 * 3600e3; s.doneBy = N(appr[j]); } return s; });
+    if (st === 'ok') steps.forEach((s, j) => { s.status = 'done'; s.pct = 100; s.doneAt = s.doneAt || created + (j + 1) * 5 * 3600e3; s.doneBy = N(s.ownerUid); });
+    const items = data.items || [], total = type === 'mua' ? items.reduce((s, r) => s + (r.sl || 0) * (r.gia || 0), 0) : type === 'thanhtoan' ? items.reduce((s, r) => s + (r.tien || 0), 0) : +data.sotien || +data.chiphi || 0;
+    const summary = [data.congtrinh && { k: 'Công trình', v: data.congtrinh }, data.loai && { k: 'Loại nghỉ', v: data.loai }, data.diadiem && { k: 'Nơi công tác', v: data.diadiem }, data.mucdich && { k: 'Mục đích', v: data.mucdich }, items.length && { k: 'Danh sách', v: items.map(r => `${r.ten || r.nd} × ${r.sl || ''} ${r.dvt || ''}`).join('; ') }, total && { k: 'Tổng tiền', v: money(total) }].filter(Boolean);
+    const log = [{ id: 'fc' + k, t: created, byUid: req, by: N(req), type: 'create', text: `Gửi ${FN[type].toLowerCase()}.` }];
+    steps.filter(s => s.status === 'done').forEach(s => log.unshift({ id: 'fa' + s.id, t: s.doneAt, byUid: s.ownerUid, by: N(s.ownerUid), type: 'done', step: s.name, text: 'Đồng ý.' }));
+    const t = { kind: 'form', formType: type, code: code('DT', dd), title: `${FN[type]} – ${N(req)}`, desc: '', assignerUid: req, assignerName: N(req), assigneeUid: req, assigneeName: N(req), unit: UNIT(req), priority: prio, start: ymd(dd), workdays: true, createdAt: created, updatedAt: created, form: { type, data, summary, total }, steps, due: steps[steps.length - 1].due, log, memberUids: [...new Set([req, ...appr])] };
+    if (st === 'ok') t.completedAt = steps[steps.length - 1].doneAt;
+    if (st === 'reject') { const s = steps[okN]; t.rejected = { by: N(s.ownerUid), byUid: s.ownerUid, at: created + 20 * 3600e3, reason, step: s.name }; log.unshift({ id: 'fr' + k, t: t.rejected.at, byUid: s.ownerUid, by: N(s.ownerUid), type: 'return', step: s.name, text: 'Từ chối: ' + reason }); }
+    if (st === 'cancel') t.cancelled = { by: N(req), at: created + 3600e3 };
+    D['tasks/f' + k] = t;
+  });
+
+
+  /* ---------- Công trình (phân hệ mới – dữ liệu mô phỏng) ---------- */
+  const POS = { u1: 'Giám đốc', u2: 'Phó giám đốc kỹ thuật', u3: 'Đội trưởng thi công', u4: 'Kỹ sư thiết kế PCCC', u5: 'Kỹ thuật viên bảo trì', u6: 'Kỹ sư thiết kế – hồ sơ', u7: 'Kế toán kiêm thủ kho' };
+  Object.entries(POS).forEach(([u, p]) => { D['users/' + u].position = p; });
+  D['users/u7'].ketoan = true; D['users/u2'].fin = true;
+  const PI = name => PROJ.indexOf(name);
+  const PD = [
+    // [khách hàng ký HĐ, chủ đầu tư, khu vực, KCN, dịch vụ, trạng thái, pm, lead, thiết kế, hồ sơ, giám sát, thi công, phối hợp, giá trị trước thuế, liên hệ]
+    ['Công ty TNHH Dệt may Phú An', '', 'Biên Hòa', 'KCN Amata', ['tcpccc', 'tb', 'nt'], 'active', 'u2', 'u3', ['u4'], ['u6'], ['u2'], ['u3'], ['u7'], 1850000000, 'Anh Tuấn – Phó GĐ nhà máy'],
+    ['Công ty CP Thực phẩm Tân Phú', '', 'Trảng Bom', 'KCN Bàu Xéo', ['tkpccc', 'tcpccc', 'tb'], 'active', 'u2', 'u3', ['u4'], ['u6'], ['u2'], ['u3', 'u5'], ['u7'], 2400000000, 'Chị Mai – Trưởng phòng hành chính'],
+    ['Ban QLDA Đầu tư xây dựng TP Biên Hòa', 'UBND phường Trảng Dài', 'Biên Hòa', '', ['tkpccc', 'hspccc', 'tcpccc'], 'warranty', 'u2', 'u4', ['u4'], ['u6'], [], ['u3'], [], 960000000, 'Anh Hải – Cán bộ kỹ thuật'],
+    ['Công ty TNHH Thương mại Sài Gòn Co.op Biên Hòa', '', 'Biên Hòa', '', ['tcpccc', 'ct'], 'active', 'u2', 'u3', [], ['u6'], ['u2'], ['u3'], ['u5'], 720000000, 'Anh Long – Quản lý vận hành'],
+    ['Công ty CP Sonadezi Long Bình', '', 'Biên Hòa', 'KCN Long Bình', ['tkpccc', 'hspccc'], 'plan', 'u2', 'u4', ['u4', 'u6'], ['u6'], [], [], [], 380000000, 'Chị Thảo – Phòng dự án'],
+    ['Công ty CP Đầu tư Biên Hòa Center', 'Công ty CP Địa ốc Đông Nam', 'Biên Hòa', '', ['tkpccc', 'tcpccc', 'nt', 'bt'], 'active', 'u1', 'u2', ['u4'], ['u6'], ['u2'], ['u3'], ['u5', 'u7'], 4200000000, 'Anh Khoa – Ban quản lý dự án'],
+    ['Công ty TNHH Hải Long', '', 'Long Thành', 'KCN Long Đức', ['tcpccc', 'tb'], 'active', 'u2', 'u3', [], [], ['u2'], ['u3'], [], 640000000, 'Anh Phát – Giám đốc'],
+    ['Bệnh viện Thống Nhất Đồng Nai', '', 'Biên Hòa', '', ['bt', 'ct', 'tb'], 'active', 'u2', 'u5', [], ['u6'], [], ['u5', 'u3'], ['u7'], 520000000, 'Anh Bình – Phòng Hành chính quản trị'],
+    ['Công ty CP Tân Cảng Long Bình', '', 'Biên Hòa', '', ['tkpccc', 'tcpccc'], 'paused', 'u2', 'u3', ['u6'], [], [], ['u3'], [], 1320000000, 'Anh Dũng – Phòng kỹ thuật'],
+    ['Trường THPT Ngô Quyền', 'Sở Giáo dục và Đào tạo Đồng Nai', 'Biên Hòa', '', ['tkpccc', 'tcpccc', 'nt'], 'active', 'u2', 'u3', ['u6'], ['u6'], ['u2'], ['u3'], [], 880000000, 'Thầy Hùng – Phó hiệu trưởng'],
+    ['Công ty TNHH Taekwang Vina', '', 'Biên Hòa', 'KCN Biên Hòa 2', ['tkpccc', 'tcpccc'], 'active', 'u1', 'u4', ['u4'], ['u6'], [], ['u3'], [], 1560000000, 'Ms. Kim – Admin Manager'],
+    ['Công ty TNHH Lazada Logistics Việt Nam', '', 'Biên Hòa', 'KCN Amata', ['tcpccc', 'tb'], 'active', 'u2', 'u3', [], ['u6'], ['u2'], ['u3'], ['u7'], 1180000000, 'Anh Nam – Facility'],
+  ];
+  const allT = Object.entries(D).filter(([k, v]) => k.startsWith('tasks/') && !v.kind);
+  allT.forEach(([k, t]) => { if (t.project && PI(t.project) >= 0) t.projectId = 'p' + PI(t.project); });
+  // người phối hợp
+  [['t3', ['u5']], ['t12', ['u6']], ['t20', ['u3']], ['t7', ['u4']]].forEach(([id, co]) => { const t = D['tasks/' + id]; if (t) { t.coUids = co.filter(u => u !== t.assigneeUid); t.memberUids = [...new Set([...(t.memberUids || []), ...t.coUids])]; } });
+  Object.entries(D).filter(([k, v]) => k.startsWith('tasks/') && v.kind === 'form').forEach(([k, t]) => { const d = t.form.data; if (d.congtrinh && PI(d.congtrinh) >= 0) { d.projectId = 'p' + PI(d.congtrinh); d.projectCode = 'ACT-2026-' + pad3(PI(d.congtrinh) + 1); } });
+  Object.entries(D).filter(([k]) => k.startsWith('stock_moves/')).forEach(([k, m]) => { if (m.congtrinh && PI(m.congtrinh) >= 0) m.projectId = 'p' + PI(m.congtrinh); });
+  // phiếu hoàn trả từ công trình
+  { const dd = day(-3); D['stock_moves/mvret'] = { type: 'in', ret: true, projectId: 'p0', date: ymd(dd), congtrinh: PROJ[0], ncc: 'Hoàn trả từ công trình', note: 'Thừa sau thi công – hoàn trả kho', nguoinhan: '', code: 'PN' + code('', dd), byUid: 'u3', by: N('u3'), createdAt: dd.getTime() + 9 * 3600e3, items: [{ ...it('VT002'), qty: 18, price: 45000 }, { ...it('VT010'), qty: 3, price: 560000 }], itemIds: [IT.VT002, IT.VT010] }; }
+  const ITEMBY = c => D['items/' + IT[c]];
+  const BUD = { 0: [['VT002', 260], ['VT010', 30], ['VT005', 1], ['VT006', 2], ['VT013', 300]], 1: [['VT001', 140], ['VT004', 80], ['VT009', 70], ['VT013', 160], ['VT015', 1], ['VT017', 60]], 3: [['VT029', 6], ['VT030', 6], ['VT011', 14]], 5: [['VT001', 600], ['VT017', 320], ['VT022', 3000], ['VT027', 120]], 7: [['VT023', 40], ['VT024', 12], ['VT026', 20], ['VT028', 40]], 9: [['VT017', 50], ['VT020', 12], ['VT021', 10], ['VT022', 800]], 11: [['VT001', 180], ['VT009', 50], ['VT014', 200]] };
+  function pad3(n) { return String(n).padStart(3, '0'); }
+  PD.forEach(([client, owner, area, kcn, services, status, pm, lead, design, docs, sup, build, co, pre, contact], i) => {
+    const ts = allT.map(([, t]) => t).filter(t => t.projectId === 'p' + i);
+    const st0 = ts.map(t => t.start).sort()[0] || ymd(day(-20)), en0 = ts.map(t => t.due).sort().pop() || ymd(day(40));
+    const dates = { recv: ymd(addW(new Date(st0), -8)), start: st0, end: status === 'warranty' ? en0 : ymd(addW(new Date(en0), i === 3 ? -9 : 6)) };
+    if (status === 'warranty') { dates.actualEnd = en0; dates.wStart = ymd(addW(new Date(en0), 1)); dates.wEnd = ymd(new Date(new Date(dates.wStart).getTime() + 365 * 864e5)); }
+    if (i === 5) { dates.wStart = ymd(addW(new Date(dates.end), 2)); dates.wEnd = ymd(new Date(new Date(dates.wStart).getTime() + 730 * 864e5)); }
+    const vat = 8, total = Math.round(pre * 1.08), today = ymd(day(0));
+    const P3 = [['Tạm ứng sau ký hợp đồng', 30], ['Thanh toán theo khối lượng hoàn thành', 50], ['Nghiệm thu, bàn giao', 15], ['Giữ lại bảo hành', 5]];
+    const pays = P3.map(([name, pct], k) => { const due = k === 0 ? ymd(addW(new Date(st0), 3)) : k === 1 ? ymd(addW(new Date(st0), 25)) : k === 2 ? dates.end : ymd(new Date(new Date(dates.end).getTime() + 365 * 864e5)); const paid = k === 0 ? i !== 4 : k === 1 ? (status === 'warranty' || [0, 5, 10].includes(i)) : k === 2 ? status === 'warranty' : false; return { name, pct, amount: Math.round(total * pct / 100), due, paid, ...(paid ? { paidAt: due < today ? due : ymd(day(-2)) } : {}), recognized: paid }; });
+    const contracts = i === 6 ? [] : [{ kind: 'Hợp đồng', no: `${pad3(i + 11)}/2026/HĐ-ARC`, date: dates.recv, preTax: pre, vat, total, pays }];
+    if (i === 5) contracts.push({ kind: 'Phụ lục', no: `01/PL-${pad3(i + 11)}`, date: ymd(day(-10)), preTax: 320000000, vat, total: Math.round(320000000 * 1.08), pays: [{ name: 'Thanh toán phụ lục 100%', pct: 100, amount: Math.round(320000000 * 1.08), due: ymd(day(25)), paid: false }] });
+    const budget = (BUD[i] || []).map(([c, q]) => { const x = ITEMBY(c); return { name: x.name, spec: x.spec, unit: x.unit, qty: q, price: x.price }; });
+    const vt = budget.reduce((s, b) => s + b.qty * b.price, 0) || Math.round(pre * 0.38);
+    const estCost = { vt, nc: Math.round(pre * 0.14), tp: [5, 1].includes(i) ? Math.round(pre * 0.08) : 0, vc: Math.round(pre * 0.015), ct: Math.round(pre * 0.01), khac: Math.round(pre * 0.02) };
+    const cf = status === 'plan' ? 0 : status === 'warranty' ? 1 : .55;
+    const costs = cf ? [{ type: 'nc', date: ymd(day(-14)), desc: 'Nhân công thi công đợt 1', amount: Math.round(estCost.nc * cf * .6), by: 'u7', confirmed: true }, { type: 'vc', date: ymd(day(-20)), desc: 'Thuê xe tải chở vật tư', amount: Math.round(estCost.vc * cf), by: 'u7', confirmed: true }, ...(estCost.tp ? [{ type: 'tp', date: ymd(day(-6)), desc: 'Nhà thầu phụ gia công giá đỡ ống', amount: Math.round(estCost.tp * .5), by: 'u7', confirmed: true }] : []), { type: 'khac', date: ymd(day(-1)), desc: 'Chi phí tiếp khách, in ấn hồ sơ', amount: 1850000, by: 'u3', confirmed: false }] : [];
+    const at = d => new Date(d).getTime() + 10 * 3600e3;
+    const docsL = [{ name: `Hop-dong-${pad3(i + 11)}-2026.pdf`, folder: '01. Hợp đồng và báo giá', size: 2.1e6, mime: 'application/pdf', url: '#', by: N('u1'), at: at(dates.recv), ver: 1 }, { name: 'Bao-gia-PCCC-v2.xlsx', folder: '01. Hợp đồng và báo giá', size: 380e3, mime: 'application/vnd.ms-excel', url: '#', by: N('u7'), at: at(dates.recv) - 5 * 864e5, ver: 2 }, { name: 'GPXD-va-QH-tong-mat-bang.pdf', folder: '02. Hồ sơ pháp lý', size: 5.6e6, mime: 'application/pdf', url: '#', by: N('u6'), at: at(dates.recv), ver: 1 }, { name: 'Kien-truc-mat-bang.dwg', folder: '03. Hồ sơ kiến trúc', size: 12.4e6, mime: 'application/acad', url: '#', by: N('u4'), at: at(st0), ver: 1 }, ...(services.includes('tkpccc') ? [{ name: 'Thuyet-minh-thiet-ke-PCCC.docx', folder: '04. Hồ sơ thiết kế PCCC', size: 1.3e6, mime: 'application/msword', url: '#', by: N('u4'), at: at(st0) + 6 * 864e5, ver: 3 }, { name: 'Van-ban-tham-duyet-PCCC.pdf', folder: '05. Hồ sơ thẩm duyệt, thẩm định', size: 0.9e6, mime: 'application/pdf', url: '#', by: N('u6'), at: at(st0) + 12 * 864e5, ver: 1 }] : [])];
+    const maint = status === 'warranty' || services.includes('bt') ? [0, 3, 6, 9].map(m => { const d = new Date(dates.wStart || dates.start); d.setMonth(d.getMonth() + m); return { date: ymd(d), note: `Bảo trì định kỳ quý ${m / 3 + 1}`, by: 'u5', done: ymd(d) < today, ...(ymd(d) < today ? { report: 'Bien-ban-bao-tri.pdf' } : {}) }; }) : [];
+    const repairs = i === 2 ? [{ date: ymd(day(-9)), desc: 'Đầu báo khói phòng học 2.3 báo lỗi', by: 'u5', status: 'done', cost: 0 }, { date: ymd(day(-1)), desc: 'Rò rỉ nước tại van xả cuối tuyến tầng 3', by: 'u5', status: 'open', cost: 850000 }] : i === 7 ? [{ date: ymd(day(-4)), desc: 'Máy bơm bù áp chạy liên tục', by: 'u5', status: 'open', cost: 4200000 }] : [];
+    const team = { pm, lead, design, docs, super: sup, build, co };
+    D['projects/p' + i] = { code: 'ACT-2026-' + pad3(i + 1), name: PROJ[i], client, owner: owner || client, contact, phone: '09' + String(10000000 + i * 7654321).slice(0, 8), email: '', address: (kcn ? kcn + ', ' : '') + (area === 'Biên Hòa' ? 'TP Biên Hòa' : area) + ', Đồng Nai', kcn, area, services, status, team, memberUids: [...new Set(Object.values(team).flat().filter(Boolean))], dates, contracts, budget, estCost, costs, docs: docsL, maint, repairs, method: 'weight', driveUrl: 'https://drive.google.com/', createdAt: at(dates.recv), createdBy: 'u1' };
+  });
+  D['meta/holidays'] = { skip: true, days: [['2026-01-01', 'Tết Dương lịch'], ['2026-02-16', 'Tết Nguyên đán (30 Tết)'], ['2026-02-17', 'Tết Nguyên đán (mùng 1)'], ['2026-02-18', 'Tết Nguyên đán (mùng 2)'], ['2026-02-19', 'Tết Nguyên đán (mùng 3)'], ['2026-02-20', 'Tết Nguyên đán (mùng 4)'], ['2026-04-26', 'Giỗ Tổ Hùng Vương'], ['2026-04-30', 'Ngày Giải phóng miền Nam'], ['2026-05-01', 'Quốc tế Lao động'], ['2026-09-01', 'Nghỉ lễ Quốc khánh'], ['2026-09-02', 'Quốc khánh'], ['2027-01-01', 'Tết Dương lịch'], ['2027-02-05', 'Tết Nguyên đán (30 Tết)'], ['2027-02-06', 'Tết Nguyên đán (mùng 1)'], ['2027-02-07', 'Tết Nguyên đán (mùng 2)'], ['2027-02-08', 'Tết Nguyên đán (mùng 3)'], ['2027-02-09', 'Tết Nguyên đán (mùng 4)'], ['2027-04-16', 'Giỗ Tổ Hùng Vương'], ['2027-04-30', 'Ngày Giải phóng miền Nam'], ['2027-05-01', 'Quốc tế Lao động']].map(([d, n]) => ({ d, n })) };
+
+  /* ---------- Tin nhắn ---------- */
+  const svg = (label, c1, c2) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320"><rect width="480" height="320" fill="${c1}"/><rect y="210" width="480" height="110" fill="${c2}"/><g stroke="#fff" stroke-opacity=".6" stroke-width="6" fill="none"><path d="M40 120h400M40 120v-40M120 120v-40M200 120v-40M280 120v-40M360 120v-40M440 120v-40"/></g><g fill="#D71920"><circle cx="120" cy="80" r="9"/><circle cx="280" cy="80" r="9"/></g><text x="24" y="290" font-family="Arial" font-size="22" fill="#fff">${label}</text></svg>`);
+  const IMG = (name, label, c1, c2) => ({ name, size: 1.8e6, mime: 'image/svg+xml', url: '#', thumb: svg(label, c1, c2) });
+  const PDF = name => ({ name, size: 3.6e6, mime: 'application/pdf', url: '#' });
+  const ago = m => Date.now() - m * 60e3;
+  const CH = [
+    ['all', { type: 'all', name: 'Cả công ty' }, [['u1', 'Chào cả nhà, từ tuần này mọi trao đổi công việc đều đưa lên hệ thống nhé.', 2900], ['u2', 'Lịch họp giao ban sáng thứ Hai lúc 7h30 tại văn phòng.', 1500], ['u7', 'Kho đã nhập thêm bình chữa cháy 4kg và 8kg, anh em cần thì gửi đề nghị xuất vật tư ạ.', 300, [IMG('kho-binh-chua-chay.jpg', 'Kho – bình chữa cháy', '#1C3D63', '#13304F')]]]],
+    ['dm_u1_u3', { type: 'dm', memberUids: ['u1', 'u3'] }, [['u1', 'Cường ơi, kho lạnh Tân Phú bao giờ chạy thử được em?', 240], ['u3', 'Dạ còn thiếu 80 đầu phun 57°C, em đã gửi đề nghị mua rồi anh.', 230], ['u3', 'Ảnh hiện trường chiều nay ạ', 228, [IMG('hien-truong-kho-lanh-01.jpg', 'Kho lạnh – trục B', '#0F766E', '#115E59'), IMG('hien-truong-kho-lanh-02.jpg', 'Kho lạnh – trục D', '#334155', '#1E293B')]], ['u1', 'Ok, anh duyệt ngay. Nhớ chụp ảnh đường ống trước khi che trần.', 220]]],
+    ['dm_u1_u4', { type: 'dm', memberUids: ['u1', 'u4'] }, [['u4', 'Anh xem giúp em bản vẽ Amata lô C4 bản sửa lần 2 ạ.', 95, [PDF('Amata-C4-PCCC-rev2.pdf')]], ['u1', 'Anh xem rồi, khoảng cách đầu phun trục 5–6 đang 4,2 m, em chỉnh lại ≤ 4 m nhé.', 60]]],
+    ['dm_u2_u5', { type: 'dm', memberUids: ['u2', 'u5'] }, [['u2', 'Đức chốt lịch bảo trì Hoa Sen giúp anh.', 600], ['u5', 'Dạ thứ Năm em qua ạ.', 590]]],
+    ['grp_thicong', { type: 'group', name: 'Đội thi công', memberUids: ['u1', 'u2', 'u3', 'u7'] }, [['u2', '@Nguyễn Văn Cường tuần này ưu tiên kho lạnh và Co.op nhé.', 720], ['u3', 'Dạ rõ anh.', 700], ['u7', 'Phiếu xuất vật tư Lazada đã xong, chiều nay xe giao ạ.', 130, [PDF('PX-Lazada-BienHoa.pdf')]]]],
+    ['grp_thietke', { type: 'group', name: 'Phòng thiết kế', memberUids: ['u1', 'u4', 'u6'] }, [['u6', 'Em đã cập nhật mẫu khung tên bản vẽ mới lên Drive.', 1300], ['u1', 'Tốt, từ nay dùng mẫu mới cho tất cả hồ sơ.', 1250]]],
+    ['prj_p1', { type: 'group', name: 'ACT-2026-002 · Kho lạnh Tân Phú', projectId: 'p1', memberUids: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'] }, [['u2', 'Lập nhóm chat cho công trình kho lạnh, mọi trao đổi đưa vào đây nhé.', 2600], ['u4', 'Em đã cập nhật bản vẽ sprinkler v3 vào mục Hồ sơ thiết kế.', 1500], ['u3', 'Đầu phun 57°C còn thiếu 80 cái, đã làm đề nghị mua.', 300], ['u7', 'Chị đang chờ anh Linh duyệt, mai đặt hàng.', 90]]],
+    ['task_t3', { type: 'task', taskId: 't3', name: 'Kho lạnh Tân Phú', memberUids: ['u1', 'u3', 'u7', 'u4'] }, [['u3', 'Đã xong phần đi ống chính, đang chờ đầu phun.', 400], ['u7', 'Đầu phun 57°C NCC hẹn thứ Sáu giao ạ.', 380]]],
+  ];
+  const lastRead = {};
+  CH.forEach(([id, c, msgs]) => {
+    let last = null;
+    msgs.forEach(([uid, text, m, files], k) => { const t = ago(m); last = { uid, text, t, files }; D[`chats/${id}/messages/m${k}`] = { uid, name: N(uid), text, files: files || [], t, ...(text.includes('@Nguyễn Văn Cường') ? { mentions: ['u3'] } : {}) }; });
+    D['chats/' + id] = { ...c, createdBy: 'u1', createdAt: ago(5000), lastAt: last.t, lastBy: last.uid, lastName: N(last.uid), lastText: last.text || ('Tệp: ' + (last.files || []).map(f => f.name).join(', ')), lastMention: id === 'grp_thicong' ? [] : [] };
+    lastRead[id] = last.t - (id === 'dm_u1_u4' || id === 'grp_thicong' || id === 'all' ? 60e3 * 30 : -1000);
+  });
+  D['reads/u1'] = lastRead;
+  D['chats/dm_u1_u3/state/live'] = { s_u3: Date.now() };
+
+  /* Giả lập máy chủ lưu file (chỉ trong bản xem trước) */
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opt) => {
+    if (String(url).startsWith('https://preview.local/')) {
+      const b = JSON.parse(opt && opt.body || '{}');
+      const out = b.action === 'notify' ? { sent: 0 } : b.action ? { error: 'Bản xem trước không hỗ trợ file lớn.' } : { id: '', name: b.name, size: Math.round((b.data || '').length * .75), mime: b.mime, url: '#', ...(/^image\//.test(b.mime || '') ? { thumb: `data:${b.mime};base64,${b.data}` } : {}) };
+      await new Promise(r => setTimeout(r, 500));
+      return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
+    }
+    return realFetch(url, opt);
+  };
+  window.__pvRole = me[0];
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-as]'); if (!a) return; e.preventDefault(); try { sessionStorage.setItem('pv-as', a.dataset.as); } catch {} location.hash = ''; location.reload(); });
+})();
+/* Bộ chuyển vai trò của bản xem trước – đặt trên topbar, không che nội dung */
+window.__afterHeader = function () {
+  const hdr = document.getElementById('hdr'), bell = document.getElementById('bellBtn'); if (!hdr || !bell || document.getElementById('pvRole')) return;
+  const R = { u1: 'Quản trị', u2: 'Quản lý', u3: 'Nhân viên thi công', u4: 'Nhân viên thiết kế', u7: 'Kế toán – thủ kho' }, cur = R[window.__pvRole] || 'Nhân viên';
+  const w = document.createElement('div'); w.id = 'pvRole'; w.className = 'pvrole';
+  w.innerHTML = `<button type="button" class="pvb" aria-haspopup="true">Xem trước · <b>${cur}</b> ▾</button><div class="pvm" hidden><div class="pvh">Dữ liệu minh họa – không lưu vào hệ thống thật</div>${Object.entries(R).map(([k, v]) => `<a href="#" data-as="${k}" class="${k === window.__pvRole ? 'on' : ''}">${v}<small>${{ u1: 'Vũ Thế Anh', u2: 'Trần Tuấn Linh', u3: 'Nguyễn Văn Cường', u4: 'Lê Thị Hồng', u7: 'Hoàng Thu Trang' }[k]}</small></a>`).join('')}</div>`;
+  hdr.insertBefore(w, bell);
+  w.querySelector('.pvb').onclick = e => { e.stopPropagation(); const m = w.querySelector('.pvm'); m.hidden = !m.hidden; };
+  document.addEventListener('click', e => { if (!w.contains(e.target)) w.querySelector('.pvm').hidden = true; });
+};
