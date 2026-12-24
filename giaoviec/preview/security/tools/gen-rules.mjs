@@ -8,11 +8,26 @@ const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..');
 const M = await import('../model/perm-model.js');
 const lit = v => v === true ? 'true' : typeof v === 'string' ? `'${v}'` : Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : `{${Object.entries(v).map(([k, x]) => `'${k}': ${lit(x)}`).join(', ')}}`;
 const caps = Object.fromEntries(Object.entries(M.PROFILE_CAPS).map(([p, c]) => [p, Object.fromEntries(Object.entries(c).filter(([, v]) => v))]));
-const finProfiles = Object.keys(M.PROFILES).filter(M.isFinProfile);
+// GĐ 2.3: finCaps()/finProfiles() trong Rules = nhóm CHỈ BGĐ ĐƯỢC CẤP (tài chính + kho.op)
+const finProfiles = Object.keys(M.PROFILES).filter(M.isRestrictedProfile);
 const out = readFileSync(join(root, 'firestore.rules.tpl'), 'utf8')
   .replace('/*@@PROFILES@@*/', lit(Object.keys(caps)))
   .replace('/*@@DEFAULTS@@*/', Object.entries(caps).map(([p, data]) => "p == " + lit(p) + " ? " + lit(data) + " : ").join("\n      ") + "{}")
-  .replace('/*@@FINCAPS@@*/', lit(M.FIN_CAPS)).replace('/*@@FINPROFILES@@*/', lit(finProfiles));
-const target = join(root, 'firestore.rules');
-if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== out) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
-else { writeFileSync(target, out); console.log('Đã sinh firestore.rules từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }
+  .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles));
+// --q1r: Rules tương thích cho phương án quay lui Q1 (giao diện bản đang chạy – nhánh main) – GIỮ chặn tài chính
+const Q1R = [
+  // 1) Giao diện cũ của quản lý truy vấn toàn bộ tasks (không where) → cho hồ sơ task.view 'all'/'assigned' đọc như bản đang chạy.
+  //    Đơn từ có số tiền vẫn lộ với QLCT như HIỆN TRẠNG (không tệ hơn bản đang chạy) – cần BGĐ chấp nhận (STAGING-PLAN §3).
+  ["      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form'))", "      return capv('task.view') in ['all', 'assigned'] || (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form'))"],
+  // 2) Danh mục vật tư: giao diện cũ ghi price = 0 (bản vá main-compat) – cấm mọi giá khác 0
+  ["      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'value', 'avg']);", "      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['value', 'avg']) && request.resource.data.get('price', 0) == 0;"],
+  // 3) Phiếu kho của giao diện cũ: không có sổ giá → chỉ chấp nhận khi total = 0 và mọi dòng price = 0 (tối đa 20 dòng); gắn cờ legacyQ1 để bổ sung giá sau
+  ["      allow update, delete: if false;                                                   // chứng từ kho bất biến", "      allow create: if cap('kho.op') && request.resource.data.byUid == request.auth.uid && request.resource.data.get('legacyQ1', false) == true\n        && request.resource.data.get('total', 0) == 0 && request.resource.data.get('poId', null) == null && q1NoPrice(request.resource.data.get('items', []));\n      allow update, delete: if false;                                                   // chứng từ kho bất biến"],
+  ["    match /stock_moves/{id} {", "    function q1p(l, i) { return l.size() <= i || l[i].get('price', 0) == 0; }\n    function q1NoPrice(l) { return l.size() <= 20 && q1p(l, 0) && q1p(l, 1) && q1p(l, 2) && q1p(l, 3) && q1p(l, 4) && q1p(l, 5) && q1p(l, 6) && q1p(l, 7) && q1p(l, 8) && q1p(l, 9)\n      && q1p(l, 10) && q1p(l, 11) && q1p(l, 12) && q1p(l, 13) && q1p(l, 14) && q1p(l, 15) && q1p(l, 16) && q1p(l, 17) && q1p(l, 18) && q1p(l, 19); }\n    match /stock_moves/{id} {"],
+  ["// BẢN NHÁP GIAI ĐOẠN 2.3", "// BẢN Q1-R (quay lui giao diện, GIỮ bảo vệ tài chính) – GIAI ĐOẠN 2.3"],
+];
+const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : 'firestore.rules');
+let final = out;
+if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
+if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
+else { writeFileSync(target, final); console.log('Đã sinh ' + target.split('/').pop() + ' từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }

@@ -1,5 +1,21 @@
 # DATABASE SCHEMA – Firestore (bản 2.2, đề xuất)
 
+## GĐ 2.3 – thay đổi lược đồ (bản xem trước, chưa áp dụng dữ liệu thật)
+| Collection / trường | Mới / đổi | Mô tả | Ai ghi |
+|---|---|---|---|
+| `tasks.form.data.alloc[]` | Mới | Phân bổ chứng từ: `{projectId, cat, amount, cum}` ≤ 10 dòng; `cum` cộng dồn, dòng cuối ≤ `form.total` (Rules kiểm khi tạo) | Người tạo đơn |
+| `tasks.hasCost` | Mới | Chỉ đơn công tác: `true` khi có dự trù chi phí (Rules kiểm khớp số tiền); kế toán truy vấn theo cờ này | Người tạo đơn |
+| `tasks.form.data.items[].sl / gia` | Đổi kiểu | Lưu dạng **số** (trước là chữ) để Rules so SL đặt với sổ theo dõi | Người tạo đơn; chuyển đổi đơn cũ bằng script |
+| `po_track/{poId}` | Mới | `ord[]`, `rcv[]`, `extra[]` theo dòng đơn mua (≤ 15), `lastSrc` (`init` / `rc_<id>` / `mv_<id>` / `ov_<id>`), `mode` | Người duyệt bước cuối (cùng giao dịch); cập nhật cùng giao dịch với phiếu thực nhận / phiếu nhập / duyệt vượt |
+| `po_over/{id}` | Mới | Đề nghị nhận vượt: `poId, dq[], reason, status, by, aBy` | Thủ kho / người ghi chi phí tạo; BGĐ duyệt |
+| `receipts.dq[]` | Mới | SL thực nhận theo dòng đơn (dày, đủ số dòng) | Người xác nhận thực nhận |
+| `stock_moves.poId / poCode / poDq[]` | Mới | Phiếu nhập kho theo đơn mua | Thủ kho |
+| `doc_links/{formId}` | Mới | Liên kết chứng từ cũ (tham chiếu gõ tay) với ID đơn mua: `refPo, oldRef, note, by, at` – chỉ tạo mới | Kế toán / BGĐ |
+| `stock_moves.legacyQ1` | Mới (chỉ khi quay lui Q1) | Phiếu do giao diện cũ lập, không có giá | Thủ kho (giao diện cũ) |
+
+Chỉ mục kết hợp cần tạo khi lên Staging: `tasks (memberUids array-contains, updatedAt desc)`; `tasks (projectId in, updatedAt desc)`; `tasks (kind ==, formType in)`; `tasks (kind ==, formType ==, hasCost ==)`; `tasks (updatedAt desc)` (BGĐ); `stock_moves (createdAt desc)` có sẵn.
+
+
 > **Thay đổi 2.2** (mục 7 bên dưới): mô hình quyền `profile` + `grants`; `perm_audit`; sổ giá kho bình quân gia quyền; cam kết / thực nhận / sổ thanh toán; tải dữ liệu tài chính theo công trình đang mở.
 
 > Chưa thay đổi database thật. Mọi trường mới đều **thêm vào**, không đổi tên hay xóa trường cũ. Ngoại lệ có chủ đích: `price` trong `items` và `price`/`total` trong `stock_moves` được **chuyển** sang collection riêng (xem mục 4).

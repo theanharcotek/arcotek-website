@@ -1,3 +1,4 @@
+import sys
 # Kiểm thử phân quyền (Rules MÔ PHỎNG trong bản xem trước) – gọi thẳng lớp dữ liệu, bỏ qua giao diện
 import asyncio, json, sys
 from playwright.async_api import async_playwright
@@ -47,7 +48,8 @@ CASES = [
  ('W30', 'Đổi phương pháp tính giá xuất kho', "await F.setDoc(F.doc(null,'meta','costing'),{method:'last'})", ['u1']),
  ('W31', 'Sửa nội dung đơn đã duyệt', "const k=Object.keys(D).find(x=>x.startsWith('tasks/')&&D[x].kind==='form'&&D[x].completedAt&&(D[x].memberUids||[]).includes(me))||Object.keys(D).find(x=>x.startsWith('tasks/')&&D[x].kind==='form'&&D[x].completedAt);await F.updateDoc(F.doc(null,...k.split('/')),{form:{...D[k].form,total:1}})", []),
  ('W32', 'Xóa đơn đã duyệt', "const k=Object.keys(D).find(x=>x.startsWith('tasks/')&&D[x].kind==='form'&&D[x].completedAt&&!D[x].rejected);await F.deleteDoc(F.doc(null,...k.split('/')))", []),
- ('W33', 'Giao việc thuộc công trình p0', "await F.setDoc(F.doc(null,'tasks','tz'+me),{title:'x',projectId:'p0',memberUids:[me,'u3']})", ['u1','u8']),
+ # GĐ 2.3 – ĐỔI KỲ VỌNG (quyết định 4): u3 là Chỉ huy trưởng p0 → giao việc hiện trường p0. Cũ ['u1','u8']
+ ('W33', 'Giao việc thuộc công trình p0', "await F.setDoc(F.doc(null,'tasks','tz'+me),{title:'x',projectId:'p0',memberUids:[me,'u3']})", ['u1','u8','u3']),
  ('W34', 'Dời hạn việc của công trình p5', "const k=Object.keys(D).find(x=>x.startsWith('tasks/')&&D[x].projectId==='p5'&&!D[x].kind);await F.updateDoc(F.doc(null,...k.split('/')),{due:'2030-01-01'})", ['u1']),
 ]
 async def main():
@@ -74,5 +76,5 @@ async def main():
             if st != 'PASS': print(code, u, st, got, 'expect', exp, label)
         rows.append({'code': code, 'label': label, 'allowed': allowed, 'res': r})
     print(f'TOTAL {len(CASES)*len(ROLES)} FAIL {fails} ERR {errs}')
-    json.dump(rows, open('/home/claude/tests22/rules_matrix_result.json', 'w'), ensure_ascii=False, indent=1)
+    json.dump(rows, open(sys.argv[1] if len(sys.argv) > 1 else 'rules_matrix_result.json', 'w'), ensure_ascii=False, indent=1)
 asyncio.run(main())

@@ -1,4 +1,49 @@
-# TEST-CHECKLIST – giai đoạn 2.2
+# TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới)
+
+## GĐ 2.3 – tổng hợp theo LOẠI kết quả (không gộp)
+| Bộ kiểm thử | Phiên bản | PASS mô phỏng | PASS Emulator | PASS Staging | FAIL | Chưa kiểm thử |
+|---|---|---|---|---|---|---|
+| Rules gốc 362 + W15 3 (người rà soát độc lập) | **RC2** (SHA 4afd42ec…) | — | **365 / 365** | 0 | 0 | — |
+| Rules chính thức 2.3 (`rules.test.mjs`, 525 phép thử) | **2.3** (SHA 41ca7b9b…) | — | 0 | 0 | 0 | **525** |
+| Rules Q1-R (`rules.q1r.test.mjs`, 56 phép thử) | 2.3 Q1-R (SHA 12e76726…) | — | 0 | 0 | 0 | **56** |
+| Luồng GĐ 2.3 (`flows23.py`) | bản xem trước 2.3 | **19 / 19** | — | — | 0 | — |
+| Luồng GĐ 2.2 (`flows.py`, 3 kỳ vọng đổi theo QĐ 6 / FW-1 / FW-4) | bản xem trước 2.3 | **26 / 26** | — | — | 0 | — |
+| Ma trận mô phỏng 2.2 (`rules_matrix.py`, 45 ca × 8) | bản xem trước 2.3 | **359 / 360 + 1 đổi kỳ vọng** (W33 u3, QĐ 4) | — | — | 0 | — |
+| Apps Script thử nghiệm (`selftest.mjs`, giả lập dịch vụ Google) | staging/apps-script | **10 / 10** (giả lập) | — | 0 | 0 | Kiểm trên Google thật |
+| Chuyển đổi + đối soát D-07 (`migrate-2.3.mjs`, `doi-soat-migration.mjs`) | staging/scripts | — | 0 | 0 | 0 | **Chưa chạy** (không có Emulator / Staging) |
+| Khói giao diện 8 vai trò, 6 màn hình | bản xem trước 2.3 | Không lỗi trang, không lệnh bị chặn | — | — | 0 | — |
+| Đo lượt đọc (`reads23.py`) | bản xem trước 2.3 | Số đo mô phỏng – FIREBASE-COST-ESTIMATE | — | — | — | Đo trên Firebase thật |
+
+**Quy ước:** PASS mô phỏng = chạy trên Firestore giả lập + Rules viết lại bằng JavaScript trong bản xem trước; **không dùng cho quyết định GO** (bản 2.2 từng đạt 360/360 mô phỏng nhưng FAIL trên Emulator). Bản 2.3 có thay đổi Rules nên **không thừa hưởng PASS Emulator của RC2**.
+
+Kỳ vọng đổi theo quyết định (ghi rõ): R12 (Emulator) cho phép → chặn với Kế toán; W33 (Emulator + mô phỏng) chặn → cho phép với u3 (CHT p0); C03 (mô phỏng) 110% → 100%; C07, C08 (mô phỏng) chuyển sang kiểm `repostForm` / `allocBuild` vì ghi bút toán đã chuyển vào giao dịch duyệt.
+
+### Kết quả chi tiết – luồng GĐ 2.3 (mô phỏng)
+| Mã | Vai trò | Nội dung | Mô phỏng | Emulator | Staging | Chi tiết |
+|---|---|---|---|---|---|---|
+| G01 | u7 | Kế toán: thấy đủ đơn tài chính, không thấy đơn nghỉ phép không liên quan, công tác chỉ khi có chi phí | **PASS mô phỏng** | — | — | thấy 14 đơn đúng phạm vi, 0 đơn nghỉ phép / công tác không chi phí |
+| G02 | u7 | Kế toán: truy vấn mọi đơn (kind==form) bị Rules chặn | **PASS mô phỏng** | — | — | chặn truy vấn rộng, cho truy vấn đúng nhóm |
+| G07 | u7 | Duyệt bước cuối: đơn + bút toán phân bổ 2 CT + sổ quỹ ghi CÙNG giao dịch | **PASS mô phỏng** | — | — | 2 bút toán + 1 sổ quỹ + đơn hoàn tất trong 1 giao dịch |
+| G08 | u7 | Mất kết nối giữa giao dịch duyệt: không ghi gì; thử lại đủ, không trùng | **PASS mô phỏng** | — | — | lần 1 lỗi → 0 bản ghi; lần 2 đủ; ghi bổ sung = 0 (không trùng) |
+| G11 | u7 | Thực nhận giao thẳng: vượt 100% bị chặn; trong hạn ghi receipts + po_track + chi phí cùng giao dịch | **PASS mô phỏng** | — | — | còn được nhận 2 → nhận 3 bị chặn; nhận 1 ghi đủ 3 bản ghi |
+| G12 | u7 | Phát lại phiếu thực nhận cũ để cộng SL lần 2 vào po_track → Rules chặn | **PASS mô phỏng** | — | — | chặn |
+| G15 | u7 | Đối soát D-03: phát hiện đơn đã duyệt thiếu bút toán; ghi bổ sung; chạy lại không trùng | **PASS mô phỏng** | — | — | phát hiện 2 đơn thiếu; ghi bổ sung 3 mục; lần 2 = 0 |
+| G16 | u7 | FW-5: liên kết chứng từ cũ (gõ tay) với ID đơn mua – chỉ tạo mới | **PASS mô phỏng** | — | — | tạo được, không sửa được, hết cảnh báo |
+| G03 | u3 | Chỉ huy trưởng: điều hành việc CT mình là CHT; không sửa CT, không đổi nhân sự, không tài chính | **PASS mô phỏng** | — | — | CT ACT-2026-001: giao việc / dời hạn được; sửa CT / nhân sự / tài chính không |
+| G05 | u3 | Tạo đơn phân bổ nhiều CT/khoản mục: hợp lệ cho phép; vượt tổng, cộng dồn sai, 11 dòng bị chặn | **PASS mô phỏng** | — | — | hợp lệ OK; 3 dạng sai đều bị chặn (giao diện + Rules mô phỏng) |
+| G06 | u3 | Đơn công tác: cờ hasCost sai với số tiền bị chặn | **PASS mô phỏng** | — | — | chặn đơn công tác có chi phí nhưng hasCost=false |
+| G09 | u3 | Người tạo đơn (thành viên, không quyền tài chính) ghi bút toán sau khi đơn đã duyệt → chặn | **PASS mô phỏng** | — | — | chặn cả sai số tiền lẫn ghi ngoài giao dịch duyệt |
+| G04 | u10 | Quản trị hệ thống cấp kho.op (quyền chỉ BGĐ cấp) cho nhân viên → chặn | **PASS mô phỏng** | — | — | chặn cấp kho.op và tạo hồ sơ Thủ kho |
+| G04b | u1 | Ban giám đốc cấp kho.op có nhật ký → cho phép | **PASS mô phỏng** | — | — | cho phép |
+| G17 | u1 | Đối soát D-01/D-02 khớp trên dữ liệu mẫu; sửa lệch tồn → phát hiện | **PASS mô phỏng** | — | — | dữ liệu mẫu: 0 chênh lệch; sửa tồn +7 → D-01 báo 2 |
+| G18 | u1 | Đối soát D-04: mất bút toán phiếu xuất → phát hiện | **PASS mô phỏng** | — | — | phát hiện |
+| G13 | u9 | Nhận vượt: Thủ kho đề nghị (có lý do), không tự duyệt; BGĐ duyệt → cộng phần vượt | **PASS mô phỏng** | — | — | đề nghị tạo được; tự duyệt bị chặn; lý do < 5 ký tự bị chặn |
+| G14 | u9 | Phiếu nhập kho theo đơn mua: trong hạn cộng po_track cùng giao dịch; vượt bị chặn; bỏ qua po_track bị Rules chặn | **PASS mô phỏng** | — | — | trong hạn OK; vượt bị chặn; thiếu po_track bị chặn |
+| G13b | u1 | BGĐ duyệt đề nghị nhận vượt → po_track.extra tăng đúng, trong cùng giao dịch | **PASS mô phỏng** | — | — | duyệt OK, extra cộng đúng |
+
+### Ca Emulator mới của GĐ 2.3 (chưa chạy)
+X01–X20: đọc đơn tài chính / công tác có chi phí / đơn nghỉ phép; cấp `kho.op`; phân bổ vượt / hợp lệ; `hasCost` sai; ghi bổ sung đúng / sai số tiền; duyệt + ghi bút toán cùng giao dịch; thực nhận trong / vượt 100%; phát lại phiếu; BGĐ duyệt vượt; phiếu nhập theo đơn không cập nhật sổ; `doc_links` tạo / sửa; CHT dời hạn / sửa CT; tin nhắn nhóm. Danh sách đầy đủ ở `security/rules.test.mjs`.
+
 
 ## Quy ước (không gộp các loại kết quả)
 | Trạng thái | Ý nghĩa |

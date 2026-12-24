@@ -1,5 +1,17 @@
 # DATA-INTEGRITY – Toàn vẹn dữ liệu và khả năng mở rộng (giai đoạn 2.2)
 
+## GĐ 2.3 – đối soát đã có (Cài đặt › Đối soát, chạy khi bấm)
+| Mã | Đối soát | Cách kiểm | Ai dùng |
+|---|---|---|---|
+| D-01 | Số lượng tồn kho | Tồn danh mục = tồn cuối sổ kho = SL sổ giá, từng mặt hàng | Thủ kho, BGĐ, Kế toán |
+| D-02 | Giá trị tồn ↔ sổ giá | Chuỗi sổ: tồn đầu phiếu sau = tồn cuối phiếu trước (SL và giá trị, lệch ≤ 1 đ); giá trị tồn = sổ giá; tồn 0 thì giá trị 0 | Thủ kho, BGĐ, Kế toán |
+| D-03 | Chứng từ ↔ bút toán | Mỗi đơn đã duyệt: đủ bút toán / sổ quỹ / sổ theo dõi theo `postingOps`, đúng số tiền; phát hiện bút toán thừa / trùng; nút "Ghi bổ sung" | Kế toán, BGĐ |
+| D-04 | Phiếu xuất ↔ chi phí công trình | Mỗi phiếu xuất / hoàn trả có `px_` / `pn_` đúng giá trị sổ giá | Kế toán, BGĐ |
+| D-07 | Trước / sau chuyển đổi | "Tải ảnh chụp số liệu" trên giao diện + `staging/scripts/doi-soat-migration.mjs` (đếm, tổng SL / giá trị / bút toán / sổ quỹ, băm tài liệu ngoài phạm vi chuyển đổi) | Người chạy chuyển đổi |
+
+D-05 (công nợ theo NCC) và D-06 (tạm ứng theo người) chưa làm ở GĐ 2.3.
+
+
 ## 1. Nguyên tắc
 1. **Nhập một lần, dùng nhiều nơi:** liên kết bằng ID; tên chỉ là bản chụp để hiển thị.
 2. **Chỉ thêm, không sửa lịch sử:** chứng từ đã duyệt, phiếu kho, sổ giá, bút toán, điều chỉnh dự toán, nhật ký phân quyền đều bất biến; sửa sai bằng bút toán đảo hoặc điều chỉnh.

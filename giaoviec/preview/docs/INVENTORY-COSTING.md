@@ -1,4 +1,11 @@
-# INVENTORY-COSTING – Tính giá vật tư xuất kho (giai đoạn 2.2)
+# INVENTORY-COSTING – Tính giá vật tư xuất kho (giai đoạn 2.3)
+
+## GĐ 2.3
+- **Quyết định 1 – đã chốt:** giá xuất kho = **bình quân gia quyền sau mỗi lần nhập** (giữ nguyên thuật toán 2.2). Lựa chọn "giá nhập gần nhất" vẫn còn trong Cài đặt cho tới khi vận hành thật; đề xuất khóa lựa chọn sau khi GO.
+- **Phiếu nhập theo đơn mua (FW-3):** phiếu nhập kho chọn đơn mua "Nhập kho" đã duyệt → dòng phiếu gắn dòng đơn (`poLine`), SL cộng vào `po_track` **cùng giao dịch** với phiếu, sổ giá, tồn kho; vượt 100% SL đặt (+ phần vượt BGĐ đã duyệt) bị chặn ở giao diện, giao dịch và Rules.
+- **Sổ kho liên tục:** dữ liệu mẫu được dựng lại theo đúng thuật toán (thêm phiếu "Tồn đầu kỳ"); màn Đối soát D-01 / D-02 kiểm tồn đầu phiếu sau = tồn cuối phiếu trước, tồn danh mục = sổ kho = sổ giá.
+- Phân trang lịch sử kho: 100 phiếu mới nhất theo dõi trực tiếp; "Tải thêm" đọc 1 lần 100 phiếu cũ hơn.
+
 
 > Đã cài đặt trên nhánh `ui-v2`, kiểm thử trên bản xem trước (PASS mô phỏng). Chưa áp dụng cho dữ liệu thật.
 

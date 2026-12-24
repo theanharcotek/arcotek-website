@@ -1,4 +1,4 @@
-# PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.2)
+# PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.3)
 
 > Bản đề xuất, **chưa áp dụng lên hệ thống thật**. Bảng quyền ở mục 3 **sinh tự động** từ `giaoviec/perm-model.js`, là nguồn duy nhất mà giao diện, Rules mô phỏng và Firestore Rules (bản nháp) cùng dùng.
 > Đối chiếu chi tiết từng dòng với mã nguồn: **PERMISSION-COMPLIANCE.md**.
@@ -17,35 +17,33 @@
 |---|---|
 | T | Toàn bộ (mọi công trình) |
 | CT | Công trình mình có trong `memberUids` (nhân sự + người được giao việc) |
-| PM | Công trình mình là PM hoặc chỉ huy trưởng |
+| PM | Công trình mình là Quản lý công trình (`team.pm`) |
+| HT | Công trình mình là PM **hoặc Chỉ huy trưởng** (`team.lead`) – điều hành hiện trường (GĐ 2.3) |
 | M | Của mình / được giao |
 | Có | Quyền dạng cờ (không theo công trình) |
 | — | Không |
 
 Hồ sơ có ít nhất một quyền 🔒 (BGĐ, Quản lý CT, Kế toán, **Thủ kho** vì có giá nhập) chỉ BGĐ được gán.
 
-## 3. Ma trận quyền mặc định theo hồ sơ (sinh từ perm-model.js)
+## 3. Ma trận quyền mặc định theo hồ sơ (sinh từ perm-model.js – bản 2.3)
+🔒 = quyền tài chính · ⓑ = chỉ BGĐ (`sys.grantFin`) được cấp dù không phải tài chính (kho.op). Hồ sơ chứa quyền 🔒 hoặc ⓑ (BGĐ, QLCT, Kế toán, Thủ kho) chỉ BGĐ được gán.
 
 | Quyền | Mã | Quản trị hệ thống | Ban giám đốc | Quản lý công trình | Nhân viên thiết kế | Nhân viên hồ sơ | Nhân viên thi công | Kế toán | Thủ kho |
 |---|---|---|---|---|---|---|---|---|---|
-| **Công trình** | | | | | | | | | |
 | Xem thông tin chung công trình | `proj.view` | T | T | CT | CT | CT | CT | T | T |
 | Tạo công trình | `proj.create` | — | Có | Có | — | — | — | — | — |
 | Sửa thông tin, mốc thời gian, trạng thái | `proj.edit` | — | T | PM | — | — | — | — | — |
 | Thay đổi nhân sự công trình | `proj.team` | — | T | PM | — | — | — | — | — |
-| **Công việc** | | | | | | | | | |
-| Xem công việc | `task.view` | T | T | CT | M | M | M | M | M |
-| Giao việc | `task.assign` | — | T | CT | — | — | — | — | — |
-| Sửa, dời hạn, liên kết phụ thuộc | `task.schedule` | — | T | PM | — | — | — | — | — |
+| Xem công việc | `task.view` | T | T | CT | M | M | HT | M | M |
+| Giao việc | `task.assign` | — | T | CT | — | — | HT | — | — |
+| Sửa, dời hạn, liên kết phụ thuộc | `task.schedule` | — | T | HT | — | — | HT | — | — |
 | Xóa công việc chưa có phụ thuộc | `task.delete` | — | Có | — | — | — | — | — | — |
 | Tạo / sửa mẫu quy trình | `tpl.edit` | Có | Có | Có | — | — | — | — | — |
-| **Đơn từ** | | | | | | | | | |
-| Xem mọi đơn từ (kể cả số tiền) | `form.viewAll` | — | Có | — | — | — | — | Có | — |
-| **Kho** | | | | | | | | | |
-| Nhập / xuất / kiểm kê | `kho.op` | — | Có | — | — | — | — | — | Có |
+| Xem mọi đơn từ (kể cả số tiền, kể cả đơn nhân sự) | `form.viewAll` | — | Có | — | — | — | — | — | — |
+| Xem đơn tài chính: mua hàng, vật tư, tạm ứng, thanh toán, công tác có chi phí 🔒 | `form.viewFin` | — | Có | — | — | — | — | Có | — |
+| Nhập / xuất / kiểm kê ⓑ | `kho.op` | — | Có | — | — | — | — | — | Có |
 | Xem giá nhập, giá trị tồn, sổ kho 🔒 | `kho.price` | — | Có | — | — | — | — | Có | Có |
 | Cấu hình phương pháp tính giá xuất 🔒 | `kho.config` | — | Có | — | — | — | — | — | — |
-| **Tài chính** | | | | | | | | | |
 | Xem giá trị hợp đồng, đợt thanh toán 🔒 | `fin.contract.view` | — | T | — | — | — | — | T | — |
 | Sửa hợp đồng, đợt thanh toán 🔒 | `fin.contract.edit` | — | T | — | — | — | — | T | — |
 | Xem dự toán 🔒 | `fin.estimate.view` | — | T | CT | — | — | — | T | — |
@@ -59,14 +57,24 @@ Hồ sơ có ít nhất một quyền 🔒 (BGĐ, Quản lý CT, Kế toán, **T
 | Xem tài liệu tài chính 🔒 | `fin.docs.view` | — | T | — | — | — | — | T | — |
 | Tải lên tài liệu tài chính 🔒 | `fin.docs.edit` | — | T | — | — | — | — | T | — |
 | Xuất báo cáo tài chính 🔒 | `fin.export` | — | Có | — | — | — | — | Có | — |
-| **Hệ thống** | | | | | | | | | |
 | Quản lý tài khoản (không gồm quyền tài chính) | `sys.users` | Có | Có | — | — | — | — | — | — |
 | Cấp / thu hồi quyền tài chính và hồ sơ có tài chính 🔒 | `sys.grantFin` | — | Có | — | — | — | — | — | — |
 | Cài đặt chung (ngày lễ…) | `sys.settings` | Có | Có | — | — | — | — | — | — |
 | Xem nhật ký thay đổi quyền | `sys.audit` | Có | Có | — | — | — | — | — | — |
 | Báo cáo công việc (không có số tiền) | `report.tasks` | T | T | CT | — | — | — | — | — |
 
-## 4. Thay đổi so với bản 2.1
+## 4. Thay đổi GĐ 2.3 (9 quyết định nghiệp vụ)
+| QĐ | Nội dung | Thay đổi mô hình / Rules / giao diện |
+|---|---|---|
+| 2 | Kế toán chỉ xem đơn tài chính + đơn được giao; không xem đơn nhân sự | Bỏ `form.viewAll` khỏi hồ sơ Kế toán; thêm `form.viewFin` (mua, vattu, tamung, thanhtoan, congtac có `hasCost`). Rules `taskRead`; giao diện dùng 2 truy vấn khớp Rules; đơn công tác ghi `hasCost` khi tạo (Rules kiểm đúng với số tiền) |
+| 3 | Kế toán không xem lợi nhuận | Giữ: hồ sơ Kế toán không có `fin.profit.view` |
+| 4 | Chỉ huy trưởng điều hành hiện trường theo phạm vi, không có toàn bộ quyền PM | `'pm'` = chỉ `team.pm`; phạm vi mới `'site'` = PM hoặc CHT. NV thi công: `task.view / task.assign / task.schedule = 'site'`; QLCT: `task.schedule = 'site'`. CHT **không** sửa CT, không đổi nhân sự, không có tài chính |
+| 5 | Chỉ BGĐ cấp hồ sơ Thủ kho | `kho.op` vào nhóm `RESTRICTED_CAPS`; Rules `finCaps()/finProfiles()` sinh từ nhóm này → Quản trị hệ thống không tạo / gán hồ sơ Thủ kho, không cấp ngoại lệ `kho.op` |
+| 1, 6–9 | Giá bình quân; nhận ≤ 100% SL đặt; chưa Blaze; người giữ sao lưu; bảo trì ngoài giờ | Xem INVENTORY-COSTING, FINANCIAL-WORKFLOW, FIREBASE-COST-ESTIMATE, STAGING-PLAN |
+
+Kỳ vọng kiểm thử đổi theo quyết định (ghi rõ, không sửa âm thầm): **R12** (Kế toán đọc mọi đơn: cho phép → chặn), **W33** (u3 – CHT của p0 – giao việc p0: chặn → cho phép), **C03** mô phỏng (110% → 100%).
+
+## 4b. Thay đổi so với bản 2.1
 | Nội dung | 2.1 | 2.2 |
 |---|---|---|
 | Nguồn quyền | 6 cơ chế (role, profile, finx, kho, ketoan, fin) | 1 mô hình (profile + grants) |

@@ -1,0 +1,135 @@
+[
+ {
+  "id": "G01",
+  "role": "u7",
+  "name": "Kế toán: thấy đủ đơn tài chính, không thấy đơn nghỉ phép không liên quan, công tác chỉ khi có chi phí",
+  "result": "PASS mô phỏng",
+  "detail": "thấy 14 đơn đúng phạm vi, 0 đơn nghỉ phép / công tác không chi phí"
+ },
+ {
+  "id": "G02",
+  "role": "u7",
+  "name": "Kế toán: truy vấn mọi đơn (kind==form) bị Rules chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn truy vấn rộng, cho truy vấn đúng nhóm"
+ },
+ {
+  "id": "G07",
+  "role": "u7",
+  "name": "Duyệt bước cuối: đơn + bút toán phân bổ 2 CT + sổ quỹ ghi CÙNG giao dịch",
+  "result": "PASS mô phỏng",
+  "detail": "2 bút toán + 1 sổ quỹ + đơn hoàn tất trong 1 giao dịch"
+ },
+ {
+  "id": "G08",
+  "role": "u7",
+  "name": "Mất kết nối giữa giao dịch duyệt: không ghi gì; thử lại đủ, không trùng",
+  "result": "PASS mô phỏng",
+  "detail": "lần 1 lỗi → 0 bản ghi; lần 2 đủ; ghi bổ sung = 0 (không trùng)"
+ },
+ {
+  "id": "G11",
+  "role": "u7",
+  "name": "Thực nhận giao thẳng: vượt 100% bị chặn; trong hạn ghi receipts + po_track + chi phí cùng giao dịch",
+  "result": "PASS mô phỏng",
+  "detail": "còn được nhận 2 → nhận 3 bị chặn; nhận 1 ghi đủ 3 bản ghi"
+ },
+ {
+  "id": "G12",
+  "role": "u7",
+  "name": "Phát lại phiếu thực nhận cũ để cộng SL lần 2 vào po_track → Rules chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn"
+ },
+ {
+  "id": "G15",
+  "role": "u7",
+  "name": "Đối soát D-03: phát hiện đơn đã duyệt thiếu bút toán; ghi bổ sung; chạy lại không trùng",
+  "result": "PASS mô phỏng",
+  "detail": "phát hiện 2 đơn thiếu; ghi bổ sung 3 mục; lần 2 = 0"
+ },
+ {
+  "id": "G16",
+  "role": "u7",
+  "name": "FW-5: liên kết chứng từ cũ (gõ tay) với ID đơn mua – chỉ tạo mới",
+  "result": "PASS mô phỏng",
+  "detail": "tạo được, không sửa được, hết cảnh báo"
+ },
+ {
+  "id": "G03",
+  "role": "u3",
+  "name": "Chỉ huy trưởng: điều hành việc CT mình là CHT; không sửa CT, không đổi nhân sự, không tài chính",
+  "result": "PASS mô phỏng",
+  "detail": "CT ACT-2026-001: giao việc / dời hạn được; sửa CT / nhân sự / tài chính không"
+ },
+ {
+  "id": "G05",
+  "role": "u3",
+  "name": "Tạo đơn phân bổ nhiều CT/khoản mục: hợp lệ cho phép; vượt tổng, cộng dồn sai, 11 dòng bị chặn",
+  "result": "PASS mô phỏng",
+  "detail": "hợp lệ OK; 3 dạng sai đều bị chặn (giao diện + Rules mô phỏng)"
+ },
+ {
+  "id": "G06",
+  "role": "u3",
+  "name": "Đơn công tác: cờ hasCost sai với số tiền bị chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn đơn công tác có chi phí nhưng hasCost=false"
+ },
+ {
+  "id": "G09",
+  "role": "u3",
+  "name": "Người tạo đơn (thành viên, không quyền tài chính) ghi bút toán sau khi đơn đã duyệt → chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn cả sai số tiền lẫn ghi ngoài giao dịch duyệt"
+ },
+ {
+  "id": "G04",
+  "role": "u10",
+  "name": "Quản trị hệ thống cấp kho.op (quyền chỉ BGĐ cấp) cho nhân viên → chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn cấp kho.op và tạo hồ sơ Thủ kho"
+ },
+ {
+  "id": "G04b",
+  "role": "u1",
+  "name": "Ban giám đốc cấp kho.op có nhật ký → cho phép",
+  "result": "PASS mô phỏng",
+  "detail": "cho phép"
+ },
+ {
+  "id": "G17",
+  "role": "u1",
+  "name": "Đối soát D-01/D-02 khớp trên dữ liệu mẫu; sửa lệch tồn → phát hiện",
+  "result": "PASS mô phỏng",
+  "detail": "dữ liệu mẫu: 0 chênh lệch; sửa tồn +7 → D-01 báo 2"
+ },
+ {
+  "id": "G18",
+  "role": "u1",
+  "name": "Đối soát D-04: mất bút toán phiếu xuất → phát hiện",
+  "result": "PASS mô phỏng",
+  "detail": "phát hiện"
+ },
+ {
+  "id": "G13",
+  "role": "u9",
+  "name": "Nhận vượt: Thủ kho đề nghị (có lý do), không tự duyệt; BGĐ duyệt → cộng phần vượt",
+  "result": "PASS mô phỏng",
+  "detail": "đề nghị tạo được; tự duyệt bị chặn; lý do < 5 ký tự bị chặn"
+ },
+ {
+  "id": "G14",
+  "role": "u9",
+  "name": "Phiếu nhập kho theo đơn mua: trong hạn cộng po_track cùng giao dịch; vượt bị chặn; bỏ qua po_track bị Rules chặn",
+  "result": "PASS mô phỏng",
+  "detail": "trong hạn OK; vượt bị chặn; thiếu po_track bị chặn"
+ },
+ {
+  "id": "G13b",
+  "role": "u1",
+  "name": "BGĐ duyệt đề nghị nhận vượt → po_track.extra tăng đúng, trong cùng giao dịch",
+  "result": "PASS mô phỏng",
+  "detail": "duyệt OK, extra cộng đúng"
+ }
+]

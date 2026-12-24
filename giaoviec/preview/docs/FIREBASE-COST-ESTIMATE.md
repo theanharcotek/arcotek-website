@@ -1,5 +1,39 @@
 # FIREBASE-COST-ESTIMATE – Ước tính lượt đọc/ghi và chi phí Firestore
 
+## GĐ 2.3 – số ĐO trên mô phỏng (tách khỏi số ước tính)
+**Cách đo:** bản xem trước, Firestore giả lập đếm số tài liệu trả về (listener chỉ tính tài liệu mới / thay đổi, giống cách Firestore tính phí; `getDocs` / `getDoc` tính đủ). Đây là **số đo mô phỏng**, không phải số đo trên Firebase thật. "Mẫu" = dữ liệu minh họa (~70 công việc, 15 phiếu kho); "Lớn" = thêm 2.000 công việc + 3.000 phiếu kho (`pv-big=1`). Script: `tests/reads23.py`.
+
+| Dữ liệu | Vai trò | Đăng nhập + Dashboard | Mở 1 công trình | Tra cứu | "Tải thêm" công việc | Công việc đã tải | Phiếu kho đã tải |
+|---|---|---|---|---|---|---|---|
+| Mẫu | BGĐ | 190 | 17 | 0 | — | 68 | 14 |
+| Mẫu | Quản lý CT | 75 | 0 | 0 | — | 11 | 14 |
+| Mẫu | NV thi công / CHT | 117 | 0 | 0 | — | 33 | 14 |
+| Mẫu | Kế toán | 144 | 17 | 0 | — | 28 | 14 |
+| Mẫu | Thủ kho | 110 | 0 | 0 | — | 7 | 14 |
+| Lớn | BGĐ | 408 | 17 | 0 | 200 | 401 | 100 |
+| Lớn | Quản lý CT | 450 | 0 | 0 | — | 300 | 100 |
+| Lớn | NV thi công / CHT | 661 | 0 | 0 | 200 | 620 | 100 |
+| Lớn | Kế toán | 404 | 17 | 0 | 200 | 402 | 100 |
+| Lớn | Thủ kho | 196 | 0 | 0 | — | 7 | 100 |
+
+Nhận xét:
+- Phân trang: công việc của tôi 200 / trang (theo dõi trực tiếp), "Tải thêm" đọc 1 lần 200 việc cũ hơn (đo: +200, không đọc lại trang đầu); lịch sử kho 100 phiếu / trang; việc theo công trình của PM / CHT giới hạn 300 / nhóm 30 công trình. Trước khi giới hạn, NV thi công là CHT ở dữ liệu lớn tốn **1.548** lượt đọc khi đăng nhập; sau giới hạn **661**.
+- **Tra cứu = 0 lượt đọc** vì chỉ tìm trong dữ liệu đã tải → công việc / đơn cũ ngoài trang đã tải **không tìm thấy**. Đây là giới hạn chức năng mới phát sinh do phân trang; cần chỉ mục tra cứu theo mã (truy vấn `code` theo tiền tố, trong phạm vi Rules) – chưa làm.
+- "Mở công trình" 17 lượt với BGĐ / Kế toán (tài chính chỉ tải khi mở công trình); 0 với vai trò không có quyền tài chính.
+- Đối soát (D-01..D-04) đọc toàn bộ phiếu kho, sổ giá, bút toán trong phạm vi mỗi lần bấm: ở dữ liệu lớn ≈ 6.000+ lượt / lần → chỉ chạy khi cần, không tự chạy.
+
+### Ước tính theo ngày từ số đo (ƯỚC TÍNH, giả định nêu rõ)
+Giả định 50 người: 5 BGĐ / Kế toán (≈ 405 / lần), 5 QLCT (≈ 450), 10 CHT (≈ 660), 2 Thủ kho (≈ 200), 28 NV khác (≈ 250); 2 lần mở ứng dụng / người / ngày; cập nhật trực tiếp + mở công trình ≈ 15.000 / ngày. → **≈ 50.000–55.000 lượt đọc / ngày**, sát hoặc vượt hạn mức miễn phí 50.000 (gói Spark dừng phục vụ khi vượt).
+
+### Phương án chi phí trước khi quyết định Blaze (QĐ 7 – chưa bật)
+| Phương án | Tác động | Chi phí ước tính |
+|---|---|---|
+| A. Giữ Spark + giảm đọc: bật bộ nhớ đệm offline (IndexedDB) để lần mở sau chỉ đọc phần thay đổi; trang 100 thay vì 200; NV chỉ tải việc chưa xong | Ước giảm 30–50% lượt đọc khi mở lại trong ngày | 0 đ; rủi ro: vẫn có thể chạm trần ngày cao điểm |
+| B. Blaze có ngân sách cảnh báo (Budget alert 5 USD) | Không dừng phục vụ khi vượt; có Export / PITR chính thức để sao lưu | Phần vượt ≈ vài nghìn lượt / ngày × đơn giá ở §1 → **dưới 1 USD / tháng** ở quy mô hiện tại; sao lưu Export lưu trữ theo dung lượng (vài MB) |
+| C. A + B | An toàn nhất | Như B |
+Khuyến nghị: làm A ngay (không tốn tiền), quyết định B sau khi có số đo thật trên Staging 1–2 tuần.
+
+
 > Đây là **ước tính trên giấy** theo cấu trúc truy vấn trong mã nguồn nhánh `ui-v2`, **chưa đo trên Firebase thật** (TEST-CHECKLIST mục 11: CHƯA KIỂM THỬ). Không bật billing.
 
 ## 1. Hạn mức và đơn giá (tra ngày 23/12/2026)

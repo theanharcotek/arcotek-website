@@ -1,4 +1,17 @@
-# SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.2)
+# SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.3)
+
+## GĐ 2.3 – cập nhật
+| Mục | Trạng thái |
+|---|---|
+| Lỗi Emulator của bản 2.2 (R09 toán tử `? :`, vượt 1.000 biểu thức, R11) | Sửa bằng RC2 (người rà soát chạy Emulator 362/362 + 3/3); đã tích hợp nguyên trạng |
+| Kế toán xem đơn nghỉ phép / mọi đơn | Sửa (QĐ 2) – mô phỏng G01, G02 đạt; Emulator R12, X01–X03 **chưa chạy** |
+| CHT có toàn quyền PM | Sửa (QĐ 4) – mô phỏng G03 đạt; Emulator W33, X18, X19 chưa chạy |
+| Quản trị hệ thống cấp `kho.op` / hồ sơ Thủ kho | Chặn (QĐ 5) – mô phỏng G04 đạt; Emulator X04 chưa chạy |
+| Người tạo đơn tự ghi bút toán / sai số tiền sau duyệt | Chặn (FW-2) – mô phỏng G09 đạt; Emulator X08–X10 chưa chạy |
+| Apps Script không kiểm phạm vi (S-05) | **Bản thử nghiệm** `staging/apps-script` đã viết: xác thực token, đọc bằng token người dùng để Rules quyết định, kiểm `proj.edit` / `fin.docs.*` theo PermModel sinh từ một nguồn, file không chia sẻ công khai, nhật ký; tự kiểm giả lập 10/10. **Chưa triển khai, chưa kiểm trên Google thật**; bản đang chạy chưa đổi |
+| Rules quay lui Q1-R | Đã sinh từ cùng mẫu; giữ chặn tài chính; **chưa chạy Emulator** |
+| Rủi ro mới | Q1-R cho QLCT đọc toàn bộ `tasks` như hiện trạng (cần BGĐ chấp nhận); đơn mua > 15 dòng không có sổ theo dõi; giới hạn 20 truy cập tài liệu / giao dịch nếu phân bổ trải nhiều công trình và người ghi không phải người duyệt |
+
 
 > Trạng thái chung: **NO-GO cho production** cho tới khi hoàn tất các mục "Bắt buộc trước triển khai" (mục 4).
 > Mọi kết quả kiểm thử dưới đây là **mô phỏng**; chưa có kết quả Emulator / Staging.

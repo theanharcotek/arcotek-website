@@ -1,5 +1,9 @@
 # Phân hệ Quản lý công trình – giai đoạn 2.1 / 2.2
 
+## GĐ 2.3 (preview, chưa triển khai)
+Tích hợp RC2; chốt 9 quyết định nghiệp vụ; FW-1..FW-5, D-01..D-04, D-07; giao diện phân bổ chứng từ cho nhiều công trình / khoản mục; nhận hàng theo đơn mua (≤ 100%, vượt phải BGĐ duyệt); phân trang công việc / lịch sử kho; đo lượt đọc mô phỏng; chuẩn bị Staging. Không thêm phân hệ mới. Xem GD2.3-SO-SANH.md.
+
+
 > Trạng thái: **bản xem trước với dữ liệu giả lập**, nhánh `ui-v2`. Chưa merge, chưa đổi database thật, Firestore Rules, Apps Script; chưa lên production.
 > Tài liệu liên quan: PHAN-QUYEN · PERMISSION-COMPLIANCE · DATABASE-SCHEMA · FIRESTORE-RULES-DRAFT · INVENTORY-COSTING · FINANCIAL-WORKFLOW · DATA-INTEGRITY · SECURITY-REPORT · FIREBASE-COST-ESTIMATE · TEST-CHECKLIST · DEPLOYMENT-PLAN · ROLLBACK-PLAN · PRODUCTION-READINESS.
 

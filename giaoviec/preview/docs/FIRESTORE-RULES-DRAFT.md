@@ -1,8 +1,14 @@
-# FIRESTORE RULES – BẢN NHÁP (bản 2.2)
+# FIRESTORE RULES – BẢN NHÁP (bản 2.3)
 
 > **CHƯA cập nhật lên Firebase.** Rules được **sinh tự động** từ `perm-model.js`:
 > `preview/security/firestore.rules.tpl` + `tools/gen-rules.mjs` → `firestore.rules`.
 > Trạng thái: **PASS mô phỏng** (cùng logic trong bản xem trước, 360/360); **Emulator: CHƯA KIỂM THỬ** (môi trường làm việc không tải được emulator). Bộ 362 phép thử Emulator có trong ZIP kèm hướng dẫn Windows.
+
+## 0. GĐ 2.3
+- Nền: RC2 đã chạy Emulator (362/362 + 3/3) – xem GD2.3-TICH-HOP-RC2.md. **Bản 2.3 dưới đây CHƯA chạy Emulator.**
+- SHA-256 `firestore.rules` 2.3: `41ca7b9b7dadbee5d219fded7a2a1ac95ca6b315638d1f83956e7e649fb187a8`; Q1-R: `12e76726e6fe4ecba68f88e7bfc9573ce38f78249d94d2210ebfbaa46fbb45b9`.
+- Thêm: phạm vi `site`; `form.viewFin`; nhóm cấp hạn chế gồm `kho.op`; phân bổ chi phí kiểm trên đơn (`allocOk`, cộng dồn `cum`, ≤ 10 dòng); bút toán `c_/tt_` khớp đúng dòng phân bổ và chỉ ghi trong giao dịch duyệt bước cuối hoặc bởi người có `fin.actual.edit` (`approvingNow`); `fin_tx` khớp số tiền đơn; `po_track` / `po_over` / `doc_links`; phiếu nhập theo đơn mua; khối chat / messages / reads.
+- Không thêm toán tử `? :` mới (tránh lỗi Emulator ở R09 của bản 2.2).
 
 ## 1. Thay đổi so với bản nháp 2.1
 | # | Nội dung |
@@ -32,11 +38,12 @@ Nếu (1) hoặc (2) bị từ chối: ghi kèm `pm/lead` vào `memberUids` củ
 ## 4. Apps Script
 Xem SECURITY-REPORT mục 3 (chưa thay đổi Apps Script thật).
 
-## 5. Toàn văn bản nháp (đã sinh)
+## 5. Toàn văn bản nháp 2.3 (đã sinh)
+
 ```
 rules_version = '2';
 // =====================================================================
-// BẢN NHÁP GIAI ĐOẠN 2.2 – SINH TỰ ĐỘNG TỪ perm-model.js (đừng sửa tay khối CAPS)
+// BẢN NHÁP GIAI ĐOẠN 2.3 (trên nền RC2 đã chạy Emulator) – SINH TỰ ĐỘNG TỪ perm-model.js (đừng sửa tay khối CAPS)
 //   node tools/gen-rules.mjs   →   firestore.rules
 // CHƯA đưa lên Firebase thật. Kiểm thử bằng Firestore Emulator (project demo-arcotek).
 // Nguyên tắc: mặc định TỪ CHỐI; chỉ profile + grants quyết định quyền (role/ketoan/fin/kho/finx bị bỏ qua).
@@ -45,18 +52,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- Mô hình quyền (sinh tự động) ----------
-    function caps() { return 
-      {'sysadmin': {'proj.view': 'all', 'task.view': 'all', 'tpl.edit': true, 'sys.users': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'},
-      'bgd': {'proj.view': 'all', 'proj.create': true, 'proj.edit': 'all', 'proj.team': 'all', 'task.view': 'all', 'task.assign': 'all', 'task.schedule': 'all', 'task.delete': true, 'tpl.edit': true, 'form.viewAll': true, 'kho.op': true, 'kho.price': true, 'kho.config': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.estimate.approve': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.profit.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true, 'sys.users': true, 'sys.grantFin': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'},
-      'qlct': {'proj.view': 'assigned', 'proj.create': true, 'proj.edit': 'pm', 'proj.team': 'pm', 'task.view': 'assigned', 'task.assign': 'assigned', 'task.schedule': 'pm', 'tpl.edit': true, 'fin.estimate.view': 'assigned', 'fin.estimate.edit': 'pm', 'fin.actual.view': 'assigned', 'fin.actual.edit': 'pm', 'report.tasks': 'assigned'},
-      'tk': {'proj.view': 'assigned', 'task.view': 'own'},
-      'hs': {'proj.view': 'assigned', 'task.view': 'own'},
-      'tc': {'proj.view': 'assigned', 'task.view': 'own'},
-      'kt': {'proj.view': 'all', 'task.view': 'own', 'form.viewAll': true, 'kho.price': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true},
-      'kho': {'proj.view': 'all', 'task.view': 'own', 'kho.op': true, 'kho.price': true}}
-    ; }
-    function finCaps() { return ['kho.price', 'kho.config', 'fin.contract.view', 'fin.contract.edit', 'fin.estimate.view', 'fin.estimate.edit', 'fin.estimate.approve', 'fin.actual.view', 'fin.actual.edit', 'fin.actual.confirm', 'fin.debt.view', 'fin.profit.view', 'fin.docs.view', 'fin.docs.edit', 'fin.export', 'sys.grantFin']; }
+    function profiles() { return ['sysadmin', 'bgd', 'qlct', 'tk', 'hs', 'tc', 'kt', 'kho']; }
+    function defaultsFor(p) { return p == 'sysadmin' ? {'proj.view': 'all', 'task.view': 'all', 'tpl.edit': true, 'sys.users': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'} : 
+      p == 'bgd' ? {'proj.view': 'all', 'proj.create': true, 'proj.edit': 'all', 'proj.team': 'all', 'task.view': 'all', 'task.assign': 'all', 'task.schedule': 'all', 'task.delete': true, 'tpl.edit': true, 'form.viewAll': true, 'form.viewFin': true, 'kho.op': true, 'kho.price': true, 'kho.config': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.estimate.approve': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.profit.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true, 'sys.users': true, 'sys.grantFin': true, 'sys.settings': true, 'sys.audit': true, 'report.tasks': 'all'} : 
+      p == 'qlct' ? {'proj.view': 'assigned', 'proj.create': true, 'proj.edit': 'pm', 'proj.team': 'pm', 'task.view': 'assigned', 'task.assign': 'assigned', 'task.schedule': 'site', 'tpl.edit': true, 'fin.estimate.view': 'assigned', 'fin.estimate.edit': 'pm', 'fin.actual.view': 'assigned', 'fin.actual.edit': 'pm', 'report.tasks': 'assigned'} : 
+      p == 'tk' ? {'proj.view': 'assigned', 'task.view': 'own'} : 
+      p == 'hs' ? {'proj.view': 'assigned', 'task.view': 'own'} : 
+      p == 'tc' ? {'proj.view': 'assigned', 'task.view': 'site', 'task.assign': 'site', 'task.schedule': 'site'} : 
+      p == 'kt' ? {'proj.view': 'all', 'task.view': 'own', 'form.viewFin': true, 'kho.price': true, 'fin.contract.view': 'all', 'fin.contract.edit': 'all', 'fin.estimate.view': 'all', 'fin.estimate.edit': 'all', 'fin.actual.view': 'all', 'fin.actual.edit': 'all', 'fin.actual.confirm': 'all', 'fin.debt.view': 'all', 'fin.docs.view': 'all', 'fin.docs.edit': 'all', 'fin.export': true} : 
+      p == 'kho' ? {'proj.view': 'all', 'task.view': 'own', 'kho.op': true, 'kho.price': true} : {}; }
+    function finCaps() { return ['form.viewFin', 'kho.op', 'kho.price', 'kho.config', 'fin.contract.view', 'fin.contract.edit', 'fin.estimate.view', 'fin.estimate.edit', 'fin.estimate.approve', 'fin.actual.view', 'fin.actual.edit', 'fin.actual.confirm', 'fin.debt.view', 'fin.profit.view', 'fin.docs.view', 'fin.docs.edit', 'fin.export', 'sys.grantFin']; }
     function finProfiles() { return ['bgd', 'qlct', 'kt', 'kho']; }
+    // finCaps()/finProfiles(): nhóm quyền CHỈ BGĐ (sys.grantFin) được cấp = quyền tài chính + kho.op (GĐ 2.3, quyết định 5)
+    function finFormTypes() { return ['mua', 'vattu', 'tamung', 'thanhtoan']; }
 
     // ---------- Người dùng hiện tại ----------
     function signedIn() { return request.auth != null; }
@@ -65,10 +73,12 @@ service cloud.firestore {
     function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
     function prof() { return me().get('profile', 'tc'); }
     // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
-    function capv(k) { return me().get('grants', {}).get(k, caps().get(prof(), {}).get(k, '')); }
+    function capv(k) { return me().get('grants', {}).get(k, defaultsFor(prof()).get(k, '')); }
     function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
-    function isPmOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
-    function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)); }
+    // GĐ 2.3 (quyết định 4): 'pm' = chỉ Quản lý công trình; 'site' = PM hoặc Chỉ huy trưởng (team.lead)
+    function isPmOf(p) { return request.auth.uid == p.get('team', {}).get('pm', ''); }
+    function isSiteOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
+    function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)) || (v == 'site' && isSiteOf(p)); }
     function proj(pid) { return get(/databases/$(database)/documents/projects/$(pid)).data; }
     function projExists(pid) { return exists(/databases/$(database)/documents/projects/$(pid)); }
     function cap(k) { return active() && (capv(k) == true || capv(k) == 'all'); }
@@ -87,19 +97,18 @@ service cloud.firestore {
     }
     match /users/{uid} {
       allow read: if active();
-      allow create: if cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in caps().keys()
+      allow create: if cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in profiles()
         && (!touchesFin(request.resource.data) || cap('sys.grantFin')) && auditOk(uid);
+      function editOtherUser() {
+        let fin = cap('sys.grantFin');
+        let authz = changed().hasAny(permKeys());
+        return (fin || (cap('sys.users') && !touchesFin(resource.data)
+                   && (!authz || !touchesFin(request.resource.data))))
+          && (!authz || (request.resource.data.profile in profiles() && auditOk(uid)));
+      }
       allow update: if active() && (
-          // tự sửa thông tin vô hại của mình
           (uid == request.auth.uid && onlyKeys(['name', 'lastSeen', 'unit', 'position']))
-          // quản trị tài khoản: thông tin chung
-          || (uid != request.auth.uid && cap('sys.users') && !changed().hasAny(permKeys()) && !touchesFin(resource.data) )
-          || (uid != request.auth.uid && cap('sys.grantFin') && !changed().hasAny(permKeys()))
-          // đổi quyền / khóa: không tự đổi, phải có nhật ký trong CÙNG giao dịch; có dính tài chính → chỉ sys.grantFin
-          || (uid != request.auth.uid && changed().hasAny(permKeys()) && request.resource.data.profile in caps().keys()
-              && (cap('sys.grantFin') || (cap('sys.users') && !touchesFin(resource.data) && !touchesFin(request.resource.data)))
-              && auditOk(uid))
-        );
+          || (uid != request.auth.uid && editOtherUser()));
       allow delete: if false;
     }
     match /perm_audit/{id} {
@@ -153,6 +162,26 @@ service cloud.firestore {
     }
     // Bút toán chi phí: chỉ tạo mới, id theo chứng từ nguồn, nguồn phải tồn tại; không sửa số tiền, không xóa; sai thì đảo (r_<id>)
     function form(fid) { return get(/databases/$(database)/documents/tasks/$(fid)).data; }
+    function formAfter(fid) { return getAfter(/databases/$(database)/documents/tasks/$(fid)).data; }
+    function formDone(f) { return f.get('completedAt', null) != null && f.get('rejected', null) == null && f.get('cancelled', null) == null; }
+    // Đơn được duyệt bước cuối TRONG giao dịch này (trước: chưa xong, sau: xong) và người ghi là thành viên đơn
+    function approvingNow(fid) {
+      return get(/databases/$(database)/documents/tasks/$(fid)).data.get('completedAt', null) == null
+        && formDone(formAfter(fid)) && request.auth.uid in formAfter(fid).get('memberUids', []);
+    }
+    function allocEntryOk(pid, eid) {
+      let fid = eid.split('_')[1];
+      let n = int(eid.split('_')[2]);
+      let f = formAfter(fid);
+      let al = f.get('form', {}).get('data', {}).get('alloc', []);
+      let isC = eid.matches('^c_.*');
+      return formDone(f) && n < al.size() && al[n].projectId == pid
+        && request.resource.data.amount == al[n].amount && request.resource.data.cat == al[n].cat
+        && ((isC && request.resource.data.kind == 'commit') || (!isC && request.resource.data.kind == 'actual'))
+        && ((isC && f.formType == 'mua' && f.form.data.get('nhanhang', '') == 'Giao thẳng công trình')
+            || (!isC && f.formType == 'thanhtoan' && f.form.data.get('refpo', '') == ''))
+        && (approvingNow(fid) || capP('fin.actual.edit', pid));
+    }
     function srcId(eid) { return eid.split('_')[1]; }
     match /project_costs/{pid}/entries/{eid} {
       allow read: if capP('fin.actual.view', pid);
@@ -163,11 +192,13 @@ service cloud.firestore {
              && getAfter(/databases/$(database)/documents/stock_moves/$(srcId(eid))).data.projectId == pid)
           // thực nhận hàng mua giao thẳng: phiếu thực nhận tạo cùng giao dịch, đúng công trình
           || (eid.matches('^rcv_[A-Za-z0-9]+$') && (capP('fin.actual.confirm', pid) || capP('fin.actual.edit', pid))
+             && !exists(/databases/$(database)/documents/receipts/$(srcId(eid)))
              && existsAfter(/databases/$(database)/documents/receipts/$(srcId(eid)))
-             && getAfter(/databases/$(database)/documents/receipts/$(srcId(eid))).data.projectId == pid)
-          // cam kết / thanh toán chi phí trực tiếp: đơn nguồn đã duyệt xong
-          || (eid.matches('^(c|tt)_[A-Za-z0-9]+_[0-9]+$') && form(srcId(eid)).get('completedAt', null) != null
-             && form(srcId(eid)).get('rejected', null) == null && request.auth.uid in form(srcId(eid)).get('memberUids', []))
+             && getAfter(/databases/$(database)/documents/receipts/$(srcId(eid))).data.projectId == pid
+             && getAfter(/databases/$(database)/documents/receipts/$(srcId(eid))).data.total == request.resource.data.amount)
+          // cam kết / thanh toán chi phí trực tiếp (FW-1, FW-2, FW-4): đúng dòng phân bổ đã kiểm tổng trên đơn;
+          // người ghi = người duyệt bước cuối trong CÙNG giao dịch duyệt, hoặc người có quyền ghi nhận chi phí (ghi bổ sung)
+          || (eid.matches('^(c|tt)_[A-Za-z0-9]+_[0-9]+$') && allocEntryOk(pid, eid))
           || (eid.matches('^cx_[A-Za-z0-9]+$') && capP('fin.actual.confirm', pid))
           // nhập tay: người ghi nhận được ghi; chỉ người có quyền xác nhận mới ghi "đã xác nhận"
           || (eid.matches('^m_[A-Za-z0-9]+$') && capP('fin.actual.edit', pid)
@@ -179,17 +210,104 @@ service cloud.firestore {
       allow update: if capP('fin.actual.confirm', pid) && resource.data.confirmed == false && onlyKeys(['confirmed', 'cBy', 'cAt']);
       allow delete: if false;
     }
+    // Thực nhận hàng mua giao thẳng (FW-3, quyết định 6): poId bắt buộc; số lượng cộng vào po_track CÙNG giao dịch,
+    // po_track chặn vượt 100% SL đặt (+ phần vượt đã được BGĐ duyệt qua po_over)
     match /receipts/{rid} {
       allow read: if capP('fin.actual.view', resource.data.projectId);
       allow create: if (capP('fin.actual.confirm', request.resource.data.projectId) || capP('fin.actual.edit', request.resource.data.projectId))
         && request.resource.data.by == request.auth.uid
+        && formDone(form(request.resource.data.poId)) && form(request.resource.data.poId).formType == 'mua'
+        && form(request.resource.data.poId).form.data.get('projectId', '') == request.resource.data.projectId
+        && getAfter(/databases/$(database)/documents/po_track/$(request.resource.data.poId)).data.lastSrc == 'rc_' + rid
         && existsAfter(/databases/$(database)/documents/project_costs/$(request.resource.data.projectId)/entries/$('rcv_' + rid));
       allow update, delete: if false;
     }
+    // Theo dõi nhận hàng theo đơn mua: ord (SL đặt), rcv (đã nhận), extra (vượt đã duyệt) – tối đa 15 dòng
+    function poLine(i, o, nw, d) {
+      return i >= nw.ord.size()
+        || (nw.rcv[i] == o.rcv[i] + d[i] && nw.extra[i] == o.extra[i] && nw.rcv[i] >= 0 && nw.rcv[i] <= nw.ord[i] + nw.extra[i]);
+    }
+    function poRecvOk(o, nw, d) {
+      return d.size() == nw.ord.size() && poLine(0, o, nw, d) && poLine(1, o, nw, d) && poLine(2, o, nw, d) && poLine(3, o, nw, d) && poLine(4, o, nw, d)
+        && poLine(5, o, nw, d) && poLine(6, o, nw, d) && poLine(7, o, nw, d) && poLine(8, o, nw, d) && poLine(9, o, nw, d)
+        && poLine(10, o, nw, d) && poLine(11, o, nw, d) && poLine(12, o, nw, d) && poLine(13, o, nw, d) && poLine(14, o, nw, d);
+    }
+    function poExtra(i, o, nw, d) { return i >= nw.ord.size() || (nw.extra[i] == o.extra[i] + d[i] && d[i] >= 0); }
+    function poExtraOk(o, nw, d) {
+      return d.size() == nw.ord.size() && nw.rcv == o.rcv && poExtra(0, o, nw, d) && poExtra(1, o, nw, d) && poExtra(2, o, nw, d) && poExtra(3, o, nw, d)
+        && poExtra(4, o, nw, d) && poExtra(5, o, nw, d) && poExtra(6, o, nw, d) && poExtra(7, o, nw, d) && poExtra(8, o, nw, d) && poExtra(9, o, nw, d)
+        && poExtra(10, o, nw, d) && poExtra(11, o, nw, d) && poExtra(12, o, nw, d) && poExtra(13, o, nw, d) && poExtra(14, o, nw, d);
+    }
+    function poOrdLine(i, d, items) { return i >= d.ord.size() || (d.ord[i] == items[i].sl && d.rcv[i] == 0 && d.extra[i] == 0); }
+    function poOrdOk(d, it) {
+      return d.ord.size() == it.size() && poOrdLine(0, d, it) && poOrdLine(1, d, it) && poOrdLine(2, d, it) && poOrdLine(3, d, it) && poOrdLine(4, d, it)
+        && poOrdLine(5, d, it) && poOrdLine(6, d, it) && poOrdLine(7, d, it) && poOrdLine(8, d, it) && poOrdLine(9, d, it)
+        && poOrdLine(10, d, it) && poOrdLine(11, d, it) && poOrdLine(12, d, it) && poOrdLine(13, d, it) && poOrdLine(14, d, it);
+    }
+    match /po_track/{fid} {
+      allow read: if active();
+      allow create: if active() && formDone(formAfter(fid)) && formAfter(fid).formType == 'mua'
+        && request.resource.data.keys().hasOnly(['ord', 'rcv', 'extra', 'lastSrc', 'at', 'mode'])
+        && request.resource.data.ord.size() <= 15 && request.resource.data.rcv.size() == request.resource.data.ord.size()
+        && request.resource.data.extra.size() == request.resource.data.ord.size() && request.resource.data.lastSrc == 'init'
+        && (
+          // tạo cùng giao dịch duyệt, SL đặt phải đúng từng dòng của đơn
+          (approvingNow(fid) && poOrdOk(request.resource.data, formAfter(fid).form.data.items))
+          // đơn cũ (trước GĐ 2.3, SL lưu dạng chữ): chỉ BGĐ lập sổ theo dõi khi chuyển đổi – đối soát D-07
+          || cap('sys.grantFin'));
+      allow update: if active() && onlyKeys(['rcv', 'extra', 'lastSrc', 'at']) && (
+          // thực nhận giao thẳng: phiếu receipts tạo MỚI trong giao dịch này
+          (request.resource.data.lastSrc.matches('^rc_[A-Za-z0-9]+$')
+            && !exists(/databases/$(database)/documents/receipts/$(request.resource.data.lastSrc.split('_')[1]))
+            && poRecvOk(resource.data, request.resource.data,
+                 getAfter(/databases/$(database)/documents/receipts/$(request.resource.data.lastSrc.split('_')[1])).data.dq))
+          // nhập kho theo đơn mua: phiếu nhập stock_moves tạo MỚI trong giao dịch này
+          || (request.resource.data.lastSrc.matches('^mv_[A-Za-z0-9]+$')
+            && !exists(/databases/$(database)/documents/stock_moves/$(request.resource.data.lastSrc.split('_')[1]))
+            && poRecvOk(resource.data, request.resource.data,
+                 getAfter(/databases/$(database)/documents/stock_moves/$(request.resource.data.lastSrc.split('_')[1])).data.poDq))
+          // BGĐ duyệt nhận vượt: po_over chuyển pending → approved trong giao dịch này
+          || (request.resource.data.lastSrc.matches('^ov_[A-Za-z0-9]+$')
+            && get(/databases/$(database)/documents/po_over/$(request.resource.data.lastSrc.split('_')[1])).data.status == 'pending'
+            && getAfter(/databases/$(database)/documents/po_over/$(request.resource.data.lastSrc.split('_')[1])).data.status == 'approved'
+            && get(/databases/$(database)/documents/po_over/$(request.resource.data.lastSrc.split('_')[1])).data.poId == fid
+            && poExtraOk(resource.data, request.resource.data,
+                 get(/databases/$(database)/documents/po_over/$(request.resource.data.lastSrc.split('_')[1])).data.dq)));
+      allow delete: if false;
+    }
+    // Đề nghị nhận vượt SL đặt: phải có lý do; chỉ BGĐ duyệt; không tự duyệt
+    match /po_over/{oid} {
+      allow read: if active();
+      allow create: if active() && request.resource.data.by == request.auth.uid && request.resource.data.status == 'pending'
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 5
+        && (cap('kho.op') || cap('fin.actual.confirm') || cap('fin.actual.edit') || capv('fin.actual.confirm') != '' || capv('fin.actual.edit') != '')
+        && formDone(form(request.resource.data.poId));
+      allow update: if cap('fin.estimate.approve') && resource.data.status == 'pending' && resource.data.by != request.auth.uid
+        && onlyKeys(['status', 'aBy', 'aAt', 'aNote']) && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.aBy == request.auth.uid;
+      allow delete: if false;
+    }
     match /fin_tx/{id} {        // thanh toán / tạm ứng / hoàn ứng – id theo đơn nguồn đã duyệt
-      allow read: if resource.data.projectId != null ? capP('fin.debt.view', resource.data.projectId) : cap('fin.debt.view');
-      allow create: if active() && request.resource.data.by == request.auth.uid
-        && form(srcId(id)).get('completedAt', null) != null && request.auth.uid in form(srcId(id)).get('memberUids', []);
+      allow read: if (resource.data.projectId != null && capP('fin.debt.view', resource.data.projectId)) || (resource.data.projectId == null && cap('fin.debt.view'));
+      // FW-2: số tiền phải khớp đơn nguồn; người ghi = người duyệt bước cuối trong giao dịch duyệt, hoặc người ghi nhận chi phí
+      allow create: if active() && request.resource.data.by == request.auth.uid && formDone(formAfter(srcId(id)))
+        && (approvingNow(srcId(id)) || cap('fin.actual.edit')
+            || (formAfter(srcId(id)).form.data.get('projectId', null) != null && capP('fin.actual.edit', formAfter(srcId(id)).form.data.projectId)))
+        && request.resource.data.get('projectId', null) == formAfter(srcId(id)).form.data.get('projectId', null)
+        && ((id.matches('^adv_.*') && formAfter(srcId(id)).formType == 'tamung' && request.resource.data.type == 'advance'
+              && request.resource.data.amount == formAfter(srcId(id)).form.data.sotien)
+          || (id.matches('^pay_.*') && formAfter(srcId(id)).formType == 'thanhtoan' && request.resource.data.type == 'payment'
+              && request.resource.data.amount == formAfter(srcId(id)).form.total)
+          || (id.matches('^set_.*') && formAfter(srcId(id)).formType == 'thanhtoan' && request.resource.data.type == 'settle'
+              && request.resource.data.amount == formAfter(srcId(id)).form.data.datamung));
+      allow update, delete: if false;
+    }
+    // FW-5: liên kết chứng từ cũ (trước GĐ 2.3, tham chiếu gõ tay) với ID đơn – chỉ tạo mới, có người/lý do
+    match /doc_links/{fid} {
+      allow read: if cap('fin.debt.view') || capv('fin.debt.view') != '';
+      allow create: if (cap('fin.actual.confirm') || cap('fin.actual.edit')) && request.resource.data.by == request.auth.uid
+        && request.resource.data.note is string && request.resource.data.note.size() >= 5
+        && formDone(form(fid)) && formDone(form(request.resource.data.refPo)) && form(request.resource.data.refPo).formType == 'mua';
       allow update, delete: if false;
     }
 
@@ -203,7 +321,11 @@ service cloud.firestore {
       allow read: if active();
       allow create: if cap('kho.op') && cap('kho.price') && request.resource.data.byUid == request.auth.uid
         && !request.resource.data.keys().hasAny(['total'])
-        && existsAfter(/databases/$(database)/documents/stock_move_costs/$(id));            // luôn có sổ giá đi kèm
+        && existsAfter(/databases/$(database)/documents/stock_move_costs/$(id))             // luôn có sổ giá đi kèm
+        // FW-3: phiếu nhập theo đơn mua → cộng SL vào po_track cùng giao dịch (chặn vượt 100%)
+        && (request.resource.data.get('poId', null) == null
+            || (request.resource.data.type == 'in'
+                && getAfter(/databases/$(database)/documents/po_track/$(request.resource.data.poId)).data.lastSrc == 'mv_' + id));
       allow update, delete: if false;                                                   // chứng từ kho bất biến
     }
     match /item_costs/{id} {
@@ -222,17 +344,36 @@ service cloud.firestore {
     }
 
     // ---------- Công việc & đơn từ ----------
+    // FW-4: phân bổ chi phí 1 chứng từ cho nhiều CT / khoản mục – tối đa 10 dòng, mỗi dòng > 0,
+    // 'cum' = cộng dồn; dòng cuối cộng dồn ≤ giá trị chứng từ (Rules không có vòng lặp nên kiểm theo cộng dồn)
+    function alLine(l, i) { return l.size() <= i || (l[i].amount is number && l[i].amount > 0 && l[i].cum == l[i - 1].cum + l[i].amount && l[i].projectId is string && l[i].cat is string); }
+    function allocOk(f) {
+      let l = f.get('data', {}).get('alloc', []);
+      return l.size() == 0 || (l.size() <= 10 && l[0].amount is number && l[0].amount > 0 && l[0].cum == l[0].amount
+        && l[0].projectId is string && l[0].cat is string
+        && alLine(l, 1) && alLine(l, 2) && alLine(l, 3) && alLine(l, 4) && alLine(l, 5) && alLine(l, 6) && alLine(l, 7) && alLine(l, 8) && alLine(l, 9)
+        && l[l.size() - 1].cum <= f.get('total', 0));
+    }
+    // đơn công tác: cờ hasCost phải đúng với số tiền (để kế toán thấy đúng các đơn công tác có chi phí)
+    function formCreateOk(t) {
+      return allocOk(t.get('form', {}))
+        && (t.get('formType', '') != 'congtac' || t.get('hasCost', false) == (t.get('form', {}).get('total', 0) > 0));
+    }
     function taskRead(t) {
-      return cap('form.viewAll') || request.auth.uid in t.get('memberUids', [])
+      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form')) || request.auth.uid in t.get('memberUids', [])
+        // GĐ 2.3 (quyết định 2): kế toán chỉ xem đơn tài chính; công tác chỉ khi có chi phí; không xem đơn nghỉ phép
+        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') in finFormTypes())
+        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') == 'congtac' && t.get('hasCost', false) == true)
         || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.projectId))
         || (cap('kho.op') && t.get('formType', '') in ['mua', 'vattu']);
     }
     match /tasks/{tid} {
       allow read: if active() && taskRead(resource.data);
       allow create: if active() && request.auth.uid in request.resource.data.memberUids
+        && (request.resource.data.get('kind', '') != 'form' || formCreateOk(request.resource.data))
         && (request.resource.data.get('kind', '') == 'form'
-            || (request.resource.data.get('projectId', null) == null ? cap('task.assign') || capv('task.assign') != ''
-                : capP('task.assign', request.resource.data.projectId)));
+            || (request.resource.data.get('projectId', null) == null && capv('task.assign') in [true, 'all', 'assigned', 'pm'])
+            || (request.resource.data.get('projectId', null) != null && capP('task.assign', request.resource.data.projectId)));
       allow update: if active() && (
           // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước
           (request.auth.uid in resource.data.get('memberUids', []) && onlyKeys(['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled']))
@@ -248,8 +389,47 @@ service cloud.firestore {
     // ---------- Hệ thống ----------
     match /meta/holidays { allow read: if active(); allow write: if cap('sys.settings'); }
     match /meta/counters { allow read: if active(); allow create, update: if cap('proj.create'); }
-    // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] meta/setup, chats/{cid}, messages, reads, state – chép lại nguyên văn.
+    // ---------- Chat (GĐ 2.3: chuyển từ bản đang chạy theo bản ghi phiên triển khai chat; isMgr()/isKho()/isAdmin()
+    //            được thay bằng taskRead()/cap() của mô hình quyền) – PHẢI đối chiếu nguyên văn với Rules trên Console trước Staging
+    function canTask(tid) {
+      return exists(/databases/$(database)/documents/tasks/$(tid))
+        && taskRead(get(/databases/$(database)/documents/tasks/$(tid)).data);
+    }
+    function chatOk(c) {
+      return c.type == 'all' || request.auth.uid in c.get('memberUids', [])
+        || (c.type == 'task' && canTask(c.taskId));
+    }
+    match /chats/{cid} {
+      allow read: if active() && (resource == null || chatOk(resource.data));
+      allow create: if active() && request.resource.data.createdBy == request.auth.uid && chatOk(request.resource.data)
+        && ((request.resource.data.type == 'all' && cid == 'all')
+          || (request.resource.data.type == 'dm' && request.resource.data.memberUids.size() == 2
+              && request.auth.uid in request.resource.data.memberUids)
+          || (request.resource.data.type == 'group' && request.auth.uid in request.resource.data.memberUids)
+          || (request.resource.data.type == 'task' && cid == 'task_' + request.resource.data.taskId));
+      allow update: if active() && chatOk(resource.data) && (
+          changed().hasOnly(['lastAt', 'lastText', 'lastBy', 'lastName'])
+          || (resource.data.type == 'task' && changed().hasOnly(['lastAt', 'lastText', 'lastBy', 'lastName', 'memberUids'])
+              && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+              && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1)
+          || (resource.data.type == 'group' && (resource.data.createdBy == request.auth.uid || cap('sys.users'))
+              && changed().hasOnly(['name', 'memberUids']))
+          || (resource.data.type == 'group' && changed().hasOnly(['memberUids'])
+              && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())));
+      allow delete: if cap('sys.users') || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid);
+      match /messages/{mid} {
+        allow read: if active() && chatOk(get(/databases/$(database)/documents/chats/$(cid)).data);
+        allow create: if active() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text.size() <= 5000
+          && chatOk(getAfter(/databases/$(database)/documents/chats/$(cid)).data);
+        allow update: if active() && resource.data.uid == request.auth.uid && changed().hasOnly(['text', 'files', 'deleted']);
+        allow delete: if cap('sys.users');
+      }
+    }
+    match /reads/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] meta/setup, state – chưa có bản sao trong kho mã; chép nguyên văn từ Console khi ghép (STAGING-PLAN §2).
   }
 }
-
 ```

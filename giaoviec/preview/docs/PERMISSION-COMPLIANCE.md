@@ -1,5 +1,11 @@
 # PERMISSION-COMPLIANCE – Đối chiếu ma trận phân quyền (giai đoạn 2.2)
 
+## GĐ 2.3 – thay đổi đối chiếu
+- Hồ sơ Kế toán: `form.viewAll` → `form.viewFin` (QĐ 2). Hồ sơ NV thi công: thêm `task.view/assign/schedule = 'site'`; QLCT `task.schedule = 'site'` (QĐ 4). `kho.op` thuộc nhóm chỉ BGĐ cấp (QĐ 5).
+- Giao diện, Rules mô phỏng, Firestore Rules, Apps Script thử nghiệm (`PermModel.gs`) cùng sinh / đọc từ `perm-model.js` (kiểm bằng `gen-rules --check`, `gen-gs --check`).
+- Bảng 248 dòng ở dưới là bản 2.2; ma trận hiện hành 32 quyền × 8 hồ sơ ở PHAN-QUYEN §3. Kết quả kiểm thử theo phiên bản: GD2.3-TICH-HOP-RC2 §5 và TEST-CHECKLIST.
+
+
 > Phạm vi: đối chiếu thiết kế (PHAN-QUYEN.md) với Firestore Rules dự thảo, logic giao diện, Apps Script, quyền lưu trữ tài liệu (Drive), thiết kế API và cấu trúc database.
 > Mọi kết quả kiểm thử trong tài liệu này là **PASS mô phỏng**: chạy trên bản xem trước, Firestore và Rules mô phỏng bằng JavaScript. **Chưa có kết quả Emulator hay Staging.**
 

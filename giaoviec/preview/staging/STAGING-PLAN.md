@@ -1,0 +1,87 @@
+# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3)
+
+> Chưa tạo môi trường nào. Tài liệu này là kế hoạch + công cụ để anh (hoặc người được giao) dựng Staging.
+> Không gửi mật khẩu, khóa riêng, token qua chat. Mọi bước dùng đăng nhập của chính người thực hiện trên máy của họ.
+
+## 0. Nguyên tắc
+- Staging là **một project Firebase riêng** (đề xuất tên `arcotek-giaoviec-staging`), gói **Spark (miễn phí)** – theo quyết định 7, chưa bật Blaze.
+- **Apps Script riêng, thư mục Drive riêng** (`ARCOTEK-STAGING-FILES`), tài khoản Google thử nghiệm riêng; không dùng thư mục Drive đang vận hành.
+- Dữ liệu Staging: bản sao **đã che** (tên khách hàng, số điện thoại, số tài khoản thay bằng giá trị giả) hoặc dữ liệu giả lập. Không chép số tài khoản ngân hàng thật.
+- Không đổi Rules, Apps Script, dữ liệu của project `arcotek-giaoviec` trong toàn bộ quá trình. Script chuyển đổi **từ chối chạy** với project production.
+
+## 1. Dựng Staging (người thực hiện: anh hoặc người được giao; ~1 giờ)
+1. Firebase Console → tạo project `arcotek-giaoviec-staging` → Firestore (asia-southeast1) → Authentication (Email/Password).
+2. Tạo 8 tài khoản thử nghiệm theo 8 hồ sơ (bgd, sysadmin, qlct, tk, hs, tc, kt, kho) – mật khẩu do người tạo giữ, **không gửi qua chat**.
+3. Web app config của Staging → tạo `firebase-config.staging.js` (khóa web là khóa công khai, không phải bí mật) và một bản web thử nghiệm ở đường dẫn riêng (ví dụ nhánh `ui-v2` chạy cục bộ hoặc GitHub Pages của repo thử nghiệm). **Không** đưa lên `arcotek.vn/giaoviec`.
+4. Apps Script thử nghiệm: tạo project Apps Script mới bằng tài khoản thử nghiệm → dán `apps-script/Code.gs`, `apps-script/PermModel.gs`, `appsscript.json` → đặt Script Properties (`FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `DRIVE_ROOT_ID`, `LOG_SHEET_ID`) → Deploy web app → URL đặt vào `firebase-config.staging.js` (`UPLOAD_URL`).
+5. Dán Rules **ghép** (mục 2) vào Staging.
+
+## 2. Ghép Rules 2.3 với Rules đang chạy
+Bản đang chạy **không có trong kho mã**. Quy trình:
+1. Firebase Console (production) → Firestore → Rules → **sao chép toàn văn** (chỉ đọc, không bấm Publish) → lưu `rules-dang-chay-YYYYMMDD.txt` vào máy anh.
+2. Đối chiếu từng khối với `firestore.rules` 2.3:
+
+| Khối trong bản đang chạy | Xử lý trong bản ghép |
+|---|---|
+| `isAdmin()`, `isMgr()`, `isKho()`, đọc `role` / `kho` / `ketoan` | **Bỏ**. Thay bằng `cap()` / `capP()` sinh từ `perm-model.js` |
+| `users`, `tasks`, `items`, `stock_moves`, `templates`, `meta/holidays`, `meta/counters` | **Dùng bản 2.3** (đã có trong mẫu) |
+| `chats`, `messages`, `reads` | Bản 2.3 đã chuyển theo bản ghi phiên triển khai chat. **So từng điều kiện** với bản Console; khác biệt nào ngoài việc thay `isMgr/isKho/isAdmin` phải ghi lại và hỏi lại |
+| `meta/setup`, `chats/{cid}/state/{x}` và mọi khối khác chỉ có ở bản đang chạy | **Chép nguyên văn** vào cuối mẫu `firestore.rules.tpl` (khu `[ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY]`), rồi `npm run gen` |
+| Hàm trùng tên với mẫu 2.3 | Đổi tên hàm của bản cũ (thêm hậu tố `_old`) – không ghi đè mù |
+
+3. Sau khi ghép: `npm run check` (khớp mô hình) → `npm test` + `npm run test:q1r` trên Emulator → **chỉ khi đạt mới dán vào Staging**.
+4. Lưu bản ghép + SHA-256 + kết quả TAP vào `bang-chung/`.
+
+## 3. Rules Q1-R (quay lui giao diện, giữ bảo vệ tài chính)
+- Sinh bằng `node tools/gen-rules.mjs --q1r` → `firestore.rules.q1r` (cùng mẫu, chỉ thay 4 khối – xem `tools/gen-rules.mjs`, hằng `Q1R`).
+- Giao diện đi kèm: nhánh `main` + bản vá `main-compat-q1.patch` (không ghi giá vào `items` / `stock_moves`, gắn `legacyQ1: true`).
+- Q1-R **giữ chặn**: `project_*`, `item_costs`, `stock_move_costs`, `fin_tx`, `receipts`, `po_track`. Phiếu kho có giá bị chặn; danh mục vật tư chỉ nhận `price = 0`.
+- Q1-R **đóng băng** đổi quyền qua giao diện cũ (giao diện cũ không ghi nhật ký → bị chặn). Cần đổi quyền khi đang ở Q1 → làm bằng bản 2.3 trên Staging rồi chép, hoặc chờ khôi phục.
+- **Điểm cần BGĐ chấp nhận**: giao diện cũ của Quản lý công trình đọc toàn bộ `tasks` → ở Q1-R, QLCT thấy đơn từ có số tiền **như hiện trạng đang chạy** (không tệ hơn bây giờ). Nếu không chấp nhận, phương án thay thế là Q1 chỉ quay lui đến bản 2.3 trước đó (không về `main`).
+- Kiểm thử: `rules.q1r.test.mjs` (8 ca × 7 vai trò) – **chưa chạy Emulator**.
+
+## 4. Diễn tập chuyển đổi (trên Staging, ngoài giờ)
+| Bước | Lệnh / thao tác | Điều kiện đạt |
+|---|---|---|
+| 1 | Sao lưu Staging (Firestore → Export; Spark không có export có lịch → dùng `scripts/snapshot-lib.mjs` + xuất JSON bằng script, xem §6) | Có tệp sao lưu + SHA-256 |
+| 2 | Chặn ghi: dán Rules bảo trì (chỉ đọc) | Thử ghi từ web bị từ chối |
+| 3 | `node scripts/migrate-2.3.mjs --project arcotek-giaoviec-staging` (chạy thử) | Kế hoạch đúng loại / số lượng; xem `ke-hoach-chuyen-doi-*.json` |
+| 4 | `... --apply` | Không lỗi |
+| 5 | `node scripts/doi-soat-migration.mjs snapshot-truoc-*.json snapshot-sau-*.json` | **ĐẠT** mọi chỉ tiêu (D-07) |
+| 6 | Dán Rules 2.3 ghép | `npm test` đã đạt trên Emulator với đúng SHA này |
+| 7 | Kiểm Apps Script + Drive (mục 5) | 100% ca đạt |
+| 8 | Kiểm theo vai trò: 8 tài khoản × TEST-CHECKLIST mục 1–13 | Không có lỗi mức Cao |
+| 9 | Màn **Đối soát** (Cài đặt › Đối soát) bằng tài khoản Kế toán và BGĐ | D-01..D-04 khớp; FW-5 xử lý hết |
+| 10 | Mở lại ghi | Ghi nhận thời gian, người mở |
+
+Thời gian dự kiến: 2–3 giờ với dữ liệu hiện có. Ghi lại thời gian thực tế từng bước.
+
+## 5. Kiểm Apps Script + Drive trên Staging
+Đã tự kiểm logic bằng giả lập (`apps-script/selftest.mjs`, 10/10, **không gọi Google thật**). Trên Staging phải kiểm thật:
+- Không token / token giả / token hết hạn / tài khoản khóa → từ chối.
+- Tải file vào đơn không được xem (theo Rules) → từ chối; vào đơn được xem → OK.
+- Hồ sơ công trình: CHT không có `proj.edit` → từ chối; PM → OK. Hồ sơ tài chính: chỉ `fin.docs.*`.
+- File mới **không chia sẻ công khai**; nằm trong `ARCOTEK-STAGING-FILES`; có dòng nhật ký.
+- Đổi `FIREBASE_PROJECT_ID` thành production → script từ chối.
+- Chưa có ở bản thử nghiệm: tải file > 10 MB theo từng phần, gửi email. Hai chức năng này phải ghép từ bản đang chạy sau khi có mã nguồn bản đang chạy.
+
+## 6. Diễn tập quay lui (trên Staging)
+| Mức | Diễn tập | Đạt khi |
+|---|---|---|
+| Q1 | Dán `firestore.rules.q1r`; chạy web `main` + `main-compat-q1.patch`; tạo 1 phiếu nhập, 1 phiếu xuất, 1 đơn | Thao tác thường được; mọi đọc tài chính bị chặn (thử bằng tài khoản NV, QLCT); phiếu kho mới có `legacyQ1: true` |
+| Q2 | Sửa cục bộ 1 điều kiện, chạy lại Emulator | Chỉ đúng ca đó đổi kết quả |
+| Q3 | Khôi phục 1 collection từ bản sao lưu sau khi đã có giao dịch mới | Giao dịch mới không mất (đối soát D-07 trước / sau); không ghi đè tài liệu tạo sau bản sao lưu |
+
+## 7. Sao lưu (quyết định 8)
+- Người giữ bản sao lưu: **chủ sở hữu doanh nghiệp** (anh). Bản sao lưu mã hóa (7-Zip AES-256), mật khẩu do anh giữ, không lưu cùng tệp.
+- Dự phòng: một bản thứ hai trên ổ ngoài cất riêng; danh sách SHA-256 của mỗi bản sao lưu ghi vào sổ.
+- Trên Spark không có xuất dữ liệu có lịch của Google → sao lưu bằng script đọc toàn bộ (tốn lượt đọc, xem FIREBASE-COST-ESTIMATE §5); khi bật Blaze mới dùng Export / PITR chính thức.
+
+## 8. Lịch bảo trì (quyết định 9)
+Chỉ bảo trì **ngoài giờ** (đề xuất 19:00–22:00 ngày làm việc hoặc sáng Chủ nhật), **sau khi** diễn tập §4 và §6 đạt trên Staging. Báo trước cho nhân viên ít nhất 1 ngày.
+
+## 9. Bằng chứng cần thu (để chuyển NO-GO → GO)
+1. TAP Emulator của `rules.test.mjs` và `rules.q1r.test.mjs` cho **đúng SHA** bản ghép + `rule-coverage.html`.
+2. Biên bản diễn tập §4, §6 (thời gian, kết quả đối soát D-07).
+3. Kết quả kiểm Apps Script §5 + nhật ký Sheet.
+4. TEST-CHECKLIST điền cột "PASS Staging".

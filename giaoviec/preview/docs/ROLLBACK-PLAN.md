@@ -1,5 +1,12 @@
 # ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
+## GĐ 2.3 – Q1-R đã soạn
+- `security/firestore.rules.q1r` sinh từ cùng mẫu (`node tools/gen-rules.mjs --q1r`); bộ thử `rules.q1r.test.mjs` (8 ca × 7 vai trò) – **chưa chạy Emulator**.
+- Giao diện quay lui: nhánh `main` + `staging/main-compat-q1.patch` (không ghi giá vào `items` / `stock_moves`, đánh dấu `legacyQ1`).
+- Điểm cần BGĐ chấp nhận trước khi dùng Q1-R: QLCT thấy đơn từ có số tiền như hiện trạng (giao diện cũ đọc toàn bộ `tasks`). Đổi quyền qua giao diện cũ bị đóng băng.
+- Diễn tập Q1, Q2, Q3 trên Staging: STAGING-PLAN §6.
+
+
 ## Nguyên tắc bắt buộc
 1. **Quay lui không được làm tái xuất hiện lỗ hổng đã biết.** Không bao giờ dán lại Rules cũ (cho mọi người đọc giá nhập) hay ghi lại `price` vào `items`/`stock_moves`.
 2. **Không mất giao dịch mới**: mọi document phát sinh sau sao lưu được giữ lại và xử lý (mục 4). Không "khôi phục đè" toàn bộ database.

@@ -1,10 +1,48 @@
-# PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai (giai đoạn 2.2)
+# PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai (giai đoạn 2.3)
 
-## Kết luận: **NO-GO** (chưa đủ điều kiện lên production)
+## Kết luận: **NO-GO** – giữ nguyên cho tới khi có bằng chứng Emulator trên đúng phiên bản đã tích hợp và bằng chứng Staging.
 
-Lý do chính: chưa có kết quả **Firestore Emulator** và **Staging**; Apps Script và quyền Drive chưa được kiểm soát; chưa có bản Rules đầy đủ đang chạy để ghép. Toàn bộ kết quả hiện có là **mô phỏng**.
+## 1. Bảng điều kiện (GĐ 2.3)
+| # | Điều kiện | Trạng thái | Bằng chứng / còn thiếu |
+|---|---|---|---|
+| 1 | Rules chạy Emulator đạt 100% trên **đúng SHA** sẽ triển khai | **Chưa** | RC2 đạt 365/365 (người rà soát). Bản 2.3 (41ca7b9b…) đã đổi → 525 phép thử **chưa chạy** |
+| 2 | Rules Q1-R chạy Emulator đạt | **Chưa** | 56 phép thử chưa chạy |
+| 3 | Ghép với Rules đang chạy (chat, setup, state) | **Chưa** | Có quy trình (STAGING-PLAN §2); chưa có toàn văn Rules đang chạy |
+| 4 | Lỗi đánh giá trong nhật ký chỉ xảy ra ở ca bị chặn đúng điều kiện | **Một phần** | 199/199 dòng thuộc ca kỳ vọng chặn, có cặp đối chứng; cần `rule-coverage.html` để chốt từng biểu thức |
+| 5 | Phân quyền theo 9 quyết định | Đạt mô phỏng | G01–G06, G04b; Emulator R12, W33, X01–X04, X18, X19 chưa chạy |
+| 6 | FW-1..FW-5 | Đạt mô phỏng | G07–G16; Emulator X05–X17 chưa chạy |
+| 7 | Đối soát D-01..D-04, D-07 | Có công cụ | Giao diện + script; D-07 chưa chạy trên dữ liệu thật / Staging |
+| 8 | Apps Script kiểm tài khoản, quyền, phạm vi | Bản thử nghiệm | Tự kiểm giả lập 10/10; chưa triển khai, chưa kiểm Google thật; chưa có tải file lớn, email |
+| 9 | Drive thử nghiệm tách biệt | Kế hoạch | STAGING-PLAN §1, §5 |
+| 10 | Diễn tập chuyển đổi + quay lui trên Staging | **Chưa** | Kịch bản có; chưa có Staging |
+| 11 | Hiệu năng / lượt đọc | Đo mô phỏng | Ước tính sát / vượt hạn mức miễn phí; tra cứu mất phạm vi dữ liệu cũ |
+| 12 | Sao lưu có người giữ, có dự phòng | Đã chốt (QĐ 8) | Chưa diễn tập khôi phục |
+| 13 | Kiểm đồng thời nhiều người, thiết bị thật | **Chưa** | — |
 
-## 1. Bảng điều kiện
+## 2. Lộ trình tới GO
+1. Người rà soát chạy `chay-kiem-thu.bat` / `npm run test:report` trên gói **ARCOTEK-GD2.3-security-tests.zip** → gửi lại 2 tệp TAP + `rule-coverage.html`. Ca nào FAIL: sửa Rules hoặc (nếu do kỳ vọng) trình anh quyết định, **không tự sửa kỳ vọng**.
+2. Anh sao chép toàn văn Rules đang chạy (chỉ đọc) → ghép (STAGING-PLAN §2) → chạy lại Emulator trên bản ghép.
+3. Dựng Staging, Apps Script + Drive thử nghiệm; chạy chuyển đổi, D-07, kiểm theo vai trò, diễn tập Q1 / Q3.
+4. Làm phương án A giảm lượt đọc; theo dõi số đọc thật trên Staging 1–2 tuần → quyết định Blaze.
+5. Họp duyệt GO / NO-GO với bằng chứng 1–4; bảo trì ngoài giờ.
+
+## 3. Những gì GĐ 2.3 **chưa làm được** (trung thực)
+- **Không chạy được Firestore Emulator** trong môi trường của Claude (tải emulator bị chặn – 403). Mọi kết quả của bản 2.3 là mô phỏng.
+- Chưa có toàn văn Rules đang chạy và mã nguồn Apps Script đang chạy trong kho mã → chưa ghép thật, bản Apps Script thử nghiệm viết mới (thiếu tải file lớn theo phần và gửi email của bản đang chạy).
+- Script chuyển đổi / đối soát D-07 mới kiểm cú pháp, **chưa chạy** (cần Emulator hoặc Staging).
+- Tra cứu chỉ trong dữ liệu đã tải; chưa có chỉ mục tra cứu theo mã.
+- Chưa có D-05 (công nợ theo NCC), D-06 (tạm ứng theo người); chưa có kiểm đồng thời và thiết bị thật.
+- Đơn mua > 15 dòng không có sổ theo dõi tự động; phân bổ > 10 dòng không hỗ trợ.
+
+## 4. Quyết định đã chốt (GĐ 2.3)
+1 Giá bình quân gia quyền · 2 Kế toán chỉ đơn tài chính · 3 Kế toán không xem lợi nhuận · 4 CHT điều hành hiện trường theo phạm vi · 5 Chỉ BGĐ cấp hồ sơ Thủ kho · 6 Nhận ≤ 100%, vượt phải BGĐ duyệt có lý do · 7 Chưa bật Blaze · 8 Chủ sở hữu giữ sao lưu · 9 Bảo trì ngoài giờ sau diễn tập.
+
+## 5. Cần anh quyết định thêm
+- Q1-R: chấp nhận QLCT thấy đơn từ có số tiền như hiện trạng khi quay lui về giao diện cũ? (nếu không: Q1 chỉ quay về bản 2.3 trước đó).
+- Chính sách giao việc **không gắn công trình** (RC2 đề nghị duyệt lại): đề xuất cho mọi người có quyền giao việc ở bất kỳ phạm vi nào.
+- Có làm phương án A (bộ nhớ đệm offline, trang 100) trước Staging không.
+
+## Phụ lục – bảng điều kiện GĐ 2.2 (giữ để đối chiếu)
 
 | # | Hạng mục | Tiêu chí đạt | Hiện trạng | Kết quả |
 |---|---|---|---|---|
@@ -24,7 +62,7 @@ Lý do chính: chưa có kết quả **Firestore Emulator** và **Staging**; App
 | 14 | Kiểm thử theo vai trò trên staging | TEST-CHECKLIST mục 2–3 PASS Staging | Chưa | ❌ |
 | 15 | Kiểm thử đồng thời, hiệu năng thật, điện thoại thật | Có số liệu đo | Chưa | ❌ |
 
-## 2. Lộ trình đề xuất tới GO
+### 2. Lộ trình đề xuất tới GO
 1. **Anh chạy bộ Emulator** trong ZIP (`chay-kiem-thu.bat`) và gửi `ket-qua-kiem-thu.txt`. Hoặc anh cho phép Claude truy cập host `storage.googleapis.com` (Settings → Capabilities trên claude.ai) để Claude tự chạy.
 2. Claude sửa Rules theo kết quả, chạy lại cho tới 100% PASS Emulator.
 3. Anh cung cấp **bản Rules đang chạy** (dán từ Firebase Console); Claude ghép và chạy lại Emulator.
@@ -33,7 +71,7 @@ Lý do chính: chưa có kết quả **Firestore Emulator** và **Staging**; App
 6. Làm các phần còn thiếu ưu tiên: phân trang `tasks`; màn đối soát D-03; Rules tương thích Q1-R; giao diện phân bổ chi phí (nếu cần ngay).
 7. Họp Go / No-Go với bảng này.
 
-## 3. Những gì giai đoạn 2.2 **chưa thực hiện được** (báo cáo trung thực)
+### 3. Những gì giai đoạn 2.2 **chưa thực hiện được** (báo cáo trung thực)
 - Chạy Firestore Emulator: bị chặn tải emulator từ `storage.googleapis.com` trong môi trường làm việc.
 - Thay đổi / kiểm tra Apps Script và quyền chia sẻ Drive: không được thay đổi Apps Script thật; không có quyền xem Drive.
 - Ghép với Rules đang chạy: workspace không có bản đầy đủ.
@@ -41,7 +79,7 @@ Lý do chính: chưa có kết quả **Firestore Emulator** và **Staging**; App
 - Giao diện nhập phân bổ nhiều công trình / khoản mục; màn đối soát; phân trang công việc; subcollection cho tài liệu, bảo trì, nhật ký công việc; FIFO.
 - Kiểm thử độc lập: các phép thử mô phỏng do cùng người viết mã và kỳ vọng.
 
-## 4. Quyết định cần anh chốt
+### 4. Quyết định cần anh chốt
 | # | Quyết định | Đề xuất |
 |---|---|---|
 | Q1 | Phương pháp tính giá xuất kho | Bình quân gia quyền sau mỗi lần nhập |

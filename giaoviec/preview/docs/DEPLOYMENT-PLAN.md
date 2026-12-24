@@ -1,5 +1,13 @@
 # DEPLOYMENT-PLAN – Kế hoạch triển khai (bản sửa giai đoạn 2.2)
 
+## GĐ 2.3 – bổ sung theo quyết định 7–9
+- **Không bật Blaze** ở bước này (QĐ 7). Kế hoạch triển khai giữ nguyên cửa sổ bảo trì liền mạch của 2.2, **chỉ thực hiện sau khi** diễn tập trên Staging đạt (STAGING-PLAN §4, §6).
+- **Người giữ bản sao lưu: chủ sở hữu doanh nghiệp** (QĐ 8); bản sao mã hóa AES-256, mật khẩu tách riêng; bản dự phòng thứ hai trên ổ ngoài; sổ SHA-256.
+- **Chỉ bảo trì ngoài giờ** (QĐ 9), báo trước ≥ 1 ngày.
+- Thứ tự mới: (1) Emulator đạt trên đúng SHA bản ghép → (2) Staging: chuyển đổi chạy thử + ghi thật + D-07 đạt → kiểm theo vai trò → Apps Script thử nghiệm → diễn tập Q1/Q3 → (3) mới lập lịch bảo trì production.
+- Bước chuyển đổi production dùng `staging/scripts/migrate-2.3.mjs`; script hiện **từ chối** project production (cần cờ riêng, sẽ chỉ mở ở GĐ triển khai được duyệt).
+
+
 > **Chỉ thực hiện khi anh duyệt.** Hiện chưa merge, chưa deploy, chưa bật billing, chưa migration, chưa đổi Rules hay Apps Script thật.
 > Không ghi mật khẩu, token, khóa bí mật vào tài liệu hay repo.
 

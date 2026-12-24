@@ -1,6 +1,6 @@
 # Hướng dẫn chạy kiểm thử Firestore Rules trên Windows
 
-Bộ kiểm thử chạy **Firestore Rules bản nháp giai đoạn 2.2** trên **Firebase Emulator** (máy chủ Firestore giả lập chạy ngay trên máy anh).
+Bộ kiểm thử chạy **Firestore Rules bản nháp giai đoạn 2.3** trên **Firebase Emulator** (máy chủ Firestore giả lập chạy ngay trên máy anh).
 
 - Chỉ dùng project giả `demo-arcotek` và dữ liệu giả lập.
 - **Không** kết nối dự án Firebase thật.
@@ -55,3 +55,9 @@ npm test
 | `firebase.json` | Cấu hình Emulator (chỉ Firestore, cổng 8080) |
 | `package.json`, `package-lock.json` | Thư viện, phiên bản khóa cố định |
 | `chay-kiem-thu.bat` | Chạy một chạm trên Windows |
+
+## Bổ sung GĐ 2.3
+- `chay-kiem-thu.bat` chạy **hai bộ**: `rules.test.mjs` (525 phép thử, Rules 2.3) và `rules.q1r.test.mjs` (56 phép thử, Rules quay lui Q1-R), rồi lưu báo cáo độ phủ `bang-chung\rule-coverage.html`.
+- Gửi lại 3 tệp: `ket-qua-kiem-thu.tap`, `ket-qua-q1r.tap`, `bang-chung\rule-coverage.html` (+ `ket-qua-kiem-thu.txt` nếu có lỗi).
+- Trên Linux / macOS: `npm ci --ignore-scripts --no-audit --no-fund && npm run check && npm run test:report`.
+- Kiểm tra SHA-256 trước khi chạy: `certutil -hashfile firestore.rules SHA256` phải ra `41ca7b9b7dadbee5d219fded7a2a1ac95ca6b315638d1f83956e7e649fb187a8`.

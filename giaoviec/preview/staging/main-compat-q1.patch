@@ -1,0 +1,24 @@
+--- a/giaoviec/app.js
++++ b/giaoviec/app.js
+@@ -1581,10 +1581,10 @@
+   const id = rid(14), now = Date.now();
+   const move = {
+     ...m, code: MV[m.type].p + newCode().slice(2), createdAt: now, byUid: S.me.uid, by: S.me.name,
+-    items: lines.map(l => ({ itemId: l.itemId, name: l.name, spec: l.spec || '', unit: l.unit || '', qty: +l.qty, price: +l.price || 0 })),
++    items: lines.map(l => ({ itemId: l.itemId, name: l.name, spec: l.spec || '', unit: l.unit || '', qty: +l.qty, price: 0 })), legacyQ1: true,   // Q1-R: không ghi giá (giá nằm ở sổ giá riêng)
+   };
+   move.itemIds = [...new Set(move.items.map(x => x.itemId))];
+-  move.total = move.items.reduce((s, x) => s + x.qty * x.price, 0);
++  move.total = 0;   // Q1-R
+   await runTransaction(db, async tx => {
+     const snaps = {}; for (const iid of move.itemIds) snaps[iid] = await tx.get(doc(db, 'items', iid));
+     const delta = {}; move.items.forEach(x => delta[x.itemId] = (delta[x.itemId] || 0) + (m.type === 'out' ? -x.qty : x.qty));
+@@ -1598,7 +1598,7 @@
+     tx.set(doc(db, 'stock_moves', id), move);
+     for (const iid of move.itemIds) {
+       const cur = +snaps[iid].data().qty || 0, upd = { qty: Math.round((cur + delta[iid]) * 1000) / 1000, updatedAt: now };
+-      if (m.type === 'in') { const p = move.items.filter(x => x.itemId === iid && x.price).pop(); if (p) upd.price = p.price; }
++      /* Q1-R: không cập nhật giá vào items */
+       tx.update(doc(db, 'items', iid), upd);
+     }
+   });

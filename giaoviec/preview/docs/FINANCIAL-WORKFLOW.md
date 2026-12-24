@@ -1,5 +1,18 @@
 # FINANCIAL-WORKFLOW – Luồng ghi nhận chi phí, thanh toán, công nợ (giai đoạn 2.2)
 
+## GĐ 2.3 – hoàn thiện
+| Mục | Đã làm (bản xem trước) | Kiểm soát phía máy chủ (Rules 2.3 – chưa chạy Emulator) |
+|---|---|---|
+| **FW-1** Đơn đã duyệt nhưng mất kết nối trước khi ghi bút toán | Bút toán, sổ quỹ, sổ theo dõi nhận hàng ghi **trong cùng giao dịch** với bước duyệt cuối (`mutateTask` + `postingOps`). Mất kết nối → không có gì được ghi, bấm duyệt lại an toàn. Đơn cũ / thiếu quyền → màn Đối soát D-03 "Ghi bổ sung" (đọc trước, bỏ qua mục đã có) | Id cố định theo đơn; chỉ tạo mới; ghi lại cùng id bị từ chối |
+| **FW-2** Thẩm quyền ghi chi phí | Chỉ người duyệt bước cuối (đúng giao dịch duyệt) hoặc người có `fin.actual.edit` của công trình | `approvingNow()`: trước giao dịch đơn chưa xong, sau giao dịch đã xong, người ghi là thành viên đơn; số tiền / khoản mục / công trình khớp đúng dòng phân bổ |
+| **FW-3** Phiếu nhập kho ↔ đơn mua | `poId` + `poDq`; thực nhận giao thẳng dùng `receipts.dq` | `po_track` cộng đúng từng dòng, không âm, không vượt `ord + extra`; chống phát lại (nguồn phải được tạo mới trong cùng giao dịch) |
+| **FW-4** Tổng phân bổ phía máy chủ | Giao diện phân bổ nhiều công trình / khoản mục khi tạo đơn mua giao thẳng và đề nghị thanh toán | `allocOk()`: ≤ 10 dòng, mỗi dòng > 0, cộng dồn đúng, dòng cuối ≤ giá trị chứng từ |
+| **FW-5** Chứng từ cũ chưa có ID liên kết | Đối soát liệt kê đề nghị thanh toán có tham chiếu gõ tay; kế toán chọn đơn mua đúng + căn cứ → `doc_links` | Chỉ tạo mới, có người + căn cứ ≥ 5 ký tự, cả hai đơn đã duyệt |
+| **QĐ 6** Nhận tối đa 100% SL đặt | Vượt phải gửi "Đề nghị nhận vượt" có lý do; BGĐ duyệt (không tự duyệt) → cộng `extra` | `po_over` chỉ BGĐ duyệt, người duyệt ≠ người đề nghị; `extra` chỉ tăng đúng `dq` khi đề nghị chuyển pending → approved trong cùng giao dịch |
+
+Giới hạn còn lại: đơn mua > 15 dòng không có sổ theo dõi tự động (phải tách đơn); phân bổ > 10 dòng không hỗ trợ; đơn trước 2.3 không có `alloc` → kế toán ghi bút toán nhập tay (m_) có tham chiếu.
+
+
 > Phần sổ sách (bút toán, cam kết, thực nhận, thanh toán, đảo) đã cài đặt và kiểm thử trên bản xem trước (PASS mô phỏng).
 > **Chưa có giao diện nhập phân bổ nhiều dòng** (nhiều công trình / nhiều khoản mục trên một chứng từ). Dữ liệu và kiểm tra đã hỗ trợ (mục 5), giao diện dự kiến làm ở giai đoạn sau.
 

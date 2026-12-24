@@ -1,0 +1,9 @@
+{
+  "name": "arcotek-staging-scripts",
+  "version": "2.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Chuyển đổi + đối soát dữ liệu GĐ 2.3 – CHỈ Emulator / Staging. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
+  "engines": { "node": ">=18" },
+  "dependencies": { "firebase-admin": "12.7.0" }
+}
