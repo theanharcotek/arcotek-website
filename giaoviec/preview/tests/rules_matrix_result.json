@@ -2449,7 +2449,8 @@
   "label": "Giao việc thuộc công trình p0",
   "allowed": [
    "u1",
-   "u8"
+   "u8",
+   "u3"
   ],
   "res": [
    {
@@ -2484,8 +2485,8 @@
    },
    {
     "u": "u3",
-    "got": false,
-    "exp": false,
+    "got": true,
+    "exp": true,
     "st": "PASS"
    },
    {

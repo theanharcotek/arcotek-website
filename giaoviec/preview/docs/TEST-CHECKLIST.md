@@ -8,7 +8,7 @@
 | Rules Q1-R (`rules.q1r.test.mjs`, 56 phép thử) | 2.3 Q1-R (SHA 12e76726…) | — | 0 | 0 | 0 | **56** |
 | Luồng GĐ 2.3 (`flows23.py`) | bản xem trước 2.3 | **19 / 19** | — | — | 0 | — |
 | Luồng GĐ 2.2 (`flows.py`, 3 kỳ vọng đổi theo QĐ 6 / FW-1 / FW-4) | bản xem trước 2.3 | **26 / 26** | — | — | 0 | — |
-| Ma trận mô phỏng 2.2 (`rules_matrix.py`, 45 ca × 8) | bản xem trước 2.3 | **359 / 360 + 1 đổi kỳ vọng** (W33 u3, QĐ 4) | — | — | 0 | — |
+| Ma trận mô phỏng 2.2 (`rules_matrix.py`, 45 ca × 8) | bản xem trước 2.3 | **360 / 360** (sau khi đổi kỳ vọng W33 u3 theo QĐ 4; lần chạy trước khi đổi: 359 / 360, lệch đúng ca này) | — | — | 0 | — |
 | Apps Script thử nghiệm (`selftest.mjs`, giả lập dịch vụ Google) | staging/apps-script | **10 / 10** (giả lập) | — | 0 | 0 | Kiểm trên Google thật |
 | Chuyển đổi + đối soát D-07 (`migrate-2.3.mjs`, `doi-soat-migration.mjs`) | staging/scripts | — | 0 | 0 | 0 | **Chưa chạy** (không có Emulator / Staging) |
 | Khói giao diện 8 vai trò, 6 màn hình | bản xem trước 2.3 | Không lỗi trang, không lệnh bị chặn | — | — | 0 | — |

@@ -36,7 +36,7 @@
 |---|---|
 | **PASS Emulator** | Chỉ bản **RC2**: 365 / 365 (người rà soát). Bản 2.3: **chưa chạy** (525 + 56 phép thử) |
 | **PASS Staging** | 0 – chưa có Staging |
-| **PASS mô phỏng** | Luồng 2.3: 19 / 19 · Luồng 2.2: 26 / 26 · Ma trận 2.2: 359 / 360 + 1 đổi kỳ vọng theo QĐ 4 · Apps Script giả lập: 10 / 10 · Khói giao diện 8 vai trò: không lỗi |
+| **PASS mô phỏng** | Luồng 2.3: 19 / 19 · Luồng 2.2: 26 / 26 · Ma trận 2.2: 360 / 360 (lần đầu 359 / 360 – lệch đúng W33 u3, ca đổi kỳ vọng theo QĐ 4) · Apps Script giả lập: 10 / 10 · Khói giao diện 8 vai trò: không lỗi |
 | **FAIL** | 0 ở các bộ đã chạy |
 | **Chưa kiểm thử** | Emulator 2.3, Q1-R; chuyển đổi D-07; Apps Script trên Google thật; Staging; đồng thời; thiết bị thật |
 
