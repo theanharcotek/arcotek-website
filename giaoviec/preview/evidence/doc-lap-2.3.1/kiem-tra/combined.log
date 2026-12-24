@@ -1,0 +1,9 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> arcotek-giaoviec-rules-test@2.3.1 check
+> node tools/gen-rules.mjs --check && node tools/gen-rules.mjs --q1r --check && node tools/gen-rules.mjs --maint --check && node tools/gen-gs.mjs --check
+
+firestore.rules khớp perm-model.js
+firestore.rules khớp perm-model.js
+firestore.rules khớp perm-model.js
+PermModel.gs khớp perm-model.js

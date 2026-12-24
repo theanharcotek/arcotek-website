@@ -1,0 +1,18 @@
+{"kho":"k1","ketoan":"k2","errors":[]}
+{"kho":"k1","ketoan":"k1","errors":["Thủ kho và kế toán xác nhận phải là 2 người khác nhau"]}
+{"ketoan":"k2","errors":["Mã người xác nhận phải là chuỗi có nội dung, không có khoảng trắng ở đầu hoặc cuối"]}
+{"kho":"","ketoan":"k2","errors":["Mã người xác nhận phải là chuỗi có nội dung, không có khoảng trắng ở đầu hoặc cuối"]}
+{"kho":"k1","ketoan":" k1 ","errors":["Mã người xác nhận phải là chuỗi có nội dung, không có khoảng trắng ở đầu hoặc cuối"]}
+PASS mô phỏng  B0   Chuyển đổi chuẩn với số dư đầu kỳ đã xác nhận → ĐẠT | ĐẠT, 37 chỉ tiêu
+PASS mô phỏng  D1   Sai giá trị tồn, đúng số lượng | SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận i1
+PASS mô phỏng  D2   Sai số lượng, tổng tiền không đổi | SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận i1
+PASS mô phỏng  D3   Sai giá trị giữa 2 mã, tổng toàn kho không đổi | 2 mã bị báo lệch
+PASS mô phỏng  D4   Thay đổi nhân sự trong dữ liệu lồng nhau (projects.team.pm) | Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)
+PASS mô phỏng  D5   Sửa nội dung chứng từ, tổng tiền không đổi | Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)
+PASS mô phỏng  D6   Thiếu dữ liệu 1 mã vật tư | Đủ ID cũ items
+PASS mô phỏng  D7   Kho thiếu giá: không tự định giá; bắt buộc số dư xác nhận | mẫu không tự định giá; thiếu xác nhận → chặn; có xác nhận → dùng đúng số dư (480.000 ≠ 10 × 50.000)
+PASS mô phỏng  D8   Chạy lại chuyển đổi nhiều lần: không ghi thêm, kết quả không đổi | lần 2, 3: 0 thao tác
+PASS mô phỏng  D9   Chuyển đổi bị ngắt giữa chừng: không thực thể dở dang; chạy lại hoàn tất | ngắt sau 198 mã; chạy lại đủ 453 mã, ĐẠT
+PASS mô phỏng  D10  Kiểu Timestamp / Reference / GeoPoint / Bytes: không lỗi, phát hiện thay đổi | Timestamp (1 nano giây), Reference, Bytes đều bị phát hiện
+PASS mô phỏng  D11  Chuyển đổi đơn mua SL dạng chữ "10" → 10 không bị coi là sửa nội dung | chuẩn hóa đúng, đối soát ĐẠT (xem B0)
+TỔNG 12/12

@@ -1,0 +1,1 @@
+Hai tệp độ phủ gốc của người rà soát được nén gzip (-9) để giảm dung lượng kho mã; giải nén bằng gunzip, nội dung giữ nguyên.

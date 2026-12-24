@@ -3078,11 +3078,50 @@ function reconRun(X) {
   forms.filter(t => t.formType === 'thanhtoan' && (t.form.data || {}).refpo && !S.tasks.some(y => y.id === t.form.data.refpo) && !X.links[t.id]).forEach(t => add('FW5', [t.code, `Tham chiếu "${t.form.data.refpo}" không phải mã chứng từ`, t.id]));
   return out;
 }
+/* ===== SỐ DƯ ĐẦU KỲ (GĐ 2.3.2) – Thủ kho ký SỐ LƯỢNG · Kế toán ký GIÁ TRỊ · BGĐ PHÊ DUYỆT (3 người, đúng hồ sơ) =====
+   Nội dung bất biến sau khi lập; chữ ký gắn băm nội dung + SHA-256 biên bản giấy đã ký. Băm tính giống script chuyển đổi (obHashes). */
+const sha256hex = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', typeof buf === 'string' ? new TextEncoder().encode(buf) : buf))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function obHash(ob) { const ids = Object.keys(ob.items || {}).sort();
+  return { hash: await sha256hex(JSON.stringify({ cutoff: ob.cutoff, items: ids.map(id => [id, ob.items[id].qty, ob.items[id].value]) })), hashQty: await sha256hex(JSON.stringify({ cutoff: ob.cutoff, items: ids.map(id => [id, ob.items[id].qty]) })) }; }
+const OB_ROLE = { kho: ['kho', 'Thủ kho – ký SỐ LƯỢNG'], ketoan: ['kt', 'Kế toán – ký GIÁ TRỊ'], bgd: ['bgd', 'Ban giám đốc – PHÊ DUYỆT'] };
+async function obCreate(json, cutoffMs, note) {
+  if (!['kt', 'bgd'].includes(profOf(S.me))) throw new Error('Chỉ Kế toán / BGĐ lập số dư đầu kỳ.');
+  const src = JSON.parse(json), items = {};
+  for (const [id, v] of Object.entries(src.items || {})) { if (!S.items[id]) throw new Error('Mã không có trong danh mục: ' + id); const qty = +v.qty, value = Math.round(+v.value);
+    if (!(qty >= 0) || !(value >= 0) || v.value === null || v.value === '') throw new Error(`Mã ${id}: thiếu SL hoặc giá trị`); items[id] = { qty, value }; }
+  const miss = Object.keys(S.items).filter(id => !items[id]); if (miss.length) throw new Error(`Thiếu ${miss.length} mã trong tệp (VD: ${miss.slice(0, 3).join(', ')})`);
+  if (!(cutoffMs <= Date.now())) throw new Error('Mốc chốt sổ phải ở quá khứ (sau khi đã khóa ghi kho).');
+  const ob = { cutoff: cutoffMs, items, status: 'cho-ky', createdBy: S.me.uid, at: Date.now(), note: note || '' }; Object.assign(ob, await obHash(ob));
+  const id = 'sd' + ymd().replace(/-/g, '') + rid(4); await setDoc(doc(db, 'opening_balance', id), ob); return id;
+}
+async function obSign(id, ob, role, file) {
+  const [pf] = OB_ROLE[role]; if (profOf(S.me) !== pf) throw new Error('Tài khoản của bạn không đúng vai trò ký này.');
+  if (!file) throw new Error('Chọn tệp biên bản đã ký (ảnh / PDF) để lấy bằng chứng SHA-256.');
+  const H = await obHash(ob); if (H.hash !== ob.hash || H.hashQty !== ob.hashQty) throw new Error('Nội dung số dư không khớp băm – không ký.');
+  await setDoc(doc(db, 'opening_balance', id, 'sign', role), { uid: S.me.uid, hash: role === 'kho' ? ob.hashQty : ob.hash, at: Date.now(), evidenceSha: await sha256hex(await file.arrayBuffer()), note: file.name });
+}
+function drawOpening(el) {
+  Promise.all([getDocs(collection(db, 'opening_balance'))]).then(async ([sn]) => {
+    const L = []; for (const d of sn.docs) { const sg = {}; for (const r of Object.keys(OB_ROLE)) { const g = await getDoc(doc(db, 'opening_balance', d.id, 'sign', r)); if (g.exists()) sg[r] = g.data(); } L.push({ id: d.id, ...d.data(), sg }); }
+    L.sort((a, b) => b.at - a.at); const me = profOf(S.me);
+    el.innerHTML = `<div class="card" style="margin-bottom:10px"><div class="ch"><h3 style="font-size:14px">Số dư đầu kỳ (trước chuyển đổi)</h3><span class="sp"></span>${['kt', 'bgd'].includes(me) ? '<button class="btn xs" id="obNew">Lập từ tệp mẫu</button>' : ''}</div>
+      <p class="hint" style="padding:0 14px">Quy trình: khóa ghi kho tại mốc chốt sổ → thủ kho kiểm đếm, kế toán đối chiếu giá trị → lập số dư từ tệp mẫu → <b>Thủ kho ký số lượng</b>, <b>Kế toán ký giá trị</b>, sau đó <b>BGĐ phê duyệt</b> (3 người khác nhau). Không sửa được sau khi lập; sai thì lập bản mới.</p>
+      ${L.length ? L.map(o => { const tot = Object.values(o.items || {}).reduce((s2, x) => s2 + x.value, 0);
+        return `<div class="mrow" style="flex-wrap:wrap;gap:6px"><span><b>${esc(o.id)}</b> · chốt sổ ${fmtT(o.cutoff)} · ${Object.keys(o.items || {}).length} mã · ${fmtMoney(tot)} · băm ${esc(o.hash.slice(0, 10))}…</span>
+          <span>${Object.entries(OB_ROLE).map(([r, [pf, lb]]) => o.sg[r] ? `<span class="b2 b-done" title="${esc(uname(o.sg[r].uid))} · ${fmtT(o.sg[r].at)}">${esc(lb.split(' – ')[0])} ✓</span>` : me === pf ? `<label class="btn xs">${esc(lb)}<input type="file" hidden data-obs="${esc(o.id)}" data-role="${r}"></label>` : `<span class="b2 b-soon">${esc(lb.split(' – ')[0])} chờ</span>`).join(' ')}</span></div>`; }).join('') : '<div class="empty sm">Chưa có số dư đầu kỳ.</div>'}</div>`;
+    $$('[data-obs]', el).forEach(inp => inp.onchange = async () => { const o = L.find(x => x.id === inp.dataset.obs); try { await obSign(o.id, o, inp.dataset.role, inp.files[0]); toast('Đã ký.'); drawOpening(el); } catch (err) { toast(err.message || errMsg(err)); } });
+    $('#obNew', el) && ($('#obNew', el).onclick = () => openModal(`<h3>Lập số dư đầu kỳ</h3><p class="hint">Tệp JSON theo mẫu (migrate-2.3.mjs --lap-mau-so-du) đã điền đủ SL và GIÁ TRỊ cho mọi mã. Mốc chốt sổ = thời điểm đã khóa ghi kho.</p>
+      <label class="f">Tệp số dư (.json)</label><input type="file" class="in" id="obF" accept=".json"><label class="f" style="margin-top:8px">Mốc chốt sổ</label><input type="datetime-local" class="in" id="obC"><label class="f" style="margin-top:8px">Ghi chú</label><input class="in" id="obN">
+      <div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Lập</button></div>`, m => { m.querySelector('[data-x]').onclick = closeModal;
+      m.querySelector('[data-ok]').onclick = async e => { const f = m.querySelector('#obF').files[0], c = new Date(m.querySelector('#obC').value).getTime(); if (!f || !c) { toast('Chọn tệp và mốc chốt sổ.'); return; }
+        e.target.disabled = true; try { const id = await obCreate(await f.text(), c, m.querySelector('#obN').value); closeModal(); toast('Đã lập ' + id + ' – chờ 3 chữ ký.'); drawOpening(el); } catch (err) { e.target.disabled = false; toast(err.message || errMsg(err)); } }; }));
+  }).catch(err => { el.innerHTML = `<div class="hint">${esc(errMsg(err))}</div>`; });
+}
 function drawRecon(box) {
   const T = [['D01', 'D-01 Số lượng tồn kho (danh mục ↔ sổ kho ↔ sổ giá)'], ['D02', 'D-02 Giá trị tồn kho ↔ sổ giá (chuỗi tồn đầu / tồn cuối)'], ['D03', 'D-03 Chứng từ đã duyệt ↔ bút toán / sổ quỹ'], ['D04', 'D-04 Phiếu xuất / hoàn trả ↔ chi phí công trình'], ['D08', 'D-08 Phiếu nhận hàng ghi dở'], ['D09', 'D-09 Phiếu nhận kho ↔ phiếu nhập kho'], ['FW5', 'FW-5 Chứng từ cũ chưa có ID liên kết']];
   box.innerHTML = `<div class="cbody"><p class="hint" style="margin-top:0">Đối soát chạy khi bấm nút, chỉ trên dữ liệu bạn được xem. Mỗi lần chạy đọc toàn bộ phiếu kho, sổ giá và bút toán của các công trình trong phạm vi (xem FIREBASE-COST-ESTIMATE). D-07 (trước / sau chuyển đổi): tải "Ảnh chụp số liệu" trước và sau, so bằng <code>tools/doi-soat-migration.mjs</code>.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rcRun">${ic('list-checks', 15)} Chạy đối soát</button><button class="btn ghost sm" id="rcSnap">Tải ảnh chụp số liệu (D-07)</button></div><div id="rcOut" style="margin-top:12px"></div></div>`;
-  let X = null;
+    <div id="obBox"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rcRun">${ic('list-checks', 15)} Chạy đối soát</button><button class="btn ghost sm" id="rcSnap">Tải ảnh chụp số liệu (D-07)</button></div><div id="rcOut" style="margin-top:12px"></div></div>`;
+  let X = null; drawOpening($('#obBox', box));
   $('#rcRun', box).onclick = async e => { e.target.disabled = true; $('#rcOut', box).innerHTML = '<div class="hint">Đang tải dữ liệu…</div>';
     try { X = await reconLoad(); const r = reconRun(X); S.doclinks = X.links;
       $('#rcOut', box).innerHTML = `<p class="hint">Đã đọc ${X.reads} tài liệu · ${fmtT(Date.now())}</p>` + T.map(([k, l]) => { const rows = r[k] || [];

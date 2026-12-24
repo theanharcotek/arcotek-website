@@ -1,6 +1,6 @@
 # PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.3.1)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 > Bản đề xuất, **chưa áp dụng lên hệ thống thật**. Bảng quyền ở mục 3 **sinh tự động** từ `giaoviec/perm-model.js`, là nguồn duy nhất mà giao diện, Rules mô phỏng và Firestore Rules (bản nháp) cùng dùng.
 > Đối chiếu chi tiết từng dòng với mã nguồn: **PERMISSION-COMPLIANCE.md**.

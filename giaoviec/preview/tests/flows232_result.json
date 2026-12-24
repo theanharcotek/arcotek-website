@@ -1,0 +1,50 @@
+[
+ {
+  "id": "G23",
+  "name": "Kế toán lập số dư; băm trình duyệt = băm script chuyển đổi; nội dung không sửa được",
+  "result": "PASS mô phỏng",
+  "detail": "băm 5013d620198c… khớp=True; sửa bị chặn=True"
+ },
+ {
+  "id": "G24",
+  "name": "BGĐ duyệt trước khi đủ chữ ký → chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn"
+ },
+ {
+  "id": "G24",
+  "name": "Kế toán ký thay vai trò Thủ kho → chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn"
+ },
+ {
+  "id": "G24",
+  "name": "Thủ kho ký số lượng → cho phép",
+  "result": "PASS mô phỏng",
+  "detail": "được"
+ },
+ {
+  "id": "G24",
+  "name": "Nhân viên thi công ký vai trò Kế toán → chặn",
+  "result": "PASS mô phỏng",
+  "detail": "chặn"
+ },
+ {
+  "id": "G24",
+  "name": "Kế toán ký giá trị → cho phép",
+  "result": "PASS mô phỏng",
+  "detail": "được"
+ },
+ {
+  "id": "G24",
+  "name": "BGĐ phê duyệt → cho phép",
+  "result": "PASS mô phỏng",
+  "detail": "được"
+ },
+ {
+  "id": "G25",
+  "name": "Mất kết nối giữa phiếu 20 dòng → tải lại trang → nút \"Tiếp tục ghi\" → đủ 20 dòng, 20 bút toán, lũy kế đúng, không trùng",
+  "result": "PASS mô phỏng",
+  "detail": "sau ngắt: 7/20 dòng, 'dang-ghi'; nút: có; sau tiếp tục: 20 dòng, 20 bút toán, 'xong'"
+ }
+]

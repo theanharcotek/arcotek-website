@@ -1,0 +1,68 @@
+{
+ "at": "2026-12-24T03:59:45.140Z",
+ "host": "127.0.0.1:8080",
+ "suites": [
+  {
+   "file": "rules.test.mjs",
+   "tap": "ket-qua-kiem-thu.tap",
+   "expect": 592,
+   "rules": "firestore.rules",
+   "ok": true,
+   "exitCode": 0,
+   "signal": null,
+   "tests": 592,
+   "pass": 592,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  {
+   "file": "rules.q1r.test.mjs",
+   "tap": "ket-qua-q1r.tap",
+   "expect": 72,
+   "rules": "firestore.rules.q1r",
+   "ok": false,
+   "exitCode": 1,
+   "signal": null,
+   "tests": 72,
+   "pass": 71,
+   "fail": 1,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  {
+   "file": "rules.maint.test.mjs",
+   "tap": "ket-qua-bao-tri.tap",
+   "expect": 48,
+   "rules": "firestore.rules.maint",
+   "ok": true,
+   "exitCode": 0,
+   "signal": null,
+   "tests": 48,
+   "pass": 48,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  {
+   "file": "rules.concurrency.test.mjs",
+   "tap": "ket-qua-dong-thoi.tap",
+   "expect": 3,
+   "rules": "firestore.rules",
+   "ok": false,
+   "exitCode": 1,
+   "signal": null,
+   "tests": 3,
+   "pass": 1,
+   "fail": 2,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0
+  }
+ ],
+ "exit": 1,
+ "coverage": "bang-chung/rule-coverage.html"
+}

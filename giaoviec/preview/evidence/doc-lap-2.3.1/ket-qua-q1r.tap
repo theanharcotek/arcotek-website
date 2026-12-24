@@ -1,0 +1,523 @@
+TAP version 13
+# Subtest: Q01 u1 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép
+ok 1 - Q01 u1 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép
+  ---
+  duration_ms: 2581.730532
+  type: 'test'
+  ...
+# Subtest: Q01 u10 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 2 - Q01 u10 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 279.301271
+  type: 'test'
+  ...
+# Subtest: Q01 u8 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 3 - Q01 u8 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 361.824921
+  type: 'test'
+  ...
+# Subtest: Q01 u4 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 4 - Q01 u4 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 170.352384
+  type: 'test'
+  ...
+# Subtest: Q01 u6 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 5 - Q01 u6 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 188.314918
+  type: 'test'
+  ...
+# Subtest: Q01 u3 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 6 - Q01 u3 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 174.420125
+  type: 'test'
+  ...
+# Subtest: Q01 u7 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép
+ok 7 - Q01 u7 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép
+  ---
+  duration_ms: 145.557816
+  type: 'test'
+  ...
+# Subtest: Q01 u9 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+ok 8 - Q01 u9 · Đọc giá trị hợp đồng (vẫn chặn) → chặn
+  ---
+  duration_ms: 125.083012
+  type: 'test'
+  ...
+# Subtest: Q02 u1 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+ok 9 - Q02 u1 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+  ---
+  duration_ms: 127.861516
+  type: 'test'
+  ...
+# Subtest: Q02 u10 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+ok 10 - Q02 u10 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+  ---
+  duration_ms: 104.196951
+  type: 'test'
+  ...
+# Subtest: Q02 u8 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+ok 11 - Q02 u8 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+  ---
+  duration_ms: 128.745153
+  type: 'test'
+  ...
+# Subtest: Q02 u4 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+ok 12 - Q02 u4 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+  ---
+  duration_ms: 134.38283
+  type: 'test'
+  ...
+# Subtest: Q02 u6 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+ok 13 - Q02 u6 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+  ---
+  duration_ms: 117.336064
+  type: 'test'
+  ...
+# Subtest: Q02 u3 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+ok 14 - Q02 u3 · Đọc giá nhập item_costs (vẫn chặn) → chặn
+  ---
+  duration_ms: 110.981807
+  type: 'test'
+  ...
+# Subtest: Q02 u7 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+ok 15 - Q02 u7 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+  ---
+  duration_ms: 110.859584
+  type: 'test'
+  ...
+# Subtest: Q02 u9 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+ok 16 - Q02 u9 · Đọc giá nhập item_costs (vẫn chặn) → cho phép
+  ---
+  duration_ms: 154.052568
+  type: 'test'
+  ...
+# Subtest: Q03 u1 · Đọc toàn bộ tasks (phải tương đương bản chính) → cho phép
+ok 17 - Q03 u1 · Đọc toàn bộ tasks (phải tương đương bản chính) → cho phép
+  ---
+  duration_ms: 239.400973
+  type: 'test'
+  ...
+# Subtest: Q03 u10 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 18 - Q03 u10 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 135.550439
+  type: 'test'
+  ...
+# Subtest: Q03 u8 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 19 - Q03 u8 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 249.448199
+  type: 'test'
+  ...
+# Subtest: Q03 u4 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 20 - Q03 u4 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 131.261449
+  type: 'test'
+  ...
+# Subtest: Q03 u6 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 21 - Q03 u6 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 109.341349
+  type: 'test'
+  ...
+# Subtest: Q03 u3 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 22 - Q03 u3 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 124.2364
+  type: 'test'
+  ...
+# Subtest: Q03 u7 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 23 - Q03 u7 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 114.131542
+  type: 'test'
+  ...
+# Subtest: Q03 u9 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+ok 24 - Q03 u9 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn
+  ---
+  duration_ms: 194.578404
+  type: 'test'
+  ...
+# Subtest: Q09 u1 · QLCT đọc đơn thanh toán không liên quan (không được nới) → cho phép
+ok 25 - Q09 u1 · QLCT đọc đơn thanh toán không liên quan (không được nới) → cho phép
+  ---
+  duration_ms: 115.902988
+  type: 'test'
+  ...
+# Subtest: Q09 u10 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+ok 26 - Q09 u10 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 131.155889
+  type: 'test'
+  ...
+# Subtest: Q09 u8 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+ok 27 - Q09 u8 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 186.931173
+  type: 'test'
+  ...
+# Subtest: Q09 u4 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+ok 28 - Q09 u4 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 151.643188
+  type: 'test'
+  ...
+# Subtest: Q09 u6 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+ok 29 - Q09 u6 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 135.102247
+  type: 'test'
+  ...
+# Subtest: Q09 u3 · QLCT đọc đơn thanh toán không liên quan (không được nới) → cho phép
+ok 30 - Q09 u3 · QLCT đọc đơn thanh toán không liên quan (không được nới) → cho phép
+  ---
+  duration_ms: 247.203181
+  type: 'test'
+  ...
+# Subtest: Q09 u7 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+not ok 31 - Q09 u7 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 139.581777
+  type: 'test'
+  location: '/workspace/scratch/011bbf1547af/v231/s/rules.q1r.test.mjs:38:3'
+  failureType: 'testCodeFailure'
+  error: 'Expected request to fail, but it succeeded.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    pr.then._a (file:///workspace/scratch/011bbf1547af/v231/s/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:572:31)
+    async TestContext.<anonymous> (file:///workspace/scratch/011bbf1547af/v231/s/rules.q1r.test.mjs:38:142)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: Q09 u9 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+ok 32 - Q09 u9 · QLCT đọc đơn thanh toán không liên quan (không được nới) → chặn
+  ---
+  duration_ms: 144.620875
+  type: 'test'
+  ...
+# Subtest: Q04 u1 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép
+ok 33 - Q04 u1 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép
+  ---
+  duration_ms: 159.289833
+  type: 'test'
+  ...
+# [2026-12-24T04:02:22.538Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90f4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u10 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 34 - Q04 u10 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 127.958203
+  type: 'test'
+  ...
+# [2026-12-24T04:02:22.677Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90f6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u8 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 35 - Q04 u8 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 135.900273
+  type: 'test'
+  ...
+# [2026-12-24T04:02:22.816Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90f8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u4 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 36 - Q04 u4 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 138.758979
+  type: 'test'
+  ...
+# [2026-12-24T04:02:22.932Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90fa error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u6 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 37 - Q04 u6 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 114.559251
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.074Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90fc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u3 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 38 - Q04 u3 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 143.106754
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.230Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c90fe error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, evaluation error at L292:24 for 'create' @ L292, false for 'update' @ L294, false for 'create' @ L283, false for 'create' @ L292
+# Subtest: Q04 u7 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+ok 39 - Q04 u7 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn
+  ---
+  duration_ms: 154.913986
+  type: 'test'
+  ...
+# Subtest: Q04 u9 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép
+ok 40 - Q04 u9 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép
+  ---
+  duration_ms: 140.909119
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.496Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9102 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u1 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 41 - Q05 u1 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 125.016814
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.631Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9104 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u10 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 42 - Q05 u10 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 136.127441
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.792Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9106 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u8 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 43 - Q05 u8 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 159.507818
+  type: 'test'
+  ...
+# [2026-12-24T04:02:23.958Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9108 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u4 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 44 - Q05 u4 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 166.983503
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.096Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c910a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u6 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 45 - Q05 u6 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 136.640689
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.235Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c910c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u3 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 46 - Q05 u3 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 138.608339
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.358Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c910e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u7 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 47 - Q05 u7 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 123.208046
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.504Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9110 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L283, false for 'create' @ L292, false for 'update' @ L294
+# Subtest: Q05 u9 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+ok 48 - Q05 u9 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn
+  ---
+  duration_ms: 144.645481
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.629Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9112 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u1 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 49 - Q06 u1 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 125.085265
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.770Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9114 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u10 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 50 - Q06 u10 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 138.565676
+  type: 'test'
+  ...
+# [2026-12-24T04:02:24.875Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9116 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u8 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 51 - Q06 u8 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 105.098962
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.012Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9118 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u4 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 52 - Q06 u4 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 137.025351
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.111Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c911a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u6 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 53 - Q06 u6 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 99.023946
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.220Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c911c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u3 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 54 - Q06 u3 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 109.302842
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.339Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c911e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u7 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 55 - Q06 u7 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 119.933785
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.490Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9120 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q06 u9 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+ok 56 - Q06 u9 · Giao diện cũ: ghi giá vào items (chặn) → chặn
+  ---
+  duration_ms: 150.053976
+  type: 'test'
+  ...
+# Subtest: Q07 u1 · Giao diện cũ: cập nhật tồn items không giá → cho phép
+ok 57 - Q07 u1 · Giao diện cũ: cập nhật tồn items không giá → cho phép
+  ---
+  duration_ms: 122.135012
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.743Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9124 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u10 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 58 - Q07 u10 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 129.046394
+  type: 'test'
+  ...
+# [2026-12-24T04:02:25.851Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9126 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u8 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 59 - Q07 u8 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 107.578688
+  type: 'test'
+  ...
+# [2026-12-24T04:02:26.112Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9128 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u4 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 60 - Q07 u4 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 261.253743
+  type: 'test'
+  ...
+# [2026-12-24T04:02:26.283Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c912a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u6 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 61 - Q07 u6 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 170.722288
+  type: 'test'
+  ...
+# [2026-12-24T04:02:26.432Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c912c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u3 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 62 - Q07 u3 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 148.994199
+  type: 'test'
+  ...
+# [2026-12-24T04:02:26.614Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c912e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L275:32 for 'update' @ L275, false for 'update' @ L275
+# Subtest: Q07 u7 · Giao diện cũ: cập nhật tồn items không giá → chặn
+ok 63 - Q07 u7 · Giao diện cũ: cập nhật tồn items không giá → chặn
+  ---
+  duration_ms: 181.997483
+  type: 'test'
+  ...
+# Subtest: Q07 u9 · Giao diện cũ: cập nhật tồn items không giá → cho phép
+ok 64 - Q07 u9 · Giao diện cũ: cập nhật tồn items không giá → cho phép
+  ---
+  duration_ms: 155.77468
+  type: 'test'
+  ...
+# [2026-12-24T04:02:26.915Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9132 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, Property permAuditId is undefined on object. for 'update' @ L66
+# Subtest: Q08 u1 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 65 - Q08 u1 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 143.673013
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.120Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9134 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, Property permAuditId is undefined on object. for 'update' @ L66
+# Subtest: Q08 u10 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 66 - Q08 u10 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 207.256949
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.240Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9136 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u8 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 67 - Q08 u8 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 118.465122
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.352Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9138 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u4 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 68 - Q08 u4 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 112.564752
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.482Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c913a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u6 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 69 - Q08 u6 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 129.063933
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.600Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c913c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u3 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 70 - Q08 u3 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 117.842106
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.749Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c913e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u7 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 71 - Q08 u7 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 148.566212
+  type: 'test'
+  ...
+# [2026-12-24T04:02:27.879Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x176c9140 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L66:24 for 'update' @ L66, false for 'update' @ L66
+# Subtest: Q08 u9 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+ok 72 - Q08 u9 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn
+  ---
+  duration_ms: 130.342632
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 71
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14042.030599

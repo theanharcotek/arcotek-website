@@ -1,6 +1,6 @@
 # SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.3)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – cập nhật
 - Lỗi vượt 1.000 biểu thức ở nhận hàng (15 dòng) → thiết kế lại theo dòng, giữ đủ kiểm soát (RECEIPT-ARCHITECTURE).

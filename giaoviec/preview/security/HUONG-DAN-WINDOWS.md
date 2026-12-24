@@ -62,8 +62,18 @@ npm test
 - Trên Linux / macOS: `npm ci --ignore-scripts --no-audit --no-fund && npm run check && npm run test:report`.
 - Kiểm tra SHA-256 trước khi chạy: `certutil -hashfile firestore.rules SHA256` phải ra `41ca7b9b7dadbee5d219fded7a2a1ac95ca6b315638d1f83956e7e649fb187a8`.
 
-## GĐ 2.3.1 (hiện hành)
+## [LỊCH SỬ] GĐ 2.3.1
 - `chay-kiem-thu.bat`: (1) kiểm Rules khớp mô hình, (2) **tự kiểm bộ chạy** – phải bắt được lỗi có chủ đích, bỏ qua, ngắt, quá giờ, thiếu tệp, Emulator chưa chạy; không đạt thì DỪNG, (3) chạy 4 bộ: chính 592, Q1-R 72, bảo trì 48, đồng thời 3.
 - Kết luận chỉ "ĐẠT" khi mọi bộ đủ đúng số phép thử, 0 lỗi, 0 bỏ qua, 0 hủy, có đủ tệp. Mã thoát: 1 lỗi phép thử · 2 sai số / thiếu kết quả / bị ngắt · 3 Emulator chưa chạy · 4 quá giờ · 5 lỗi khác.
 - Gửi lại: `ket-qua-tong-hop.json`, 4 tệp `.tap`, `bang-chung\rule-coverage.html`, `ket-qua-kiem-thu.txt`.
 - SHA-256 `firestore.rules` 2.3.1: `b173f1853d02ed14cf103c01b4495f54b2d9ca1ff1004a3a0e2192e210af1633` (xem `SHA256SUMS.txt`).
+
+## GĐ 2.3.2 (hiện hành)
+1. Giải nén **toàn bộ** `ARCOTEK-GD2.3.2-security-tests.zip` vào một thư mục sạch (VD `C:\arcotek-test`). Gói đã kèm `staging-apps-script\PermModel.gs` và `COMMIT.txt`, không cần gói Staging bên cạnh.
+2. Cài Node.js 18+ và Java 11+ (Temurin). Mạng phải tải được Firestore Emulator lần đầu (từ `storage.googleapis.com`).
+3. Bấm đúp `chay-kiem-thu.bat`. Thứ tự: `npm ci` → `npm run check` (Rules + PermModel.gs khớp mô hình quyền) → tự kiểm bộ chạy (6 tình huống) → Emulator + 4 bộ.
+4. Kỳ vọng: chính **696** · Q1-R **104** · bảo trì **48** · đồng thời **4** = 852 (715 ca cũ 2.3.1 + 137 ca mới 2.3.2). Thiếu ca cũ → mã 2.
+5. Gửi lại: `ket-qua-tong-hop.json` (có commit, SHA-256, mã thoát, ca cũ / mới từng bộ), 4 tệp `.tap`, `bang-chung\chinh|q1r|bao-tri|dong-thoi.rule-coverage.html`, `ket-qua-kiem-thu.txt`.
+6. Chạy không cần bấm phím (máy chủ CI): `set CI=1` trước khi chạy BAT.
+- SHA-256 `firestore.rules` 2.3.2: `0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5` (đối chiếu `SHA256SUMS.txt`; `certutil -hashfile firestore.rules SHA256`).
+- Linux / macOS: `npm ci --ignore-scripts --no-audit --no-fund && npm test`.

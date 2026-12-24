@@ -1,6 +1,6 @@
 # TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – tổng hợp hiện hành
 Bảng kết quả theo loại của bản 2.3.1: **GD2.3.1-BAO-CAO.md §3** (nguồn duy nhất). Bảng "GĐ 2.3 – tổng hợp" bên dưới là **lịch sử của bản 2.3** (SHA 41ca7b9b…) – người rà soát đã chạy Emulator: 522/525 (3 lỗi W15 do mã kiểm thử), không dùng cho bản 2.3.1.
@@ -250,3 +250,21 @@ Các lỗi phát hiện trong quá trình kiểm thử và đã sửa trước k
 
 ## Kết quả chi tiết – ma trận phân quyền (mô phỏng)
 Xem PERMISSION-COMPLIANCE.md mục 5 (360 phép thử).
+
+## GĐ 2.3.2 – mục kiểm thử mới
+| Mã | Nội dung | Loại / kết quả | Ghi chú |
+|---|---|---|---|
+| V01–V04 | Đối chứng đọc đơn (thanh toán, nghỉ phép, công tác có / không chi phí) – Rules chính và Q1-R cùng dữ liệu | CHƯA KIỂM THỬ Emulator | `rules.test.mjs`, `rules.q1r.test.mjs` |
+| Q09 | Kế toán (u7) đọc đơn thanh toán; QLCT (u8) bị chặn | CHƯA KIỂM THỬ Emulator | theo `Q09.patch` |
+| O01–O09 | Số dư đầu kỳ: lập, bất biến, ký đúng vai trò / băm / bằng chứng / thứ tự | CHƯA KIỂM THỬ Emulator | `rules.test.mjs` |
+| M1–M4 | Đồng thời + nguyên nhân từ chối + tải lại trang ghi tiếp | CHƯA KIỂM THỬ Emulator | `rules.concurrency.test.mjs` |
+| S1–S10, S4b | D-07: thiếu / sai người / sai vai trò / sửa sau ký / ký trước mốc / phát sinh sau mốc … | PASS mô phỏng 23/23 | `d07-tests.mjs`; Emulator: `d07-emulator.sh` CHƯA chạy |
+| G23 | Kế toán lập số dư; băm trình duyệt = băm script chuyển đổi; nội dung không sửa được | PASS mô phỏng | băm 5013d620198c… khớp=True; sửa bị chặn=True |
+| G24 | BGĐ duyệt trước khi đủ chữ ký → chặn | PASS mô phỏng | chặn |
+| G24 | Kế toán ký thay vai trò Thủ kho → chặn | PASS mô phỏng | chặn |
+| G24 | Thủ kho ký số lượng → cho phép | PASS mô phỏng | được |
+| G24 | Nhân viên thi công ký vai trò Kế toán → chặn | PASS mô phỏng | chặn |
+| G24 | Kế toán ký giá trị → cho phép | PASS mô phỏng | được |
+| G24 | BGĐ phê duyệt → cho phép | PASS mô phỏng | được |
+| G25 | Mất kết nối giữa phiếu 20 dòng → tải lại trang → nút "Tiếp tục ghi" → đủ 20 dòng, 20 bút toán, lũy kế đúng, không trùng | PASS mô phỏng | sau ngắt: 7/20 dòng, 'dang-ghi'; nút: có; sau tiếp tục: 20 dòng, 20 bút toán, 'xong' |
+| PASS Staging | Diễn tập R0–R9 (`staging/STAGING-PLAN.md`) | CHƯA | chưa dựng Staging |

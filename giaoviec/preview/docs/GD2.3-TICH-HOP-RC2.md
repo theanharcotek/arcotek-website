@@ -1,6 +1,6 @@
 # GĐ 2.3 – Tích hợp bản sửa RC2 (Firestore Rules) [LỊCH SỬ GĐ 2.3 – đã được 2.3.1 thay thế ở các mục nhận hàng, Q1-R, kết quả kiểm thử]
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 > Trạng thái: **NO-GO**. Tài liệu này tách rõ: cái gì đã chạy Emulator (do người rà soát độc lập), cái gì chỉ là mô phỏng, cái gì chưa chạy.
 

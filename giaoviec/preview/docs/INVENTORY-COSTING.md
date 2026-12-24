@@ -1,6 +1,6 @@
 # INVENTORY-COSTING – Tính giá vật tư xuất kho (giai đoạn 2.3)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1
 Giá trị tồn đầu kỳ khi chuyển đổi **không** suy từ giá nhập gần nhất × SL; chỉ lấy từ số dư đã được thủ kho + kế toán xác nhận (DATA-INTEGRITY). Dòng phiếu kho cũ thiếu giá được đánh dấu `priceMissing` trong sổ giá legacy.

@@ -1,6 +1,6 @@
 # FIREBASE-COST-ESTIMATE – Ước tính lượt đọc/ghi và chi phí Firestore
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – phương án A (đã làm) – số ĐO mô phỏng
 Trang công việc 200 → **100**; việc theo công trình 300 → **150** / nhóm; "tải thêm" đọc một lần; **không bật lưu trữ ngoại tuyến** (không để dữ liệu nhạy cảm trên thiết bị); Dashboard đếm phía máy chủ (aggregation, ~1 lượt đọc / 1.000 tài liệu); tìm kiếm phía máy chủ 2–4 lượt / lần.

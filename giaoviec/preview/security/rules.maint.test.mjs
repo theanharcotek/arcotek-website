@@ -28,7 +28,7 @@ const CASES = [
   ['M05', 'Phiếu kho có cờ legacyQ1', (db, u) => setDoc(doc(db, 'stock_moves', 'q' + u), { type: 'in', byUid: u, legacyQ1: true, total: 0, items: [] }), []],
   ['M06', 'Đổi quyền tài khoản', db => updateDoc(doc(db, 'users', 'u4'), { profile: 'hs' }), []],
 ];
-before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules.maint', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules.maint', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
 after(async () => { await env.cleanup(); });
 for (const [code, label, fn, allowed] of CASES) for (const uid of ROLES)
   test(`${code} ${uid} · ${label} → ${allowed.includes(uid) ? 'cho phép' : 'chặn'}`, async () => { await seed(); const p = fn(DB(uid), uid); await (allowed.includes(uid) ? assertSucceeds(p) : assertFails(p)); });

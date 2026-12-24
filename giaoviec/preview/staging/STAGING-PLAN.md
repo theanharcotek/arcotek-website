@@ -1,9 +1,35 @@
-# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.1)
+# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.2)
 
 > Chưa tạo môi trường nào. Tài liệu này là kế hoạch + công cụ để anh (hoặc người được giao) dựng Staging.
 > Không gửi mật khẩu, khóa riêng, token qua chat. Mọi bước dùng đăng nhập của chính người thực hiện trên máy của họ.
 
-## GĐ 2.3.1 – bổ sung
+## GĐ 2.3.2 – Kế hoạch diễn tập (chưa chốt ngày, chưa chọn commit quay lui)
+Giữ nhận hàng theo dòng để thử. Mọi bước chạy trên **project Staging riêng** (VD `arcotek-giaoviec-staging`), dữ liệu giả hoặc bản sao đã ẩn danh. Không đụng `arcotek-giaoviec`.
+
+| # | Diễn tập | Cách làm | Đạt khi | Bằng chứng |
+|---|---|---|---|---|
+| R0 | Điều kiện vào | `npm test` (security) đạt **852/852** trên Emulator cho **đúng commit** sẽ dán; `d07-emulator.sh` mã 0 | Cả hai mã 0 | `ket-qua-tong-hop.json`, 4 TAP, 4 tệp độ phủ, nhật ký D-07 |
+| R1 | Bảo trì chỉ đọc | Dán `firestore.rules.maint`; 8 vai trò thử ghi việc, kho, nhận hàng, chat, tải file | Mọi ghi bị từ chối; đọc vẫn được; web báo "đang bảo trì" | Ảnh màn hình + mốc giờ |
+| R2 | Kiểm kê + chốt sổ | Trong lúc khóa ghi: thủ kho kiểm đếm, kế toán đối chiếu giá trị; `migrate-2.3.mjs --lap-mau-so-du` | Mốc chốt = thời điểm khóa ghi; không có phiếu kho sau mốc | Tệp mẫu đã điền, biên bản giấy |
+| R3 | Ký số dư | Kế toán lập (Cài đặt › Đối soát › Số dư đầu kỳ) → **Thủ kho ký số lượng** → **Kế toán ký giá trị** → **BGĐ duyệt** (3 người khác nhau, đăng nhập bằng tài khoản của chính họ, đính kèm biên bản đã ký) | Thiếu / sai người / sai vai trò / sửa sau ký đều bị chặn (thử ít nhất 1 ca sai) | `so-du-da-ky-<project>.json`, SHA-256 biên bản |
+| R4 | Chuyển đổi | Chạy thử → `--so-du-id <id> --apply`; cố ý ngắt (đóng cửa sổ) giữa chừng rồi chạy lại | Hoàn tất; chạy lại = 0 thao tác | `ke-hoach-*.json`, `migrate-state-*.json` |
+| R5 | Đối soát | `doi-soat-migration.mjs truoc sau so-du-da-ky` + màn Đối soát (Kế toán, BGĐ): D-01…D-09 | ĐẠT mọi chỉ tiêu | Bản in đối soát |
+| R6 | Quay lui | Đo 3 mức: (a) Rules bảo trì; (b) commit an toàn gần nhất **đã PASS Emulator** (ứng viên do anh chọn sau R0–R5); (c) khôi phục 1 collection từ bản sao lưu sau khi đã có giao dịch mới | Mỗi mức ≤ thời gian anh chấp nhận; không mất giao dịch mới (D-07) | Thời gian từng mức |
+| R7 | Đo lượt đọc | 5–8 người dùng thao tác 30 phút theo `reads23.py`; đọc số liệu Usage trong Firebase Console Staging | Trong hạn mức Spark (50.000 đọc/ngày) với tỉ lệ người thật | Ảnh Usage + bảng so dự toán |
+| R8 | Drive / Apps Script | Bản Apps Script **thử nghiệm** gắn Staging: tải 2 file lớn (≥ 500 MB), 1 file bị từ chối quyền, email thông báo; `kiemTraQuyenDrive()` trước / sau | Không file chia sẻ công khai / ra ngoài; email đúng người | Nhật ký Sheet, kết quả `kiemTraQuyenDrive` |
+| R9 | Mở lại ghi | Dán Rules 2.3.2 ghép; ghi nhận người mở, giờ mở | Thao tác thường hoạt động | Biên bản |
+
+Thứ tự ký sau khi khóa ghi: **Thủ kho (số lượng) → Kế toán (giá trị) → BGĐ (phê duyệt)**. Rules và script đều chặn BGĐ duyệt trước.
+
+### Cần chủ hệ thống cung cấp hoặc phê duyệt (Claude không tự làm)
+1. Tạo project Firebase Staging riêng (gói Spark), bật Email/Password, thêm tên miền thử; **không** bật Blaze.
+2. Danh sách tài khoản thử theo 8 vai trò; **chỉ định người ký**: thủ kho, kế toán, thành viên BGĐ (3 người khác nhau) và gán đúng hồ sơ `kho` / `kt` / `bgd`.
+3. Bản Rules đang chạy (dán vào `rules-dang-chay.txt` để ghép) và mã Apps Script đang chạy để đối chiếu.
+4. Tài khoản Google + thư mục Drive thử (`ARCOTEK-STAGING-FILES`) cho Apps Script thử nghiệm; tự triển khai bằng đăng nhập của anh.
+5. Phê duyệt: ngày giờ diễn tập (ngoài giờ), thời gian quay lui chấp nhận được, ứng viên commit quay lui sau R0–R5, quyết định GO / NO-GO.
+6. Người giữ bản sao lưu và mật khẩu mã hóa (không gửi qua chat).
+
+## [LỊCH SỬ] GĐ 2.3.1 – bổ sung
 | Hạng mục | Công cụ / thay đổi |
 |---|---|
 | Ghép Rules hiện hành | `security/tools/merge-running-rules.mjs rules-dang-chay.txt` → `firestore.rules.tpl.merged` + báo cáo: khối giữ bản 2.3.1, khối chép nguyên văn, **khối con phải chép tay**, hàm trùng tên đổi `_old`, cảnh báo còn dùng `isMgr/isAdmin/isKho/role`. Không tự xuất bản |
@@ -12,7 +38,7 @@
 | Quyền Google Drive | Chạy `kiemTraQuyenDrive()` trước và sau diễn tập; phải "ĐẠT – không có file chia sẻ ngoài phạm vi" |
 | Nhiều người dùng | `security/rules.concurrency.test.mjs` (Emulator, 10 người); trên Staging: 3–5 người thật cùng nhận 1 đơn 30 dòng, cùng duyệt 1 đề nghị vượt – đối chiếu lũy kế + D-08 / D-09 |
 | Dữ liệu lớn | `scripts/seed-large.mjs --project <staging> [--scale 0.1]` – 50 người, 500 CT, 20.000 việc, 10.000 phiếu kho, 100.000 tin nhắn, đơn mua 1–100 dòng (giả lập, từ chối production) |
-| Số dư đầu kỳ | `migrate-2.3.mjs --lap-mau-so-du` → thủ kho + kế toán điền, ký → `--so-du so-du.json --apply` |
+| Số dư đầu kỳ | [Thay ở 2.3.2] `--lap-mau-so-du` → lập + ký 3 vai trò trong ứng dụng → `--so-du-id <id> --apply` (không còn `--so-du so-du.json`) |
 
 ## 0. Nguyên tắc
 - Staging là **một project Firebase riêng** (đề xuất tên `arcotek-giaoviec-staging`), gói **Spark (miễn phí)** – theo quyết định 7, chưa bật Blaze.

@@ -1,0 +1,10 @@
+--- a/scripts/migrate-lib.mjs
++++ b/scripts/migrate-lib.mjs
+@@ -17,6 +17,7 @@
+   const errs = [];
+   if (!OB || OB.loai !== 'so-du-dau-ky') return ['Thiếu tệp số dư đầu kỳ'];
+   if (!OB.confirmed || !OB.confirmed.kho || !OB.confirmed.ketoan) errs.push('Số dư đầu kỳ chưa đủ xác nhận của thủ kho và kế toán');
++  else if ([OB.confirmed.kho.uid, OB.confirmed.ketoan.uid].some(uid => typeof uid !== 'string' || uid.length === 0 || uid !== uid.trim())) errs.push('Mã người xác nhận phải là chuỗi có nội dung, không có khoảng trắng ở đầu hoặc cuối');
+   else if (OB.confirmed.kho.uid === OB.confirmed.ketoan.uid) errs.push('Thủ kho và kế toán xác nhận phải là 2 người khác nhau');
+   for (const [id, it] of Object.entries(itemsNow)) { const ob = (OB.items || {})[id];
+     if (!ob || typeof ob.value !== 'number' || ob.value < 0) errs.push(`Mã ${id}: chưa có giá trị tồn đã xác nhận`);

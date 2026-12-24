@@ -1,9 +1,9 @@
 {
   "name": "arcotek-giaoviec-rules-test",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "private": true,
   "type": "module",
-  "description": "Kiểm thử Firestore Rules GĐ 2.3.1 (chính, Q1-R, bảo trì) bằng Firebase Emulator – chỉ project giả demo-arcotek",
+  "description": "Kiểm thử Firestore Rules GĐ 2.3.2 (chính 696, Q1-R 104, bảo trì 48, đồng thời 4) bằng Firebase Emulator – chỉ project giả demo-arcotek-*",
   "engines": {
     "node": ">=18"
   },

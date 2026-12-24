@@ -260,6 +260,35 @@ service cloud.firestore {
               && request.resource.data.amount == formAfter(srcId(id)).form.data.datamung));
       allow update, delete: if false && false;
     }
+    // ===== SỐ DƯ ĐẦU KỲ (GĐ 2.3.2) – Thủ kho ký SỐ LƯỢNG, Kế toán ký GIÁ TRỊ, BGĐ PHÊ DUYỆT; 3 người khác nhau =====
+    // Nội dung (mốc chốt sổ + SL + giá trị) BẤT BIẾN sau khi lập → không sửa được sau khi ký (muốn sửa: lập bản mới).
+    // Chữ ký gắn với băm nội dung (hash / hashQty) và bằng chứng (SHA-256 biên bản đã ký); vai trò lấy từ hồ sơ tài khoản (users.profile),
+    // KHÔNG lấy từ nội dung tệp. Script chuyển đổi tính lại băm từ nội dung và đối chiếu.
+    function obDoc(ob) { return get(/databases/$(database)/documents/opening_balance/$(ob)).data; }
+    function obSign(ob, r) { return /databases/$(database)/documents/opening_balance/$(ob)/sign/$(r); }
+    match /opening_balance/{ob} {
+      allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
+      allow create: if false && active() && prof() in ['kt', 'bgd'] && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'cho-ky' && request.resource.data.keys().hasOnly(['cutoff', 'items', 'hash', 'hashQty', 'status', 'createdBy', 'at', 'note'])
+        && request.resource.data.hash.matches('^[0-9a-f]{64}$') && request.resource.data.hashQty.matches('^[0-9a-f]{64}$')
+        && request.resource.data.cutoff is int && request.resource.data.cutoff <= request.time.toMillis();
+      allow update, delete: if false && false;
+      match /sign/{role} {
+        allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
+        allow create: if false && active() && role in ['kho', 'ketoan', 'bgd'] && obDoc(ob).status == 'cho-ky'
+          && request.resource.data.keys().hasOnly(['uid', 'hash', 'at', 'evidenceSha', 'note'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.evidenceSha.matches('^[0-9a-f]{64}$')
+          && request.time.toMillis() >= obDoc(ob).cutoff
+          && ((role == 'kho' && prof() == 'kho' && request.resource.data.hash == obDoc(ob).hashQty)
+            || (role == 'ketoan' && prof() == 'kt' && request.resource.data.hash == obDoc(ob).hash)
+            || (role == 'bgd' && prof() == 'bgd' && request.resource.data.hash == obDoc(ob).hash
+                && exists(obSign(ob, 'kho')) && exists(obSign(ob, 'ketoan'))
+                && get(obSign(ob, 'kho')).data.uid != request.auth.uid && get(obSign(ob, 'ketoan')).data.uid != request.auth.uid))
+          && (role != 'ketoan' || !exists(obSign(ob, 'kho')) || get(obSign(ob, 'kho')).data.uid != request.auth.uid)
+          && (role != 'kho' || !exists(obSign(ob, 'ketoan')) || get(obSign(ob, 'ketoan')).data.uid != request.auth.uid);
+        allow update, delete: if false && false;
+      }
+    }
     // FW-5: liên kết chứng từ cũ (trước GĐ 2.3, tham chiếu gõ tay) với ID đơn – chỉ tạo mới, có người/lý do
     match /doc_links/{fid} {
       allow read: if cap('fin.debt.view') || capv('fin.debt.view') != '';

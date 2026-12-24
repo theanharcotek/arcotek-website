@@ -1,0 +1,7 @@
+ĐẠT  rules.test.mjs: 592/592 đạt, 0 lỗi, 0 bỏ qua, 0 hủy
+KHÔNG ĐẠT: rules.q1r.test.mjs: 1 phép thử thất bại
+KHÔNG ĐẠT  rules.q1r.test.mjs: 71/72 đạt, 1 lỗi, 0 bỏ qua, 0 hủy
+ĐẠT  rules.maint.test.mjs: 48/48 đạt, 0 lỗi, 0 bỏ qua, 0 hủy
+KHÔNG ĐẠT: rules.concurrency.test.mjs: 2 phép thử thất bại
+KHÔNG ĐẠT  rules.concurrency.test.mjs: 1/3 đạt, 2 lỗi, 0 bỏ qua, 0 hủy
+KẾT LUẬN: KHÔNG ĐẠT (mã 1) – xem ket-qua-tong-hop.json

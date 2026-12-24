@@ -11,21 +11,56 @@ export async function openingTemplate(db) {
   const items = {};
   for (const d of (await db.collection('items').get()).docs) { const it = d.data();
     items[d.id] = { name: it.name || '', qty: num(it.qty), value: null, goiY_giaNhapGanNhat: 'price' in it ? num(it.price) : null, ghiChu: 'Điền GIÁ TRỊ TỒN đã đối chiếu chứng từ; giá gợi ý KHÔNG phải số dư đã xác nhận' }; }
-  return { loai: 'so-du-dau-ky', items, confirmed: { kho: null, ketoan: null } };
+  return { loai: 'so-du-dau-ky-mau', huongDan: 'Thủ kho điền / xác nhận qty, kế toán điền value; nhập vào hệ thống ở Đối soát › Số dư đầu kỳ (băm tính tự động), rồi 3 người ký trên hệ thống', cutoff: null, items };
 }
-export function checkOpening(OB, itemsNow) {
+/* ===== SỐ DƯ ĐẦU KỲ ĐÃ KÝ (GĐ 2.3.2) – nguồn: Firestore opening_balance/{id} + sign/{kho|ketoan|bgd}, KHÔNG tin nội dung tệp JSON =====
+   Thủ kho ký SỐ LƯỢNG (băm hashQty), Kế toán ký GIÁ TRỊ (băm hash), BGĐ phê duyệt sau 2 chữ ký; vai trò đối chiếu users.profile; 3 người khác nhau. */
+import { createHash } from 'node:crypto';
+const sha = x => createHash('sha256').update(x).digest('hex');
+/** Băm nội dung: mốc chốt sổ + từng mã (sắp xếp) – trình duyệt tính đúng cùng chuỗi này (app.js obHash) */
+export function obHashes(ob) {
+  const ids = Object.keys(ob.items || {}).sort();
+  return { hash: sha(JSON.stringify({ cutoff: ob.cutoff, items: ids.map(id => [id, ob.items[id].qty, ob.items[id].value]) })),
+    hashQty: sha(JSON.stringify({ cutoff: ob.cutoff, items: ids.map(id => [id, ob.items[id].qty]) })) };
+}
+export const ROLE_PROFILE = { kho: 'kho', ketoan: 'kt', bgd: 'bgd' };
+const ROLE_NAME = { kho: 'Thủ kho (số lượng)', ketoan: 'Kế toán (giá trị)', bgd: 'Ban giám đốc (phê duyệt)' };
+export async function loadOpening(db, obId) {
+  const o = await db.doc('opening_balance/' + obId).get(); if (!o.exists) return { missing: true };
+  const ob = o.data(), signs = {}, users = {};
+  for (const r of Object.keys(ROLE_PROFILE)) { const g = await db.doc(`opening_balance/${obId}/sign/${r}`).get(); if (g.exists) { signs[r] = g.data(); const u = typeof signs[r].uid === 'string' && signs[r].uid ? await db.doc('users/' + signs[r].uid).get() : null; if (u && u.exists) users[signs[r].uid] = u.data(); } }
+  let movesAfter = 0; for (const d of (await db.collection('stock_moves').get()).docs) if ((d.data().createdAt || 0) > ob.cutoff) movesAfter++;
+  return { id: obId, ob, signs, users, movesAfter };
+}
+export function checkOpening(O, itemsNow) {
   const errs = [];
-  if (!OB || OB.loai !== 'so-du-dau-ky') return ['Thiếu tệp số dư đầu kỳ'];
-  if (!OB.confirmed || !OB.confirmed.kho || !OB.confirmed.ketoan) errs.push('Số dư đầu kỳ chưa đủ xác nhận của thủ kho và kế toán');
-  else if (OB.confirmed.kho.uid === OB.confirmed.ketoan.uid) errs.push('Thủ kho và kế toán xác nhận phải là 2 người khác nhau');
-  for (const [id, it] of Object.entries(itemsNow)) { const ob = (OB.items || {})[id];
-    if (!ob || typeof ob.value !== 'number' || ob.value < 0) errs.push(`Mã ${id}: chưa có giá trị tồn đã xác nhận`);
-    else if (ob.qty !== num(it.qty)) errs.push(`Mã ${id}: SL số dư ${ob.qty} ≠ tồn hiện tại ${num(it.qty)} (kiểm kê lại)`);
-    else if (ob.qty === 0 && ob.value !== 0) errs.push(`Mã ${id}: tồn 0 nhưng giá trị ${ob.value}`); }
+  if (!O || O.missing || !O.ob) return ['Thiếu số dư đầu kỳ đã lập trên hệ thống (opening_balance)'];
+  const { ob, signs = {}, users = {} } = O, H = obHashes(ob);
+  if (ob.hash !== H.hash || ob.hashQty !== H.hashQty) errs.push('Băm lưu trên số dư đầu kỳ không khớp nội dung (nội dung bị sửa hoặc lập sai)');
+  if (typeof ob.cutoff !== 'number') errs.push('Thiếu mốc chốt sổ');
+  const seen = {};
+  for (const r of Object.keys(ROLE_PROFILE)) { const g = signs[r];
+    if (!g) { errs.push(`Thiếu chữ ký ${ROLE_NAME[r]}`); continue; }
+    if (typeof g.uid !== 'string' || g.uid.length === 0 || g.uid !== g.uid.trim()) { errs.push(`${ROLE_NAME[r]}: mã người ký không hợp lệ`); continue; }   // uid.patch
+    const u = users[g.uid];
+    if (!u) errs.push(`${ROLE_NAME[r]}: người ký ${g.uid} không có trong danh sách tài khoản`);
+    else { if (u.active !== true) errs.push(`${ROLE_NAME[r]}: tài khoản ${g.uid} đã khóa`); if (u.profile !== ROLE_PROFILE[r]) errs.push(`${ROLE_NAME[r]}: ${g.uid} có hồ sơ "${u.profile}", không đúng vai trò`); }
+    if (seen[g.uid]) errs.push(`${ROLE_NAME[r]} trùng người với ${ROLE_NAME[seen[g.uid]]}`); seen[g.uid] = r;
+    if (g.hash !== (r === 'kho' ? H.hashQty : H.hash)) errs.push(`${ROLE_NAME[r]}: chữ ký gắn với nội dung khác (số dư bị sửa sau khi ký)`);
+    if (!(typeof g.at === 'number' && g.at >= ob.cutoff)) errs.push(`${ROLE_NAME[r]}: ký trước mốc chốt sổ`);
+    if (!/^[0-9a-f]{64}$/.test(g.evidenceSha || '')) errs.push(`${ROLE_NAME[r]}: thiếu bằng chứng biên bản (SHA-256)`); }
+  if (signs.bgd && signs.kho && signs.ketoan && !(signs.bgd.at >= signs.kho.at && signs.bgd.at >= signs.ketoan.at)) errs.push('BGĐ phê duyệt trước khi đủ 2 chữ ký');
+  if (O.movesAfter) errs.push(`Có ${O.movesAfter} phiếu kho sau mốc chốt sổ – chưa khóa ghi, phải kiểm kê lại`);
+  for (const [id, it] of Object.entries(itemsNow)) { const e = (ob.items || {})[id];
+    if (!e || typeof e.value !== 'number' || e.value < 0) errs.push(`Mã ${id}: chưa có giá trị tồn đã ký`);
+    else if (e.qty !== num(it.qty)) errs.push(`Mã ${id}: SL đã ký ${e.qty} ≠ tồn hiện tại ${num(it.qty)}`);
+    else if (e.qty === 0 && e.value !== 0) errs.push(`Mã ${id}: tồn 0 nhưng giá trị ${e.value}`); }
+  for (const id of Object.keys(ob.items || {})) if (!(id in itemsNow)) errs.push(`Mã ${id} có trong số dư nhưng không còn trong danh mục`);
   return errs;
 }
 /** Kế hoạch: mảng NHÓM, mỗi nhóm = các thao tác của 1 thực thể (ghi cùng lô) */
-export async function buildPlan(db, { OB, DEL }) {
+export async function buildPlan(db, { O, DEL }) {
+  const OB = O && O.ob;   // chỉ dùng khi checkOpening không có lỗi (CLI chặn trước khi ghi)
   const G = [], g = (key, ops) => ops.length && G.push({ key, ops });
   for (const d of (await db.collection('users').get()).docs) { const u = d.data(); if (u.profile) continue; const profile = ROLE2PROF(u);
     g('users/' + d.id, [{ col: 'perm_audit', id: 'mig_' + d.id, kind: 'set', data: { target: d.id, by: 'migration-2.3.1', at: Date.now(), before: { role: u.role || '', kho: !!u.kho, ketoan: !!u.ketoan }, after: { profile, grants: {}, active: u.active !== false }, reason: 'Chuyển đổi GĐ 2.3.1' } },

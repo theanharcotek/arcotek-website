@@ -1,6 +1,6 @@
 # DEPLOYMENT-PLAN – Kế hoạch triển khai (bản sửa giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – bổ sung
 - Trước chuyển đổi chính thức: **biên bản số dư đầu kỳ** do thủ kho kiểm đếm và kế toán đối chiếu, 2 người khác nhau ký; tệp `so-du-dau-ky.json` có 2 xác nhận; script từ chối nếu thiếu.

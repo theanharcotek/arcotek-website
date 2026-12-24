@@ -1,6 +1,6 @@
 # FINANCIAL-WORKFLOW – Luồng ghi nhận chi phí, thanh toán, công nợ (giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – nhận hàng theo dòng (thay FW-3 / QĐ 6 của 2.3)
 Thiết kế và so sánh phương án: **RECEIPT-ARCHITECTURE.md**. Tóm tắt: mỗi dòng nhận là một giao dịch nhỏ, Rules kiểm lũy kế từng dòng (không phụ thuộc số dòng của đơn); phiếu có trạng thái "đang ghi" → "xong", ghi tiếp được khi mất kết nối; đề nghị vượt theo dòng; nhập kho theo đơn mua gắn phiếu nhận. Bút toán thực nhận theo dòng `rcv_{phiếu}_{dòng}`; tổng thực nhận của công trình lấy từ bút toán (số tiền do Rules kiểm), không lấy từ tổng ghi trên phiếu.

@@ -1,0 +1,5 @@
+{"kho":"k1","ketoan":"k2","errors":[]}
+{"kho":"k1","ketoan":"k1","errors":["Thủ kho và kế toán xác nhận phải là 2 người khác nhau"]}
+{"ketoan":"k2","errors":[]}
+{"kho":"","ketoan":"k2","errors":[]}
+{"kho":"k1","ketoan":" k1 ","errors":[]}

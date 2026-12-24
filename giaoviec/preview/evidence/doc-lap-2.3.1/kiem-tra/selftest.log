@@ -1,0 +1,11 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> arcotek-giaoviec-rules-test@2.3.1 test:runner-selftest
+> node tools/selftest-runner.mjs
+
+ĐẠT Canary (1 lỗi, 1 bỏ qua) → mã 1 (kỳ vọng 1)
+ĐẠT Emulator chưa khởi động → mã 3 (kỳ vọng 3)
+ĐẠT Quá thời gian (canary, giới hạn 1 ms) → mã 4 (kỳ vọng 4)
+ĐẠT Sai số phép thử kỳ vọng → mã 2 (kỳ vọng 2)
+ĐẠT Thiếu tệp kiểm thử → mã 2 (kỳ vọng 2)
+ĐẠT Bộ kiểm thử bị ngắt giữa chừng (thoát sớm, không có tổng hợp) → mã 2 (kỳ vọng 2)

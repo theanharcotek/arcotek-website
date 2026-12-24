@@ -1,7 +1,9 @@
-# GĐ 2.3.1 – Khắc phục lỗi kiểm thử độc lập · Báo cáo hiện hành
+# [LỊCH SỬ] GĐ 2.3.1 – Khắc phục lỗi kiểm thử độc lập
+
+> **Đã được thay bằng `GD2.3.2-BAO-CAO.md`.** Giữ để đối chiếu. Kết quả độc lập của bản này: 712/715 (xem báo cáo 2.3.2 §1).
 
 > **Kết luận: NO-GO.** Nhánh `ui-v2`, không merge, không triển khai, không bật billing, không đổi dữ liệu / Rules / Apps Script đang vận hành.
-> Tài liệu này là **nguồn hiện hành** cho trạng thái, kết quả kiểm thử và rủi ro. Mọi mục [LỊCH SỬ …] ở tài liệu khác chỉ để đối chiếu.
+> (Khi còn hiện hành) Tài liệu này là nguồn cho trạng thái, kết quả kiểm thử và rủi ro. Mọi mục [LỊCH SỬ …] ở tài liệu khác chỉ để đối chiếu.
 
 ## 1. Kết quả kiểm thử độc lập của bản 2.3 (người rà soát, Emulator 1.19.8) – ghi nhận
 | Bộ | Kết quả | Xử lý ở 2.3.1 |

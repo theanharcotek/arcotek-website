@@ -33,6 +33,16 @@ async function seed() {
     await S('tasks/t5', { title: 'việc p5', projectId: 'p5', memberUids: ['u1'], due: '2026-12-30' });
     // GĐ 2.3
     await S('tasks/t0', { title: 'việc p0', projectId: 'p0', memberUids: ['u8'], due: '2026-12-30' });
+    // GĐ 2.3.2 – dữ liệu ĐỐI CHỨNG dùng chung cho Rules chính và Q1-R (cùng ID, cùng nội dung, cùng kỳ vọng)
+    await S('tasks/vf1', { kind: 'form', formType: 'thanhtoan', memberUids: ['u3'], form: { total: 5000, data: {} } });
+    await S('tasks/vn1', { kind: 'form', formType: 'nghi', memberUids: ['u3'], form: { total: 0, data: {} } });
+    await S('tasks/vc1', { kind: 'form', formType: 'congtac', hasCost: true, memberUids: ['u3'], form: { total: 800, data: {} } });
+    await S('tasks/vc0', { kind: 'form', formType: 'congtac', hasCost: false, memberUids: ['u3'], form: { total: 0, data: {} } });
+    // GĐ 2.3.2 – số dư đầu kỳ
+    const OBC = { cutoff: 1, items: { i1: { qty: 1, value: 10 } }, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', hashQty: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', status: 'cho-ky', createdBy: 'u7', at: 1 };
+    await S('opening_balance/ob1', OBC); await S('opening_balance/ob2', OBC);
+    await S('opening_balance/ob2/sign/kho', { uid: 'u9', hash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', at: 2, evidenceSha: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' });
+    await S('opening_balance/ob2/sign/ketoan', { uid: 'u7', hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 2, evidenceSha: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' });
     await S('tasks/fn1', { kind: 'form', formType: 'nghi', memberUids: ['u4'], form: { total: 0, data: {} } });
     await S('tasks/fct', { kind: 'form', formType: 'congtac', hasCost: true, memberUids: ['u6'], form: { total: 800, data: {} } });
     await S('tasks/f2', { kind: 'form', formType: 'thanhtoan', memberUids: ['u3', 'u7'], completedAt: 1, form: { total: 100, data: { projectId: 'p0', refpo: '', alloc: [{ projectId: 'p0', cat: 'nc', amount: 100, cum: 100 }] } } });
@@ -104,6 +114,22 @@ const CASES = [
   ['W33', 'Giao việc thuộc p0', (db, u) => setDoc(doc(db, 'tasks', 'tz' + u), { title: 'x', projectId: 'p0', memberUids: [u, 'u3'] }), ['u1', 'u8', 'u3']],
   ['W34', 'Dời hạn việc của p5', db => updateDoc(doc(db, 'tasks', 't5'), { due: '2030-01-01' }), ['u1']],
   // ---------- GĐ 2.3 / 2.3.1 (bản 2.3.1 CHƯA chạy trên Emulator tại thời điểm bàn giao) ----------
+  // GĐ 2.3.2 – ĐỐI CHỨNG phân quyền đọc đơn (giống hệt ở rules.test.mjs và rules.q1r.test.mjs): Kế toán (u7) xem đơn tài chính;
+  // QLCT (u8) KHÔNG xem đơn không liên quan; không ai ngoài BGĐ / người trong đơn xem đơn nghỉ phép, công tác không chi phí
+  ['V01', 'Đọc đơn thanh toán của u3', db => getDoc(doc(db, 'tasks', 'vf1')), ['u1', 'u3', 'u7']],
+  ['V02', 'Đọc đơn nghỉ phép của u3', db => getDoc(doc(db, 'tasks', 'vn1')), ['u1', 'u3']],
+  ['V03', 'Đọc đơn công tác CÓ chi phí của u3', db => getDoc(doc(db, 'tasks', 'vc1')), ['u1', 'u3', 'u7']],
+  ['V04', 'Đọc đơn công tác KHÔNG chi phí của u3', db => getDoc(doc(db, 'tasks', 'vc0')), ['u1', 'u3']],
+  // ---- GĐ 2.3.2: số dư đầu kỳ – Thủ kho ký SL, Kế toán ký giá trị, BGĐ phê duyệt; nội dung bất biến; gắn băm + bằng chứng ----
+  ['O01', 'Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua)', (db, u) => setDoc(doc(db, 'opening_balance', 'on' + u), { cutoff: 1, items: {}, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', hashQty: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', status: 'cho-ky', createdBy: u, at: 2 }), ['u1', 'u7']],
+  ['O02', 'Sửa số dư đầu kỳ đã lập', db => updateDoc(doc(db, 'opening_balance', 'ob1'), { items: { i1: { qty: 1, value: 99 } } }), []],
+  ['O03', 'Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'kho'), { uid: u, hash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u9']],
+  ['O04', 'Ký số lượng với băm KHÁC nội dung đã lập', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'kho'), { uid: u, hash: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],
+  ['O05', 'Kế toán ký GIÁ TRỊ (đúng băm)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u7']],
+  ['O06', 'BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán', (db, u) => setDoc(doc(db, 'opening_balance', 'ob2', 'sign', 'bgd'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u1']],
+  ['O07', 'BGĐ phê duyệt khi CHƯA đủ chữ ký', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'bgd'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],
+  ['O08', 'Ký KHÔNG có bằng chứng biên bản', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: '' }), []],
+  ['O09', 'Ký thay người khác (uid khác người đăng nhập)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: 'u7', hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u7']],
   ['X01', 'Đọc đơn tài chính (kind=form, formType in nhóm tài chính)', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', 'in', ['mua', 'vattu', 'tamung', 'thanhtoan']))), ['u1', 'u7']],
   ['X02', 'Đọc đơn công tác có chi phí', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', '==', 'congtac'), where('hasCost', '==', true))), ['u1', 'u7']],
   ['X03', 'Đọc đơn nghỉ phép của u4', db => getDoc(doc(db, 'tasks', 'fn1')), ['u1', 'u4']],
@@ -152,7 +178,7 @@ function rcvBatch(db, u, rid, q) { const b = writeBatch(db);
   b.update(doc(db, 'po_track', 'fpo'), { rcv: [2 + q], lastSrc: 'rc_' + rid, at: 3 });
   b.set(doc(db, 'project_costs', 'p0', 'entries', 'rcv_' + rid), { kind: 'actual', cat: 'vt', amount: q * 10, by: u, confirmed: true });
   return b.commit(); }
-before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
 after(async () => { await env.cleanup(); });
 for (const [code, label, fn, allowed] of CASES) for (const uid of ROLES) {
   test(`${code} ${uid} · ${label} → ${allowed.includes(uid) ? 'cho phép' : 'chặn'}`, async () => {

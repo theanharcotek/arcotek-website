@@ -1,0 +1,23 @@
+--- a/rules.concurrency.test.mjs
++++ b/rules.concurrency.test.mjs
+@@ -19,7 +19,7 @@
+ const DB = u => env.authenticatedContext(u).firestore();
+ async function receive(u, rid, i, q) {                    // đúng cách ứng dụng làm: phiếu → giao dịch đọc lũy kế rồi ghi
+   const db = DB(u); await setDoc(doc(db, 'receipts', rid), { poId: 'po', mode: 'site', projectId: 'p0', by: u, status: 'dang-ghi', plan: [{ i, qty: q, price: 10 }], at: 1 });
+-  return runTransaction(db, async tx => { const tr = doc(db, 'po_track', 'po', 'lines', String(i)), s = await tx.get(tr), cur = s.exists() ? s.data() : { ord: 30, rcv: 0, extra: 0 };
++  return runTransaction(db, async tx => { const tr = doc(db, 'po_track', 'po', 'lines', String(i)), s = await tx.get(tr), cur = s.exists() ? s.data() : { ord: i === 1 ? 5 : 30, rcv: 0, extra: 0 };
+     if (cur.rcv + q > cur.ord + cur.extra) throw new Error('vượt');
+     tx.set(doc(db, 'receipts', rid, 'lines', String(i)), { qty: q, price: 10, at: 2 });
+     s.exists() ? tx.update(tr, { rcv: cur.rcv + q, last: rid + '_' + i, at: 2 }) : tx.set(tr, { ord: cur.ord, rcv: q, extra: 0, last: rid + '_' + i, at: 2 });
+@@ -34,9 +34,9 @@
+   if (okN < 1 || okN > 6 || t.rcv !== 5 * okN || ent !== 50 * okN) throw Error(`thành công ${okN}, lũy kế ${t.rcv}, bút toán ${ent}`);
+ });
+ test('M2 5 BGĐ cùng duyệt 1 đề nghị nhận vượt → chỉ 1 lần cộng extra', async () => {
+-  await seed(); const r = await Promise.allSettled(['b1', 'b2', 'b3', 'b4', 'b5'].map(u => runTransaction(DB(u), async tx => { const o = doc(DB(u), 'po_over', 'ov'), t = doc(DB(u), 'po_track', 'po', 'lines', '1');
++  await seed(); const r = await Promise.allSettled(['b1', 'b2', 'b3', 'b4', 'b5'].map(u => { const db = DB(u); return runTransaction(db, async tx => { const o = doc(db, 'po_over', 'ov'), t = doc(db, 'po_track', 'po', 'lines', '1');
+     const os = await tx.get(o), ts = await tx.get(t); if (os.data().status !== 'pending') throw Error('đã xử lý');
+-    tx.update(o, { status: 'approved', aBy: u, aAt: 2 }); ts.exists() ? tx.update(t, { extra: ts.data().extra + 2, last: 'ov_ov', at: 2 }) : tx.set(t, { ord: 5, rcv: 0, extra: 2, last: 'ov_ov', at: 2 }); })));
++    tx.update(o, { status: 'approved', aBy: u, aAt: 2 }); ts.exists() ? tx.update(t, { extra: ts.data().extra + 2, last: 'ov_ov', at: 2 }) : tx.set(t, { ord: 5, rcv: 0, extra: 2, last: 'ov_ov', at: 2 }); }); }));
+   const t = (await getDoc(doc(DB('b1'), 'po_track', 'po', 'lines', '1'))).data();
+   if (r.filter(x => x.status === 'fulfilled').length !== 1 || t.extra !== 2) throw Error('extra ' + t.extra);
+ });

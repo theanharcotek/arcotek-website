@@ -1,0 +1,128 @@
+GHI THẬT trên demo-arcotek: 4 thực thể, 6 thao tác
+SỐ DƯ ĐẦU KỲ CHƯA ĐẠT:
+- Thiếu tệp số dư đầu kỳ
+Missing opening exit 3
+CHẠY THỬ trên demo-arcotek: 4 thực thể, 7 thao tác
+GHI THẬT trên demo-arcotek: 4 thực thể, 7 thao tác
+Đã ghi 7 thao tác. Đối soát: node doi-soat-migration.mjs snapshot-truoc-demo-arcotek.json snapshot-sau-demo-arcotek.json ob.json
+GHI THẬT trên demo-arcotek: 0 thực thể, 0 thao tác
+Đã ghi 0 thao tác. Đối soát: node doi-soat-migration.mjs snapshot-truoc-demo-arcotek.json snapshot-sau-demo-arcotek.json ob.json
+snapshot-sau-demo-arcotek.json
+┌─────────┬─────────┬──────────────────────────────────────────────────────────────┬───────────────┬────────────────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                                     │ Trước         │ Sau                │
+├─────────┼─────────┼──────────────────────────────────────────────────────────────┼───────────────┼────────────────────┤
+│ 0       │ 'ĐẠT'   │ 'Không còn trường giá cũ'                                    │ 2             │ 0                  │
+│ 1       │ 'ĐẠT'   │ 'Số dư đầu kỳ: đủ 2 xác nhận'                                │ ''            │ '["kho","ketoan"]' │
+│ 2       │ 'ĐẠT'   │ 'SL số dư đầu kỳ = tồn trước chuyển đổi a'                   │ 10            │ 10                 │
+│ 3       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận a'     │ '10 / 500000' │ '10 / 500000'      │
+│ 4       │ 'ĐẠT'   │ 'Đủ ID cũ users'                                             │ 1             │ 1                  │
+│ 5       │ 'ĐẠT'   │ 'Đủ ID cũ projects'                                          │ 1             │ 1                  │
+│ 6       │ 'ĐẠT'   │ 'Đủ ID cũ tasks'                                             │ 1             │ 1                  │
+│ 7       │ 'ĐẠT'   │ 'Đủ ID cũ items'                                             │ 1             │ 1                  │
+│ 8       │ 'ĐẠT'   │ 'Đủ ID cũ item_costs'                                        │ 0             │ 1                  │
+│ 9       │ 'ĐẠT'   │ 'Đủ ID cũ stock_moves'                                       │ 1             │ 1                  │
+│ 10      │ 'ĐẠT'   │ 'Đủ ID cũ stock_move_costs'                                  │ 0             │ 1                  │
+│ 11      │ 'ĐẠT'   │ 'Đủ ID cũ receipts'                                          │ 0             │ 0                  │
+│ 12      │ 'ĐẠT'   │ 'Đủ ID cũ fin_tx'                                            │ 0             │ 0                  │
+│ 13      │ 'ĐẠT'   │ 'Đủ ID cũ perm_audit'                                        │ 0             │ 1                  │
+│ 14      │ 'ĐẠT'   │ 'Đủ ID cũ templates'                                         │ 0             │ 0                  │
+│ 15      │ 'ĐẠT'   │ 'Số tài liệu users'                                          │ 1             │ 1                  │
+│ 16      │ 'ĐẠT'   │ 'Số tài liệu projects'                                       │ 1             │ 1                  │
+│ 17      │ 'ĐẠT'   │ 'Số tài liệu tasks'                                          │ 1             │ 1                  │
+│ 18      │ 'ĐẠT'   │ 'Số tài liệu items'                                          │ 1             │ 1                  │
+│ 19      │ 'ĐẠT'   │ 'Số tài liệu item_costs'                                     │ 0             │ 1                  │
+│ 20      │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                                    │ 1             │ 1                  │
+│ 21      │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                               │ 0             │ 1                  │
+│ 22      │ 'ĐẠT'   │ 'Số tài liệu receipts'                                       │ 0             │ 0                  │
+│ 23      │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                                         │ 0             │ 0                  │
+│ 24      │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                                     │ 0             │ 1                  │
+│ 25      │ 'ĐẠT'   │ 'Số tài liệu templates'                                      │ 0             │ 0                  │
+│ 26      │ 'ĐẠT'   │ 'Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)' │ 0             │ ''                 │
+│ 27      │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                                    │ 10            │ 10                 │
+│ 28      │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                                  │ '10/0'        │ '10/0'             │
+│ 29      │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'                 │ ''            │ 0                  │
+│ 30      │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                                        │ 500000        │ 500000             │
+│ 31      │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                                         │ 0             │ 0                  │
+│ 32      │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                                      │ '0 / 0'       │ '0 / 0'            │
+└─────────┴─────────┴──────────────────────────────────────────────────────────────┴───────────────┴────────────────────┘
+ĐẠT – đủ điều kiện chuyển sang bước kiểm thử theo vai trò.
+value.json
+┌─────────┬─────────┬──────────────────────────────────────────────────────────────┬───────────────┬────────────────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                                     │ Trước         │ Sau                │
+├─────────┼─────────┼──────────────────────────────────────────────────────────────┼───────────────┼────────────────────┤
+│ 0       │ 'ĐẠT'   │ 'Không còn trường giá cũ'                                    │ 2             │ 0                  │
+│ 1       │ 'ĐẠT'   │ 'Số dư đầu kỳ: đủ 2 xác nhận'                                │ ''            │ '["kho","ketoan"]' │
+│ 2       │ 'ĐẠT'   │ 'SL số dư đầu kỳ = tồn trước chuyển đổi a'                   │ 10            │ 10                 │
+│ 3       │ 'LỆCH'  │ 'SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận a'     │ '10 / 500000' │ '10 / 400000'      │
+│ 4       │ 'ĐẠT'   │ 'Đủ ID cũ users'                                             │ 1             │ 1                  │
+│ 5       │ 'ĐẠT'   │ 'Đủ ID cũ projects'                                          │ 1             │ 1                  │
+│ 6       │ 'ĐẠT'   │ 'Đủ ID cũ tasks'                                             │ 1             │ 1                  │
+│ 7       │ 'ĐẠT'   │ 'Đủ ID cũ items'                                             │ 1             │ 1                  │
+│ 8       │ 'ĐẠT'   │ 'Đủ ID cũ item_costs'                                        │ 0             │ 1                  │
+│ 9       │ 'ĐẠT'   │ 'Đủ ID cũ stock_moves'                                       │ 1             │ 1                  │
+│ 10      │ 'ĐẠT'   │ 'Đủ ID cũ stock_move_costs'                                  │ 0             │ 1                  │
+│ 11      │ 'ĐẠT'   │ 'Đủ ID cũ receipts'                                          │ 0             │ 0                  │
+│ 12      │ 'ĐẠT'   │ 'Đủ ID cũ fin_tx'                                            │ 0             │ 0                  │
+│ 13      │ 'ĐẠT'   │ 'Đủ ID cũ perm_audit'                                        │ 0             │ 1                  │
+│ 14      │ 'ĐẠT'   │ 'Đủ ID cũ templates'                                         │ 0             │ 0                  │
+│ 15      │ 'ĐẠT'   │ 'Số tài liệu users'                                          │ 1             │ 1                  │
+│ 16      │ 'ĐẠT'   │ 'Số tài liệu projects'                                       │ 1             │ 1                  │
+│ 17      │ 'ĐẠT'   │ 'Số tài liệu tasks'                                          │ 1             │ 1                  │
+│ 18      │ 'ĐẠT'   │ 'Số tài liệu items'                                          │ 1             │ 1                  │
+│ 19      │ 'ĐẠT'   │ 'Số tài liệu item_costs'                                     │ 0             │ 1                  │
+│ 20      │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                                    │ 1             │ 1                  │
+│ 21      │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                               │ 0             │ 1                  │
+│ 22      │ 'ĐẠT'   │ 'Số tài liệu receipts'                                       │ 0             │ 0                  │
+│ 23      │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                                         │ 0             │ 0                  │
+│ 24      │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                                     │ 0             │ 1                  │
+│ 25      │ 'ĐẠT'   │ 'Số tài liệu templates'                                      │ 0             │ 0                  │
+│ 26      │ 'ĐẠT'   │ 'Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)' │ 0             │ ''                 │
+│ 27      │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                                    │ 10            │ 10                 │
+│ 28      │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                                  │ '10/0'        │ '10/0'             │
+│ 29      │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'                 │ ''            │ 0                  │
+│ 30      │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                                        │ 500000        │ 500000             │
+│ 31      │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                                         │ 0             │ 0                  │
+│ 32      │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                                      │ '0 / 0'       │ '0 / 0'            │
+└─────────┴─────────┴──────────────────────────────────────────────────────────────┴───────────────┴────────────────────┘
+KHÔNG ĐẠT – không mở lại hệ thống: SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận a
+exit 1
+nested.json
+┌─────────┬─────────┬──────────────────────────────────────────────────────────────┬───────────────┬────────────────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                                     │ Trước         │ Sau                │
+├─────────┼─────────┼──────────────────────────────────────────────────────────────┼───────────────┼────────────────────┤
+│ 0       │ 'ĐẠT'   │ 'Không còn trường giá cũ'                                    │ 2             │ 0                  │
+│ 1       │ 'ĐẠT'   │ 'Số dư đầu kỳ: đủ 2 xác nhận'                                │ ''            │ '["kho","ketoan"]' │
+│ 2       │ 'ĐẠT'   │ 'SL số dư đầu kỳ = tồn trước chuyển đổi a'                   │ 10            │ 10                 │
+│ 3       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận a'     │ '10 / 500000' │ '10 / 500000'      │
+│ 4       │ 'ĐẠT'   │ 'Đủ ID cũ users'                                             │ 1             │ 1                  │
+│ 5       │ 'ĐẠT'   │ 'Đủ ID cũ projects'                                          │ 1             │ 1                  │
+│ 6       │ 'ĐẠT'   │ 'Đủ ID cũ tasks'                                             │ 1             │ 1                  │
+│ 7       │ 'ĐẠT'   │ 'Đủ ID cũ items'                                             │ 1             │ 1                  │
+│ 8       │ 'ĐẠT'   │ 'Đủ ID cũ item_costs'                                        │ 0             │ 1                  │
+│ 9       │ 'ĐẠT'   │ 'Đủ ID cũ stock_moves'                                       │ 1             │ 1                  │
+│ 10      │ 'ĐẠT'   │ 'Đủ ID cũ stock_move_costs'                                  │ 0             │ 1                  │
+│ 11      │ 'ĐẠT'   │ 'Đủ ID cũ receipts'                                          │ 0             │ 0                  │
+│ 12      │ 'ĐẠT'   │ 'Đủ ID cũ fin_tx'                                            │ 0             │ 0                  │
+│ 13      │ 'ĐẠT'   │ 'Đủ ID cũ perm_audit'                                        │ 0             │ 1                  │
+│ 14      │ 'ĐẠT'   │ 'Đủ ID cũ templates'                                         │ 0             │ 0                  │
+│ 15      │ 'ĐẠT'   │ 'Số tài liệu users'                                          │ 1             │ 1                  │
+│ 16      │ 'ĐẠT'   │ 'Số tài liệu projects'                                       │ 1             │ 1                  │
+│ 17      │ 'ĐẠT'   │ 'Số tài liệu tasks'                                          │ 1             │ 1                  │
+│ 18      │ 'ĐẠT'   │ 'Số tài liệu items'                                          │ 1             │ 1                  │
+│ 19      │ 'ĐẠT'   │ 'Số tài liệu item_costs'                                     │ 0             │ 1                  │
+│ 20      │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                                    │ 1             │ 1                  │
+│ 21      │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                               │ 0             │ 1                  │
+│ 22      │ 'ĐẠT'   │ 'Số tài liệu receipts'                                       │ 0             │ 0                  │
+│ 23      │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                                         │ 0             │ 0                  │
+│ 24      │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                                     │ 0             │ 1                  │
+│ 25      │ 'ĐẠT'   │ 'Số tài liệu templates'                                      │ 0             │ 0                  │
+│ 26      │ 'LỆCH'  │ 'Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)' │ 0             │ 'projects/p'       │
+│ 27      │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                                    │ 10            │ 10                 │
+│ 28      │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                                  │ '10/0'        │ '10/0'             │
+│ 29      │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'                 │ ''            │ 0                  │
+│ 30      │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                                        │ 500000        │ 500000             │
+│ 31      │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                                         │ 0             │ 0                  │
+│ 32      │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                                      │ '0 / 0'       │ '0 / 0'            │
+└─────────┴─────────┴──────────────────────────────────────────────────────────────┴───────────────┴────────────────────┘
+KHÔNG ĐẠT – không mở lại hệ thống: Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)
+exit 1

@@ -1,6 +1,6 @@
 # ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1 – chính sách quay lui (quyết định 1)
 - **Không chấp nhận quay lui làm mở rộng quyền xem đơn từ tài chính.** Q1-R nay giữ phân quyền **tương đương bản chính** (đã bỏ khối cho QLCT đọc toàn bộ `tasks`); chỉ còn khác ở phần kho của giao diện cũ (phiếu không giá, danh mục `price = 0`).

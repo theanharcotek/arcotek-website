@@ -1,6 +1,6 @@
 # PERMISSION-COMPLIANCE – Đối chiếu ma trận phân quyền (giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
 
 ## GĐ 2.3.1
 Thêm quyền `task.assignInternal` (cờ): BGĐ có mặc định; Quản lý chỉ khi được cấp ngoại lệ; CHT / nhân viên không có. Rules: việc không gắn công trình chỉ tạo được với `cap('task.assignInternal')` (ca X21, G01). Giao diện: không có quyền → bắt buộc chọn công trình và phải có `task.assign` của công trình đó.

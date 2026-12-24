@@ -2,17 +2,17 @@
 // ĐẠT khi: cùng phiên bản ảnh chụp; không còn giá cũ; SL + giá trị TỪNG mã khớp số dư đầu kỳ ĐÃ XÁC NHẬN (không suy từ giá nhập gần nhất);
 // đủ ID cũ; nội dung chuẩn hóa của MỌI tài liệu giữ nguyên (chỉ các trường chuyển đổi được phép đổi); các tổng không đổi.
 import { readFileSync } from 'node:fs';
+import { checkOpening } from './migrate-lib.mjs';
 export function compare(A, B, OB) {
   const MAY_GROW = { perm_audit: 1, item_costs: 1, stock_move_costs: 1 };
   const rows = [], bad = [], chk = (name, ok, a, b) => { rows.push([ok ? 'ĐẠT' : 'LỆCH', name, a, b]); if (!ok) bad.push(name); };
   if (A.version !== 3 || B.version !== 3) throw Error('Cần tạo lại cả hai ảnh chụp bằng cùng bản D07 v3.');
   chk('Không còn trường giá cũ', B.priceFields === 0, A.priceFields, B.priceFields);
-  if (!OB) chk('Có số dư đầu kỳ đã xác nhận (thủ kho + kế toán)', false, '', 'thiếu tệp');
-  else { chk('Số dư đầu kỳ: đủ 2 xác nhận', !!(OB.confirmed && OB.confirmed.kho && OB.confirmed.ketoan && OB.confirmed.kho.uid !== OB.confirmed.ketoan.uid), '', JSON.stringify(Object.keys(OB.confirmed || {})));
-    for (const id of Object.keys(A.inventory)) { const ob = (OB.items || {})[id];
-      if (!ob || ob.value === null || ob.value === undefined) { chk('Số dư đầu kỳ đã xác nhận cho mã ' + id, false, '', 'thiếu'); continue; }
-      chk('SL số dư đầu kỳ = tồn trước chuyển đổi ' + id, ob.qty === A.inventory[id].qty, A.inventory[id].qty, ob.qty);
-      const now = B.costs[id]; chk('SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận ' + id, !!now && B.inventory[id]?.qty === ob.qty && now.qty === ob.qty && now.value === ob.value, `${ob.qty} / ${ob.value}`, now ? `${now.qty} / ${now.value}` : 'thiếu'); } }
+  // OB = bản xuất số dư ĐÃ KÝ (opening_balance + 3 chữ ký + hồ sơ người ký) do migrate-2.3.mjs ghi sau khi kiểm trên hệ thống
+  const errsOB = OB ? checkOpening(OB, Object.fromEntries(Object.entries(A.inventory).map(([id, v]) => [id, { qty: v.qty }]))) : ['Thiếu số dư đầu kỳ đã ký'];
+  chk('Số dư đầu kỳ: đủ chữ ký Thủ kho (SL), Kế toán (giá trị), BGĐ (duyệt), đúng vai trò, gắn nội dung', errsOB.length === 0, '', errsOB.slice(0, 3).join('; '));
+  if (OB && OB.ob) for (const id of Object.keys(A.inventory)) { const ob = (OB.ob.items || {})[id]; if (!ob) continue;
+    const now = B.costs[id]; chk('SL và giá trị tồn sau chuyển đổi = số dư đã ký ' + id, !!now && B.inventory[id]?.qty === ob.qty && now.qty === ob.qty && now.value === ob.value, `${ob.qty} / ${ob.value}`, now ? `${now.qty} / ${now.value}` : 'thiếu'); }
   for (const c of Object.keys(A.hash)) chk('Đủ ID cũ ' + c, Object.keys(A.hash[c]).every(k => Object.hasOwn(B.hash[c] || {}, k)), A.counts[c], B.counts[c]);
   for (const c of Object.keys(A.counts)) if (c !== 'entries') chk('Số tài liệu ' + c, MAY_GROW[c] ? B.counts[c] >= A.counts[c] : B.counts[c] === A.counts[c], A.counts[c], B.counts[c]);
   let diff = []; for (const c of Object.keys(A.canon)) for (const id in A.canon[c]) if (B.canon[c] && id in B.canon[c] && B.canon[c][id] !== A.canon[c][id]) diff.push(c + '/' + id);

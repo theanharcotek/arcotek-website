@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Q09 u1 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+ok 1 - Q09 u1 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+  ---
+  duration_ms: 2254.831739
+  type: 'test'
+  ...
+# Subtest: Q09 u10 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+ok 2 - Q09 u10 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+  ---
+  duration_ms: 226.805721
+  type: 'test'
+  ...
+# Subtest: Q09 u8 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+ok 3 - Q09 u8 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+  ---
+  duration_ms: 185.835334
+  type: 'test'
+  ...
+# Subtest: Q09 u4 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+ok 4 - Q09 u4 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+  ---
+  duration_ms: 273.552955
+  type: 'test'
+  ...
+# Subtest: Q09 u6 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+ok 5 - Q09 u6 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+  ---
+  duration_ms: 164.307336
+  type: 'test'
+  ...
+# Subtest: Q09 u3 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+ok 6 - Q09 u3 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+  ---
+  duration_ms: 191.253758
+  type: 'test'
+  ...
+# Subtest: Q09 u7 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+ok 7 - Q09 u7 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép
+  ---
+  duration_ms: 205.732416
+  type: 'test'
+  ...
+# Subtest: Q09 u9 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+ok 8 - Q09 u9 · Đọc đơn thanh toán theo vai trò và thành viên → chặn
+  ---
+  duration_ms: 219.993616
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4408.540465
