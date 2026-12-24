@@ -8,8 +8,8 @@
   "scripts": {
     "gen": "node tools/gen-rules.mjs",
     "check": "node tools/gen-rules.mjs --check",
-    "test": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=spec rules.test.mjs\"",
-    "test:report": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=tap rules.test.mjs > ket-qua-kiem-thu.tap\""
+    "test": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=spec rules.test.mjs extra.test.mjs\"",
+    "test:report": "node tools/gen-rules.mjs --check && firebase emulators:exec --only firestore --project demo-arcotek \"node --test --test-reporter=tap rules.test.mjs extra.test.mjs > ket-qua-kiem-thu.tap\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.4",

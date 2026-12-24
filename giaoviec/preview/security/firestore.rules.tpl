@@ -9,7 +9,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- Mô hình quyền (sinh tự động) ----------
-    function caps() { return /*@@CAPS@@*/; }
+    function profiles() { return /*@@PROFILES@@*/; }
+    function defaultsFor(p) { return /*@@DEFAULTS@@*/; }
     function finCaps() { return /*@@FINCAPS@@*/; }
     function finProfiles() { return /*@@FINPROFILES@@*/; }
 
@@ -20,7 +21,7 @@ service cloud.firestore {
     function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
     function prof() { return me().get('profile', 'tc'); }
     // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
-    function capv(k) { return me().get('grants', {}).get(k, caps().get(prof(), {}).get(k, '')); }
+    function capv(k) { return me().get('grants', {}).get(k, defaultsFor(prof()).get(k, '')); }
     function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
     function isPmOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
     function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)); }
@@ -42,19 +43,18 @@ service cloud.firestore {
     }
     match /users/{uid} {
       allow read: if active();
-      allow create: if cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in caps().keys()
+      allow create: if cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in profiles()
         && (!touchesFin(request.resource.data) || cap('sys.grantFin')) && auditOk(uid);
+      function editOtherUser() {
+        let fin = cap('sys.grantFin');
+        let authz = changed().hasAny(permKeys());
+        return (fin || (cap('sys.users') && !touchesFin(resource.data)
+                   && (!authz || !touchesFin(request.resource.data))))
+          && (!authz || (request.resource.data.profile in profiles() && auditOk(uid)));
+      }
       allow update: if active() && (
-          // tự sửa thông tin vô hại của mình
           (uid == request.auth.uid && onlyKeys(['name', 'lastSeen', 'unit', 'position']))
-          // quản trị tài khoản: thông tin chung
-          || (uid != request.auth.uid && cap('sys.users') && !changed().hasAny(permKeys()) && !touchesFin(resource.data) )
-          || (uid != request.auth.uid && cap('sys.grantFin') && !changed().hasAny(permKeys()))
-          // đổi quyền / khóa: không tự đổi, phải có nhật ký trong CÙNG giao dịch; có dính tài chính → chỉ sys.grantFin
-          || (uid != request.auth.uid && changed().hasAny(permKeys()) && request.resource.data.profile in caps().keys()
-              && (cap('sys.grantFin') || (cap('sys.users') && !touchesFin(resource.data) && !touchesFin(request.resource.data)))
-              && auditOk(uid))
-        );
+          || (uid != request.auth.uid && editOtherUser()));
       allow delete: if false;
     }
     match /perm_audit/{id} {
@@ -142,7 +142,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /fin_tx/{id} {        // thanh toán / tạm ứng / hoàn ứng – id theo đơn nguồn đã duyệt
-      allow read: if resource.data.projectId != null ? capP('fin.debt.view', resource.data.projectId) : cap('fin.debt.view');
+      allow read: if (resource.data.projectId != null && capP('fin.debt.view', resource.data.projectId)) || (resource.data.projectId == null && cap('fin.debt.view'));
       allow create: if active() && request.resource.data.by == request.auth.uid
         && form(srcId(id)).get('completedAt', null) != null && request.auth.uid in form(srcId(id)).get('memberUids', []);
       allow update, delete: if false;
@@ -178,7 +178,7 @@ service cloud.firestore {
 
     // ---------- Công việc & đơn từ ----------
     function taskRead(t) {
-      return cap('form.viewAll') || request.auth.uid in t.get('memberUids', [])
+      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form')) || request.auth.uid in t.get('memberUids', [])
         || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.projectId))
         || (cap('kho.op') && t.get('formType', '') in ['mua', 'vattu']);
     }
@@ -186,8 +186,8 @@ service cloud.firestore {
       allow read: if active() && taskRead(resource.data);
       allow create: if active() && request.auth.uid in request.resource.data.memberUids
         && (request.resource.data.get('kind', '') == 'form'
-            || (request.resource.data.get('projectId', null) == null ? cap('task.assign') || capv('task.assign') != ''
-                : capP('task.assign', request.resource.data.projectId)));
+            || (request.resource.data.get('projectId', null) == null && capv('task.assign') in [true, 'all', 'assigned', 'pm'])
+            || (request.resource.data.get('projectId', null) != null && capP('task.assign', request.resource.data.projectId)));
       allow update: if active() && (
           // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước
           (request.auth.uid in resource.data.get('memberUids', []) && onlyKeys(['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled']))

@@ -1,0 +1,71 @@
+Original R09 after 64 tests
+ok 64 - R08 u9 · Liệt kê CT mình tham gia → cho phép
+java.lang.RuntimeException: java.lang.IllegalStateException: ternary operator predicate is always boolean
+Original excluding R09
+not ok 79 - R11 u7 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 116.124386
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: 'Expected request to fail, but it succeeded.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    pr.then._a (file:///workspace/scratch/011bbf1547af/security/node_modules/@firebase/rules-unit-testing/dist/esm/index.esm.js:572:31)
+--
+not ok 105 - W03 u1 · Cấp quyền tài chính cho u4, có nhật ký → cho phép
+  ---
+  duration_ms: 140.536784
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L71:24 for 'create' @ L71, false for 'update' @ L72, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56
+  code: 'permission-denied'
+--
+not ok 113 - W04 u1 · Đổi u3 sang Kế toán, có nhật ký → cho phép
+  ---
+  duration_ms: 90.200944
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L71:24 for 'create' @ L71, false for 'update' @ L72, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56, false for 'create' @ L71, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56
+  code: 'permission-denied'
+--
+not ok 121 - W05 u1 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+  ---
+  duration_ms: 121.56734
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L71:24 for 'create' @ L71, false for 'update' @ L72, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56
+  code: 'permission-denied'
+--
+not ok 122 - W05 u10 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+  ---
+  duration_ms: 115.982918
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L71:24 for 'create' @ L71, false for 'update' @ L72, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56, false for 'create' @ L71, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56
+  code: 'permission-denied'
+--
+not ok 129 - W06 u1 · Khóa tài khoản Kế toán u7, có nhật ký → cho phép
+  ---
+  duration_ms: 131.996764
+  type: 'test'
+  location: 'rules.test.mjs:89:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L71:24 for 'create' @ L71, false for 'update' @ L72, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L56
+  code: 'permission-denied'
+ok 336 - W32 u9 · Xóa đơn đã duyệt → chặn
+java.lang.RuntimeException: java.lang.IllegalStateException: ternary operator predicate is always boolean

@@ -1,0 +1,2796 @@
+TAP version 13
+# Subtest: R01 u1 · Đọc giá trị HĐ p0 → cho phép
+ok 1 - R01 u1 · Đọc giá trị HĐ p0 → cho phép
+  ---
+  duration_ms: 3918.310145
+  type: 'test'
+  ...
+# Subtest: R01 u10 · Đọc giá trị HĐ p0 → chặn
+ok 2 - R01 u10 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 434.077797
+  type: 'test'
+  ...
+# Subtest: R01 u8 · Đọc giá trị HĐ p0 → chặn
+ok 3 - R01 u8 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 213.783694
+  type: 'test'
+  ...
+# Subtest: R01 u4 · Đọc giá trị HĐ p0 → chặn
+ok 4 - R01 u4 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 195.489387
+  type: 'test'
+  ...
+# Subtest: R01 u6 · Đọc giá trị HĐ p0 → chặn
+ok 5 - R01 u6 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 151.266946
+  type: 'test'
+  ...
+# Subtest: R01 u3 · Đọc giá trị HĐ p0 → chặn
+ok 6 - R01 u3 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 221.085551
+  type: 'test'
+  ...
+# Subtest: R01 u7 · Đọc giá trị HĐ p0 → cho phép
+ok 7 - R01 u7 · Đọc giá trị HĐ p0 → cho phép
+  ---
+  duration_ms: 245.977978
+  type: 'test'
+  ...
+# Subtest: R01 u9 · Đọc giá trị HĐ p0 → chặn
+ok 8 - R01 u9 · Đọc giá trị HĐ p0 → chặn
+  ---
+  duration_ms: 180.49875
+  type: 'test'
+  ...
+# Subtest: R02 u1 · Đọc dự toán CT tham gia p0 → cho phép
+ok 9 - R02 u1 · Đọc dự toán CT tham gia p0 → cho phép
+  ---
+  duration_ms: 213.445599
+  type: 'test'
+  ...
+# Subtest: R02 u10 · Đọc dự toán CT tham gia p0 → chặn
+ok 10 - R02 u10 · Đọc dự toán CT tham gia p0 → chặn
+  ---
+  duration_ms: 249.48305
+  type: 'test'
+  ...
+# Subtest: R02 u8 · Đọc dự toán CT tham gia p0 → cho phép
+ok 11 - R02 u8 · Đọc dự toán CT tham gia p0 → cho phép
+  ---
+  duration_ms: 193.075871
+  type: 'test'
+  ...
+# Subtest: R02 u4 · Đọc dự toán CT tham gia p0 → chặn
+ok 12 - R02 u4 · Đọc dự toán CT tham gia p0 → chặn
+  ---
+  duration_ms: 249.412078
+  type: 'test'
+  ...
+# Subtest: R02 u6 · Đọc dự toán CT tham gia p0 → chặn
+ok 13 - R02 u6 · Đọc dự toán CT tham gia p0 → chặn
+  ---
+  duration_ms: 115.618782
+  type: 'test'
+  ...
+# Subtest: R02 u3 · Đọc dự toán CT tham gia p0 → chặn
+ok 14 - R02 u3 · Đọc dự toán CT tham gia p0 → chặn
+  ---
+  duration_ms: 217.229386
+  type: 'test'
+  ...
+# Subtest: R02 u7 · Đọc dự toán CT tham gia p0 → cho phép
+ok 15 - R02 u7 · Đọc dự toán CT tham gia p0 → cho phép
+  ---
+  duration_ms: 147.487583
+  type: 'test'
+  ...
+# Subtest: R02 u9 · Đọc dự toán CT tham gia p0 → chặn
+ok 16 - R02 u9 · Đọc dự toán CT tham gia p0 → chặn
+  ---
+  duration_ms: 153.888724
+  type: 'test'
+  ...
+# Subtest: R03 u1 · Đọc dự toán CT không tham gia p5 → cho phép
+ok 17 - R03 u1 · Đọc dự toán CT không tham gia p5 → cho phép
+  ---
+  duration_ms: 139.757826
+  type: 'test'
+  ...
+# Subtest: R03 u10 · Đọc dự toán CT không tham gia p5 → chặn
+ok 18 - R03 u10 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 202.597
+  type: 'test'
+  ...
+# Subtest: R03 u8 · Đọc dự toán CT không tham gia p5 → chặn
+ok 19 - R03 u8 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 200.223412
+  type: 'test'
+  ...
+# Subtest: R03 u4 · Đọc dự toán CT không tham gia p5 → chặn
+ok 20 - R03 u4 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 151.682421
+  type: 'test'
+  ...
+# Subtest: R03 u6 · Đọc dự toán CT không tham gia p5 → chặn
+ok 21 - R03 u6 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 135.025407
+  type: 'test'
+  ...
+# Subtest: R03 u3 · Đọc dự toán CT không tham gia p5 → chặn
+ok 22 - R03 u3 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 114.14165
+  type: 'test'
+  ...
+# Subtest: R03 u7 · Đọc dự toán CT không tham gia p5 → cho phép
+ok 23 - R03 u7 · Đọc dự toán CT không tham gia p5 → cho phép
+  ---
+  duration_ms: 142.384895
+  type: 'test'
+  ...
+# Subtest: R03 u9 · Đọc dự toán CT không tham gia p5 → chặn
+ok 24 - R03 u9 · Đọc dự toán CT không tham gia p5 → chặn
+  ---
+  duration_ms: 105.89721
+  type: 'test'
+  ...
+# Subtest: R04 u1 · Đọc chi phí thực tế p0 → cho phép
+ok 25 - R04 u1 · Đọc chi phí thực tế p0 → cho phép
+  ---
+  duration_ms: 194.851383
+  type: 'test'
+  ...
+# Subtest: R04 u10 · Đọc chi phí thực tế p0 → chặn
+ok 26 - R04 u10 · Đọc chi phí thực tế p0 → chặn
+  ---
+  duration_ms: 146.606351
+  type: 'test'
+  ...
+# Subtest: R04 u8 · Đọc chi phí thực tế p0 → cho phép
+ok 27 - R04 u8 · Đọc chi phí thực tế p0 → cho phép
+  ---
+  duration_ms: 140.825614
+  type: 'test'
+  ...
+# Subtest: R04 u4 · Đọc chi phí thực tế p0 → chặn
+ok 28 - R04 u4 · Đọc chi phí thực tế p0 → chặn
+  ---
+  duration_ms: 118.979117
+  type: 'test'
+  ...
+# Subtest: R04 u6 · Đọc chi phí thực tế p0 → chặn
+ok 29 - R04 u6 · Đọc chi phí thực tế p0 → chặn
+  ---
+  duration_ms: 164.890648
+  type: 'test'
+  ...
+# Subtest: R04 u3 · Đọc chi phí thực tế p0 → chặn
+ok 30 - R04 u3 · Đọc chi phí thực tế p0 → chặn
+  ---
+  duration_ms: 339.556436
+  type: 'test'
+  ...
+# Subtest: R04 u7 · Đọc chi phí thực tế p0 → cho phép
+ok 31 - R04 u7 · Đọc chi phí thực tế p0 → cho phép
+  ---
+  duration_ms: 247.371604
+  type: 'test'
+  ...
+# Subtest: R04 u9 · Đọc chi phí thực tế p0 → chặn
+ok 32 - R04 u9 · Đọc chi phí thực tế p0 → chặn
+  ---
+  duration_ms: 137.015731
+  type: 'test'
+  ...
+# Subtest: R05 u1 · Đọc giá nhập → cho phép
+ok 33 - R05 u1 · Đọc giá nhập → cho phép
+  ---
+  duration_ms: 139.544206
+  type: 'test'
+  ...
+# Subtest: R05 u10 · Đọc giá nhập → chặn
+ok 34 - R05 u10 · Đọc giá nhập → chặn
+  ---
+  duration_ms: 122.947918
+  type: 'test'
+  ...
+# Subtest: R05 u8 · Đọc giá nhập → chặn
+ok 35 - R05 u8 · Đọc giá nhập → chặn
+  ---
+  duration_ms: 135.231768
+  type: 'test'
+  ...
+# Subtest: R05 u4 · Đọc giá nhập → chặn
+ok 36 - R05 u4 · Đọc giá nhập → chặn
+  ---
+  duration_ms: 116.322528
+  type: 'test'
+  ...
+# Subtest: R05 u6 · Đọc giá nhập → chặn
+ok 37 - R05 u6 · Đọc giá nhập → chặn
+  ---
+  duration_ms: 119.930211
+  type: 'test'
+  ...
+# Subtest: R05 u3 · Đọc giá nhập → chặn
+ok 38 - R05 u3 · Đọc giá nhập → chặn
+  ---
+  duration_ms: 115.695388
+  type: 'test'
+  ...
+# Subtest: R05 u7 · Đọc giá nhập → cho phép
+ok 39 - R05 u7 · Đọc giá nhập → cho phép
+  ---
+  duration_ms: 116.694408
+  type: 'test'
+  ...
+# Subtest: R05 u9 · Đọc giá nhập → cho phép
+ok 40 - R05 u9 · Đọc giá nhập → cho phép
+  ---
+  duration_ms: 129.583812
+  type: 'test'
+  ...
+# Subtest: R06 u1 · Đọc sổ giá phiếu kho → cho phép
+ok 41 - R06 u1 · Đọc sổ giá phiếu kho → cho phép
+  ---
+  duration_ms: 124.868203
+  type: 'test'
+  ...
+# Subtest: R06 u10 · Đọc sổ giá phiếu kho → chặn
+ok 42 - R06 u10 · Đọc sổ giá phiếu kho → chặn
+  ---
+  duration_ms: 167.805806
+  type: 'test'
+  ...
+# Subtest: R06 u8 · Đọc sổ giá phiếu kho → chặn
+ok 43 - R06 u8 · Đọc sổ giá phiếu kho → chặn
+  ---
+  duration_ms: 150.169708
+  type: 'test'
+  ...
+# Subtest: R06 u4 · Đọc sổ giá phiếu kho → chặn
+ok 44 - R06 u4 · Đọc sổ giá phiếu kho → chặn
+  ---
+  duration_ms: 183.512674
+  type: 'test'
+  ...
+# Subtest: R06 u6 · Đọc sổ giá phiếu kho → chặn
+ok 45 - R06 u6 · Đọc sổ giá phiếu kho → chặn
+  ---
+  duration_ms: 242.289705
+  type: 'test'
+  ...
+# Subtest: R06 u3 · Đọc sổ giá phiếu kho → chặn
+ok 46 - R06 u3 · Đọc sổ giá phiếu kho → chặn
+  ---
+  duration_ms: 137.25545
+  type: 'test'
+  ...
+# Subtest: R06 u7 · Đọc sổ giá phiếu kho → cho phép
+ok 47 - R06 u7 · Đọc sổ giá phiếu kho → cho phép
+  ---
+  duration_ms: 111.254434
+  type: 'test'
+  ...
+# Subtest: R06 u9 · Đọc sổ giá phiếu kho → cho phép
+ok 48 - R06 u9 · Đọc sổ giá phiếu kho → cho phép
+  ---
+  duration_ms: 143.60212
+  type: 'test'
+  ...
+# Subtest: R07 u1 · Liệt kê toàn bộ công trình → cho phép
+ok 49 - R07 u1 · Liệt kê toàn bộ công trình → cho phép
+  ---
+  duration_ms: 183.307118
+  type: 'test'
+  ...
+# Subtest: R07 u10 · Liệt kê toàn bộ công trình → cho phép
+ok 50 - R07 u10 · Liệt kê toàn bộ công trình → cho phép
+  ---
+  duration_ms: 228.566287
+  type: 'test'
+  ...
+# Subtest: R07 u8 · Liệt kê toàn bộ công trình → chặn
+ok 51 - R07 u8 · Liệt kê toàn bộ công trình → chặn
+  ---
+  duration_ms: 125.807505
+  type: 'test'
+  ...
+# Subtest: R07 u4 · Liệt kê toàn bộ công trình → chặn
+ok 52 - R07 u4 · Liệt kê toàn bộ công trình → chặn
+  ---
+  duration_ms: 180.788941
+  type: 'test'
+  ...
+# Subtest: R07 u6 · Liệt kê toàn bộ công trình → chặn
+ok 53 - R07 u6 · Liệt kê toàn bộ công trình → chặn
+  ---
+  duration_ms: 113.371845
+  type: 'test'
+  ...
+# Subtest: R07 u3 · Liệt kê toàn bộ công trình → chặn
+ok 54 - R07 u3 · Liệt kê toàn bộ công trình → chặn
+  ---
+  duration_ms: 103.22466
+  type: 'test'
+  ...
+# Subtest: R07 u7 · Liệt kê toàn bộ công trình → cho phép
+ok 55 - R07 u7 · Liệt kê toàn bộ công trình → cho phép
+  ---
+  duration_ms: 105.068777
+  type: 'test'
+  ...
+# Subtest: R07 u9 · Liệt kê toàn bộ công trình → cho phép
+ok 56 - R07 u9 · Liệt kê toàn bộ công trình → cho phép
+  ---
+  duration_ms: 98.642675
+  type: 'test'
+  ...
+# Subtest: R08 u1 · Liệt kê CT mình tham gia → cho phép
+ok 57 - R08 u1 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 110.759094
+  type: 'test'
+  ...
+# Subtest: R08 u10 · Liệt kê CT mình tham gia → cho phép
+ok 58 - R08 u10 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 91.737486
+  type: 'test'
+  ...
+# Subtest: R08 u8 · Liệt kê CT mình tham gia → cho phép
+ok 59 - R08 u8 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 94.632803
+  type: 'test'
+  ...
+# Subtest: R08 u4 · Liệt kê CT mình tham gia → cho phép
+ok 60 - R08 u4 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 128.555607
+  type: 'test'
+  ...
+# Subtest: R08 u6 · Liệt kê CT mình tham gia → cho phép
+ok 61 - R08 u6 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 177.879316
+  type: 'test'
+  ...
+# Subtest: R08 u3 · Liệt kê CT mình tham gia → cho phép
+ok 62 - R08 u3 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 97.139345
+  type: 'test'
+  ...
+# Subtest: R08 u7 · Liệt kê CT mình tham gia → cho phép
+ok 63 - R08 u7 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 97.86046
+  type: 'test'
+  ...
+# Subtest: R08 u9 · Liệt kê CT mình tham gia → cho phép
+ok 64 - R08 u9 · Liệt kê CT mình tham gia → cho phép
+  ---
+  duration_ms: 124.48399
+  type: 'test'
+  ...
+# Subtest: R09 u1 · Đọc thanh toán / công nợ p0 → cho phép
+ok 65 - R09 u1 · Đọc thanh toán / công nợ p0 → cho phép
+  ---
+  duration_ms: 89.503264
+  type: 'test'
+  ...
+# Subtest: R09 u10 · Đọc thanh toán / công nợ p0 → chặn
+ok 66 - R09 u10 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 100.162732
+  type: 'test'
+  ...
+# Subtest: R09 u8 · Đọc thanh toán / công nợ p0 → chặn
+ok 67 - R09 u8 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 72.757747
+  type: 'test'
+  ...
+# Subtest: R09 u4 · Đọc thanh toán / công nợ p0 → chặn
+ok 68 - R09 u4 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 105.37466
+  type: 'test'
+  ...
+# Subtest: R09 u6 · Đọc thanh toán / công nợ p0 → chặn
+ok 69 - R09 u6 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 81.802081
+  type: 'test'
+  ...
+# Subtest: R09 u3 · Đọc thanh toán / công nợ p0 → chặn
+ok 70 - R09 u3 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 163.131892
+  type: 'test'
+  ...
+# Subtest: R09 u7 · Đọc thanh toán / công nợ p0 → cho phép
+ok 71 - R09 u7 · Đọc thanh toán / công nợ p0 → cho phép
+  ---
+  duration_ms: 121.993698
+  type: 'test'
+  ...
+# Subtest: R09 u9 · Đọc thanh toán / công nợ p0 → chặn
+ok 72 - R09 u9 · Đọc thanh toán / công nợ p0 → chặn
+  ---
+  duration_ms: 104.760852
+  type: 'test'
+  ...
+# Subtest: R10 u1 · Đọc nhật ký phân quyền → cho phép
+ok 73 - R10 u1 · Đọc nhật ký phân quyền → cho phép
+  ---
+  duration_ms: 111.435697
+  type: 'test'
+  ...
+# Subtest: R10 u10 · Đọc nhật ký phân quyền → cho phép
+ok 74 - R10 u10 · Đọc nhật ký phân quyền → cho phép
+  ---
+  duration_ms: 99.006923
+  type: 'test'
+  ...
+# Subtest: R10 u8 · Đọc nhật ký phân quyền → chặn
+ok 75 - R10 u8 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 87.900498
+  type: 'test'
+  ...
+# Subtest: R10 u4 · Đọc nhật ký phân quyền → chặn
+ok 76 - R10 u4 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 110.219874
+  type: 'test'
+  ...
+# Subtest: R10 u6 · Đọc nhật ký phân quyền → chặn
+ok 77 - R10 u6 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 95.719128
+  type: 'test'
+  ...
+# Subtest: R10 u3 · Đọc nhật ký phân quyền → chặn
+ok 78 - R10 u3 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 84.963973
+  type: 'test'
+  ...
+# Subtest: R10 u7 · Đọc nhật ký phân quyền → chặn
+ok 79 - R10 u7 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 72.135186
+  type: 'test'
+  ...
+# Subtest: R10 u9 · Đọc nhật ký phân quyền → chặn
+ok 80 - R10 u9 · Đọc nhật ký phân quyền → chặn
+  ---
+  duration_ms: 72.62203
+  type: 'test'
+  ...
+# Subtest: R11 u1 · Đọc mọi công việc + đơn → cho phép
+ok 81 - R11 u1 · Đọc mọi công việc + đơn → cho phép
+  ---
+  duration_ms: 169.99772
+  type: 'test'
+  ...
+# Subtest: R11 u10 · Đọc mọi công việc + đơn → chặn
+ok 82 - R11 u10 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 98.903749
+  type: 'test'
+  ...
+# Subtest: R11 u8 · Đọc mọi công việc + đơn → chặn
+ok 83 - R11 u8 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 72.571536
+  type: 'test'
+  ...
+# Subtest: R11 u4 · Đọc mọi công việc + đơn → chặn
+ok 84 - R11 u4 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 98.157659
+  type: 'test'
+  ...
+# Subtest: R11 u6 · Đọc mọi công việc + đơn → chặn
+ok 85 - R11 u6 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 109.899664
+  type: 'test'
+  ...
+# Subtest: R11 u3 · Đọc mọi công việc + đơn → chặn
+ok 86 - R11 u3 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 80.987222
+  type: 'test'
+  ...
+# Subtest: R11 u7 · Đọc mọi công việc + đơn → chặn
+ok 87 - R11 u7 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 96.32342
+  type: 'test'
+  ...
+# Subtest: R11 u9 · Đọc mọi công việc + đơn → chặn
+ok 88 - R11 u9 · Đọc mọi công việc + đơn → chặn
+  ---
+  duration_ms: 104.335805
+  type: 'test'
+  ...
+# Subtest: R12 u1 · Đọc mọi đơn từ (kind=form) → cho phép
+ok 89 - R12 u1 · Đọc mọi đơn từ (kind=form) → cho phép
+  ---
+  duration_ms: 136.981597
+  type: 'test'
+  ...
+# Subtest: R12 u10 · Đọc mọi đơn từ (kind=form) → chặn
+ok 90 - R12 u10 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 90.312108
+  type: 'test'
+  ...
+# Subtest: R12 u8 · Đọc mọi đơn từ (kind=form) → chặn
+ok 91 - R12 u8 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 98.847239
+  type: 'test'
+  ...
+# Subtest: R12 u4 · Đọc mọi đơn từ (kind=form) → chặn
+ok 92 - R12 u4 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 102.656107
+  type: 'test'
+  ...
+# Subtest: R12 u6 · Đọc mọi đơn từ (kind=form) → chặn
+ok 93 - R12 u6 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 108.127215
+  type: 'test'
+  ...
+# Subtest: R12 u3 · Đọc mọi đơn từ (kind=form) → chặn
+ok 94 - R12 u3 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 84.682098
+  type: 'test'
+  ...
+# Subtest: R12 u7 · Đọc mọi đơn từ (kind=form) → cho phép
+ok 95 - R12 u7 · Đọc mọi đơn từ (kind=form) → cho phép
+  ---
+  duration_ms: 130.583022
+  type: 'test'
+  ...
+# Subtest: R12 u9 · Đọc mọi đơn từ (kind=form) → chặn
+ok 96 - R12 u9 · Đọc mọi đơn từ (kind=form) → chặn
+  ---
+  duration_ms: 96.985149
+  type: 'test'
+  ...
+# [2026-12-24T01:30:50.457Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca05 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W01 u1 · Tự cấp quyền tài chính cho mình → chặn
+ok 97 - W01 u1 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 167.945325
+  type: 'test'
+  ...
+# [2026-12-24T01:30:50.568Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca07 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69, false for 'update' @ L62
+# Subtest: W01 u10 · Tự cấp quyền tài chính cho mình → chặn
+ok 98 - W01 u10 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 109.721312
+  type: 'test'
+  ...
+# [2026-12-24T01:30:50.667Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca09 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W01 u8 · Tự cấp quyền tài chính cho mình → chặn
+ok 99 - W01 u8 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 99.231904
+  type: 'test'
+  ...
+# [2026-12-24T01:30:50.793Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca0b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W01 u4 · Tự cấp quyền tài chính cho mình → chặn
+ok 100 - W01 u4 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 125.95825
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.008Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca0d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W01 u6 · Tự cấp quyền tài chính cho mình → chặn
+ok 101 - W01 u6 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 213.980708
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.116Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca0f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W01 u3 · Tự cấp quyền tài chính cho mình → chặn
+ok 102 - W01 u3 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 108.066786
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.204Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca11 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W01 u7 · Tự cấp quyền tài chính cho mình → chặn
+ok 103 - W01 u7 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 88.740819
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.300Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca13 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W01 u9 · Tự cấp quyền tài chính cho mình → chặn
+ok 104 - W01 u9 · Tự cấp quyền tài chính cho mình → chặn
+  ---
+  duration_ms: 96.076459
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.415Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca15 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, Property permAuditId is undefined on object. for 'update' @ L62
+# Subtest: W02 u1 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 105 - W02 u1 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 114.722335
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.509Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca17 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u10 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 106 - W02 u10 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 93.274279
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.586Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca19 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u8 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 107 - W02 u8 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 76.798348
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.653Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca1b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u4 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 108 - W02 u4 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 66.308683
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.763Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca1d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u6 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 109 - W02 u6 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 110.343378
+  type: 'test'
+  ...
+# [2026-12-24T01:30:51.851Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca1f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u3 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 110 - W02 u3 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 88.397758
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.038Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca21 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u7 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 111 - W02 u7 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 188.617311
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.140Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca23 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W02 u9 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+ok 112 - W02 u9 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn
+  ---
+  duration_ms: 99.381291
+  type: 'test'
+  ...
+# Subtest: W03 u1 · Cấp quyền tài chính cho u4, có nhật ký → cho phép
+ok 113 - W03 u1 · Cấp quyền tài chính cho u4, có nhật ký → cho phép
+  ---
+  duration_ms: 77.344525
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.406Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca27 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W03 u10 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 114 - W03 u10 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 188.716137
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.477Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca29 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W03 u8 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 115 - W03 u8 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 71.274632
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.564Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca2b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W03 u4 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 116 - W03 u4 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 86.237062
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.655Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca2d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W03 u6 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 117 - W03 u6 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 91.281241
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.718Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca2f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W03 u3 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 118 - W03 u3 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 63.262962
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.811Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca31 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W03 u7 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 119 - W03 u7 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 92.518769
+  type: 'test'
+  ...
+# [2026-12-24T01:30:52.903Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca33 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W03 u9 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+ok 120 - W03 u9 · Cấp quyền tài chính cho u4, có nhật ký → chặn
+  ---
+  duration_ms: 92.896167
+  type: 'test'
+  ...
+# Subtest: W04 u1 · Đổi u3 sang Kế toán, có nhật ký → cho phép
+ok 121 - W04 u1 · Đổi u3 sang Kế toán, có nhật ký → cho phép
+  ---
+  duration_ms: 189.189421
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.204Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca37 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69, false for 'update' @ L62
+# Subtest: W04 u10 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 122 - W04 u10 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 111.312653
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.393Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca39 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W04 u8 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 123 - W04 u8 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 187.983965
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.489Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W04 u4 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 124 - W04 u4 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 96.579473
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.632Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca3d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W04 u6 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 125 - W04 u6 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 142.848373
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.756Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca3f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W04 u3 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 126 - W04 u3 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 124.272766
+  type: 'test'
+  ...
+# [2026-12-24T01:30:53.864Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca41 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W04 u7 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 127 - W04 u7 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 107.846717
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.011Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W04 u9 · Đổi u3 sang Kế toán, có nhật ký → chặn
+ok 128 - W04 u9 · Đổi u3 sang Kế toán, có nhật ký → chặn
+  ---
+  duration_ms: 146.451987
+  type: 'test'
+  ...
+# Subtest: W05 u1 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+ok 129 - W05 u1 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+  ---
+  duration_ms: 115.173741
+  type: 'test'
+  ...
+# Subtest: W05 u10 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+ok 130 - W05 u10 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép
+  ---
+  duration_ms: 108.867981
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.387Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca49 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W05 u8 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 131 - W05 u8 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 152.407309
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.470Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca4b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W05 u4 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 132 - W05 u4 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 82.56176
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.584Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W05 u6 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 133 - W05 u6 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 114.099248
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.672Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W05 u3 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 134 - W05 u3 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 87.85161
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.788Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca51 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W05 u7 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 135 - W05 u7 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 115.969268
+  type: 'test'
+  ...
+# [2026-12-24T01:30:54.881Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca53 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'update' @ L62
+# Subtest: W05 u9 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+ok 136 - W05 u9 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn
+  ---
+  duration_ms: 92.663475
+  type: 'test'
+  ...
+# Subtest: W06 u1 · Khóa tài khoản Kế toán u7, có nhật ký → cho phép
+ok 137 - W06 u1 · Khóa tài khoản Kế toán u7, có nhật ký → cho phép
+  ---
+  duration_ms: 111.268335
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.081Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca57 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69, false for 'update' @ L62
+# Subtest: W06 u10 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 138 - W06 u10 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 90.283143
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.256Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca59 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u8 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 139 - W06 u8 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 173.013332
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.348Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca5b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u4 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 140 - W06 u4 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 91.76853
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.440Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca5d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u6 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 141 - W06 u6 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 92.021172
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.560Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca5f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u3 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 142 - W06 u3 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 119.969669
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.666Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca61 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u7 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 143 - W06 u7 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 105.709864
+  type: 'test'
+  ...
+# [2026-12-24T01:30:55.776Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca63 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W06 u9 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+ok 144 - W06 u9 · Khóa tài khoản Kế toán u7, có nhật ký → chặn
+  ---
+  duration_ms: 110.329632
+  type: 'test'
+  ...
+# Subtest: W07 u1 · Tạo tài khoản hồ sơ BGĐ → cho phép
+ok 145 - W07 u1 · Tạo tài khoản hồ sơ BGĐ → cho phép
+  ---
+  duration_ms: 114.363385
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.036Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca67 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W07 u10 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 146 - W07 u10 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 145.959677
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.174Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca69 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W07 u8 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 147 - W07 u8 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 137.572085
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.305Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca6b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W07 u4 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 148 - W07 u4 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 130.853564
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.404Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca6d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W07 u6 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 149 - W07 u6 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 99.202016
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.529Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca6f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W07 u3 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 150 - W07 u3 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 124.888611
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.615Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca71 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W07 u7 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 151 - W07 u7 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 85.4078
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.715Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca73 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W07 u9 · Tạo tài khoản hồ sơ BGĐ → chặn
+ok 152 - W07 u9 · Tạo tài khoản hồ sơ BGĐ → chặn
+  ---
+  duration_ms: 100.241829
+  type: 'test'
+  ...
+# Subtest: W08 u1 · Tạo tài khoản NV thi công → cho phép
+ok 153 - W08 u1 · Tạo tài khoản NV thi công → cho phép
+  ---
+  duration_ms: 89.018214
+  type: 'test'
+  ...
+# Subtest: W08 u10 · Tạo tài khoản NV thi công → cho phép
+ok 154 - W08 u10 · Tạo tài khoản NV thi công → cho phép
+  ---
+  duration_ms: 106.635872
+  type: 'test'
+  ...
+# [2026-12-24T01:30:56.990Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca79 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W08 u8 · Tạo tài khoản NV thi công → chặn
+ok 155 - W08 u8 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 78.359112
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.062Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca7b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W08 u4 · Tạo tài khoản NV thi công → chặn
+ok 156 - W08 u4 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 72.040469
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.244Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca7d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W08 u6 · Tạo tài khoản NV thi công → chặn
+ok 157 - W08 u6 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 182.456483
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.323Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca7f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L69
+# Subtest: W08 u3 · Tạo tài khoản NV thi công → chặn
+ok 158 - W08 u3 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 78.438003
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.387Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca81 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W08 u7 · Tạo tài khoản NV thi công → chặn
+ok 159 - W08 u7 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 64.262673
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.457Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca83 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L69:24 for 'create' @ L69, false for 'update' @ L70, evaluation error at L53:24 for 'create' @ L53, evaluation error at L62:24 for 'update' @ L62, false for 'create' @ L53
+# Subtest: W08 u9 · Tạo tài khoản NV thi công → chặn
+ok 160 - W08 u9 · Tạo tài khoản NV thi công → chặn
+  ---
+  duration_ms: 69.30717
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.530Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca85 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u1 · Xóa nhật ký phân quyền → chặn
+ok 161 - W09 u1 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 73.364223
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.591Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca87 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u10 · Xóa nhật ký phân quyền → chặn
+ok 162 - W09 u10 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 60.732146
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.659Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca89 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u8 · Xóa nhật ký phân quyền → chặn
+ok 163 - W09 u8 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 67.70296
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.727Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca8b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u4 · Xóa nhật ký phân quyền → chặn
+ok 164 - W09 u4 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 68.640803
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.788Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca8d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u6 · Xóa nhật ký phân quyền → chặn
+ok 165 - W09 u6 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 60.712243
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.878Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca8f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u3 · Xóa nhật ký phân quyền → chặn
+ok 166 - W09 u3 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 89.524169
+  type: 'test'
+  ...
+# [2026-12-24T01:30:57.949Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca91 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u7 · Xóa nhật ký phân quyền → chặn
+ok 167 - W09 u7 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 71.597643
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.048Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca93 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L70
+# Subtest: W09 u9 · Xóa nhật ký phân quyền → chặn
+ok 168 - W09 u9 · Xóa nhật ký phân quyền → chặn
+  ---
+  duration_ms: 98.676881
+  type: 'test'
+  ...
+# Subtest: W10 u1 · Đổi nhân sự p0 (PM là u8) → cho phép
+ok 169 - W10 u1 · Đổi nhân sự p0 (PM là u8) → cho phép
+  ---
+  duration_ms: 71.914997
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.208Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca97 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u10 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 170 - W10 u10 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 87.591271
+  type: 'test'
+  ...
+# Subtest: W10 u8 · Đổi nhân sự p0 (PM là u8) → cho phép
+ok 171 - W10 u8 · Đổi nhân sự p0 (PM là u8) → cho phép
+  ---
+  duration_ms: 130.418708
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.406Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca9b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u4 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 172 - W10 u4 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 67.629795
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.504Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca9d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u6 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 173 - W10 u6 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 97.697993
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.603Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114ca9f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u3 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 174 - W10 u3 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 99.211626
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.710Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caa1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u7 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 175 - W10 u7 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 107.226145
+  type: 'test'
+  ...
+# [2026-12-24T01:30:58.830Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caa3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W10 u9 · Đổi nhân sự p0 (PM là u8) → chặn
+ok 176 - W10 u9 · Đổi nhân sự p0 (PM là u8) → chặn
+  ---
+  duration_ms: 119.887505
+  type: 'test'
+  ...
+# Subtest: W11 u1 · Đổi nhân sự p5 → cho phép
+ok 177 - W11 u1 · Đổi nhân sự p5 → cho phép
+  ---
+  duration_ms: 126.706357
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.058Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caa7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u10 · Đổi nhân sự p5 → chặn
+ok 178 - W11 u10 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 100.55206
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.184Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caa9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u8 · Đổi nhân sự p5 → chặn
+ok 179 - W11 u8 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 126.569659
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.374Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caab error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u4 · Đổi nhân sự p5 → chặn
+ok 180 - W11 u4 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 189.654743
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.453Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caad error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u6 · Đổi nhân sự p5 → chặn
+ok 181 - W11 u6 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 79.086086
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.546Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caaf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u3 · Đổi nhân sự p5 → chặn
+ok 182 - W11 u3 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 92.849858
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.725Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cab1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u7 · Đổi nhân sự p5 → chặn
+ok 183 - W11 u7 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 179.445902
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.799Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cab3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L78
+# Subtest: W11 u9 · Đổi nhân sự p5 → chặn
+ok 184 - W11 u9 · Đổi nhân sự p5 → chặn
+  ---
+  duration_ms: 73.501895
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.863Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cab5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u1 · Xóa công trình → chặn
+ok 185 - W12 u1 · Xóa công trình → chặn
+  ---
+  duration_ms: 63.827748
+  type: 'test'
+  ...
+# [2026-12-24T01:30:59.931Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cab7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u10 · Xóa công trình → chặn
+ok 186 - W12 u10 · Xóa công trình → chặn
+  ---
+  duration_ms: 68.316556
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.025Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cab9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u8 · Xóa công trình → chặn
+ok 187 - W12 u8 · Xóa công trình → chặn
+  ---
+  duration_ms: 93.183114
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.122Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cabb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u4 · Xóa công trình → chặn
+ok 188 - W12 u4 · Xóa công trình → chặn
+  ---
+  duration_ms: 96.871959
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.313Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cabd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u6 · Xóa công trình → chặn
+ok 189 - W12 u6 · Xóa công trình → chặn
+  ---
+  duration_ms: 191.218987
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.407Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cabf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u3 · Xóa công trình → chặn
+ok 190 - W12 u3 · Xóa công trình → chặn
+  ---
+  duration_ms: 93.959113
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.489Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cac1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u7 · Xóa công trình → chặn
+ok 191 - W12 u7 · Xóa công trình → chặn
+  ---
+  duration_ms: 81.625088
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.600Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cac3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L86
+# Subtest: W12 u9 · Xóa công trình → chặn
+ok 192 - W12 u9 · Xóa công trình → chặn
+  ---
+  duration_ms: 111.066505
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.730Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cac5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u1 · Sửa dự toán ban đầu đã chốt → chặn
+ok 193 - W13 u1 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 129.983278
+  type: 'test'
+  ...
+# [2026-12-24T01:31:00.901Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cac7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u10 · Sửa dự toán ban đầu đã chốt → chặn
+ok 194 - W13 u10 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 170.513789
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.021Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cac9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u8 · Sửa dự toán ban đầu đã chốt → chặn
+ok 195 - W13 u8 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 120.995618
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.137Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cacb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u4 · Sửa dự toán ban đầu đã chốt → chặn
+ok 196 - W13 u4 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 115.428585
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.211Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cacd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u6 · Sửa dự toán ban đầu đã chốt → chặn
+ok 197 - W13 u6 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 73.456891
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.330Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cacf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u3 · Sửa dự toán ban đầu đã chốt → chặn
+ok 198 - W13 u3 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 119.269259
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.488Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cad1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u7 · Sửa dự toán ban đầu đã chốt → chặn
+ok 199 - W13 u7 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 158.211868
+  type: 'test'
+  ...
+# [2026-12-24T01:31:01.590Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cad3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'update' @ L101, false for 'update' @ L101
+# Subtest: W13 u9 · Sửa dự toán ban đầu đã chốt → chặn
+ok 200 - W13 u9 · Sửa dự toán ban đầu đã chốt → chặn
+  ---
+  duration_ms: 101.338204
+  type: 'test'
+  ...
+# Subtest: W14 u1 · Duyệt điều chỉnh do u8 đề nghị → cho phép
+ok 201 - W14 u1 · Duyệt điều chỉnh do u8 đề nghị → cho phép
+  ---
+  duration_ms: 306.58316
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.095Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cad7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u10 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 202 - W14 u10 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 200.626933
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.242Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cad9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u8 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 203 - W14 u8 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 145.157199
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.393Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cadb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u4 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 204 - W14 u4 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 150.011116
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.542Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cadd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u6 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 205 - W14 u6 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 149.077217
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.671Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cadf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u3 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 206 - W14 u3 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 129.250907
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.752Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cae1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u7 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 207 - W14 u7 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 80.583404
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.865Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cae3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L109:26 for 'update' @ L109, false for 'update' @ L109
+# Subtest: W14 u9 · Duyệt điều chỉnh do u8 đề nghị → chặn
+ok 208 - W14 u9 · Duyệt điều chỉnh do u8 đề nghị → chặn
+  ---
+  duration_ms: 113.382064
+  type: 'test'
+  ...
+# [2026-12-24T01:31:02.964Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cae5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u1 · Xóa lịch sử điều chỉnh → chặn
+ok 209 - W16 u1 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 98.70509
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.017Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cae7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u10 · Xóa lịch sử điều chỉnh → chặn
+ok 210 - W16 u10 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 52.792116
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.088Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cae9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u8 · Xóa lịch sử điều chỉnh → chặn
+ok 211 - W16 u8 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 71.995688
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.365Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caeb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u4 · Xóa lịch sử điều chỉnh → chặn
+ok 212 - W16 u4 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 277.385004
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.598Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caed error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u6 · Xóa lịch sử điều chỉnh → chặn
+ok 213 - W16 u6 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 231.378952
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.768Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caef error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u3 · Xóa lịch sử điều chỉnh → chặn
+ok 214 - W16 u3 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 171.326177
+  type: 'test'
+  ...
+# [2026-12-24T01:31:03.893Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caf1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u7 · Xóa lịch sử điều chỉnh → chặn
+ok 215 - W16 u7 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 124.073686
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.020Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caf3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L113
+# Subtest: W16 u9 · Xóa lịch sử điều chỉnh → chặn
+ok 216 - W16 u9 · Xóa lịch sử điều chỉnh → chặn
+  ---
+  duration_ms: 126.668602
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.133Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caf5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u1 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 217 - W17 u1 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 114.030874
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.338Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caf7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u10 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 218 - W17 u10 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 203.229081
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.570Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caf9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u8 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 219 - W17 u8 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 232.588827
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.710Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cafb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u4 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 220 - W17 u4 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 139.940738
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.807Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cafd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u6 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 221 - W17 u6 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 96.575009
+  type: 'test'
+  ...
+# [2026-12-24T01:31:04.976Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114caff error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u3 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 222 - W17 u3 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 169.007506
+  type: 'test'
+  ...
+# [2026-12-24T01:31:05.072Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb01 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u7 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 223 - W17 u7 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 96.197821
+  type: 'test'
+  ...
+# [2026-12-24T01:31:05.347Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb03 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W17 u9 · Ghi chi phí "phiếu xuất" giả → chặn
+ok 224 - W17 u9 · Ghi chi phí "phiếu xuất" giả → chặn
+  ---
+  duration_ms: 274.391337
+  type: 'test'
+  ...
+# Subtest: W18 u1 · Ghi chi phí tay đã xác nhận → cho phép
+ok 225 - W18 u1 · Ghi chi phí tay đã xác nhận → cho phép
+  ---
+  duration_ms: 121.792283
+  type: 'test'
+  ...
+# [2026-12-24T01:31:05.745Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb07 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u10 · Ghi chi phí tay đã xác nhận → chặn
+ok 226 - W18 u10 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 277.655224
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.037Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb09 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u8 · Ghi chi phí tay đã xác nhận → chặn
+ok 227 - W18 u8 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 290.417782
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.125Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb0b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u4 · Ghi chi phí tay đã xác nhận → chặn
+ok 228 - W18 u4 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 89.440373
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.234Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb0d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u6 · Ghi chi phí tay đã xác nhận → chặn
+ok 229 - W18 u6 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 107.854961
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.405Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb0f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u3 · Ghi chi phí tay đã xác nhận → chặn
+ok 230 - W18 u3 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 170.285489
+  type: 'test'
+  ...
+# Subtest: W18 u7 · Ghi chi phí tay đã xác nhận → cho phép
+ok 231 - W18 u7 · Ghi chi phí tay đã xác nhận → cho phép
+  ---
+  duration_ms: 118.418621
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.641Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb13 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W18 u9 · Ghi chi phí tay đã xác nhận → chặn
+ok 232 - W18 u9 · Ghi chi phí tay đã xác nhận → chặn
+  ---
+  duration_ms: 117.581912
+  type: 'test'
+  ...
+# Subtest: W19 u1 · Ghi chi phí tay chờ xác nhận → cho phép
+ok 233 - W19 u1 · Ghi chi phí tay chờ xác nhận → cho phép
+  ---
+  duration_ms: 98.48474
+  type: 'test'
+  ...
+# [2026-12-24T01:31:06.839Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb17 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W19 u10 · Ghi chi phí tay chờ xác nhận → chặn
+ok 234 - W19 u10 · Ghi chi phí tay chờ xác nhận → chặn
+  ---
+  duration_ms: 99.3005
+  type: 'test'
+  ...
+# Subtest: W19 u8 · Ghi chi phí tay chờ xác nhận → cho phép
+ok 235 - W19 u8 · Ghi chi phí tay chờ xác nhận → cho phép
+  ---
+  duration_ms: 136.300649
+  type: 'test'
+  ...
+# [2026-12-24T01:31:07.108Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb1b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W19 u4 · Ghi chi phí tay chờ xác nhận → chặn
+ok 236 - W19 u4 · Ghi chi phí tay chờ xác nhận → chặn
+  ---
+  duration_ms: 133.35151
+  type: 'test'
+  ...
+# [2026-12-24T01:31:07.246Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb1d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W19 u6 · Ghi chi phí tay chờ xác nhận → chặn
+ok 237 - W19 u6 · Ghi chi phí tay chờ xác nhận → chặn
+  ---
+  duration_ms: 136.09182
+  type: 'test'
+  ...
+# [2026-12-24T01:31:07.422Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb1f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W19 u3 · Ghi chi phí tay chờ xác nhận → chặn
+ok 238 - W19 u3 · Ghi chi phí tay chờ xác nhận → chặn
+  ---
+  duration_ms: 177.546946
+  type: 'test'
+  ...
+# Subtest: W19 u7 · Ghi chi phí tay chờ xác nhận → cho phép
+ok 239 - W19 u7 · Ghi chi phí tay chờ xác nhận → cho phép
+  ---
+  duration_ms: 156.406379
+  type: 'test'
+  ...
+# [2026-12-24T01:31:07.698Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb23 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W19 u9 · Ghi chi phí tay chờ xác nhận → chặn
+ok 240 - W19 u9 · Ghi chi phí tay chờ xác nhận → chặn
+  ---
+  duration_ms: 117.602417
+  type: 'test'
+  ...
+# [2026-12-24T01:31:08.145Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb25 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u1 · Sửa số tiền bút toán → chặn
+ok 241 - W20 u1 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 446.163732
+  type: 'test'
+  ...
+# [2026-12-24T01:31:08.291Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb27 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u10 · Sửa số tiền bút toán → chặn
+ok 242 - W20 u10 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 145.613363
+  type: 'test'
+  ...
+# [2026-12-24T01:31:08.423Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb29 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u8 · Sửa số tiền bút toán → chặn
+ok 243 - W20 u8 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 132.023102
+  type: 'test'
+  ...
+# [2026-12-24T01:31:08.726Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb2b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u4 · Sửa số tiền bút toán → chặn
+ok 244 - W20 u4 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 303.905518
+  type: 'test'
+  ...
+# [2026-12-24T01:31:08.871Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb2d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u6 · Sửa số tiền bút toán → chặn
+ok 245 - W20 u6 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 143.004426
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.110Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb2f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u3 · Sửa số tiền bút toán → chặn
+ok 246 - W20 u3 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 239.548339
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.246Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb31 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u7 · Sửa số tiền bút toán → chặn
+ok 247 - W20 u7 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 135.008341
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.492Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb33 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L141:24 for 'update' @ L141, false for 'update' @ L141
+# Subtest: W20 u9 · Sửa số tiền bút toán → chặn
+ok 248 - W20 u9 · Sửa số tiền bút toán → chặn
+  ---
+  duration_ms: 247.283175
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.647Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb35 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u1 · Xóa bút toán → chặn
+ok 249 - W21 u1 · Xóa bút toán → chặn
+  ---
+  duration_ms: 155.376482
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.808Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb37 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u10 · Xóa bút toán → chặn
+ok 250 - W21 u10 · Xóa bút toán → chặn
+  ---
+  duration_ms: 159.371939
+  type: 'test'
+  ...
+# [2026-12-24T01:31:09.970Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb39 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u8 · Xóa bút toán → chặn
+ok 251 - W21 u8 · Xóa bút toán → chặn
+  ---
+  duration_ms: 163.716224
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.120Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u4 · Xóa bút toán → chặn
+ok 252 - W21 u4 · Xóa bút toán → chặn
+  ---
+  duration_ms: 148.264628
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.268Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb3d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u6 · Xóa bút toán → chặn
+ok 253 - W21 u6 · Xóa bút toán → chặn
+  ---
+  duration_ms: 148.080427
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.333Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb3f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u3 · Xóa bút toán → chặn
+ok 254 - W21 u3 · Xóa bút toán → chặn
+  ---
+  duration_ms: 64.555866
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.408Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb41 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u7 · Xóa bút toán → chặn
+ok 255 - W21 u7 · Xóa bút toán → chặn
+  ---
+  duration_ms: 74.84133
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.597Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L142
+# Subtest: W21 u9 · Xóa bút toán → chặn
+ok 256 - W21 u9 · Xóa bút toán → chặn
+  ---
+  duration_ms: 189.968851
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.856Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb45 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u1 · Đảo sai số tiền → chặn
+ok 257 - W22 u1 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 258.38155
+  type: 'test'
+  ...
+# [2026-12-24T01:31:10.946Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u10 · Đảo sai số tiền → chặn
+ok 258 - W22 u10 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 88.910804
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.034Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb49 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u8 · Đảo sai số tiền → chặn
+ok 259 - W22 u8 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 88.252515
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.152Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb4b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u4 · Đảo sai số tiền → chặn
+ok 260 - W22 u4 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 117.800975
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.243Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u6 · Đảo sai số tiền → chặn
+ok 261 - W22 u6 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 90.700732
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.363Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u3 · Đảo sai số tiền → chặn
+ok 262 - W22 u3 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 120.019476
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.442Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb51 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u7 · Đảo sai số tiền → chặn
+ok 263 - W22 u7 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 79.939374
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.538Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb53 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W22 u9 · Đảo sai số tiền → chặn
+ok 264 - W22 u9 · Đảo sai số tiền → chặn
+  ---
+  duration_ms: 94.87776
+  type: 'test'
+  ...
+# Subtest: W23 u1 · Đảo đúng số tiền → cho phép
+ok 265 - W23 u1 · Đảo đúng số tiền → cho phép
+  ---
+  duration_ms: 94.225138
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.702Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb57 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u10 · Đảo đúng số tiền → chặn
+ok 266 - W23 u10 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 69.959145
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.790Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb59 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u8 · Đảo đúng số tiền → chặn
+ok 267 - W23 u8 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 87.676242
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.854Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb5b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u4 · Đảo đúng số tiền → chặn
+ok 268 - W23 u4 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 64.620314
+  type: 'test'
+  ...
+# [2026-12-24T01:31:11.940Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb5d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u6 · Đảo đúng số tiền → chặn
+ok 269 - W23 u6 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 85.313647
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.076Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb5f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u3 · Đảo đúng số tiền → chặn
+ok 270 - W23 u3 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 135.778101
+  type: 'test'
+  ...
+# Subtest: W23 u7 · Đảo đúng số tiền → cho phép
+ok 271 - W23 u7 · Đảo đúng số tiền → cho phép
+  ---
+  duration_ms: 59.574026
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.191Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb63 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W23 u9 · Đảo đúng số tiền → chặn
+ok 272 - W23 u9 · Đảo đúng số tiền → chặn
+  ---
+  duration_ms: 55.369277
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.268Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb65 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u1 · Ghi "thực nhận" không có phiếu → chặn
+ok 273 - W24 u1 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 77.804959
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.372Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb67 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u10 · Ghi "thực nhận" không có phiếu → chặn
+ok 274 - W24 u10 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 103.075175
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.436Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb69 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u8 · Ghi "thực nhận" không có phiếu → chặn
+ok 275 - W24 u8 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 64.146006
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.609Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb6b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u4 · Ghi "thực nhận" không có phiếu → chặn
+ok 276 - W24 u4 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 172.770051
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.741Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb6d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u6 · Ghi "thực nhận" không có phiếu → chặn
+ok 277 - W24 u6 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 132.568734
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.822Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb6f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u3 · Ghi "thực nhận" không có phiếu → chặn
+ok 278 - W24 u3 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 80.05458
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.881Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb71 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u7 · Ghi "thực nhận" không có phiếu → chặn
+ok 279 - W24 u7 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 59.257167
+  type: 'test'
+  ...
+# [2026-12-24T01:31:12.942Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb73 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L121:24 for 'create' @ L121, evaluation error at L141:24 for 'update' @ L141, false for 'create' @ L121
+# Subtest: W24 u9 · Ghi "thực nhận" không có phiếu → chặn
+ok 280 - W24 u9 · Ghi "thực nhận" không có phiếu → chặn
+  ---
+  duration_ms: 60.985202
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.020Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb75 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u1 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 281 - W25 u1 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 77.233377
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.078Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb77 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u10 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 282 - W25 u10 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 58.526208
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.201Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb79 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u8 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 283 - W25 u8 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 123.241606
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.321Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb7b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u4 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 284 - W25 u4 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 120.823234
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.456Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb7d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u6 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 285 - W25 u6 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 133.103047
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.665Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb7f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u3 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 286 - W25 u3 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 209.46904
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.823Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb81 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u7 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 287 - W25 u7 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 157.420524
+  type: 'test'
+  ...
+# [2026-12-24T01:31:13.994Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb83 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L153:24 for 'create' @ L153, false for 'update' @ L155, Service call error. Function: [get], Argument: [path_value {
+#   segments {
+#     simple: "databases"
+#   }
+#   segments {
+#     simple: "(default)"
+#   }
+#   segments {
+#     simple: "documents"
+#   }
+#   segments {
+#     simple: "tasks"
+#   }
+#   segments {
+#     simple: "NOFORM"
+#   }
+# }
+# ]. for 'create' @ L153
+# Subtest: W25 u9 · Ghi thanh toán cho đơn không tồn tại → chặn
+ok 288 - W25 u9 · Ghi thanh toán cho đơn không tồn tại → chặn
+  ---
+  duration_ms: 170.840777
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.096Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb85 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u1 · Lập phiếu kho không kèm sổ giá → chặn
+ok 289 - W26 u1 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 101.148255
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.192Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb87 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u10 · Lập phiếu kho không kèm sổ giá → chặn
+ok 290 - W26 u10 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 96.988602
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.305Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb89 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u8 · Lập phiếu kho không kèm sổ giá → chặn
+ok 291 - W26 u8 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 111.474714
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.448Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb8b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u4 · Lập phiếu kho không kèm sổ giá → chặn
+ok 292 - W26 u4 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 143.333519
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.555Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb8d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u6 · Lập phiếu kho không kèm sổ giá → chặn
+ok 293 - W26 u6 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 106.48426
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.638Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb8f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u3 · Lập phiếu kho không kèm sổ giá → chặn
+ok 294 - W26 u3 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 83.368642
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.744Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb91 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u7 · Lập phiếu kho không kèm sổ giá → chặn
+ok 295 - W26 u7 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 105.429648
+  type: 'test'
+  ...
+# [2026-12-24T01:31:14.831Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb93 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W26 u9 · Lập phiếu kho không kèm sổ giá → chặn
+ok 296 - W26 u9 · Lập phiếu kho không kèm sổ giá → chặn
+  ---
+  duration_ms: 87.994236
+  type: 'test'
+  ...
+# Subtest: W27 u1 · Lập phiếu kho kèm sổ giá → cho phép
+ok 297 - W27 u1 · Lập phiếu kho kèm sổ giá → cho phép
+  ---
+  duration_ms: 93.710608
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.046Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb97 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W27 u10 · Lập phiếu kho kèm sổ giá → chặn
+ok 298 - W27 u10 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 120.020348
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.152Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb99 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L177
+# Subtest: W27 u8 · Lập phiếu kho kèm sổ giá → chặn
+ok 299 - W27 u8 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 106.726561
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.274Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb9b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L166
+# Subtest: W27 u4 · Lập phiếu kho kèm sổ giá → chặn
+ok 300 - W27 u4 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 119.58517
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.343Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb9d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L177
+# Subtest: W27 u6 · Lập phiếu kho kèm sổ giá → chặn
+ok 301 - W27 u6 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 69.16831
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.400Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cb9f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L177
+# Subtest: W27 u3 · Lập phiếu kho kèm sổ giá → chặn
+ok 302 - W27 u3 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 56.402663
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.469Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cba1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L177:24 for 'create' @ L177, evaluation error at L178:24 for 'update' @ L178, evaluation error at L166:24 for 'create' @ L166, false for 'update' @ L169, false for 'create' @ L177
+# Subtest: W27 u7 · Lập phiếu kho kèm sổ giá → chặn
+ok 303 - W27 u7 · Lập phiếu kho kèm sổ giá → chặn
+  ---
+  duration_ms: 69.998791
+  type: 'test'
+  ...
+# Subtest: W27 u9 · Lập phiếu kho kèm sổ giá → cho phép
+ok 304 - W27 u9 · Lập phiếu kho kèm sổ giá → cho phép
+  ---
+  duration_ms: 66.17988
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.586Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cba5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u1 · Sửa phiếu kho đã lập → chặn
+ok 305 - W28 u1 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 50.018875
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.655Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cba7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u10 · Sửa phiếu kho đã lập → chặn
+ok 306 - W28 u10 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 68.546434
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.706Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cba9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u8 · Sửa phiếu kho đã lập → chặn
+ok 307 - W28 u8 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 50.868575
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.757Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbab error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u4 · Sửa phiếu kho đã lập → chặn
+ok 308 - W28 u4 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 50.864157
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.827Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbad error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u6 · Sửa phiếu kho đã lập → chặn
+ok 309 - W28 u6 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 70.386684
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.878Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbaf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u3 · Sửa phiếu kho đã lập → chặn
+ok 310 - W28 u3 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 51.471922
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.933Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbb1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u7 · Sửa phiếu kho đã lập → chặn
+ok 311 - W28 u7 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 53.831617
+  type: 'test'
+  ...
+# [2026-12-24T01:31:15.986Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbb3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L169
+# Subtest: W28 u9 · Sửa phiếu kho đã lập → chặn
+ok 312 - W28 u9 · Sửa phiếu kho đã lập → chặn
+  ---
+  duration_ms: 53.497729
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.047Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbb5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u1 · Ghi giá vào items → chặn
+ok 313 - W29 u1 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 61.018211
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.109Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbb7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u10 · Ghi giá vào items → chặn
+ok 314 - W29 u10 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 62.316382
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.196Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbb9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u8 · Ghi giá vào items → chặn
+ok 315 - W29 u8 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 86.061978
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.254Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbbb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u4 · Ghi giá vào items → chặn
+ok 316 - W29 u4 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 58.663288
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.332Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbbd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u6 · Ghi giá vào items → chặn
+ok 317 - W29 u6 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 77.540987
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.406Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbbf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u3 · Ghi giá vào items → chặn
+ok 318 - W29 u3 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 73.823436
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.468Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbc1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u7 · Ghi giá vào items → chặn
+ok 319 - W29 u7 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 62.53694
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.557Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbc3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L161:32 for 'update' @ L161, false for 'update' @ L161
+# Subtest: W29 u9 · Ghi giá vào items → chặn
+ok 320 - W29 u9 · Ghi giá vào items → chặn
+  ---
+  duration_ms: 88.761053
+  type: 'test'
+  ...
+# Subtest: W30 u1 · Đổi phương pháp tính giá → cho phép
+ok 321 - W30 u1 · Đổi phương pháp tính giá → cho phép
+  ---
+  duration_ms: 101.038366
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.769Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbc7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u10 · Đổi phương pháp tính giá → chặn
+ok 322 - W30 u10 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 108.634692
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.859Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbc9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u8 · Đổi phương pháp tính giá → chặn
+ok 323 - W30 u8 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 90.217594
+  type: 'test'
+  ...
+# [2026-12-24T01:31:16.948Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbcb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u4 · Đổi phương pháp tính giá → chặn
+ok 324 - W30 u4 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 89.24252
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.033Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbcd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u6 · Đổi phương pháp tính giá → chặn
+ok 325 - W30 u6 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 84.57798
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.146Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbcf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u3 · Đổi phương pháp tính giá → chặn
+ok 326 - W30 u3 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 113.434327
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.259Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbd1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u7 · Đổi phương pháp tính giá → chặn
+ok 327 - W30 u7 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 111.736437
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.354Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbd3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L183:23 for 'create' @ L183, evaluation error at L183:23 for 'update' @ L183, false for 'update' @ L183
+# Subtest: W30 u9 · Đổi phương pháp tính giá → chặn
+ok 328 - W30 u9 · Đổi phương pháp tính giá → chặn
+  ---
+  duration_ms: 95.562888
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.440Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbd5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u1 · Sửa nội dung đơn đã duyệt → chặn
+ok 329 - W31 u1 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 85.66513
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.558Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbd7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u10 · Sửa nội dung đơn đã duyệt → chặn
+ok 330 - W31 u10 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 122.790601
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.839Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbd9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u8 · Sửa nội dung đơn đã duyệt → chặn
+ok 331 - W31 u8 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 276.68942
+  type: 'test'
+  ...
+# [2026-12-24T01:31:17.929Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbdb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u4 · Sửa nội dung đơn đã duyệt → chặn
+ok 332 - W31 u4 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 89.520243
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.030Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbdd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u6 · Sửa nội dung đơn đã duyệt → chặn
+ok 333 - W31 u6 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 100.336496
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.120Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbdf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u3 · Sửa nội dung đơn đã duyệt → chặn
+ok 334 - W31 u3 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 89.683963
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.212Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbe1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u7 · Sửa nội dung đơn đã duyệt → chặn
+ok 335 - W31 u7 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 93.315404
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.309Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbe3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W31 u9 · Sửa nội dung đơn đã duyệt → chặn
+ok 336 - W31 u9 · Sửa nội dung đơn đã duyệt → chặn
+  ---
+  duration_ms: 96.241443
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.484Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbe5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u1 · Xóa đơn đã duyệt → chặn
+ok 337 - W32 u1 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 175.446198
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.582Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbe7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u10 · Xóa đơn đã duyệt → chặn
+ok 338 - W32 u10 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 97.339518
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.652Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbe9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u8 · Xóa đơn đã duyệt → chặn
+ok 339 - W32 u8 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 69.232641
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.712Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbeb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u4 · Xóa đơn đã duyệt → chặn
+ok 340 - W32 u4 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 60.159547
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.772Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbed error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u6 · Xóa đơn đã duyệt → chặn
+ok 341 - W32 u6 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 60.174523
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.828Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbef error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u3 · Xóa đơn đã duyệt → chặn
+ok 342 - W32 u3 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 56.281755
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.883Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbf1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u7 · Xóa đơn đã duyệt → chặn
+ok 343 - W32 u7 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 54.88647
+  type: 'test'
+  ...
+# [2026-12-24T01:31:18.940Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbf3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L205:24 for 'delete' @ L205, false for 'delete' @ L205
+# Subtest: W32 u9 · Xóa đơn đã duyệt → chặn
+ok 344 - W32 u9 · Xóa đơn đã duyệt → chặn
+  ---
+  duration_ms: 56.298487
+  type: 'test'
+  ...
+# Subtest: W33 u1 · Giao việc thuộc p0 → cho phép
+ok 345 - W33 u1 · Giao việc thuộc p0 → cho phép
+  ---
+  duration_ms: 59.660335
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.060Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbf7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u10 · Giao việc thuộc p0 → chặn
+ok 346 - W33 u10 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 60.748625
+  type: 'test'
+  ...
+# Subtest: W33 u8 · Giao việc thuộc p0 → cho phép
+ok 347 - W33 u8 · Giao việc thuộc p0 → cho phép
+  ---
+  duration_ms: 53.430694
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.315Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbfb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u4 · Giao việc thuộc p0 → chặn
+ok 348 - W33 u4 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 201.182971
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.388Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbfd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u6 · Giao việc thuộc p0 → chặn
+ok 349 - W33 u6 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 72.470071
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.471Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cbff error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u3 · Giao việc thuộc p0 → chặn
+ok 350 - W33 u3 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 83.115923
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.554Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc01 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u7 · Giao việc thuộc p0 → chặn
+ok 351 - W33 u7 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 83.383978
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.653Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc03 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L194:24 for 'create' @ L194, evaluation error at L198:24 for 'update' @ L198, false for 'create' @ L194
+# Subtest: W33 u9 · Giao việc thuộc p0 → chặn
+ok 352 - W33 u9 · Giao việc thuộc p0 → chặn
+  ---
+  duration_ms: 98.343519
+  type: 'test'
+  ...
+# Subtest: W34 u1 · Dời hạn việc của p5 → cho phép
+ok 353 - W34 u1 · Dời hạn việc của p5 → cho phép
+  ---
+  duration_ms: 100.773568
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.836Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc07 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u10 · Dời hạn việc của p5 → chặn
+ok 354 - W34 u10 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 82.800304
+  type: 'test'
+  ...
+# [2026-12-24T01:31:19.929Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc09 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u8 · Dời hạn việc của p5 → chặn
+ok 355 - W34 u8 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 92.857399
+  type: 'test'
+  ...
+# [2026-12-24T01:31:20.037Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc0b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u4 · Dời hạn việc của p5 → chặn
+ok 356 - W34 u4 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 107.471901
+  type: 'test'
+  ...
+# [2026-12-24T01:31:20.130Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc0d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u6 · Dời hạn việc của p5 → chặn
+ok 357 - W34 u6 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 92.879003
+  type: 'test'
+  ...
+# [2026-12-24T01:31:20.223Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc0f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u3 · Dời hạn việc của p5 → chặn
+ok 358 - W34 u3 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 93.110697
+  type: 'test'
+  ...
+# [2026-12-24T01:31:20.327Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc11 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u7 · Dời hạn việc của p5 → chặn
+ok 359 - W34 u7 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 104.23609
+  type: 'test'
+  ...
+# [2026-12-24T01:31:20.412Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x3114cc13 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L198:24 for 'update' @ L198, false for 'update' @ L198
+# Subtest: W34 u9 · Dời hạn việc của p5 → chặn
+ok 360 - W34 u9 · Dời hạn việc của p5 → chặn
+  ---
+  duration_ms: 84.565645
+  type: 'test'
+  ...
+# Subtest: L01 Tài khoản bị khóa không đọc được cả việc của chính mình
+ok 361 - L01 Tài khoản bị khóa không đọc được cả việc của chính mình
+  ---
+  duration_ms: 93.764627
+  type: 'test'
+  ...
+# Subtest: L02 Chưa đăng nhập không đọc được gì
+ok 362 - L02 Chưa đăng nhập không đọc được gì
+  ---
+  duration_ms: 101.709457
+  type: 'test'
+  ...
+1..362
+# tests 362
+# suites 0
+# pass 362
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48177.899864
