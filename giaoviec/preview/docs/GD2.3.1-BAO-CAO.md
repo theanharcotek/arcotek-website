@@ -29,7 +29,7 @@
 | Tự kiểm bộ chạy (6 tình huống lỗi) | **6 / 6** (chạy thật bằng node, Emulator giả) | — | — | 0 | — |
 | Luồng 2.3.1 (`flows23.py`, gồm mốc 1–100 dòng, đồng thời, ngắt, phát lại) | **23 / 23** | — | — | 0 | — |
 | Luồng 2.2 (`flows.py`) | **26 / 26** | — | — | 0 | — |
-| Ma trận 2.2 (`rules_matrix.py`) | **MATRIX_RESULT** | — | — | 0 | — |
+| Ma trận 2.2 (`rules_matrix.py`) | **360 / 360** | — | — | 0 | — |
 | Tìm kiếm + Dashboard (`search231.py`, dữ liệu lớn) | **12 / 12** | — | — | 0 | — |
 | D-07 + chuyển đổi (`d07-tests.mjs`, 12 ca) | **12 / 12** (Firestore giả lập trong bộ nhớ) | 0 | 0 | 0 | Chạy trên Emulator / Staging |
 | Apps Script (`selftest.mjs`) | **14 / 14** (giả lập dịch vụ Google) | — | 0 | 0 | Google thật |
