@@ -8,6 +8,9 @@
  *  3. Phạm vi: đọc tasks/{taskId} hoặc projects/{projectId} BẰNG idToken người dùng → Firestore Rules quyết định có được xem hay không.
  *     Ghi file vào hồ sơ công trình: thêm kiểm tra quyền proj.edit / fin.docs.edit theo PermModel.gs (sinh từ perm-model.js).
  *  4. Drive: chỉ trong thư mục gốc STAGING (Script Property DRIVE_ROOT_ID); file KHÔNG chia sẻ công khai; tải về qua script (≤ 10 MB).
+ *  6. GĐ 2.3.1: tải file LỚN theo từng phần (phiên tải lên có thể tiếp tục của Drive API, ≤ 2 GB/file, mỗi phần ≤ 8 MB);
+ *     gửi email thông báo (MailApp) tới đúng người liên quan, đọc email người nhận bằng token người gửi (Rules quyết định);
+ *     kiemTraQuyenDrive(): liệt kê file / thư mục bị chia sẻ công khai hoặc ra ngoài trong thư mục STAGING.
  *  5. Nhật ký: mỗi yêu cầu ghi 1 dòng vào sheet LOG_SHEET_ID (nếu đặt) – thời gian, uid, hành động, đối tượng, kết quả.
  *
  * Script Properties cần đặt (Project Settings → Script properties) – KHÔNG ghi vào mã, KHÔNG gửi qua chat:
@@ -16,7 +19,7 @@
  *   DRIVE_ROOT_ID       = ID thư mục Drive "ARCOTEK-STAGING-FILES"
  *   LOG_SHEET_ID        = (tùy chọn) ID Google Sheet nhật ký
  */
-var MAX_INLINE = 10 * 1024 * 1024;
+var MAX_INLINE = 10 * 1024 * 1024;   // file nhỏ gửi 1 lần; file lớn dùng init / chunk / finish
 
 function doPost(e) {
   var out;
@@ -44,7 +47,10 @@ function handle_(b) {
     case 'upload': res = upload_(folder, b); break;
     case 'list': res = { files: list_(folder) }; break;
     case 'download': res = download_(folder, b.fileId); break;
-    case 'notify': res = { sent: 0, note: 'Bản thử nghiệm không gửi email – chỉ ghi nhật ký.' }; break;
+    case 'notify': res = notify_(C, b, me, target); break;
+    case 'init': res = initUpload_(C, folder, b); break;          // file lớn: mở phiên tải lên
+    case 'chunk': res = chunk_(C, folder, b); break;              // file lớn: gửi 1 phần
+    case 'finish': res = finish_(folder, b); break;               // file lớn: xác nhận + đặt quyền riêng tư
     default: return deny_(C, who, b, 'Hành động không hỗ trợ ở bản thử nghiệm');
   }
   log_(C, who, b, 'OK'); return res;
@@ -109,6 +115,56 @@ function download_(folder, fileId) {
     if (f.getSize() > MAX_INLINE) throw new Error('File > 10 MB: bản thử nghiệm chưa hỗ trợ tải về.');
     return { name: f.getName(), mime: f.getMimeType(), data: Utilities.base64Encode(f.getBlob().getBytes()) }; } }
   throw new Error('File không thuộc thư mục này.');
+}
+
+/** 6a. File lớn – phiên tải lên có thể tiếp tục (Drive API v3). Phiên gắn với đúng thư mục đã kiểm quyền. */
+var CHUNK_MAX = 8 * 1024 * 1024, FILE_MAX = 2 * 1024 * 1024 * 1024;
+function initUpload_(C, folder, b) {
+  if (!b.name || !(b.size > 0) || b.size > FILE_MAX) throw new Error('Kích thước file không hợp lệ (tối đa 2 GB).');
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': b.mime || 'application/octet-stream', 'X-Upload-Content-Length': String(b.size) },
+    payload: JSON.stringify({ name: b.name, parents: [folder.getId()] }) });
+  if (r.getResponseCode() !== 200) throw new Error('Không mở được phiên tải lên (' + r.getResponseCode() + ').');
+  var url = r.getHeaders().Location || r.getHeaders().location, sid = Utilities.getUuid();
+  CacheService.getScriptCache().put('up_' + sid, JSON.stringify({ url: url, size: b.size, folder: folder.getId() }), 6 * 3600);
+  return { session: sid, chunk: CHUNK_MAX };
+}
+function chunk_(C, folder, b) {
+  var st = JSON.parse(CacheService.getScriptCache().get('up_' + b.session) || 'null');
+  if (!st || st.folder !== folder.getId()) throw new Error('Phiên tải lên không hợp lệ hoặc đã hết hạn.');
+  var bytes = Utilities.base64Decode(b.data); if (bytes.length > CHUNK_MAX) throw new Error('Mỗi phần tối đa 8 MB.');
+  var end = b.offset + bytes.length - 1;
+  var r = UrlFetchApp.fetch(st.url, { method: 'put', muteHttpExceptions: true, payload: bytes, headers: { 'Content-Range': 'bytes ' + b.offset + '-' + end + '/' + st.size } });
+  var code = r.getResponseCode();
+  if (code === 308) { var rg = r.getHeaders().Range || r.getHeaders().range || ''; return { next: rg ? +rg.split('-')[1] + 1 : b.offset + bytes.length }; }
+  if (code === 200 || code === 201) { var j = JSON.parse(r.getContentText()); return { done: true, id: j.id }; }
+  throw new Error('Tải phần thất bại (' + code + ') – có thể gửi lại phần này.');
+}
+function finish_(folder, b) {
+  var f = DriveApp.getFileById(b.fileId), ps = f.getParents(), inFolder = false; while (ps.hasNext()) if (ps.next().getId() === folder.getId()) inFolder = true;
+  if (!inFolder) throw new Error('File không thuộc thư mục đã kiểm quyền.');
+  f.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+  return { id: f.getId(), name: f.getName(), size: f.getSize(), mime: f.getMimeType() };
+}
+/** 6b. Email: chỉ gửi tới thành viên của việc / đơn (đọc bằng token người gửi → Rules quyết định); người nhận phải còn hoạt động */
+function notify_(C, b, me, target) {
+  if (!b.taskId) throw new Error('Thiếu taskId.');
+  var t = fsGet_(C, b.idToken, 'tasks/' + b.taskId).data, to = (b.to || t.memberUids || []).filter(function (u) { return (t.memberUids || []).indexOf(u) >= 0 && u !== me.uid; });
+  var sent = 0, title = t.title || 'Công việc', link = (b.link || '').indexOf('https://arcotek.vn/') === 0 ? b.link : '';
+  to.slice(0, 20).forEach(function (uid) { var u = fsGet_(C, b.idToken, 'users/' + uid); if (!u.ok || u.data.active !== true || !u.data.email) return;
+    MailApp.sendEmail({ to: u.data.email, subject: '[ARCOTEK – THỬ NGHIỆM] ' + title, htmlBody: '<p>' + (me.name || 'Một đồng nghiệp') + ' vừa cập nhật: <b>' + title.replace(/</g, '&lt;') + '</b></p>' + (link ? '<p><a href="' + link + '">Mở công việc</a></p>' : '') + '<p style="color:#888">Email từ môi trường thử nghiệm.</p>' }); sent++; });
+  return { sent: sent, quota: MailApp.getRemainingDailyQuota() };
+}
+/** 6c. Chạy tay trong trình soạn Apps Script: báo cáo quyền chia sẻ trong thư mục STAGING (không sửa gì) */
+function kiemTraQuyenDrive() {
+  var C = cfg_(), out = [], walk = function (f, path) {
+    var fi = f.getFiles(); while (fi.hasNext()) { var x = fi.next(), a = x.getSharingAccess(); if (a !== DriveApp.Access.PRIVATE) out.push([path + '/' + x.getName(), String(a), String(x.getSharingPermission())]);
+      x.getEditors().concat(x.getViewers()).forEach(function (u) { if (!/@arcotek\.vn$|vubaoanhcspccc@gmail\.com$/.test(u.getEmail())) out.push([path + '/' + x.getName(), 'chia sẻ cho', u.getEmail()]); }); }
+    var di = f.getFolders(); while (di.hasNext()) { var d = di.next(); if (d.getSharingAccess() !== DriveApp.Access.PRIVATE) out.push([path + '/' + d.getName() + '/', String(d.getSharingAccess()), '']); walk(d, path + '/' + d.getName()); } };
+  walk(DriveApp.getFolderById(C.DRIVE_ROOT_ID), 'ARCOTEK-STAGING-FILES');
+  Logger.log(out.length ? 'CẢNH BÁO – ' + out.length + ' mục chia sẻ ngoài phạm vi:\n' + out.map(function (r) { return r.join(' | '); }).join('\n') : 'ĐẠT – không có file / thư mục chia sẻ công khai hoặc ra ngoài.');
+  return out;
 }
 
 /** 5. Nhật ký */

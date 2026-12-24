@@ -1,0 +1,74 @@
+[
+ {
+  "id": "B0",
+  "result": "PASS mô phỏng",
+  "name": "Chuyển đổi chuẩn với số dư đầu kỳ đã xác nhận → ĐẠT",
+  "detail": "ĐẠT, 37 chỉ tiêu"
+ },
+ {
+  "id": "D1",
+  "result": "PASS mô phỏng",
+  "name": "Sai giá trị tồn, đúng số lượng",
+  "detail": "SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận i1"
+ },
+ {
+  "id": "D2",
+  "result": "PASS mô phỏng",
+  "name": "Sai số lượng, tổng tiền không đổi",
+  "detail": "SL và giá trị tồn sau chuyển đổi = số dư đã xác nhận i1"
+ },
+ {
+  "id": "D3",
+  "result": "PASS mô phỏng",
+  "name": "Sai giá trị giữa 2 mã, tổng toàn kho không đổi",
+  "detail": "2 mã bị báo lệch"
+ },
+ {
+  "id": "D4",
+  "result": "PASS mô phỏng",
+  "name": "Thay đổi nhân sự trong dữ liệu lồng nhau (projects.team.pm)",
+  "detail": "Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)"
+ },
+ {
+  "id": "D5",
+  "result": "PASS mô phỏng",
+  "name": "Sửa nội dung chứng từ, tổng tiền không đổi",
+  "detail": "Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)"
+ },
+ {
+  "id": "D6",
+  "result": "PASS mô phỏng",
+  "name": "Thiếu dữ liệu 1 mã vật tư",
+  "detail": "Đủ ID cũ items"
+ },
+ {
+  "id": "D7",
+  "result": "PASS mô phỏng",
+  "name": "Kho thiếu giá: không tự định giá; bắt buộc số dư xác nhận",
+  "detail": "mẫu không tự định giá; thiếu xác nhận → chặn; có xác nhận → dùng đúng số dư (480.000 ≠ 10 × 50.000)"
+ },
+ {
+  "id": "D8",
+  "result": "PASS mô phỏng",
+  "name": "Chạy lại chuyển đổi nhiều lần: không ghi thêm, kết quả không đổi",
+  "detail": "lần 2, 3: 0 thao tác"
+ },
+ {
+  "id": "D9",
+  "result": "PASS mô phỏng",
+  "name": "Chuyển đổi bị ngắt giữa chừng: không thực thể dở dang; chạy lại hoàn tất",
+  "detail": "ngắt sau 198 mã; chạy lại đủ 453 mã, ĐẠT"
+ },
+ {
+  "id": "D10",
+  "result": "PASS mô phỏng",
+  "name": "Kiểu Timestamp / Reference / GeoPoint / Bytes: không lỗi, phát hiện thay đổi",
+  "detail": "Timestamp (1 nano giây), Reference, Bytes đều bị phát hiện"
+ },
+ {
+  "id": "D11",
+  "result": "PASS mô phỏng",
+  "name": "Chuyển đổi đơn mua SL dạng chữ \"10\" → 10 không bị coi là sửa nội dung",
+  "detail": "chuẩn hóa đúng, đối soát ĐẠT (xem B0)"
+ }
+]

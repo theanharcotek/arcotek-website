@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-24T03:01:23.037Z",
+ "counts": {
+  "users": 1,
+  "projects": 1,
+  "tasks": 1,
+  "items": 1,
+  "item_costs": 0,
+  "stock_moves": 1,
+  "stock_move_costs": 0,
+  "receipts": 0,
+  "fin_tx": 0,
+  "po_track": 0,
+  "perm_audit": 0,
+  "templates": 0,
+  "entries": 0
+ },
+ "sums": {
+  "forms_total": 500000,
+  "item_qty": 10,
+  "item_value": 0,
+  "move_qty_in": 10,
+  "move_qty_out": 0,
+  "move_value_legacy": 500000,
+  "ledger_value": 0,
+  "fin_tx": 0,
+  "entries": 0
+ },
+ "hash": {
+  "users": {
+   "u": "ed7bfcd86c971d8d"
+  },
+  "projects": {
+   "p": "1da85d6ff2366de8"
+  },
+  "tasks": {
+   "f": "2d8ecf97e76de862"
+  },
+  "items": {
+   "a": "5794b2ff02e3ff5d"
+  },
+  "item_costs": {},
+  "stock_moves": {
+   "b": "bed7b4f61128d8de"
+  },
+  "stock_move_costs": {},
+  "receipts": {},
+  "fin_tx": {},
+  "po_track": {},
+  "perm_audit": {},
+  "templates": {}
+ }
+}

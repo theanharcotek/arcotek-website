@@ -1,4 +1,6 @@
-# PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.3)
+# PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.3.1)
+
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
 
 > Bản đề xuất, **chưa áp dụng lên hệ thống thật**. Bảng quyền ở mục 3 **sinh tự động** từ `giaoviec/perm-model.js`, là nguồn duy nhất mà giao diện, Rules mô phỏng và Firestore Rules (bản nháp) cùng dùng.
 > Đối chiếu chi tiết từng dòng với mã nguồn: **PERMISSION-COMPLIANCE.md**.
@@ -25,8 +27,8 @@
 
 Hồ sơ có ít nhất một quyền 🔒 (BGĐ, Quản lý CT, Kế toán, **Thủ kho** vì có giá nhập) chỉ BGĐ được gán.
 
-## 3. Ma trận quyền mặc định theo hồ sơ (sinh từ perm-model.js – bản 2.3)
-🔒 = quyền tài chính · ⓑ = chỉ BGĐ (`sys.grantFin`) được cấp dù không phải tài chính (kho.op). Hồ sơ chứa quyền 🔒 hoặc ⓑ (BGĐ, QLCT, Kế toán, Thủ kho) chỉ BGĐ được gán.
+## 3. Ma trận quyền mặc định theo hồ sơ (sinh từ perm-model.js – bản 2.3.1)
+🔒 = quyền tài chính · ⓑ = chỉ BGĐ cấp. **Mới 2.3.1:** `task.assignInternal` – giao việc nội bộ (không gắn công trình): BGĐ mặc định; Quản lý chỉ khi được cấp ngoại lệ; CHT / nhân viên không có.
 
 | Quyền | Mã | Quản trị hệ thống | Ban giám đốc | Quản lý công trình | Nhân viên thiết kế | Nhân viên hồ sơ | Nhân viên thi công | Kế toán | Thủ kho |
 |---|---|---|---|---|---|---|---|---|---|
@@ -35,7 +37,8 @@ Hồ sơ có ít nhất một quyền 🔒 (BGĐ, Quản lý CT, Kế toán, **T
 | Sửa thông tin, mốc thời gian, trạng thái | `proj.edit` | — | T | PM | — | — | — | — | — |
 | Thay đổi nhân sự công trình | `proj.team` | — | T | PM | — | — | — | — | — |
 | Xem công việc | `task.view` | T | T | CT | M | M | HT | M | M |
-| Giao việc | `task.assign` | — | T | CT | — | — | HT | — | — |
+| Giao việc thuộc công trình | `task.assign` | — | T | CT | — | — | HT | — | — |
+| Giao việc nội bộ (không gắn công trình) | `task.assignInternal` | — | Có | — | — | — | — | — | — |
 | Sửa, dời hạn, liên kết phụ thuộc | `task.schedule` | — | T | HT | — | — | HT | — | — |
 | Xóa công việc chưa có phụ thuộc | `task.delete` | — | Có | — | — | — | — | — | — |
 | Tạo / sửa mẫu quy trình | `tpl.edit` | Có | Có | Có | — | — | — | — | — |
@@ -74,7 +77,7 @@ Hồ sơ có ít nhất một quyền 🔒 (BGĐ, Quản lý CT, Kế toán, **T
 
 Kỳ vọng kiểm thử đổi theo quyết định (ghi rõ, không sửa âm thầm): **R12** (Kế toán đọc mọi đơn: cho phép → chặn), **W33** (u3 – CHT của p0 – giao việc p0: chặn → cho phép), **C03** mô phỏng (110% → 100%).
 
-## 4b. Thay đổi so với bản 2.1
+## [LỊCH SỬ 2.1] 4b. Thay đổi so với bản 2.1
 | Nội dung | 2.1 | 2.2 |
 |---|---|---|
 | Nguồn quyền | 6 cơ chế (role, profile, finx, kho, ketoan, fin) | 1 mô hình (profile + grants) |

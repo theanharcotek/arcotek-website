@@ -56,8 +56,14 @@ npm test
 | `package.json`, `package-lock.json` | Thư viện, phiên bản khóa cố định |
 | `chay-kiem-thu.bat` | Chạy một chạm trên Windows |
 
-## Bổ sung GĐ 2.3
+## [LỊCH SỬ 2.3] Bổ sung GĐ 2.3
 - `chay-kiem-thu.bat` chạy **hai bộ**: `rules.test.mjs` (525 phép thử, Rules 2.3) và `rules.q1r.test.mjs` (56 phép thử, Rules quay lui Q1-R), rồi lưu báo cáo độ phủ `bang-chung\rule-coverage.html`.
 - Gửi lại 3 tệp: `ket-qua-kiem-thu.tap`, `ket-qua-q1r.tap`, `bang-chung\rule-coverage.html` (+ `ket-qua-kiem-thu.txt` nếu có lỗi).
 - Trên Linux / macOS: `npm ci --ignore-scripts --no-audit --no-fund && npm run check && npm run test:report`.
 - Kiểm tra SHA-256 trước khi chạy: `certutil -hashfile firestore.rules SHA256` phải ra `41ca7b9b7dadbee5d219fded7a2a1ac95ca6b315638d1f83956e7e649fb187a8`.
+
+## GĐ 2.3.1 (hiện hành)
+- `chay-kiem-thu.bat`: (1) kiểm Rules khớp mô hình, (2) **tự kiểm bộ chạy** – phải bắt được lỗi có chủ đích, bỏ qua, ngắt, quá giờ, thiếu tệp, Emulator chưa chạy; không đạt thì DỪNG, (3) chạy 4 bộ: chính 592, Q1-R 72, bảo trì 48, đồng thời 3.
+- Kết luận chỉ "ĐẠT" khi mọi bộ đủ đúng số phép thử, 0 lỗi, 0 bỏ qua, 0 hủy, có đủ tệp. Mã thoát: 1 lỗi phép thử · 2 sai số / thiếu kết quả / bị ngắt · 3 Emulator chưa chạy · 4 quá giờ · 5 lỗi khác.
+- Gửi lại: `ket-qua-tong-hop.json`, 4 tệp `.tap`, `bang-chung\rule-coverage.html`, `ket-qua-kiem-thu.txt`.
+- SHA-256 `firestore.rules` 2.3.1: `b173f1853d02ed14cf103c01b4495f54b2d9ca1ff1004a3a0e2192e210af1633` (xem `SHA256SUMS.txt`).

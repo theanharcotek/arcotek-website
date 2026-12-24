@@ -1,0 +1,42 @@
+--- a/snapshot-lib.mjs
++++ b/snapshot-lib.mjs
+@@ -1,11 +1,21 @@
+ // Ảnh chụp số liệu để đối soát trước / sau chuyển đổi (D-07) – đếm tài liệu, tổng số lượng / giá trị, băm từng tài liệu không đổi.
+ import { createHash } from 'node:crypto';
+ const num = v => typeof v === 'number' ? v : +String(v ?? '').replace(/\./g, '').replace(',', '.') || 0;
+-const H = o => createHash('sha256').update(JSON.stringify(o, Object.keys(o).sort())).digest('hex').slice(0, 16);
++const H = o => createHash('sha256').update(JSON.stringify(o, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k,v[k]])) : v)).digest('hex');
+ export async function snapshot(db) {
+   const C = ['users', 'projects', 'tasks', 'items', 'item_costs', 'stock_moves', 'stock_move_costs', 'receipts', 'fin_tx', 'po_track', 'perm_audit', 'templates'];
+-  const out = { at: new Date().toISOString(), counts: {}, sums: {}, hash: {} };
++  const out = { at: new Date().toISOString(), version: 2, inventory:{}, costs:{}, priceFields:0, counts: {}, sums: {}, hash: {} };
+   for (const c of C) { const sn = await db.collection(c).get(); out.counts[c] = sn.size; out.hash[c] = {}; sn.docs.forEach(d => out.hash[c][d.id] = H(d.data()));
++    if (c === 'items') for(const d of sn.docs){
++      const v=d.data(), priced=Object.hasOwn(v,'price');
++      if(priced) out.priceFields++;
++      out.inventory[d.id]={qty:num(v.qty), value:priced?Math.round(num(v.qty)*num(v.price)):null};
++    }
++    if(c === 'item_costs') for(const d of sn.docs) out.costs[d.id]={qty:num(d.data().qty),value:num(d.data().value)};
++    if(c === 'stock_moves') for(const d of sn.docs) {
++      const v=d.data();
++      if(Object.hasOwn(v,'total') || (v.items||[]).some(x=>Object.hasOwn(x,'price'))) out.priceFields++;
++    }
+     if (c === 'items') out.sums.item_qty = sn.docs.reduce((s, d) => s + num(d.data().qty), 0);
+     if (c === 'item_costs') out.sums.item_value = sn.docs.reduce((s, d) => s + num(d.data().value), 0);
+     if (c === 'stock_moves') { out.sums.move_qty_in = 0; out.sums.move_qty_out = 0; out.sums.move_value_legacy = 0; sn.docs.forEach(d => { const m = d.data(); (m.items || []).forEach(x => { if (m.type === 'in') out.sums.move_qty_in += num(x.qty); if (m.type === 'out') out.sums.move_qty_out += num(x.qty); out.sums.move_value_legacy += num(x.qty) * num(x.price); }); }); }
+--- a/doi-soat-migration.mjs
++++ b/doi-soat-migration.mjs
+@@ -7,6 +7,13 @@
+ const MAY_GROW = { perm_audit: 1, item_costs: 1, stock_move_costs: 1, po_track: 1 };
+ const rows = [], bad = [];
+ const chk = (name, ok, a, b) => { rows.push([ok ? 'ĐẠT' : 'LỆCH', name, a, b]); if (!ok) bad.push(name); };
++if(A.version!==2 || B.version!==2) throw Error('Cần tạo lại cả hai snapshot bằng cùng bản D07 v2.');
++chk('Không còn trường giá cũ',B.priceFields===0,A.priceFields,B.priceFields);
++for (const [id,old] of Object.entries(A.inventory)) {
++ const expected=A.costs[id]?.value ?? old.value, now=B.costs[id];
++ chk('Số lượng và giá trị tồn '+id,expected!==null && B.inventory[id]?.qty===old.qty && now?.qty===old.qty && now?.value===expected, expected, now?.value);
++}
++for(const c of Object.keys(A.hash)) chk('Đủ ID cũ '+c,Object.keys(A.hash[c]).every(k=>Object.hasOwn(B.hash[c],k)),A.counts[c],B.counts[c]);
+ for (const c of Object.keys(A.counts)) chk('Số tài liệu ' + c, MAY_GROW[c] ? B.counts[c] >= A.counts[c] : B.counts[c] === A.counts[c], A.counts[c], B.counts[c]);
+ chk('Tổng SL tồn (items.qty)', Math.abs(A.sums.item_qty - B.sums.item_qty) < 1e-6, A.sums.item_qty, B.sums.item_qty);
+ chk('SL nhập / xuất trên phiếu', A.sums.move_qty_in === B.sums.move_qty_in && A.sums.move_qty_out === B.sums.move_qty_out, `${A.sums.move_qty_in}/${A.sums.move_qty_out}`, `${B.sums.move_qty_in}/${B.sums.move_qty_out}`);

@@ -1,0 +1,74 @@
+[
+ {
+  "role": "u3",
+  "name": "Tìm theo mã – hồ sơ ở trang 5",
+  "result": "PASS mô phỏng",
+  "detail": "GV2500433 (CHƯA tải) → tìm thấy, tốn 4 lượt đọc"
+ },
+ {
+  "role": "u3",
+  "name": "Tìm theo mã – hồ sơ ở trang 10",
+  "result": "PASS mô phỏng",
+  "detail": "GV2500931 (CHƯA tải) → tìm thấy, tốn 4 lượt đọc"
+ },
+ {
+  "role": "u3",
+  "name": "Tìm theo mã – hồ sơ ở năm 2023",
+  "result": "PASS mô phỏng",
+  "detail": "GV2301800 (CHƯA tải) → tìm thấy, tốn 4 lượt đọc"
+ },
+ {
+  "role": "u3",
+  "name": "Tìm theo đầu tên không dấu (\"Viec lon #19\")",
+  "result": "PASS mô phỏng",
+  "detail": "30 kết quả"
+ },
+ {
+  "role": "u3",
+  "name": "Mã không tồn tại / ngoài phạm vi",
+  "result": "PASS mô phỏng",
+  "detail": "0 kết quả"
+ },
+ {
+  "role": "u3",
+  "name": "Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang",
+  "result": "PASS mô phỏng",
+  "detail": "tổng 2021 (đã tải 222), đang làm 682, quá hạn 669 – khớp toàn bộ dữ liệu"
+ },
+ {
+  "role": "u1",
+  "name": "Tìm theo mã – hồ sơ ở trang 5",
+  "result": "PASS mô phỏng",
+  "detail": "GV2500396 (CHƯA tải) → tìm thấy, tốn 2 lượt đọc"
+ },
+ {
+  "role": "u1",
+  "name": "Tìm theo mã – hồ sơ ở trang 10",
+  "result": "PASS mô phỏng",
+  "detail": "GV2500884 (CHƯA tải) → tìm thấy, tốn 2 lượt đọc"
+ },
+ {
+  "role": "u1",
+  "name": "Tìm theo mã – hồ sơ ở năm 2023",
+  "result": "PASS mô phỏng",
+  "detail": "GV2301800 (CHƯA tải) → tìm thấy, tốn 2 lượt đọc"
+ },
+ {
+  "role": "u1",
+  "name": "Tìm theo đầu tên không dấu (\"Viec lon #19\")",
+  "result": "PASS mô phỏng",
+  "detail": "20 kết quả"
+ },
+ {
+  "role": "u1",
+  "name": "Mã không tồn tại / ngoài phạm vi",
+  "result": "PASS mô phỏng",
+  "detail": "0 kết quả"
+ },
+ {
+  "role": "u1",
+  "name": "Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang",
+  "result": "PASS mô phỏng",
+  "detail": "tổng 2068 (đã tải 131), đang làm 717, quá hạn 679 – khớp toàn bộ dữ liệu"
+ }
+]

@@ -1,6 +1,14 @@
 # TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới)
 
-## GĐ 2.3 – tổng hợp theo LOẠI kết quả (không gộp)
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – tổng hợp hiện hành
+Bảng kết quả theo loại của bản 2.3.1: **GD2.3.1-BAO-CAO.md §3** (nguồn duy nhất). Bảng "GĐ 2.3 – tổng hợp" bên dưới là **lịch sử của bản 2.3** (SHA 41ca7b9b…) – người rà soát đã chạy Emulator: 522/525 (3 lỗi W15 do mã kiểm thử), không dùng cho bản 2.3.1.
+
+Ca mới 2.3.1 – Emulator (CHƯA KIỂM THỬ): X11–X15, X21–X23 (theo dòng, việc nội bộ, gắn phiếu kho), S01–S04 (tìm kiếm / đếm phía máy chủ), N001–N100 (8 mốc số dòng), C01 (đồng thời), C02 (ngắt giữa chừng), G01 (Quản lý được cấp việc nội bộ), Q09 (Q1-R không nới quyền), M01–M06 (bảo trì), M1–M3 (đồng thời 10 người).
+Ca mới 2.3.1 – mô phỏng (PASS mô phỏng): G11–G14, G19–G22 (luồng), 12 ca tìm kiếm / Dashboard, 12 ca D-07, 4 ca Apps Script (file lớn, phiên, giới hạn 2 GB, email), 6 tình huống tự kiểm bộ chạy.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – tổng hợp theo LOẠI kết quả (không gộp)
 | Bộ kiểm thử | Phiên bản | PASS mô phỏng | PASS Emulator | PASS Staging | FAIL | Chưa kiểm thử |
 |---|---|---|---|---|---|---|
 | Rules gốc 362 + W15 3 (người rà soát độc lập) | **RC2** (SHA 4afd42ec…) | — | **365 / 365** | 0 | 0 | — |

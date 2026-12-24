@@ -16,9 +16,9 @@ const out = readFileSync(join(root, 'firestore.rules.tpl'), 'utf8')
   .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles));
 // --q1r: Rules tương thích cho phương án quay lui Q1 (giao diện bản đang chạy – nhánh main) – GIỮ chặn tài chính
 const Q1R = [
-  // 1) Giao diện cũ của quản lý truy vấn toàn bộ tasks (không where) → cho hồ sơ task.view 'all'/'assigned' đọc như bản đang chạy.
-  //    Đơn từ có số tiền vẫn lộ với QLCT như HIỆN TRẠNG (không tệ hơn bản đang chạy) – cần BGĐ chấp nhận (STAGING-PLAN §3).
-  ["      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form'))", "      return capv('task.view') in ['all', 'assigned'] || (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form'))"],
+  // GĐ 2.3.1 (quyết định 1): KHÔNG nới quyền đọc đơn từ / công việc khi quay lui. Q1-R giữ phân quyền TƯƠNG ĐƯƠNG bản chính;
+  // phần giao diện cũ không tương thích (vd danh sách việc của QLCT truy vấn toàn bộ tasks) sẽ không tải được → dùng chế độ bảo trì
+  // (firestore.rules.maint) hoặc bản an toàn gần nhất đã kiểm thử.
   // 2) Danh mục vật tư: giao diện cũ ghi price = 0 (bản vá main-compat) – cấm mọi giá khác 0
   ["      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'value', 'avg']);", "      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['value', 'avg']) && request.resource.data.get('price', 0) == 0;"],
   // 3) Phiếu kho của giao diện cũ: không có sổ giá → chỉ chấp nhận khi total = 0 và mọi dòng price = 0 (tối đa 20 dòng); gắn cờ legacyQ1 để bổ sung giá sau
@@ -26,8 +26,11 @@ const Q1R = [
   ["    match /stock_moves/{id} {", "    function q1p(l, i) { return l.size() <= i || l[i].get('price', 0) == 0; }\n    function q1NoPrice(l) { return l.size() <= 20 && q1p(l, 0) && q1p(l, 1) && q1p(l, 2) && q1p(l, 3) && q1p(l, 4) && q1p(l, 5) && q1p(l, 6) && q1p(l, 7) && q1p(l, 8) && q1p(l, 9)\n      && q1p(l, 10) && q1p(l, 11) && q1p(l, 12) && q1p(l, 13) && q1p(l, 14) && q1p(l, 15) && q1p(l, 16) && q1p(l, 17) && q1p(l, 18) && q1p(l, 19); }\n    match /stock_moves/{id} {"],
   ["// BẢN NHÁP GIAI ĐOẠN 2.3", "// BẢN Q1-R (quay lui giao diện, GIỮ bảo vệ tài chính) – GIAI ĐOẠN 2.3"],
 ];
-const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : 'firestore.rules');
+const MAINT = process.argv.includes('--maint');
+const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
 let final = out;
 if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
+// --maint: chế độ bảo trì – ĐỌC theo đúng Rules chính, MỌI thao tác GHI bị từ chối (dùng khi chuyển đổi / quay lui)
+if (MAINT) final = final.replace(/allow (create|update|delete|write)([^:]*): if /g, 'allow $1$2: if false && ').replace(/allow read, write: if ([^;]*);/g, 'allow read: if $1;\n      allow write: if false;').replace('// BẢN NHÁP GIAI ĐOẠN', '// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ BẢN NHÁP GIAI ĐOẠN');
 if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
 else { writeFileSync(target, final); console.log('Đã sinh ' + target.split('/').pop() + ' từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }

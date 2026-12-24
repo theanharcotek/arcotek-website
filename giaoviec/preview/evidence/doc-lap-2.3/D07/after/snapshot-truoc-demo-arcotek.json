@@ -1,0 +1,62 @@
+{
+ "at": "2026-12-24T03:01:57.414Z",
+ "version": 2,
+ "inventory": {
+  "a": {
+   "qty": 10,
+   "value": 500000
+  }
+ },
+ "costs": {},
+ "priceFields": 2,
+ "counts": {
+  "users": 1,
+  "projects": 1,
+  "tasks": 1,
+  "items": 1,
+  "item_costs": 0,
+  "stock_moves": 1,
+  "stock_move_costs": 0,
+  "receipts": 0,
+  "fin_tx": 0,
+  "po_track": 0,
+  "perm_audit": 0,
+  "templates": 0,
+  "entries": 0
+ },
+ "sums": {
+  "forms_total": 500000,
+  "item_qty": 10,
+  "item_value": 0,
+  "move_qty_in": 10,
+  "move_qty_out": 0,
+  "move_value_legacy": 500000,
+  "ledger_value": 0,
+  "fin_tx": 0,
+  "entries": 0
+ },
+ "hash": {
+  "users": {
+   "u": "ed7bfcd86c971d8dd1287c18ce62ed62e48c6a8556fa480fa39301ba84d19c58"
+  },
+  "projects": {
+   "p": "6b9a0c65e89d79c5c04c121014fbb09dc6fe4354102baa1096bd74e5b571b71b"
+  },
+  "tasks": {
+   "f": "8f52669322359b8c37a8b304de6876e330f51bfdeba43e70ed7fb2f556a05d87"
+  },
+  "items": {
+   "a": "5794b2ff02e3ff5d5d2003dbe520dfd95b02463e7d9576daf6bd08b8d7524a76"
+  },
+  "item_costs": {},
+  "stock_moves": {
+   "b": "e42151575c9cd8ee4666dd0289ffa54ab692c880e3586e690219fef88a00499f"
+  },
+  "stock_move_costs": {},
+  "receipts": {},
+  "fin_tx": {},
+  "po_track": {},
+  "perm_audit": {},
+  "templates": {}
+ }
+}

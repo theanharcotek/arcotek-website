@@ -1,6 +1,11 @@
 # FINANCIAL-WORKFLOW – Luồng ghi nhận chi phí, thanh toán, công nợ (giai đoạn 2.2)
 
-## GĐ 2.3 – hoàn thiện
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – nhận hàng theo dòng (thay FW-3 / QĐ 6 của 2.3)
+Thiết kế và so sánh phương án: **RECEIPT-ARCHITECTURE.md**. Tóm tắt: mỗi dòng nhận là một giao dịch nhỏ, Rules kiểm lũy kế từng dòng (không phụ thuộc số dòng của đơn); phiếu có trạng thái "đang ghi" → "xong", ghi tiếp được khi mất kết nối; đề nghị vượt theo dòng; nhập kho theo đơn mua gắn phiếu nhận. Bút toán thực nhận theo dòng `rcv_{phiếu}_{dòng}`; tổng thực nhận của công trình lấy từ bút toán (số tiền do Rules kiểm), không lấy từ tổng ghi trên phiếu.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – hoàn thiện
 | Mục | Đã làm (bản xem trước) | Kiểm soát phía máy chủ (Rules 2.3 – chưa chạy Emulator) |
 |---|---|---|
 | **FW-1** Đơn đã duyệt nhưng mất kết nối trước khi ghi bút toán | Bút toán, sổ quỹ, sổ theo dõi nhận hàng ghi **trong cùng giao dịch** với bước duyệt cuối (`mutateTask` + `postingOps`). Mất kết nối → không có gì được ghi, bấm duyệt lại an toàn. Đơn cũ / thiếu quyền → màn Đối soát D-03 "Ghi bổ sung" (đọc trước, bỏ qua mục đã có) | Id cố định theo đơn; chỉ tạo mới; ghi lại cùng id bị từ chối |

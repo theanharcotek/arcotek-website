@@ -1,10 +1,10 @@
 // Kiểm thử Rules Q1-R (quay lui giao diện về bản đang chạy, GIỮ bảo vệ tài chính) – Firestore Emulator, project giả demo-arcotek.
-// CHƯA chạy trên Emulator tại thời điểm bàn giao GĐ 2.3.
+// GĐ 2.3.1 – CHƯA chạy trên Emulator tại thời điểm bàn giao.
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, writeBatch } from 'firebase/firestore';
-const PROFILE = { u1: 'bgd', u10: 'sysadmin', u8: 'qlct', u4: 'tk', u3: 'tc', u7: 'kt', u9: 'kho' };
+const PROFILE = { u1: 'bgd', u10: 'sysadmin', u8: 'qlct', u4: 'tk', u6: 'hs', u3: 'tc', u7: 'kt', u9: 'kho' };
 const ROLES = Object.keys(PROFILE); let env;
 async function seed() {
   await env.clearFirestore();
@@ -23,7 +23,9 @@ const DB = uid => env.authenticatedContext(uid).firestore();
 const CASES = [
   ['Q01', 'Đọc giá trị hợp đồng (vẫn chặn)', db => getDoc(doc(db, 'project_fin', 'p0')), ['u1', 'u7']],
   ['Q02', 'Đọc giá nhập item_costs (vẫn chặn)', db => getDocs(collection(db, 'item_costs')), ['u1', 'u7', 'u9']],
-  ['Q03', 'Giao diện cũ: quản lý đọc toàn bộ tasks (như bản đang chạy)', db => getDocs(collection(db, 'tasks')), ['u1', 'u10', 'u8']],
+  // GĐ 2.3.1 – ĐỔI KỲ VỌNG theo quyết định 1: Q1-R KHÔNG nới quyền; đọc toàn bộ tasks như bản chính (chỉ BGĐ). Cũ ['u1','u10','u8']
+  ['Q03', 'Đọc toàn bộ tasks (phải tương đương bản chính)', db => getDocs(collection(db, 'tasks')), ['u1']],
+  ['Q09', 'QLCT đọc đơn thanh toán không liên quan (không được nới)', db => getDoc(doc(db, 'tasks', 'f1')), ['u1', 'u3']],
   ['Q04', 'Giao diện cũ: phiếu kho không giá, cờ legacyQ1', (db, u) => setDoc(doc(db, 'stock_moves', 'q' + u), { type: 'in', byUid: u, legacyQ1: true, total: 0, items: [{ itemId: 'i1', qty: 1, price: 0 }] }), ['u1', 'u9']],
   ['Q05', 'Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ)', (db, u) => setDoc(doc(db, 'stock_moves', 'p' + u), { type: 'in', byUid: u, legacyQ1: true, total: 0, items: [{ itemId: 'i1', qty: 1, price: 9000 }] }), []],
   ['Q06', 'Giao diện cũ: ghi giá vào items (chặn)', db => updateDoc(doc(db, 'items', 'i1'), { price: 9000 }), []],

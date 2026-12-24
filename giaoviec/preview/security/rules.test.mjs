@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, orderBy, startAt, endAt, limit, getCountFromServer } from 'firebase/firestore';
 
 const PROFILE = { u1: 'bgd', u10: 'sysadmin', u8: 'qlct', u4: 'tk', u6: 'hs', u3: 'tc', u7: 'kt', u9: 'kho' };
 const ROLES = Object.keys(PROFILE);
@@ -38,9 +38,14 @@ async function seed() {
     await S('tasks/f2', { kind: 'form', formType: 'thanhtoan', memberUids: ['u3', 'u7'], completedAt: 1, form: { total: 100, data: { projectId: 'p0', refpo: '', alloc: [{ projectId: 'p0', cat: 'nc', amount: 100, cum: 100 }] } } });
     await S('tasks/f3', { kind: 'form', formType: 'thanhtoan', memberUids: ['u3', 'u6'], steps: [{ status: 'pending' }], form: { total: 300, data: { projectId: 'p0', alloc: [{ projectId: 'p0', cat: 'nc', amount: 300, cum: 300 }] } } });
     await S('tasks/fpo', { kind: 'form', formType: 'mua', memberUids: ['u3', 'u1'], completedAt: 1, form: { total: 100, data: { projectId: 'p0', nhanhang: 'Giao thẳng công trình', items: [{ ten: 'ống', sl: 10, gia: 10 }] } } });
-    await S('po_track/fpo', { ord: [10], rcv: [2], extra: [0], lastSrc: 'rc_rOld', at: 1, mode: 'site' });
-    await S('receipts/rOld', { poId: 'fpo', projectId: 'p0', by: 'u7', dq: [2], total: 20 });
-    await S('po_over/ov1', { poId: 'fpo', dq: [2], reason: 'hao hụt cắt ống', status: 'pending', by: 'u9', at: 1 });
+    // GĐ 2.3.1 – nhận hàng theo dòng
+    await S('receipts/rOld', { poId: 'fpo', projectId: 'p0', mode: 'site', by: 'u7', status: 'xong', plan: [{ i: 0, qty: 2, price: 10 }], at: 1 });
+    await S('receipts/rOld/lines/0', { qty: 2, price: 10, at: 1 });
+    await S('po_track/fpo/lines/0', { ord: 10, rcv: 2, extra: 0, last: 'rOld_0', at: 1 });
+    await S('po_over/ov1', { poId: 'fpo', line: 0, qty: 2, reason: 'hao hụt cắt ống', status: 'pending', by: 'u9', at: 1 });
+    await S('tasks/fpk', { kind: 'form', formType: 'mua', memberUids: ['u9'], completedAt: 1, form: { total: 100, data: { nhanhang: 'Nhập kho', items: [{ ten: 'van', sl: 5, gia: 20 }] } } });
+    await S('receipts/rK', { poId: 'fpk', mode: 'kho', by: 'u9', status: 'xong', plan: [{ i: 0, qty: 3 }], at: 1 });
+    await S('users/u8g', { name: 'u8g', profile: 'qlct', grants: { 'task.assignInternal': true }, active: true });
     await S('doc_links/fL', { refPo: 'fpo', note: 'liên kết ban đầu', by: 'u7', at: 1 });
     await S('chats/g1', { type: 'group', memberUids: ['u1', 'u3'], createdBy: 'u1' });
     await S('chats/g1/messages/m1', { uid: 'u1', text: 'chào', t: 1 });
@@ -98,7 +103,7 @@ const CASES = [
   // GĐ 2.3 – ĐỔI KỲ VỌNG theo quyết định 4 (u3 là Chỉ huy trưởng p0 → giao việc hiện trường p0): cũ ['u1', 'u8'] → mới ['u1', 'u8', 'u3']
   ['W33', 'Giao việc thuộc p0', (db, u) => setDoc(doc(db, 'tasks', 'tz' + u), { title: 'x', projectId: 'p0', memberUids: [u, 'u3'] }), ['u1', 'u8', 'u3']],
   ['W34', 'Dời hạn việc của p5', db => updateDoc(doc(db, 'tasks', 't5'), { due: '2030-01-01' }), ['u1']],
-  // ---------- GĐ 2.3 (CHƯA chạy trên Emulator tại thời điểm bàn giao) ----------
+  // ---------- GĐ 2.3 / 2.3.1 (bản 2.3.1 CHƯA chạy trên Emulator tại thời điểm bàn giao) ----------
   ['X01', 'Đọc đơn tài chính (kind=form, formType in nhóm tài chính)', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', 'in', ['mua', 'vattu', 'tamung', 'thanhtoan']))), ['u1', 'u7']],
   ['X02', 'Đọc đơn công tác có chi phí', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', '==', 'congtac'), where('hasCost', '==', true))), ['u1', 'u7']],
   ['X03', 'Đọc đơn nghỉ phép của u4', db => getDoc(doc(db, 'tasks', 'fn1')), ['u1', 'u4']],
@@ -109,11 +114,20 @@ const CASES = [
   ['X08', 'Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền', (db, u) => setDoc(doc(db, 'project_costs', 'p0', 'entries', 'tt_f2_0'), { kind: 'actual', cat: 'nc', amount: 100, by: u, confirmed: true }), ['u1', 'u7', 'u8']],
   ['X09', 'Ghi bút toán đơn đã duyệt, SAI số tiền', (db, u) => setDoc(doc(db, 'project_costs', 'p0', 'entries', 'tt_f2_0'), { kind: 'actual', cat: 'nc', amount: 999, by: u, confirmed: true }), []],
   ['X10', 'Duyệt bước cuối + ghi bút toán cùng giao dịch', (db, u) => { const b = writeBatch(db); b.update(doc(db, 'tasks', 'f3'), { steps: [{ status: 'done' }], completedAt: 2 }); b.set(doc(db, 'project_costs', 'p0', 'entries', 'tt_f3_0'), { kind: 'actual', cat: 'nc', amount: 300, by: u, confirmed: true }); return b.commit(); }, ['u3', 'u6']],
-  ['X11', 'Thực nhận trong 100% SL đặt (po_track cùng giao dịch)', (db, u) => rcvBatch(db, u, 'rA' + u, 4), ['u1', 'u7', 'u8']],
-  ['X12', 'Thực nhận VƯỢT 100% SL đặt', (db, u) => rcvBatch(db, u, 'rB' + u, 11), []],
-  ['X13', 'Phát lại phiếu thực nhận cũ vào po_track', (db, u) => updateDoc(doc(db, 'po_track', 'fpo'), { rcv: [6], lastSrc: 'rc_rOld', at: 3 }), []],
-  ['X14', 'Duyệt đề nghị nhận vượt + cộng extra cùng giao dịch', (db, u) => { const b = writeBatch(db); b.update(doc(db, 'po_over', 'ov1'), { status: 'approved', aBy: u, aAt: 3 }); b.update(doc(db, 'po_track', 'fpo'), { extra: [2], lastSrc: 'ov_ov1', at: 3 }); return b.commit(); }, ['u1']],
-  ['X15', 'Phiếu nhập theo đơn mua KHÔNG cập nhật po_track', (db, u) => { const b = writeBatch(db); b.set(doc(db, 'stock_move_costs', 'mvP' + u), { lines: [], total: 0 }); b.set(doc(db, 'stock_moves', 'mvP' + u), { type: 'in', byUid: u, items: [], poId: 'fpo', poDq: [1] }); return b.commit(); }, []],
+  // ---- GĐ 2.3.1: nhận hàng theo dòng (thay X11–X15 của 2.3) ----
+  ['X11', 'Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ)', (db, u) => rcvLine(db, u, 'rA' + u, 'fpo', 'site', 0, 4, 10, 2), ['u1', 'u7', 'u8']],
+  ['X12', 'Nhận 1 dòng VƯỢT 100% SL đặt', (db, u) => rcvLine(db, u, 'rB' + u, 'fpo', 'site', 0, 11, 10, 2), []],
+  ['X13', 'Phát lại dòng phiếu nhận cũ vào lũy kế', db => updateDoc(doc(db, 'po_track', 'fpo', 'lines', '0'), { rcv: 4, last: 'rOld_0', at: 3 }), []],
+  ['X14', 'Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch', (db, u) => { const b = writeBatch(db); b.update(doc(db, 'po_over', 'ov1'), { status: 'approved', aBy: u, aAt: 3 }); b.update(doc(db, 'po_track', 'fpo', 'lines', '0'), { extra: 2, last: 'ov_ov1', at: 3 }); return b.commit(); }, ['u1']],
+  ['X15', 'Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận)', (db, u) => { const b = writeBatch(db); b.set(doc(db, 'stock_move_costs', 'mvP' + u), { lines: [], total: 0 }); b.set(doc(db, 'stock_moves', 'mvP' + u), { type: 'in', byUid: u, items: [], poId: 'fpk' }); return b.commit(); }, []],
+  ['X21', 'Giao việc nội bộ (không gắn công trình)', (db, u) => setDoc(doc(db, 'tasks', 'ti' + u), { title: 'nội bộ', memberUids: [u, 'u4'] }), ['u1']],
+  ['X22', 'Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần)', (db, u) => { const b = writeBatch(db); b.set(doc(db, 'stock_move_costs', 'mvK' + u), { lines: [], total: 0 }); b.set(doc(db, 'stock_moves', 'mvK' + u), { type: 'in', byUid: u, items: [], poId: 'fpk', rcvId: 'rK' }); b.update(doc(db, 'receipts', 'rK'), { stockMoveId: 'mvK' + u }); return b.commit(); }, ['u9']],
+  // ---- GĐ 2.3.1: tìm kiếm / đếm phía máy chủ – truy vấn luôn kèm điều kiện phạm vi ----
+  ['S01', 'Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã)', (db, u) => getDocs(query(collection(db, 'tasks'), where('memberUids', 'array-contains', u), orderBy('code'), startAt('GV25'), endAt('GV25\uf8ff'), limit(20))), ROLES],
+  ['S02', 'Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi)', db => getDocs(query(collection(db, 'tasks'), orderBy('code'), startAt('GV25'), endAt('GV25\uf8ff'), limit(20))), ['u1']],
+  ['S03', 'Đếm việc mình tham gia đang làm (đếm trên máy chủ)', (db, u) => getCountFromServer(query(collection(db, 'tasks'), where('memberUids', 'array-contains', u), where('completedAt', '==', null))), ROLES],
+  ['S04', 'Tìm mã trong nhóm đơn tài chính', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', 'in', ['mua', 'vattu', 'tamung', 'thanhtoan']), orderBy('code'), startAt('DT'), endAt('DT\uf8ff'), limit(20))), ['u1', 'u7']],
+  ['X23', 'Sửa dòng phiếu nhận đã ghi', db => updateDoc(doc(db, 'receipts', 'rOld', 'lines', '0'), { qty: 1 }), []],
   ['X16', 'Liên kết chứng từ cũ (doc_links) có căn cứ', (db, u) => setDoc(doc(db, 'doc_links', 'f2'), { refPo: 'fpo', note: 'khớp số hóa đơn', by: u, at: 1 }), ['u1', 'u7']],
   ['X17', 'Sửa liên kết chứng từ đã lập', (db, u) => setDoc(doc(db, 'doc_links', 'fL'), { refPo: 'fpo', note: 'sửa lại liên kết', by: u, at: 2 }), []],
   ['X18', 'Dời hạn việc của p0 (u3 là Chỉ huy trưởng)', db => updateDoc(doc(db, 'tasks', 't0'), { due: '2030-01-01' }), ['u1', 'u8', 'u3']],
@@ -122,6 +136,17 @@ const CASES = [
 ];
 // ---- dữ liệu / thao tác dùng chung cho các ca GĐ 2.3
 function formDoc(u, total, rows) { let c = 0; return { kind: 'form', formType: 'thanhtoan', memberUids: [u], form: { total, data: { alloc: rows.map(([projectId, cat, amount]) => ({ projectId, cat, amount, cum: (c += amount) })) } } }; }
+// Một dòng nhận = 1 giao dịch nhỏ (phiếu đã có ở bước trước). prev = lũy kế hiện tại của dòng.
+async function rcvHeader(db, u, rid, po, mode, pid) { await setDoc(doc(db, 'receipts', rid), { poId: po, mode, ...(pid ? { projectId: pid } : {}), by: u, status: 'dang-ghi', plan: [], at: 1 }); }
+async function rcvLine(db, u, rid, po, mode, i, q, price, prev, makeHeader = true, pid = 'p0') {
+  if (makeHeader) await rcvHeader(db, u, rid, po, mode, mode === 'site' ? pid : null);
+  const b = writeBatch(db);
+  b.set(doc(db, 'receipts', rid, 'lines', String(i)), mode === 'site' ? { qty: q, price, at: 2 } : { qty: q, at: 2 });
+  if (prev === null) b.set(doc(db, 'po_track', po, 'lines', String(i)), { ord: 10, rcv: q, extra: 0, last: rid + '_' + i, at: 2 });
+  else b.update(doc(db, 'po_track', po, 'lines', String(i)), { rcv: prev + q, last: rid + '_' + i, at: 2 });
+  if (mode === 'site') b.set(doc(db, 'project_costs', pid, 'entries', 'rcv_' + rid + '_' + i), { kind: 'actual', cat: 'vt', amount: q * price, by: u, confirmed: true });
+  return b.commit();
+}
 function rcvBatch(db, u, rid, q) { const b = writeBatch(db);
   b.set(doc(db, 'receipts', rid), { poId: 'fpo', projectId: 'p0', by: u, dq: [q], total: q * 10, lines: [{ i: 0, qty: q, price: 10 }] });
   b.update(doc(db, 'po_track', 'fpo'), { rcv: [2 + q], lastSrc: 'rc_' + rid, at: 3 });
@@ -141,9 +166,42 @@ for (const uid of ['u1', 'u7', 'u8']) {
     await seed(); const db = DB(uid), ref = doc(db, 'project_budget', 'p0', 'adjustments', 'self_' + uid);
     await assertSucceeds(setDoc(ref, { lineId: 'vt', amount: 1, by: uid, status: 'pending', at: 1 }));
     await assertFails(updateDoc(ref, { status: 'approved', dBy: uid, dAt: 2 }));
-    const r = await env.withSecurityRulesDisabled(async ctx => (await getDoc(doc(ctx.firestore(), 'project_budget', 'p0', 'adjustments', 'self_' + uid))).data());
+    const r = (await getDoc(ref)).data();
     if (r.status !== 'pending') throw Error('Trạng thái thay đổi');
   });
 }
+// ---- GĐ 2.3.1: đơn mua nhiều dòng – mỗi dòng 1 giao dịch nhỏ; giao 2 lần (4 + 6), chặn vượt ở dòng cuối ----
+for (const n of [1, 5, 10, 15, 20, 30, 50, 100]) {
+  test(`N${String(n).padStart(3, '0')} Đơn mua ${n} dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt`, async () => {
+    await seed();
+    await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'tasks', 'fn' + n), { kind: 'form', formType: 'mua', memberUids: ['u1'], completedAt: 1, form: { total: n * 100, data: { projectId: 'p0', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: n }, (_, i) => ({ ten: 'VT' + i, sl: 10, gia: 10 })) } } }));
+    const db = DB('u1');
+    await assertSucceeds(rcvHeader(db, 'u1', 'r1n' + n, 'fn' + n, 'site', 'p0'));
+    for (let i = 0; i < n; i++) await assertSucceeds(rcvLine(db, 'u1', 'r1n' + n, 'fn' + n, 'site', i, 4, 10, null, false));
+    await assertSucceeds(rcvHeader(db, 'u1', 'r2n' + n, 'fn' + n, 'site', 'p0'));
+    for (let i = 0; i < n; i++) await assertSucceeds(rcvLine(db, 'u1', 'r2n' + n, 'fn' + n, 'site', i, 6, 10, 4, false));
+    await assertSucceeds(rcvHeader(db, 'u1', 'r3n' + n, 'fn' + n, 'site', 'p0'));
+    await assertFails(rcvLine(db, 'u1', 'r3n' + n, 'fn' + n, 'site', n - 1, 1, 10, 10, false));
+    const t = await getDoc(doc(db, 'po_track', 'fn' + n, 'lines', String(n - 1))); if (t.data().rcv !== 10) throw Error('Lũy kế sai ' + t.data().rcv);
+  });
+}
+test('C01 Hai người cùng nhận 6/10 trên cùng dòng đồng thời → đúng 1 người thành công, lũy kế 8', async () => {
+  await seed(); const A = DB('u1'), B = DB('u7');
+  await rcvHeader(A, 'u1', 'cA', 'fpo', 'site', 'p0'); await rcvHeader(B, 'u7', 'cB', 'fpo', 'site', 'p0');
+  const r = await Promise.allSettled([rcvLine(A, 'u1', 'cA', 'fpo', 'site', 0, 6, 10, 2, false), rcvLine(B, 'u7', 'cB', 'fpo', 'site', 0, 6, 10, 2, false)]);
+  const okN = r.filter(x => x.status === 'fulfilled').length; if (okN !== 1) throw Error('Số giao dịch thành công: ' + okN);
+  const t = await getDoc(doc(A, 'po_track', 'fpo', 'lines', '0')); if (t.data().rcv !== 8) throw Error('Lũy kế ' + t.data().rcv);
+});
+test('C02 Phiếu bị ngắt giữa chừng: dòng đã ghi không ghi lại được; ghi tiếp dòng còn thiếu; đánh dấu xong', async () => {
+  await seed(); await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'tasks', 'fi'), { kind: 'form', formType: 'mua', memberUids: ['u1'], completedAt: 1, form: { total: 300, data: { projectId: 'p0', nhanhang: 'Giao thẳng công trình', items: [0, 1, 2].map(i => ({ ten: 'V' + i, sl: 10, gia: 10 })) } } }));
+  const db = DB('u1'); await rcvHeader(db, 'u1', 'ri', 'fi', 'site', 'p0');
+  await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 0, 5, 10, null, false));
+  await assertFails(rcvLine(db, 'u1', 'ri', 'fi', 'site', 0, 5, 10, 5, false));                    // ghi lại dòng 0 (thử lại) → chặn
+  await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 1, 5, 10, null, false));
+  await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 2, 5, 10, null, false));
+  await assertSucceeds(updateDoc(doc(db, 'receipts', 'ri'), { status: 'xong', doneAt: 3, nLines: 3 }));
+  await assertFails(rcvLine(db, 'u1', 'ri', 'fi', 'site', 2, 1, 10, 5, false));                    // phiếu đã xong → không ghi thêm
+});
+test('G01 Quản lý được cấp task.assignInternal giao việc nội bộ', async () => { await seed(); await assertSucceeds(setDoc(doc(DB('u8g'), 'tasks', 'tg1'), { title: 'nội bộ', memberUids: ['u8g', 'u4'] })); });
 test('L01 Tài khoản bị khóa không đọc được cả việc của chính mình', async () => { await seed(); await assertFails(getDoc(doc(DB('ulock'), 'tasks', 'tme'))); });
 test('L02 Chưa đăng nhập không đọc được gì', async () => { await seed(); await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'projects', 'p0'))); });

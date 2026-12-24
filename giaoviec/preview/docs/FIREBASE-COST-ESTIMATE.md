@@ -1,6 +1,19 @@
 # FIREBASE-COST-ESTIMATE – Ước tính lượt đọc/ghi và chi phí Firestore
 
-## GĐ 2.3 – số ĐO trên mô phỏng (tách khỏi số ước tính)
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – phương án A (đã làm) – số ĐO mô phỏng
+Trang công việc 200 → **100**; việc theo công trình 300 → **150** / nhóm; "tải thêm" đọc một lần; **không bật lưu trữ ngoại tuyến** (không để dữ liệu nhạy cảm trên thiết bị); Dashboard đếm phía máy chủ (aggregation, ~1 lượt đọc / 1.000 tài liệu); tìm kiếm phía máy chủ 2–4 lượt / lần.
+| Dữ liệu lớn, đăng nhập + Dashboard | 2.3 | 2.3.1 |
+|---|---|---|
+| BGĐ | 408 | 313 |
+| Quản lý CT | 450 | 303 |
+| NV thi công / CHT | 661 | 416 (dữ liệu lớn 2.3.1 gán thêm u3 vào toàn bộ việc lớn để thử tìm kiếm – không so trực tiếp) |
+| Kế toán | 404 | 307 |
+| Thủ kho | 196 | 199 |
+Ước tính theo ngày (giả định như mục dưới, 2 lần mở / người / ngày + ~15.000 cập nhật): **≈ 40.000–45.000 lượt đọc / ngày** – dưới hạn mức miễn phí 50.000 nhưng sát; số thật phải đo trên Staging. Đây là ƯỚC TÍNH từ số đo mô phỏng.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – số ĐO trên mô phỏng (tách khỏi số ước tính)
 **Cách đo:** bản xem trước, Firestore giả lập đếm số tài liệu trả về (listener chỉ tính tài liệu mới / thay đổi, giống cách Firestore tính phí; `getDocs` / `getDoc` tính đủ). Đây là **số đo mô phỏng**, không phải số đo trên Firebase thật. "Mẫu" = dữ liệu minh họa (~70 công việc, 15 phiếu kho); "Lớn" = thêm 2.000 công việc + 3.000 phiếu kho (`pv-big=1`). Script: `tests/reads23.py`.
 
 | Dữ liệu | Vai trò | Đăng nhập + Dashboard | Mở 1 công trình | Tra cứu | "Tải thêm" công việc | Công việc đã tải | Phiếu kho đã tải |

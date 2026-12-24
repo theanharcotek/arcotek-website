@@ -1,6 +1,11 @@
 # PERMISSION-COMPLIANCE – Đối chiếu ma trận phân quyền (giai đoạn 2.2)
 
-## GĐ 2.3 – thay đổi đối chiếu
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1
+Thêm quyền `task.assignInternal` (cờ): BGĐ có mặc định; Quản lý chỉ khi được cấp ngoại lệ; CHT / nhân viên không có. Rules: việc không gắn công trình chỉ tạo được với `cap('task.assignInternal')` (ca X21, G01). Giao diện: không có quyền → bắt buộc chọn công trình và phải có `task.assign` của công trình đó.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – thay đổi đối chiếu
 - Hồ sơ Kế toán: `form.viewAll` → `form.viewFin` (QĐ 2). Hồ sơ NV thi công: thêm `task.view/assign/schedule = 'site'`; QLCT `task.schedule = 'site'` (QĐ 4). `kho.op` thuộc nhóm chỉ BGĐ cấp (QĐ 5).
 - Giao diện, Rules mô phỏng, Firestore Rules, Apps Script thử nghiệm (`PermModel.gs`) cùng sinh / đọc từ `perm-model.js` (kiểm bằng `gen-rules --check`, `gen-gs --check`).
 - Bảng 248 dòng ở dưới là bản 2.2; ma trận hiện hành 32 quyền × 8 hồ sơ ở PHAN-QUYEN §3. Kết quả kiểm thử theo phiên bản: GD2.3-TICH-HOP-RC2 §5 và TEST-CHECKLIST.
@@ -47,7 +52,7 @@ Kết quả là giao diện và Rules quyết định khác nhau (xem F-08).
 | 13 | Người bị khóa ngừng được cấp quyền | `capValue` = `''` khi `active !== true`; Rules `active()`; giao diện đăng xuất và hủy listener | Mô hình, Rules, giao diện | PASS mô phỏng (P05) |
 | 14 | Thay đổi quyền có nhật ký truy vết | Ghi `perm_audit/{id}` cùng lô với `users`; Rules `getAfter` bắt buộc nhật ký khớp người, hồ sơ, quyền, trạng thái; nhật ký không sửa / xóa | Rules, giao diện | PASS mô phỏng (W02, W09, P01, P02) |
 
-## 3. Các chênh lệch đã phát hiện khi rà soát mã nguồn 2.1 và cách xử lý
+## [LỊCH SỬ 2.1] 3. Các chênh lệch đã phát hiện khi rà soát mã nguồn 2.1 và cách xử lý
 
 | Mã | Chênh lệch (2.1) | Mức | Khắc phục ở 2.2 | Trạng thái |
 |---|---|---|---|---|

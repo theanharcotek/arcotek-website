@@ -1,0 +1,40 @@
+┌─────────┬─────────┬────────────────────────────────────────────────┬─────────┬─────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                       │ Trước   │ Sau     │
+├─────────┼─────────┼────────────────────────────────────────────────┼─────────┼─────────┤
+│ 0       │ 'ĐẠT'   │ 'Không còn trường giá cũ'                      │ 2       │ 0       │
+│ 1       │ 'LỆCH'  │ 'Số lượng và giá trị tồn a'                    │ 500000  │ 400000  │
+│ 2       │ 'ĐẠT'   │ 'Đủ ID cũ users'                               │ 1       │ 1       │
+│ 3       │ 'ĐẠT'   │ 'Đủ ID cũ projects'                            │ 1       │ 1       │
+│ 4       │ 'ĐẠT'   │ 'Đủ ID cũ tasks'                               │ 1       │ 1       │
+│ 5       │ 'ĐẠT'   │ 'Đủ ID cũ items'                               │ 1       │ 1       │
+│ 6       │ 'ĐẠT'   │ 'Đủ ID cũ item_costs'                          │ 0       │ 1       │
+│ 7       │ 'ĐẠT'   │ 'Đủ ID cũ stock_moves'                         │ 1       │ 1       │
+│ 8       │ 'ĐẠT'   │ 'Đủ ID cũ stock_move_costs'                    │ 0       │ 1       │
+│ 9       │ 'ĐẠT'   │ 'Đủ ID cũ receipts'                            │ 0       │ 0       │
+│ 10      │ 'ĐẠT'   │ 'Đủ ID cũ fin_tx'                              │ 0       │ 0       │
+│ 11      │ 'ĐẠT'   │ 'Đủ ID cũ po_track'                            │ 0       │ 1       │
+│ 12      │ 'ĐẠT'   │ 'Đủ ID cũ perm_audit'                          │ 0       │ 1       │
+│ 13      │ 'ĐẠT'   │ 'Đủ ID cũ templates'                           │ 0       │ 0       │
+│ 14      │ 'ĐẠT'   │ 'Số tài liệu users'                            │ 1       │ 1       │
+│ 15      │ 'ĐẠT'   │ 'Số tài liệu projects'                         │ 1       │ 1       │
+│ 16      │ 'ĐẠT'   │ 'Số tài liệu tasks'                            │ 1       │ 1       │
+│ 17      │ 'ĐẠT'   │ 'Số tài liệu items'                            │ 1       │ 1       │
+│ 18      │ 'ĐẠT'   │ 'Số tài liệu item_costs'                       │ 0       │ 1       │
+│ 19      │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                      │ 1       │ 1       │
+│ 20      │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                 │ 0       │ 1       │
+│ 21      │ 'ĐẠT'   │ 'Số tài liệu receipts'                         │ 0       │ 0       │
+│ 22      │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                           │ 0       │ 0       │
+│ 23      │ 'ĐẠT'   │ 'Số tài liệu po_track'                         │ 0       │ 1       │
+│ 24      │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                       │ 0       │ 1       │
+│ 25      │ 'ĐẠT'   │ 'Số tài liệu templates'                        │ 0       │ 0       │
+│ 26      │ 'ĐẠT'   │ 'Số tài liệu entries'                          │ 0       │ 0       │
+│ 27      │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                      │ 10      │ 10      │
+│ 28      │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                    │ '10/0'  │ '10/0'  │
+│ 29      │ 'ĐẠT'   │ 'Giá trị phiếu cũ → sổ giá mới'                │ 500000  │ 500000  │
+│ 30      │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'   │ ''      │ 0       │
+│ 31      │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                          │ 500000  │ 500000  │
+│ 32      │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                           │ 0       │ 0       │
+│ 33      │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                        │ '0 / 0' │ '0 / 0' │
+│ 34      │ 'ĐẠT'   │ 'Tài liệu ngoài phạm vi chuyển đổi giữ nguyên' │ 0       │ 0       │
+└─────────┴─────────┴────────────────────────────────────────────────┴─────────┴─────────┘
+KHÔNG ĐẠT – không mở lại hệ thống: Số lượng và giá trị tồn a

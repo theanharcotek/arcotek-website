@@ -282,9 +282,9 @@
     ENT(pid, `c_${fid}_0`, { kind: 'commit', cat: 'vt', amount: Math.round(t.form.total), src: 'po', ref: fid, refCode: t.code, date: ymd(new Date(t.completedAt || t.createdAt)), desc: 'Cam kết mua giao thẳng', by: 'u2' });
     const it = d.items || [], L1 = it.map((r, i) => ({ i, name: r.ten, qty: Math.round((+r.sl || 0) * 0.6), price: +r.gia || 0 })), L2 = it.slice(0, 1).map(r => ({ i: 0, name: r.ten, qty: Math.round((+r.sl || 0) * 0.3), price: Math.round((+r.gia || 0) * 1.05) }));
     [['rc1', L1, -6, 'Biên bản giao nhận số 01'], ['rc2', L2, -2, 'Giao bổ sung, giá tăng 5% theo phụ lục']].forEach(([rid_, L, off, note]) => { const tot = Math.round(L.reduce((a2, l) => a2 + l.qty * l.price, 0));
-      const dq = it.map(() => 0); L.forEach(l => dq[l.i] += l.qty);
-      D['receipts/' + rid_] = { poId: fid, poCode: t.code, projectId: pid, lines: L, dq, total: tot, note, at: day(off).getTime(), by: 'u7', date: ymd(day(off)) };
-      ENT(pid, 'rcv_' + rid_, { cat: 'vt', amount: tot, src: 'rcv', ref: rid_, refOf: fid, refCode: t.code, date: ymd(day(off)), desc: 'Thực nhận: ' + L.map(l => l.name + ' ' + l.qty).join(', '), by: 'u7' }); });
+      D['receipts/' + rid_] = { poId: fid, poCode: t.code, projectId: pid, mode: 'site', status: 'xong', plan: L.map(l => ({ i: l.i, qty: l.qty, price: l.price })), nLines: L.length, total: tot, note, at: day(off).getTime(), by: 'u7', date: ymd(day(off)) };
+      L.forEach(l => { D['receipts/' + rid_ + '/lines/' + l.i] = { qty: l.qty, price: l.price, at: day(off).getTime() };
+        ENT(pid, 'rcv_' + rid_ + '_' + l.i, { cat: 'vt', amount: l.qty * l.price, src: 'rcv', ref: rid_, refOf: fid, refCode: t.code, line: l.i, date: ymd(day(off)), desc: 'Thực nhận: ' + l.name + ' ' + l.qty, by: 'u7' }); }); });
     window.__demoPO = fid; }
   FORMS_.forEach(([fid, t], j) => { const d = t.form.data; if (!okF(t)) return; const at = t.completedAt || t.createdAt;
     if (t.formType === 'tamung') D['fin_tx/adv_' + fid] = { type: 'advance', amount: +d.sotien || 0, person: t.assigneeUid, projectId: d.projectId || null, ref: fid, refCode: t.code, at, by: 'u7' };
@@ -308,10 +308,10 @@
   FORMS_.forEach(([fid, t]) => { const d = t.form.data;
     if (t.formType === 'congtac') t.hasCost = (+t.form.total || 0) > 0;
     if (t.formType === 'mua' && okF(t)) { const it = d.items || [], rcv = it.map(() => 0);
-      Object.values(D).forEach(v => { if (v && v.poId === fid && Array.isArray(v.dq)) v.dq.forEach((q, i) => rcv[i] += q); });
-      D['po_track/' + fid] = { ord: it.map(r => +r.sl || 0), rcv, extra: it.map(() => 0), lastSrc: 'init', at: t.completedAt || Date.now(), mode: d.nhanhang === 'Giao thẳng công trình' ? 'site' : 'kho' };
+      Object.entries(D).forEach(([k, v]) => { const m = k.match(/^receipts\/([^/]+)\/lines\/(\d+)$/); if (m && (D['receipts/' + m[1]] || {}).poId === fid) rcv[+m[2]] += v.qty; });
+      it.forEach((r, i) => { if (rcv[i]) D['po_track/' + fid + '/lines/' + i] = { ord: +r.sl || 0, rcv: rcv[i], extra: 0, last: 'init', at: t.completedAt || Date.now() }; });
       if (d.nhanhang !== 'Giao thẳng công trình' && !window.__khoPO) window.__khoPO = fid; } });
-  if (window.__khoPO) D['po_over/ov1'] = { poId: window.__khoPO, poCode: D['tasks/' + window.__khoPO].code, dq: (D['tasks/' + window.__khoPO].form.data.items || []).map((r, i) => i ? 0 : 5), reason: 'Bù hao hụt khi cắt ống tại công trình', status: 'pending', by: 'u9', byName: N('u9'), at: Date.now() - 3600e3 };
+  if (window.__khoPO) D['po_over/ov1'] = { poId: window.__khoPO, poCode: D['tasks/' + window.__khoPO].code, line: 0, qty: 5, reason: 'Bù hao hụt khi cắt ống tại công trình', status: 'pending', by: 'u9', byName: N('u9'), at: Date.now() - 3600e3 };
   // 5) kế hoạch gốc, phụ thuộc, mốc
   allTasks.forEach((t0, j) => { const t = D['tasks/' + t0.id]; const slip = j % 7 === 0 ? 4 : j % 11 === 0 ? 6 : 0; const bs = new Date(t.start); const bd = new Date(t.due); bd.setDate(bd.getDate() - slip); t.baseline = { start: t.start, due: ymd(bd), at: t.createdAt }; });
   ['p1', 'p5', 'p0'].forEach(pid => { const L = allTasks.filter(t => t.projectId === pid).sort((a, b) => a.start.localeCompare(b.start));
@@ -325,6 +325,9 @@
   D['meta/holidays'] = { skip: true, days: [['2026-01-01', 'Tết Dương lịch'], ['2026-02-16', 'Tết Nguyên đán (30 Tết)'], ['2026-02-17', 'Tết Nguyên đán (mùng 1)'], ['2026-02-18', 'Tết Nguyên đán (mùng 2)'], ['2026-02-19', 'Tết Nguyên đán (mùng 3)'], ['2026-02-20', 'Tết Nguyên đán (mùng 4)'], ['2026-04-26', 'Giỗ Tổ Hùng Vương'], ['2026-04-30', 'Ngày Giải phóng miền Nam'], ['2026-05-01', 'Quốc tế Lao động'], ['2026-09-01', 'Nghỉ lễ Quốc khánh'], ['2026-09-02', 'Quốc khánh'], ['2027-01-01', 'Tết Dương lịch'], ['2027-02-05', 'Tết Nguyên đán (30 Tết)'], ['2027-02-06', 'Tết Nguyên đán (mùng 1)'], ['2027-02-07', 'Tết Nguyên đán (mùng 2)'], ['2027-02-08', 'Tết Nguyên đán (mùng 3)'], ['2027-02-09', 'Tết Nguyên đán (mùng 4)'], ['2027-04-16', 'Giỗ Tổ Hùng Vương'], ['2027-04-30', 'Ngày Giải phóng miền Nam'], ['2027-05-01', 'Quốc tế Lao động']].map(([d, n]) => ({ d, n })) };
 
 
+  /* GĐ 2.3.1 – trường tìm kiếm / đếm: titleN (tên không dấu), completedAt = null cho việc chưa xong (như script chuyển đổi) */
+  { const nrm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+    Object.entries(D).forEach(([k, v]) => { if (/^tasks\/[^/]+$/.test(k)) { v.titleN = nrm(v.title + ' ' + (((v.form || {}).data || {}).noidung || '')); if (v.completedAt === undefined) v.completedAt = null; } }); }
   /* GĐ 2.3 – dựng lại sổ kho mẫu cho LIÊN TỤC (tồn đầu phiếu sau = tồn cuối phiếu trước, theo đúng thuật toán bình quân của saveMove);
      thêm 1 phiếu "Tồn đầu kỳ (chuyển đổi)" để không phiếu nào làm tồn âm; tồn danh mục / sổ giá / bút toán px_, pn_ khớp sổ kho */
   { const r0 = v => Math.round(v), q3 = v => Math.round(v * 1000) / 1000;
@@ -353,7 +356,7 @@
   /* GĐ 2.3 – dữ liệu lớn để ĐO lượt đọc (bật bằng sessionStorage pv-big=1): 2.000 công việc, 3.000 phiếu kho */
   if ((() => { try { return sessionStorage.getItem('pv-big') === '1'; } catch { return false; } })()) {
     const tk = Object.entries(D).filter(([k, v]) => k.startsWith('tasks/') && v.kind !== 'form'), mv = Object.entries(D).filter(([k]) => /^stock_moves\/[^/]+$/.test(k)), pids = Object.keys(D).filter(k => /^projects\/[^/]+$/.test(k)).map(k => k.split('/')[1]);
-    for (let i = 0; i < 2000; i++) { const [, v] = tk[i % tk.length], c = JSON.parse(JSON.stringify(v)); c.title = 'Việc lớn #' + i; c.code = 'BX' + String(i).padStart(5, '0'); c.projectId = pids[i % pids.length]; c.updatedAt = c.createdAt = Date.now() - (i + 10) * 3600e3; D['tasks/big' + i] = c; }
+    for (let i = 0; i < 2000; i++) { const [, v] = tk[i % tk.length], c = JSON.parse(JSON.stringify(v)); c.title = 'Việc lớn #' + i; c.titleN = 'viec lon #' + i; c.code = 'GV' + (i >= 1800 ? '23' : i >= 1200 ? '24' : '25') + String(i).padStart(5, '0'); c.projectId = pids[i % pids.length]; c.updatedAt = c.createdAt = Date.now() - (i + 10) * 3600e3; c.start = c.due = (i >= 1800 ? '2023' : i >= 1200 ? '2024' : '2025') + '-06-15'; c.completedAt = i % 3 ? Date.now() - i * 3600e3 : null; c.memberUids = [...new Set([...(c.memberUids || []), 'u3'])]; D['tasks/big' + i] = c; }
     for (let i = 0; i < 3000 && mv.length; i++) { const [k, v] = mv[i % mv.length], c = JSON.parse(JSON.stringify(v)); c.code = 'PX-B' + i; c.createdAt = Date.now() - (i + 100) * 3600e3; delete c.poId; D['stock_moves/bigm' + i] = c; const lc = D['stock_move_costs/' + k.split('/')[1]]; if (lc) D['stock_move_costs/bigm' + i] = JSON.parse(JSON.stringify(lc)); }
   }
   /* ---------- Mô phỏng Firestore Rules (cùng logic với FIRESTORE-RULES-DRAFT) – chặn ĐỌC/GHI ngay tại "backend" giả lập ---------- */
@@ -404,7 +407,8 @@
         if (old) return capP('fin.actual.confirm', pid) && old.confirmed === false && Object.keys(nd).every(k => ['confirmed', 'cBy', 'cAt'].includes(k));
         if (nd.by !== uid || typeof nd.amount !== 'number') return false;
         if (/^(px|pn)_[A-Za-z0-9]+$/.test(eid)) { const mv = after('stock_moves/' + srcId(eid)); return capA('kho.op') && capA('kho.price') && !!mv && mv.projectId === pid; }
-        if (/^rcv_[A-Za-z0-9]+$/.test(eid)) { const r = after('receipts/' + srcId(eid)); return (capP('fin.actual.confirm', pid) || capP('fin.actual.edit', pid)) && !D['receipts/' + srcId(eid)] && !!r && r.projectId === pid && r.total === nd.amount; }
+        if (/^rcv_[A-Za-z0-9]+_[0-9]+$/.test(eid)) { const [, rid_, i] = eid.split('_'), h = D['receipts/' + rid_] || after('receipts/' + rid_) || {}, lp = 'receipts/' + rid_ + '/lines/' + i, l = after(lp);
+          return h.mode === 'site' && h.projectId === pid && h.by === uid && nd.kind === 'actual' && !D[lp] && !!l && nd.amount === l.qty * l.price; }
         if (/^(c|tt)_[A-Za-z0-9]+_[0-9]+$/.test(eid)) { const fid = eid.split('_')[1], n = +eid.split('_')[2], f = after('tasks/' + fid) || {}, al = ((f.form || {}).data || {}).alloc || [], isC = eid.startsWith('c_');
           return fDone(f) && n < al.length && al[n].projectId === pid && nd.amount === al[n].amount && nd.cat === al[n].cat && nd.kind === (isC ? 'commit' : 'actual')
             && (isC ? f.formType === 'mua' && f.form.data.nhanhang === 'Giao thẳng công trình' : f.formType === 'thanhtoan' && !f.form.data.refpo)
@@ -413,21 +417,32 @@
         if (/^m_[A-Za-z0-9]+$/.test(eid)) return capP('fin.actual.edit', pid) && (nd.confirmed === false || capP('fin.actual.confirm', pid));
         if (/^r_.+/.test(eid)) { const o = D['project_costs/' + pid + '/entries/' + eid.slice(2)]; return capP('fin.actual.confirm', pid) && !!o && nd.amount === -o.amount; }
         return false; }
-      case 'receipts': if (op === 'list') { const w = ctx.q.w || {}; if (w.f === 'projectId') return capP('fin.actual.view', w.v); if (w.f === 'poId') { const f = form(w.v); return capP('fin.actual.view', ((f.form || {}).data || {}).projectId); } return false; }
-        if (op === 'get') return capP('fin.actual.view', (old || {}).projectId);
-        if (old || op === 'delete') return false; { const f = form(nd.poId); return (capP('fin.actual.confirm', nd.projectId) || capP('fin.actual.edit', nd.projectId)) && nd.by === uid && fDone(f) && f.formType === 'mua' && f.form.data.projectId === nd.projectId
-          && (after('po_track/' + nd.poId) || {}).lastSrc === 'rc_' + pid && !!after('project_costs/' + nd.projectId + '/entries/rcv_' + pid); }
-      case 'po_track': { if (rd) return true; if (op === 'delete') return false; const fid = pid;
-        const lines = (o, nw, d) => Array.isArray(d) && d.length === nw.ord.length && nw.ord.every((x, i) => nw.rcv[i] === +(o.rcv[i] + d[i]).toFixed(3) && nw.extra[i] === o.extra[i] && nw.rcv[i] >= 0 && nw.rcv[i] <= nw.ord[i] + nw.extra[i] + 1e-9);
-        if (!old) { const f = after('tasks/' + fid); if (!fDone(f) || f.formType !== 'mua' || nd.lastSrc !== 'init' || !(nd.ord.length <= 15) || nd.rcv.length !== nd.ord.length || nd.extra.length !== nd.ord.length) return false;
-          return (approvingNow(fid) && nd.ord.length === (f.form.data.items || []).length && nd.ord.every((q, i) => q === f.form.data.items[i].sl && nd.rcv[i] === 0 && nd.extra[i] === 0)) || capA('sys.grantFin'); }
-        const nw = { ...old, ...nd }, src = nd.lastSrc || '', sid = src.split('_')[1]; if (!Object.keys(nd).every(k => ['rcv', 'extra', 'lastSrc', 'at'].includes(k))) return false;
-        if (/^rc_/.test(src)) return !D['receipts/' + sid] && !!after('receipts/' + sid) && lines(old, nw, after('receipts/' + sid).dq);
-        if (/^mv_/.test(src)) return !D['stock_moves/' + sid] && !!after('stock_moves/' + sid) && lines(old, nw, after('stock_moves/' + sid).poDq);
-        if (/^ov_/.test(src)) { const o0 = D['po_over/' + sid], o1 = after('po_over/' + sid); return !!o0 && o0.status === 'pending' && !!o1 && o1.status === 'approved' && o0.poId === fid && JSON.stringify(nw.rcv) === JSON.stringify(old.rcv) && nw.ord.every((x, i) => nw.extra[i] === +(old.extra[i] + o0.dq[i]).toFixed(3) && o0.dq[i] >= 0); }
+      case 'receipts': {
+        if (seg[2] === 'lines') { const h = D['receipts/' + pid] || {};
+          if (rd) return (h.mode === 'site' && capP('fin.actual.view', h.projectId)) || (h.mode === 'kho' && (capA('kho.op') || capA('kho.price')));
+          if (old || op === 'delete') return false; const i = seg[3];
+          return h.by === uid && h.status === 'dang-ghi' && typeof nd.qty === 'number' && nd.qty !== 0 && Object.keys(nd).every(k => ['qty', 'price', 'at'].includes(k))
+            && (h.mode === 'kho' || (typeof nd.price === 'number' && nd.price >= 0 && !!after('project_costs/' + h.projectId + '/entries/rcv_' + pid + '_' + i)))
+            && (after('po_track/' + h.poId + '/lines/' + i) || {}).last === pid + '_' + i; }
+        if (op === 'list') { const W = ctx.q.ws || []; const g = f => (W.find(x => x.f === f && x.op === '==') || {}).v;
+          return (g('mode') === 'site' && capP('fin.actual.view', g('projectId'))) || (g('mode') === 'kho' && (capA('kho.op') || capA('kho.price'))); }
+        if (op === 'get') return !!old && ((old.mode === 'site' && capP('fin.actual.view', old.projectId)) || (old.mode === 'kho' && (capA('kho.op') || capA('kho.price'))));
+        if (op === 'delete') return false;
+        if (!old) { const f = form(nd.poId); return nd.by === uid && nd.status === 'dang-ghi' && fDone(f) && f.formType === 'mua'
+          && ((nd.mode === 'site' && f.form.data.nhanhang === 'Giao thẳng công trình' && f.form.data.projectId === nd.projectId && (capP('fin.actual.confirm', nd.projectId) || capP('fin.actual.edit', nd.projectId)))
+            || (nd.mode === 'kho' && f.form.data.nhanhang !== 'Giao thẳng công trình' && capA('kho.op'))); }
+        const ch = keysCh(); return old.by === uid && ((old.status === 'dang-ghi' && nd.status === 'xong' && ch.every(k => ['status', 'doneAt', 'nLines'].includes(k)))
+          || (old.mode === 'kho' && old.status === 'xong' && !old.stockMoveId && ch.every(k => k === 'stockMoveId') && (after('stock_moves/' + nd.stockMoveId) || {}).rcvId === pid)); }
+      case 'po_track': { if (rd) return true; if (op === 'delete' || seg[2] !== 'lines') return false; const po = pid, i = seg[3], f = form(po), nw = { ...(old || {}), ...nd }, o = old || { rcv: 0, extra: 0 };
+        if (!old && !(fDone(f) && f.formType === 'mua' && +i < (f.form.data.items || []).length && nd.ord === f.form.data.items[+i].sl && typeof nd.ord === 'number')) return false;
+        if (old && (!Object.keys(nd).every(k => ['rcv', 'extra', 'last', 'at'].includes(k)) || (nd.ord !== undefined && nd.ord !== old.ord))) return false;
+        const last = nw.last || '', [a0, a1] = last.split('_');
+        if (/^[A-Za-z0-9]+_[0-9]+$/.test(last) && a1 === i) { const lp = 'receipts/' + a0 + '/lines/' + i, l = after(lp), h = D['receipts/' + a0] || after('receipts/' + a0) || {};
+          return h.poId === po && !D[lp] && !!l && nw.extra === o.extra && Math.abs(nw.rcv - (o.rcv + l.qty)) < 1e-9 && nw.rcv >= 0 && nw.rcv <= nw.ord + nw.extra + 1e-9; }
+        if (/^ov_[A-Za-z0-9]+$/.test(last)) { const v0 = D['po_over/' + a1], v1 = after('po_over/' + a1); return !!v0 && v0.status === 'pending' && !!v1 && v1.status === 'approved' && v0.poId === po && v0.line === +i && nw.rcv === o.rcv && Math.abs(nw.extra - (o.extra + v0.qty)) < 1e-9; }
         return false; }
       case 'po_over': { if (rd) return true; if (op === 'delete') return false;
-        if (!old) return nd.by === uid && nd.status === 'pending' && typeof nd.reason === 'string' && nd.reason.length >= 5 && (capA('kho.op') || !!capv('fin.actual.confirm') || !!capv('fin.actual.edit')) && fDone(form(nd.poId));
+        if (!old) return nd.by === uid && nd.status === 'pending' && typeof nd.reason === 'string' && nd.reason.length >= 5 && nd.qty > 0 && Number.isInteger(nd.line) && (capA('kho.op') || !!capv('fin.actual.confirm') || !!capv('fin.actual.edit')) && fDone(form(nd.poId)) && nd.line < (form(nd.poId).form.data.items || []).length;
         return capA('fin.estimate.approve') && old.status === 'pending' && old.by !== uid && Object.keys(nd).every(k => ['status', 'aBy', 'aAt', 'aNote'].includes(k)) && ['approved', 'rejected'].includes(nd.status) && nd.aBy === uid; }
       case 'doc_links': { if (rd) return !!capv('fin.debt.view'); if (old || op === 'delete') return false; const f = form(pid), po = form(nd.refPo);
         return (capA('fin.actual.confirm') || capA('fin.actual.edit')) && nd.by === uid && typeof nd.note === 'string' && nd.note.length >= 5 && fDone(f) && fDone(po) && po.formType === 'mua'; }
@@ -440,7 +455,7 @@
           if (/^set_/.test(pid)) return f.formType === 'thanhtoan' && nd.type === 'settle' && nd.amount === d.datamung; return false; }
       case 'items': if (rd) return true; if (op === 'delete') return false; return capA('kho.op') && !['price', 'value', 'avg'].some(k => k in nd);
       case 'stock_moves': if (rd) return true; if (old || op === 'delete') return false; return capA('kho.op') && capA('kho.price') && nd.byUid === uid && !('total' in nd) && !!after('stock_move_costs/' + pid)
-        && (!nd.poId || (nd.type === 'in' && (after('po_track/' + nd.poId) || {}).lastSrc === 'mv_' + pid));
+        && (!nd.poId || (nd.type === 'in' && !!nd.rcvId && (D['receipts/' + nd.rcvId] || {}).mode === 'kho' && (D['receipts/' + nd.rcvId] || {}).status === 'xong' && (D['receipts/' + nd.rcvId] || {}).poId === nd.poId && (after('receipts/' + nd.rcvId) || {}).stockMoveId === pid));
       case 'item_costs': return rd ? capA('kho.price') : capA('kho.op') && capA('kho.price');
       case 'stock_move_costs': if (rd) return capA('kho.price'); if (op === 'delete') return false;
         if (old) return capA('kho.op') && capA('kho.price') && Object.keys(nd).every(k => k === 'returned');
@@ -460,7 +475,7 @@
         if (op === 'delete') return capA('task.delete') && (old.kind !== 'form' || !!old.rejected || !!old.cancelled);
         if (!old) { const al = ((nd.form || {}).data || {}).alloc || [], allocOk = !al.length || (al.length <= 10 && al.every((l, i) => typeof l.amount === 'number' && l.amount > 0 && l.cum === (i ? al[i - 1].cum : 0) + l.amount && typeof l.projectId === 'string' && typeof l.cat === 'string') && al[al.length - 1].cum <= ((nd.form || {}).total || 0));
           if (nd.kind === 'form' && (!allocOk || (nd.formType === 'congtac' && !!nd.hasCost !== (((nd.form || {}).total || 0) > 0)))) return false;
-          return (nd.memberUids || []).includes(uid) && (nd.kind === 'form' || (nd.projectId ? capP('task.assign', nd.projectId) : [true, 'all', 'assigned', 'pm', 'site'].includes(capv('task.assign')))); }
+          return (nd.memberUids || []).includes(uid) && (nd.kind === 'form' || (nd.projectId ? capP('task.assign', nd.projectId) : capA('task.assignInternal'))); }
         const ch = keysCh(); if (old.kind === 'form' && old.completedAt && ch.some(k => ['form', 'steps', 'assigneeUid', 'memberUids'].includes(k))) return false;
         return ((old.memberUids || []).includes(uid) && ch.every(k => ['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled'].includes(k)))
           || (old.kind !== 'form' && !!old.projectId && capP('task.schedule', old.projectId)) || (!old.projectId && old.kind !== 'form' && capA('task.schedule')); }

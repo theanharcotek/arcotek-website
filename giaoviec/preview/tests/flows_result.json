@@ -75,19 +75,19 @@
   "code": "C03",
   "name": "Chặn nhận vượt 100% số lượng đặt (quyết định 6)",
   "st": "PASS",
-  "note": "EXC  \"Giấy A4\": nhận lũy kế 100.018 vượt 20 (100% SL đặt). Gửi \"Đề nghị nhận vượt\" để Ban giám đốc duyệt."
+  "note": "EXC  \"Giấy A4\": vượt 100% SL đặt (+ phần vượt đã duyệt). Gửi \"Đề nghị nhận vượt\"."
  },
  {
   "code": "C04",
   "name": "Trả hàng NCC: thực nhận âm, giảm chi phí",
   "st": "PASS",
-  "note": "{\"id\":\"tnrx7z2j358zeb\",\"total\":-75000}"
+  "note": "{\"id\":\"hvcv6jm3hk5jdb\",\"total\":-75000}"
  },
  {
   "code": "C05",
   "name": "Đóng đơn / hủy phần còn lại: giải phóng cam kết bằng bút toán âm, không xóa",
   "st": "PASS",
-  "note": "{\"cx\":-967500,\"kind\":\"commit\"}"
+  "note": "{\"cx\":-3180000,\"kind\":\"commit\"}"
  },
  {
   "code": "C06",

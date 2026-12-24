@@ -1,6 +1,14 @@
 # ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
-## GĐ 2.3 – Q1-R đã soạn
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – chính sách quay lui (quyết định 1)
+- **Không chấp nhận quay lui làm mở rộng quyền xem đơn từ tài chính.** Q1-R nay giữ phân quyền **tương đương bản chính** (đã bỏ khối cho QLCT đọc toàn bộ `tasks`); chỉ còn khác ở phần kho của giao diện cũ (phiếu không giá, danh mục `price = 0`).
+- Phần giao diện cũ không tương thích (vd danh sách việc của QLCT) → **chế độ bảo trì** `firestore.rules.maint` (đọc như bản chính, mọi thao tác ghi bị từ chối) hoặc **phiên bản an toàn gần nhất đã kiểm thử** (một commit cụ thể của `ui-v2` có kết quả Emulator đạt trên đúng SHA Rules).
+- Thứ tự quay lui: (1) bật bảo trì → (2) quay về bản an toàn gần nhất đã kiểm thử → (3) chỉ dùng giao diện cũ + Q1-R khi BGĐ chấp nhận các màn hình không tải được.
+- Bộ thử: `rules.q1r.test.mjs` 72 phép thử (thêm hồ sơ Nhân viên hồ sơ, thêm Q09), `rules.maint.test.mjs` 48 phép thử – **chưa chạy Emulator**.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – Q1-R đã soạn
 - `security/firestore.rules.q1r` sinh từ cùng mẫu (`node tools/gen-rules.mjs --q1r`); bộ thử `rules.q1r.test.mjs` (8 ca × 7 vai trò) – **chưa chạy Emulator**.
 - Giao diện quay lui: nhánh `main` + `staging/main-compat-q1.patch` (không ghi giá vào `items` / `stock_moves`, đánh dấu `legacyQ1`).
 - Điểm cần BGĐ chấp nhận trước khi dùng Q1-R: QLCT thấy đơn từ có số tiền như hiện trạng (giao diện cũ đọc toàn bộ `tasks`). Đổi quyền qua giao diện cũ bị đóng băng.

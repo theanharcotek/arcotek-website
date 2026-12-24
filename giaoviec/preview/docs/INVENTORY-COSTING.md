@@ -1,5 +1,10 @@
 # INVENTORY-COSTING – Tính giá vật tư xuất kho (giai đoạn 2.3)
 
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1
+Giá trị tồn đầu kỳ khi chuyển đổi **không** suy từ giá nhập gần nhất × SL; chỉ lấy từ số dư đã được thủ kho + kế toán xác nhận (DATA-INTEGRITY). Dòng phiếu kho cũ thiếu giá được đánh dấu `priceMissing` trong sổ giá legacy.
+
 ## GĐ 2.3
 - **Quyết định 1 – đã chốt:** giá xuất kho = **bình quân gia quyền sau mỗi lần nhập** (giữ nguyên thuật toán 2.2). Lựa chọn "giá nhập gần nhất" vẫn còn trong Cài đặt cho tới khi vận hành thật; đề xuất khóa lựa chọn sau khi GO.
 - **Phiếu nhập theo đơn mua (FW-3):** phiếu nhập kho chọn đơn mua "Nhập kho" đã duyệt → dòng phiếu gắn dòng đơn (`poLine`), SL cộng vào `po_track` **cùng giao dịch** với phiếu, sổ giá, tồn kho; vượt 100% SL đặt (+ phần vượt BGĐ đã duyệt) bị chặn ở giao diện, giao dịch và Rules.

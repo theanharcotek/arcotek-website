@@ -1,6 +1,13 @@
 # DEPLOYMENT-PLAN – Kế hoạch triển khai (bản sửa giai đoạn 2.2)
 
-## GĐ 2.3 – bổ sung theo quyết định 7–9
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – bổ sung
+- Trước chuyển đổi chính thức: **biên bản số dư đầu kỳ** do thủ kho kiểm đếm và kế toán đối chiếu, 2 người khác nhau ký; tệp `so-du-dau-ky.json` có 2 xác nhận; script từ chối nếu thiếu.
+- Chuyển đổi chạy lại được (lần sau không ghi thêm), bị ngắt không để thực thể dở dang; ảnh chụp "trước" chỉ tạo ở lần chạy đầu.
+- Kiểm thử trước khi mở lại: `npm test` (4 bộ, bộ chạy chặt) trên đúng SHA bản ghép.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – bổ sung theo quyết định 7–9
 - **Không bật Blaze** ở bước này (QĐ 7). Kế hoạch triển khai giữ nguyên cửa sổ bảo trì liền mạch của 2.2, **chỉ thực hiện sau khi** diễn tập trên Staging đạt (STAGING-PLAN §4, §6).
 - **Người giữ bản sao lưu: chủ sở hữu doanh nghiệp** (QĐ 8); bản sao mã hóa AES-256, mật khẩu tách riêng; bản dự phòng thứ hai trên ổ ngoài; sổ SHA-256.
 - **Chỉ bảo trì ngoài giờ** (QĐ 9), báo trước ≥ 1 ngày.
@@ -11,7 +18,7 @@
 > **Chỉ thực hiện khi anh duyệt.** Hiện chưa merge, chưa deploy, chưa bật billing, chưa migration, chưa đổi Rules hay Apps Script thật.
 > Không ghi mật khẩu, token, khóa bí mật vào tài liệu hay repo.
 
-## Thay đổi so với bản 2.1
+## [LỊCH SỬ 2.1] Thay đổi so với bản 2.1
 - **Bỏ giai đoạn chuyển tiếp 1–3 ngày.** Giá nhập được chuyển, kiểm tra và khóa trong **cùng một cửa sổ bảo trì**. Không có thời điểm nào giá nằm ở nơi người không được phép đọc mà ứng dụng mới đã chạy.
 - Thêm bước tạm ngừng ghi, đối soát số lượng / giá trị, kiểm tra Apps Script và Drive, kiểm thử theo vai trò trước khi mở lại.
 - Bản sao lưu được lưu **riêng**, kiểm soát quyền truy cập.

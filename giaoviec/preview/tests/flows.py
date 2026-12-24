@@ -56,7 +56,7 @@ async def main():
         r = await ev(a, f"""const t = A.S.tasks.find(x => x.id === '{po}'); const e = Object.entries(D).filter(([k]) => k.startsWith('project_costs/p1/entries/c_{po}')).map(([k, v]) => v.kind + ':' + v.amount); return JSON.stringify({{ commit: e, nh: t.form.data.nhanhang }});""")
         rec('C01', 'Mua giao thẳng đã duyệt: chỉ ghi CAM KẾT (chưa phải chi phí thực tế)', '"commit:' in r, r)
         r = await ev(a, f"""const t = A.S.tasks.find(x => x.id === '{po}'); const before = A.finSummary(A.S.projects.p1 || window.__app.S.projects['p1']);
-          const res = await A.postReceipt(t, [{{ i: 0, qty: 1, price: +t.form.data.items[0].gia }}], 'test'); const e = D['project_costs/p1/entries/rcv_' + res.id];
+          const res = await A.postReceipt(t, [{{ i: 0, qty: 1, price: +t.form.data.items[0].gia }}], 'test'); const e = D['project_costs/p1/entries/rcv_' + res.id + '_0'];   /* GĐ 2.3.1: bút toán theo dòng rcv_<phiếu>_<dòng> */
           return JSON.stringify({{ ok: !!e, amt: e && e.amount, kind: e && e.kind, total: res.total }});""")
         rec('C02', 'Xác nhận thực nhận (giao nhiều lần): ghi chi phí thực tế theo SL × giá xác nhận', '"ok":true' in r and '"kind":"actual"' in r, r)
         r = await ev(a, f"""const t = A.S.tasks.find(x => x.id === '{po}'); await A.postReceipt(t, [{{ i: 0, qty: 99999, price: 1 }}], 'x'); return 'saved';""")

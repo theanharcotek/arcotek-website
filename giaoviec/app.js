@@ -11,7 +11,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where,
-  onSnapshot, getDocs, startAfter, writeBatch, runTransaction, deleteField, orderBy, limit, arrayUnion, arrayRemove,
+  onSnapshot, getDocs, startAfter, startAt, endAt, getCountFromServer, writeBatch, runTransaction, deleteField, orderBy, limit, arrayUnion, arrayRemove,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ================= helpers ================= */
@@ -95,7 +95,7 @@ const cap = (k, p) => !!S.me && capCheck(S.me, k, p, S.me.uid);
 const capAny = k => { if (!S.me) return false; const v = capValue(S.me, k); if (v === 'pm' || v === 'site') return Object.values(S.projects || {}).some(p => capCheck(S.me, k, p, S.me.uid)); return !!v; };
 const capAll = k => { const v = S.me ? capValue(S.me, k) : ''; return v === true || v === 'all'; };
 const isAdmin = () => cap('sys.users');                         // quản trị tài khoản
-const isMgr = () => capAny('task.assign');                      // người giao việc
+const isMgr = () => capAny('task.assign') || cap('task.assignInternal');   // người giao việc (công trình hoặc nội bộ)
 const ROLE_OF = u => { const p = (u && u.profile) || ''; return p === 'sysadmin' ? 'admin' : ['bgd', 'qlct'].includes(p) ? 'manager' : 'staff'; };
 const uname = (uid, fb) => (S.users[uid] && S.users[uid].name) || fb || '—';
 const activeUsers = () => Object.values(S.users).filter(u => u.active).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
@@ -172,11 +172,12 @@ function startData() {
     mvOld = [...mvOld, ...sn.docs.map(d => ({ ...d.data(), id: d.id }))]; mvLast = sn.docs[sn.docs.length - 1] || mvLast; S.moveMore = sn.docs.length >= ML; const ids = new Set(); S.moves = [...S.moves, ...mvOld].filter(x => !ids.has(x.id) && ids.add(x.id)); rerender(); };
   S.dataUnsubs.push(() => mvUn && mvUn());
   let own = [], kt = [], pt = {}, fa = [], older = [];
-  const mergeTasks = () => { const m = new Map(); [...older, ...kt, ...fa, ...Object.values(pt).flat(), ...own].forEach(t => m.set(t.id, t)); S.tasks = [...m.values()]; };
+  const mergeTasks = () => { const m = new Map(); [...(S._found || []), ...older, ...kt, ...fa, ...Object.values(pt).flat(), ...own].forEach(t => m.set(t.id, t)); S.tasks = [...m.values()]; };
+  S._merge = mergeTasks;
   // Quản lý CT (không phải BGĐ): chỉ đọc việc của CT mình tham gia – truy vấn theo projectId (≤30 mỗi lần)
   S._ptSubs = {}; const ptSync = () => { const tv = S.me ? capValue(S.me, 'task.view') : ''; if (tv === 'all' && cap('form.viewAll')) return; if (!['all', 'assigned', 'site'].includes(tv)) return; const ids = Object.keys(S.projects || {}).filter(id => tv !== 'site' || capCheck(S.me, 'task.view', S.projects[id], S.me.uid)).sort(), want = {}; for (let i = 0; i < ids.length; i += 30) want[ids.slice(i, i + 30).join(',')] = ids.slice(i, i + 30);
     for (const k in S._ptSubs) if (!want[k]) { S._ptSubs[k](); delete S._ptSubs[k]; delete pt[k]; }
-    for (const k in want) if (!S._ptSubs[k]) S._ptSubs[k] = onSnapshot(query(collection(db, 'tasks'), where('projectId', 'in', want[k]), orderBy('updatedAt', 'desc'), limit(S.ptLim || 300)), sn => { pt[k] = sn.docs.map(d => ({ ...clone(d.data()), id: d.id })); mergeTasks(); rerender(); }, () => {}); };
+    for (const k in want) if (!S._ptSubs[k]) S._ptSubs[k] = onSnapshot(query(collection(db, 'tasks'), where('projectId', 'in', want[k]), orderBy('updatedAt', 'desc'), limit(S.ptLim || 150)), sn => { pt[k] = sn.docs.map(d => ({ ...clone(d.data()), id: d.id })); mergeTasks(); rerender(); }, () => {}); };
   S.dataUnsubs.push(() => { for (const k in S._ptSubs) S._ptSubs[k](); S._ptSubs = {}; });
   if (cap('kho.op') && !cap('form.viewAll')) {          // thủ kho: đơn mua / xuất vật tư
     S.dataUnsubs.push(onSnapshot(query(collection(db, 'tasks'), where('formType', 'in', ['mua', 'vattu'])), snap => {
@@ -195,7 +196,7 @@ function startData() {
   // IV. Phân trang: tải theo trang (mới cập nhật trước), "Tải thêm" tăng S.taskLim → listener được tạo lại
   //     (chỉ listener này được tạo lại; các listener khác giữ nguyên → không đọc lại toàn bộ)
   //     Trang đầu: listener (cập nhật trực tiếp). "Tải thêm": đọc MỘT LẦN trang kế tiếp bằng startAfter → chỉ tính phí phần mới.
-  let ownUn = null, ownLast = null; const TL = 200;
+  let ownUn = null, ownLast = null; const TL = 100;   // phương án A: trang 100
   const ownQ = (...x) => capAll('task.view') && cap('form.viewAll') ? query(collection(db, 'tasks'), orderBy('updatedAt', 'desc'), ...x) : query(collection(db, 'tasks'), where('memberUids', 'array-contains', S.me.uid), orderBy('updatedAt', 'desc'), ...x);
   ownUn = onSnapshot(ownQ(limit(TL)), snap => {
     own = snap.docs.map(d => ({ ...clone(d.data()), id: d.id })); if (!older.length) { ownLast = snap.docs[snap.docs.length - 1] || null; S.taskMore = snap.docs.length >= TL; } mergeTasks();
@@ -543,7 +544,7 @@ function drawList(card, base, getBase = scopedF) {
   else lv.innerHTML = `<div class="tw"><table class="tbl2" style="min-width:${minW}px"><thead><tr>${cols.map(([k, l, w]) => `<th style="width:${w ? w + 'px' : 'auto'}" class="${k !== 'acts' ? 's' : ''} ${S.sort.k === k ? 'sorted' : ''}" data-k="${k}">${l}${k !== 'acts' ? `<span class="ar">${S.sort.k === k ? (S.sort.d > 0 ? '↑' : '↓') : '↕'}</span>` : ''}</th>`).join('')}</tr></thead>
     <tbody>${pageRows.map(x => rowH(x, cols)).join('')}</tbody></table></div>
     <div class="mcards">${pageRows.map(mcardH).join('')}</div>
-    <div class="tfoot"><span>Hiển thị <b>${pageRows.length}</b> / ${rows.length} công việc${rows.length !== base.length ? ` (lọc từ ${base.length})` : ''}</span>${S.taskMore ? `<button class="btn ghost sm" id="tMore" type="button" title="Mỗi lần tải thêm 200 công việc cũ hơn (đọc một lần, không theo dõi trực tiếp)">Tải thêm công việc cũ hơn</button>` : ''}${pages > 1 ? `<div class="pgn"><button class="ib sm" id="pPrev" ${S.f.page <= 1 ? 'disabled' : ''} aria-label="Trang trước">${ic('chevron-left', 16)}</button><span>Trang ${S.f.page} / ${pages}</span><button class="ib sm" id="pNext" ${S.f.page >= pages ? 'disabled' : ''} aria-label="Trang sau">${ic('chevron-right', 16)}</button></div>` : ''}</div>`;
+    <div class="tfoot"><span>Hiển thị <b>${pageRows.length}</b> / ${rows.length} công việc${rows.length !== base.length ? ` (lọc từ ${base.length})` : ''}</span>${S.taskMore ? `<button class="btn ghost sm" id="tMore" type="button" title="Mỗi lần tải thêm 100 công việc cũ hơn (đọc một lần, không theo dõi trực tiếp)">Tải thêm công việc cũ hơn</button>` : ''}${pages > 1 ? `<div class="pgn"><button class="ib sm" id="pPrev" ${S.f.page <= 1 ? 'disabled' : ''} aria-label="Trang trước">${ic('chevron-left', 16)}</button><span>Trang ${S.f.page} / ${pages}</span><button class="ib sm" id="pNext" ${S.f.page >= pages ? 'disabled' : ''} aria-label="Trang sau">${ic('chevron-right', 16)}</button></div>` : ''}</div>`;
   const redraw = () => { const y = scrollY; drawList(card, getBase(), getBase); scrollTo(0, y); };
   const q = $('#q', card); q.oninput = () => { S.f.q = q.value; S.f.page = 1; const p = q.selectionStart; redraw(); const n = $('#q', card); n.focus(); n.setSelectionRange(p, p); };
   $('#fBtn', card).onclick = e => {
@@ -630,8 +631,12 @@ function vDash(a) {
   a.innerHTML = `<div class="ph"><div><h1>Xin chào, ${esc(S.me.name)}</h1><div class="sub">${WD[now.getDay()]}, ngày ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}${isMgr() ? '' : ' · Công việc của bạn'}</div></div>
       <div class="tools">${isMgr() ? scopeSeg() : ''}<select class="in sm" id="dTime" aria-label="Thời gian">${TIME_OPT.map(([k, l]) => `<option value="${k}" ${S.f.time === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         ${isMgr() ? `<select class="in sm" id="dUser" aria-label="Nhân viên"><option value="all">Tất cả nhân viên</option>${activeUsers().map(u => `<option value="${esc(u.uid)}" ${S.f.user === u.uid ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}</div></div>
+    <div class="srvk" id="srvk"></div>
     <div class="kpis" id="kpis"></div>
     <div class="dgrid" id="dg"></div>`;
+  // Số liệu trên MÁY CHỦ (toàn bộ dữ liệu được phép xem) – khác với các ô bên dưới (tính trên công việc đã tải)
+  const sk = $('#srvk'), paint = c => { sk.innerHTML = `<div class="hint" style="margin:-4px 0 10px">${ic('list-checks', 13)} Trên máy chủ (${esc(c.scope)}): <b>${c.total}</b> công việc · đang làm <b>${c.open}</b> · quá hạn <b style="color:var(--bad)">${c.overdue}</b>. Các ô bên dưới tính trên <b>${S.tasks.length}</b> công việc đã tải gần nhất${S.taskMore ? ' (còn dữ liệu cũ hơn chưa tải)' : ''}.</div>`; };
+  if (S._cnt && Date.now() - S._cnt.at < 120e3) paint(S._cnt); else serverCounts().then(c => { S._cnt = c; if (document.body.contains(sk)) paint(c); }).catch(() => { sk.innerHTML = `<div class="hint" style="margin:-4px 0 10px">Các ô bên dưới tính trên ${S.tasks.length} công việc đã tải gần nhất.</div>`; });
   $('#dTime').onchange = e => { S.f.time = e.target.value; drawDash(); };
   $('#dUser') && ($('#dUser').onchange = e => { S.f.user = e.target.value; drawDash(); });
   wireScope(a, drawDash);
@@ -869,11 +874,14 @@ function vNew(a) {
     if (!assigneeUid) { $('#eAss').innerHTML = ic('circle-alert', 14) + 'Chọn người thực hiện chính.'; f.assignee.classList.add('err'); bad = bad || f.assignee; }
     $('#eSteps').innerHTML = steps.length ? '' : ic('circle-alert', 14) + 'Quy trình cần ít nhất 1 bước có tên.'; if (!steps.length) bad = bad || seBox;
     const proj = projChk(); if (proj === undefined) bad = bad || $('#nProj');
+    // GĐ 2.3.1: việc nội bộ (không gắn công trình) cần quyền riêng; việc thuộc công trình cần task.assign của công trình đó
+    if (proj === null && !cap('task.assignInternal') && !bad) { toast('Bạn chỉ được giao việc trong công trình mình phụ trách – chọn công trình.'); $('#nProj') && $('#nProj').focus(); return; }
+    if (proj && !cap('task.assign', proj) && !bad) { toast('Bạn không có quyền giao việc trong công trình này.'); return; }
     if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); bad.focus && bad.focus({ preventScroll: true }); toast('Vui lòng kiểm tra các trường được đánh dấu.'); return; }
     const coUids = coVal($('#nCo')).filter(u => u !== assigneeUid);
     const t = {
       ...(proj ? { projectId: proj.id, project: proj.name } : {}), ...(coUids.length ? { coUids } : {}),
-      code: newCode(), title, desc: f.desc.value.trim(),
+      code: newCode(), title, titleN: nrm(title), completedAt: null, desc: f.desc.value.trim(),
       assignerUid: S.me.uid, assignerName: S.me.name, assigneeUid, assigneeName: uname(assigneeUid),
       unit: (S.users[assigneeUid] || {}).unit || '', priority: f.priority.value,
       start: getStart(), workdays: getWork(), createdAt: Date.now(), updatedAt: Date.now(),
@@ -1077,9 +1085,7 @@ function postingOps(t) {
   const d = (t.form || {}).data || {}, total = +t.form.total || 0, base = { ref: t.id, refCode: t.code }, now = Date.now(), me = S.me.uid, ops = [];
   const E = (pid, eid, e) => ops.push([doc(db, 'project_costs', pid, 'entries', eid), { confirmed: true, at: now, by: me, date: ymd(), ...base, ...e }]);
   if (t.formType === 'mua') {
-    const it = d.items || [];
-    if (it.length && it.length <= 15 && it.every(r => typeof r.sl === 'number'))
-      ops.push([doc(db, 'po_track', t.id), { ord: it.map(r => r.sl), rcv: it.map(() => 0), extra: it.map(() => 0), lastSrc: 'init', at: now, mode: d.nhanhang === 'Giao thẳng công trình' ? 'site' : 'kho' }]);
+    // GĐ 2.3.1: không tạo sổ theo dõi khi duyệt – từng dòng po_track/{po}/lines/{i} được tạo ở lần nhận đầu tiên (ord lấy đúng từ đơn)
     if (d.nhanhang === 'Giao thẳng công trình' && Array.isArray(d.alloc))
       d.alloc.forEach((a, n) => E(a.projectId, `c_${t.id}_${n}`, { kind: 'commit', cat: a.cat, amount: a.amount, src: 'po', desc: 'Cam kết mua giao thẳng' }));
   }
@@ -1098,58 +1104,76 @@ async function repostForm(t) {
   const ops = postingOps(t); let n = 0;
   await runTransaction(db, async tx => {
     const ex = []; for (const [r] of ops) ex.push((await tx.get(r)).exists());
-    ops.forEach(([r, d], i) => { if (!ex[i] && !(r.path.startsWith('po_track/') && !cap('sys.grantFin'))) { tx.set(r, d); n++; } });
+    ops.forEach(([r, d], i) => { if (!ex[i]) { tx.set(r, d); n++; } });
   });
   return n;
 }
 /** Giữ tương thích: luồng cũ gọi sau khi duyệt – nay chỉ kiểm tra, không ghi rời rạc */
 async function onFormApproved(t) { return t; }
-/** Xác nhận thực nhận hàng mua giao thẳng (FW-3, quyết định 6): cộng SL vào po_track CÙNG giao dịch; tối đa 100% SL đặt
-    + phần vượt đã được BGĐ duyệt. qty âm = trả lại NCC. */
-async function postReceipt(po, lines, note) {
-  const d = po.form.data, pid = d.projectId; if (!pid) throw new Error('Đơn mua chưa gắn công trình.');
-  if (!cap('fin.actual.confirm', getP(pid)) && !cap('fin.actual.edit', getP(pid))) throw new Error('Bạn không có quyền xác nhận thực nhận.');
-  const L = lines.filter(l => +l.qty).map(l => ({ i: l.i, name: (d.items[l.i] || {}).ten || '', qty: +l.qty, price: +l.price }));
-  if (!L.length) throw new Error('Chưa nhập số lượng thực nhận.');
-  const total = Math.round(L.reduce((s, l) => s + l.qty * l.price, 0)), id = rid(14), trRef = doc(db, 'po_track', po.id);
-  await runTransaction(db, async tx => {
-    const ts = await tx.get(trRef); if (!ts.exists()) throw new Error('Đơn mua chưa có sổ theo dõi nhận hàng (đơn trước GĐ 2.3) – Ban giám đốc lập sổ tại mục "Nhận hàng theo đơn mua".');
-    const tr = ts.data(), n = tr.ord.length, dq = Array(n).fill(0); L.forEach(l => dq[l.i] += l.qty);
-    const rcv = tr.rcv.map((v, i) => q3(v + dq[i]));
-    rcv.forEach((v, i) => { const nm = (d.items[i] || {}).ten || ('Dòng ' + (i + 1)), cap0 = tr.ord[i] + tr.extra[i];
-      if (v < -1e-9) throw new Error(`"${nm}": trả lại nhiều hơn đã nhận.`);
-      if (v > cap0 + 1e-9) throw new Error(`"${nm}": nhận lũy kế ${fmtQ(v)} vượt ${fmtQ(cap0)} (100% SL đặt${tr.extra[i] ? ' + phần vượt đã duyệt' : ''}). Gửi "Đề nghị nhận vượt" để Ban giám đốc duyệt.`); });
-    tx.set(doc(db, 'receipts', id), { poId: po.id, poCode: po.code, projectId: pid, lines: L, dq, total, note: note || '', at: Date.now(), by: S.me.uid, date: ymd() });
-    tx.update(trRef, { rcv, lastSrc: 'rc_' + id, at: Date.now() });
-    tx.set(doc(db, 'project_costs', pid, 'entries', 'rcv_' + id), { kind: 'actual', cat: 'vt', amount: total, src: 'rcv', ref: id, refOf: po.id, refCode: po.code, desc: (total < 0 ? 'Trả lại NCC: ' : 'Thực nhận: ') + L.map(l => `${l.name} ${fmtQ(l.qty)}`).join(', '), date: ymd(), confirmed: true, at: Date.now(), by: S.me.uid });
+/* ===== NHẬN HÀNG THEO ĐƠN MUA – THEO TỪNG DÒNG (GĐ 2.3.1, hỗ trợ ≥ 100 dòng) =====
+   1) Tạo phiếu nhận receipts/{rid} (trạng thái 'dang-ghi', lưu kế hoạch các dòng).
+   2) MỖI dòng 1 giao dịch: tạo receipts/{rid}/lines/{i} + cộng lũy kế po_track/{po}/lines/{i} [+ bút toán rcv_{rid}_{i} nếu giao thẳng].
+      Giao dịch đọc lũy kế hiện tại → nhiều người nhận cùng dòng: Firestore tự thử lại, Rules kiểm lũy kế mới = cũ + SL, ≤ SL đặt + vượt đã duyệt.
+   3) Đủ các dòng → 'xong'. Mất kết nối giữa chừng → phiếu còn 'dang-ghi', mở lại "Tiếp tục ghi" (dòng đã ghi được bỏ qua, không ghi trùng). */
+const trRef = (po, i) => doc(db, 'po_track', po, 'lines', String(i));
+const ordOf = (po, i) => { const r = ((po.form.data || {}).items || [])[i] || {}; return typeof r.sl === 'number' ? r.sl : +parseQ(String(r.sl ?? '')) || 0; };
+async function applyRcvLine(po, rid, mode, pid, l) {
+  const lRef = doc(db, 'receipts', rid, 'lines', String(l.i)), tRef = trRef(po.id, l.i);
+  return runTransaction(db, async tx => {
+    const ls = await tx.get(lRef); if (ls.exists()) return 'skip';                     // đã ghi (thử lại sau mất kết nối)
+    const ts = await tx.get(tRef), tr = ts.exists() ? ts.data() : { ord: ordOf(po, l.i), rcv: 0, extra: 0 };
+    const rcv = q3(tr.rcv + l.qty), nm = ((po.form.data.items || [])[l.i] || {}).ten || ('Dòng ' + (l.i + 1));
+    if (rcv < -1e-9) throw new Error(`"${nm}": trả lại nhiều hơn đã nhận.`);
+    if (rcv > tr.ord + tr.extra + 1e-9) throw new Error(`"${nm}": nhận lũy kế ${fmtQ(rcv)} vượt ${fmtQ(tr.ord + tr.extra)} (100% SL đặt${tr.extra ? ' + phần vượt đã duyệt' : ''}). Gửi "Đề nghị nhận vượt" để Ban giám đốc duyệt.`);
+    tx.set(lRef, mode === 'site' ? { qty: l.qty, price: l.price, at: Date.now() } : { qty: l.qty, at: Date.now() });
+    const upd = { rcv, last: rid + '_' + l.i, at: Date.now() };
+    ts.exists() ? tx.update(tRef, upd) : tx.set(tRef, { ord: tr.ord, extra: 0, ...upd });
+    if (mode === 'site') tx.set(doc(db, 'project_costs', pid, 'entries', `rcv_${rid}_${l.i}`), { kind: 'actual', cat: 'vt', amount: l.qty * l.price, src: 'rcv', ref: rid, refOf: po.id, refCode: po.code, line: l.i, desc: (l.qty < 0 ? 'Trả lại NCC: ' : 'Thực nhận: ') + nm + ' ' + fmtQ(l.qty), date: ymd(), confirmed: true, at: Date.now(), by: S.me.uid });
+    return 'ok';
   });
-  return { id, total };
 }
-/** Quyết định 6: đề nghị nhận vượt SL đặt (phải có lý do) → BGĐ duyệt → cộng 'extra' vào po_track cùng giao dịch */
-async function requestOver(po, dq, reason) {
+async function runReceipt(po, rid, hdr, onProg) {
+  let done = 0; const errs = [];
+  for (const l of hdr.plan) { try { await applyRcvLine(po, rid, hdr.mode, hdr.projectId, l); } catch (err) { errs.push(err.message || errMsg(err)); break; } done++; onProg && onProg(done, hdr.plan.length); }
+  if (errs.length) throw new Error(errs[0] + (done ? ` (đã ghi ${done}/${hdr.plan.length} dòng – phiếu còn "đang ghi", sửa rồi bấm "Tiếp tục ghi")` : ''));
+  await updateDoc(doc(db, 'receipts', rid), { status: 'xong', doneAt: Date.now(), nLines: hdr.plan.length });
+}
+/** Nhận hàng (giao thẳng: mode 'site' – ghi chi phí theo dòng; nhập kho: mode 'kho' – chi phí ghi khi xuất kho) */
+async function postReceipt(po, lines, note, mode = 'site', onProg) {
+  const d = po.form.data, pid = mode === 'site' ? d.projectId : null;
+  if (mode === 'site') { if (!pid) throw new Error('Đơn mua chưa gắn công trình.'); if (!cap('fin.actual.confirm', getP(pid)) && !cap('fin.actual.edit', getP(pid))) throw new Error('Bạn không có quyền xác nhận thực nhận.'); }
+  else if (!cap('kho.op')) throw new Error('Chỉ Thủ kho / BGĐ nhập kho theo đơn mua.');
+  const plan = lines.filter(l => +l.qty).map(l => ({ i: l.i, qty: +l.qty, ...(mode === 'site' ? { price: Math.round(+l.price || 0) } : {}) }));
+  if (!plan.length) throw new Error('Chưa nhập số lượng thực nhận.');
+  // kiểm trước ở giao diện (máy chủ kiểm lại từng dòng)
+  const sn = await getDocs(collection(db, 'po_track', po.id, 'lines')), cur = {}; sn.docs.forEach(x => cur[+x.id] = x.data());
+  for (const l of plan) { const t = cur[l.i] || { ord: ordOf(po, l.i), rcv: 0, extra: 0 }; if (q3(t.rcv + l.qty) > t.ord + t.extra + 1e-9) throw new Error(`"${(d.items[l.i] || {}).ten}": vượt 100% SL đặt (+ phần vượt đã duyệt). Gửi "Đề nghị nhận vượt".`); }
+  const rid = rid14(), hdr = { poId: po.id, poCode: po.code, mode, ...(pid ? { projectId: pid } : {}), plan, total: mode === 'site' ? plan.reduce((s2, l) => s2 + l.qty * l.price, 0) : 0, note: note || '', status: 'dang-ghi', at: Date.now(), by: S.me.uid, date: ymd() };
+  await setDoc(doc(db, 'receipts', rid), hdr);
+  await runReceipt(po, rid, hdr, onProg);
+  return { id: rid, total: hdr.total };
+}
+const rid14 = () => rid(14);
+async function resumeReceipt(po, r) { if (r.by !== S.me.uid) throw new Error('Chỉ người lập phiếu được ghi tiếp.'); await runReceipt(po, r.id, r); }
+/** Quyết định 6: đề nghị nhận vượt THEO DÒNG (phải có lý do) → BGĐ duyệt → cộng 'extra' vào đúng dòng trong cùng giao dịch */
+async function requestOver(po, line, qty, reason) {
   if (!reason || reason.trim().length < 5) throw new Error('Nhập lý do nhận vượt (ít nhất 5 ký tự).');
-  const id = rid(14); await setDoc(doc(db, 'po_over', id), { poId: po.id, poCode: po.code, dq, reason: reason.trim(), status: 'pending', by: S.me.uid, byName: S.me.name, at: Date.now() }); return id;
+  if (!(qty > 0)) throw new Error('SL vượt phải lớn hơn 0.');
+  const id = rid(14); await setDoc(doc(db, 'po_over', id), { poId: po.id, poCode: po.code, line, qty, reason: reason.trim(), status: 'pending', by: S.me.uid, byName: S.me.name, at: Date.now() }); return id;
 }
-async function decideOver(ov, ok, note) {
+async function decideOver(ov, ok, note, po) {
   if (!cap('fin.estimate.approve')) throw new Error('Chỉ Ban giám đốc duyệt nhận vượt.');
   if (ov.by === S.me.uid) throw new Error('Không tự duyệt đề nghị của mình.');
-  const oRef = doc(db, 'po_over', ov.id), tRef = doc(db, 'po_track', ov.poId);
+  const oRef = doc(db, 'po_over', ov.id), tRef = trRef(ov.poId, ov.line);
   await runTransaction(db, async tx => {
     const os = await tx.get(oRef), ts = await tx.get(tRef); if (!os.exists() || os.data().status !== 'pending') throw new Error('Đề nghị đã được xử lý.');
     tx.update(oRef, { status: ok ? 'approved' : 'rejected', aBy: S.me.uid, aAt: Date.now(), aNote: note || '' });
-    if (ok) { if (!ts.exists()) throw new Error('Đơn chưa có sổ theo dõi nhận hàng.'); const tr = ts.data(); tx.update(tRef, { extra: tr.extra.map((v, i) => q3(v + (+ov.dq[i] || 0))), lastSrc: 'ov_' + ov.id, at: Date.now() }); }
+    if (ok) { const upd = { last: 'ov_' + ov.id, at: Date.now() };
+      if (ts.exists()) tx.update(tRef, { ...upd, extra: q3(ts.data().extra + ov.qty) });
+      else tx.set(tRef, { ord: ordOf(po || S.tasks.find(t => t.id === ov.poId), ov.line), rcv: 0, extra: ov.qty, ...upd }); }
   });
 }
-/** Đơn mua cũ (trước GĐ 2.3): BGĐ lập sổ theo dõi – SL đặt đổi sang số, SL đã nhận lấy từ các phiếu thực nhận đã có (đối soát D-07) */
-async function initTrackLegacy(po) {
-  if (!cap('sys.grantFin')) throw new Error('Chỉ Ban giám đốc lập sổ theo dõi cho đơn cũ.');
-  const it = (po.form.data.items || []); if (!it.length || it.length > 15) throw new Error('Đơn phải có 1–15 dòng hàng.');
-  const ord = it.map(r => +parseQ(String(r.sl ?? '')) || 0), rcv = ord.map(() => 0);
-  rcvOf(po.id).forEach(r => (r.lines || []).forEach(l => { rcv[l.i] = q3((rcv[l.i] || 0) + (+l.qty || 0)); }));
-  S.moves.filter(m => m.poId === po.id).forEach(m => (m.poDq || []).forEach((q, i) => { rcv[i] = q3(rcv[i] + (+q || 0)); }));
-  await setDoc(doc(db, 'po_track', po.id), { ord, rcv, extra: ord.map(() => 0), lastSrc: 'init', at: Date.now(), mode: po.form.data.nhanhang === 'Giao thẳng công trình' ? 'site' : 'kho' });
-}
-const rcvOf = poId => Object.values(S.receipts || {}).filter(r => r.poId === poId);
+const rcvOf = poId => Object.values(S.receipts || {}).filter(r => r.poId === poId && r.status !== 'dang-ghi');
 /** Hủy / đóng đơn mua: giải phóng phần cam kết chưa nhận (bút toán cam kết âm), không xóa gì. */
 async function closePO(po, reason) {
   const d = po.form.data, pid = d.projectId, recv = rcvOf(po.id).reduce((s, r) => s + r.total, 0), commit = allocOf(po).reduce((s, a) => s + (+a.amount || 0), 0), rel = commit - Math.max(0, recv);
@@ -1166,7 +1190,7 @@ function finSummary(p) {
   const E = ((S.pcost || {})[p.id] || []).filter(e => e.confirmed !== false);
   const commitGross = E.filter(e => e.kind === 'commit').reduce((s, e) => s + (+e.amount || 0), 0);
   const actual = E.filter(e => (e.kind || 'actual') === 'actual').reduce((s, e) => s + (+e.amount || 0), 0);
-  const rcvByPo = {}; Object.values(S.receipts || {}).filter(r => r.projectId === p.id).forEach(r => rcvByPo[r.poId] = (rcvByPo[r.poId] || 0) + r.total);
+  const rcvByPo = {}; E.filter(e => e.src === 'rcv' && e.refOf).forEach(e => rcvByPo[e.refOf] = (rcvByPo[e.refOf] || 0) + (+e.amount || 0));   // từ bút toán theo dòng (máy chủ kiểm số tiền)
   const commitOpen = Math.max(0, commitGross - Object.values(rcvByPo).reduce((s, v) => s + Math.max(0, v), 0));   // cam kết còn lại = cam kết − đã thực nhận
   const tx = Object.values(S.fintx || {}).filter(x => x.projectId === p.id), sum = ty => tx.filter(x => x.type === ty).reduce((s, x) => s + (+x.amount || 0), 0);
   const paid = sum('payment'), adv = sum('advance'), settled = sum('settle') + sum('refund');
@@ -1914,7 +1938,7 @@ async function mutateTask(id, fn, keys = STAFF_KEYS, extra) {
     const t = clone(snap.data()); fn(t);
     t.updatedAt = Date.now();
     if (t.log) t.log = t.log.slice(0, 300);
-    const upd = {}; keys.forEach(k => upd[k] = t[k] === undefined ? deleteField() : t[k]);
+    const upd = {}; keys.forEach(k => upd[k] = t[k] === undefined ? (k === 'completedAt' ? null : deleteField()) : t[k]);
     tx.update(ref, upd);
     if (extra) extra(tx, { ...t, id });                 // ghi kèm (bút toán khi duyệt xong) – cùng giao dịch
   });
@@ -2362,17 +2386,52 @@ function editDialog(id) {
 }
 
 /* ================= LOOKUP ================= */
+/* ===== TÌM KIẾM PHÍA MÁY CHỦ (GĐ 2.3.1) – trên TOÀN BỘ dữ liệu người dùng được phép đọc, không tải cả database =====
+   Theo mã (tiền tố, VD "GV2601", "DT2512-AB") và theo đầu tên (không dấu). Mỗi truy vấn giới hạn 20 kết quả và luôn
+   kèm điều kiện phạm vi khớp Rules (memberUids / projectId / nhóm đơn tài chính / đơn kho). Tên chứa từ ở giữa: chưa hỗ trợ. */
+const nrm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+async function serverSearch(q0) {
+  const q = q0.trim(); if (q.length < 2) return [];
+  const QC = q.toUpperCase(), QT = nrm(q), C = collection(db, 'tasks'), L = limit(20), out = new Map(), qs = [];
+  const rng = (f, v) => [orderBy(f), startAt(v), endAt(v + '\uf8ff'), L];
+  if (capAll('task.view') && cap('form.viewAll')) { qs.push(query(C, ...rng('code', QC)), query(C, ...rng('titleN', QT))); }
+  else {
+    qs.push(query(C, where('memberUids', 'array-contains', S.me.uid), ...rng('code', QC)), query(C, where('memberUids', 'array-contains', S.me.uid), ...rng('titleN', QT)));
+    const tv = capValue(S.me, 'task.view'), pids = Object.keys(S.projects || {}).filter(id => tv === 'all' || (['assigned', 'site'].includes(tv) && capCheck(S.me, 'task.view', S.projects[id], S.me.uid)));
+    for (let i = 0; i < pids.length; i += 30) { const ch = pids.slice(i, i + 30); qs.push(query(C, where('projectId', 'in', ch), ...rng('code', QC)), query(C, where('projectId', 'in', ch), ...rng('titleN', QT))); }
+    if (cap('form.viewFin')) qs.push(query(C, where('kind', '==', 'form'), where('formType', 'in', FIN_FORM_TYPES), ...rng('code', QC)), query(C, where('kind', '==', 'form'), where('formType', '==', 'congtac'), where('hasCost', '==', true), ...rng('code', QC)));
+    if (cap('kho.op')) qs.push(query(C, where('formType', 'in', ['mua', 'vattu']), ...rng('code', QC)));
+  }
+  const res = await Promise.allSettled(qs.map(x => getDocs(x)));
+  res.forEach(r => r.status === 'fulfilled' && r.value.docs.forEach(d => out.set(d.id, { ...clone(d.data()), id: d.id })));
+  const found = [...out.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 50);
+  S._found = [...new Map([...(S._found || []), ...found].map(t => [t.id, t])).values()].slice(-200); S._merge && S._merge();
+  return found;
+}
+/** Số liệu Dashboard tính TRÊN MÁY CHỦ (đếm, không tải tài liệu) cho toàn bộ việc người dùng được thấy theo memberUids / toàn công ty */
+async function serverCounts() {
+  const C = collection(db, 'tasks'), all = capAll('task.view') && cap('form.viewAll'), base = all ? [] : [where('memberUids', 'array-contains', S.me.uid)], today = ymd();
+  const n = async (...w) => (await getCountFromServer(query(C, ...base, ...w))).data().count;
+  const [open, overdue, total] = await Promise.all([n(where('completedAt', '==', null)), n(where('completedAt', '==', null), where('due', '<', today)), n()]);
+  return { open, overdue, total, scope: all ? 'toàn công ty' : 'việc bạn tham gia', at: Date.now() };
+}
 function vLookup(a) {
   a.innerHTML = `
     <div class="lk"><div class="card">
       <h2 class="pg">Tra cứu tiến độ công việc</h2>
       <p class="sub" style="margin:0">Nhập mã công việc được cấp khi giao việc.</p>
-      <form id="lkF"><input class="in" id="lkQ" placeholder="VD: GV261119-K7QM" value="${esc(S.lookupQ)}" autocapitalize="characters"><button class="btn" type="submit">Tra cứu</button></form>
+      <form id="lkF"><input class="in" id="lkQ" placeholder="Mã (VD: GV261119-K7QM, GV2511) hoặc đầu tên công việc" value="${esc(S.lookupQ)}" autocapitalize="characters"><button class="btn" type="submit">Tra cứu</button></form>
     </div></div><div class="lk-res" id="lkR"></div>`;
   const draw = () => {
     const q = S.lookupQ.trim().toUpperCase(), box = $('#lkR'); if (!q) { box.innerHTML = ''; return; }
-    const t = S.tasks.find(x => (x.code || '').toUpperCase() === q);
-    if (!t) { box.innerHTML = `<div class="card empty">Không tìm thấy công việc mã <b>${esc(q)}</b> trong phạm vi bạn được xem.</div>`; return; }
+    let t = S.tasks.find(x => (x.code || '').toUpperCase() === q);
+    if (!t) { box.innerHTML = '<div class="card empty">Đang tìm trên máy chủ…</div>';
+      serverSearch(S.lookupQ).then(list => { const ex = list.find(x => (x.code || '').toUpperCase() === q);
+        if (ex) { S.lookupQ = ex.code; draw(); return; }
+        box.innerHTML = list.length ? `<div class="card list-card"><div class="ch"><h3>${list.length} kết quả trên toàn bộ dữ liệu bạn được xem</h3></div><div class="cbody sm">${list.map(x => `<a class="mrow" href="#hs-${esc(x.id)}"><span><span class="code">${esc(x.code || '')}</span> ${esc(x.title || '')}</span><span class="hint">${fmtD(x.due || x.start)}</span></a>`).join('')}</div></div>`
+          : `<div class="card empty">Không tìm thấy <b>${esc(S.lookupQ)}</b> trong phạm vi bạn được xem (đã tìm trên máy chủ theo mã và đầu tên).</div>`;
+      }).catch(err => { box.innerHTML = `<div class="card empty">${esc(errMsg(err))}</div>`; });
+      return; }
     const i = info(t);
     box.innerHTML = `<div class="card pad">
       <div class="row1"><span class="code">${esc(t.code)}</span>${stBadge(i)}</div>
@@ -2877,7 +2936,7 @@ function vFormNew(a) {
     try { localStorage.setItem('gv_appr_' + type, JSON.stringify(appr)); } catch {}
     const steps = F.steps.map((n, i) => ({ n, u: appr[i] })).filter(x => x.u);
     const t = {
-      kind: 'form', formType: type, code: 'DT' + newCode().slice(2), title: `${F.name} – ${S.me.name}`, desc: '',
+      kind: 'form', formType: type, code: 'DT' + newCode().slice(2), title: `${F.name} – ${S.me.name}`, titleN: nrm(`${F.name} – ${S.me.name} ${data.noidung || data.congtrinh || data.lydo || ''}`), completedAt: null, desc: '',
       assignerUid: S.me.uid, assignerName: S.me.name, assigneeUid: S.me.uid, assigneeName: S.me.name, unit: S.me.unit || '',
       priority: $('#fPrio').value, start: ymd(), workdays: true, createdAt: Date.now(), updatedAt: Date.now(),
       form: { type, data: clone(data), summary: formSummary(type, data), total: F.total ? F.total(data) : 0 },
@@ -2921,14 +2980,14 @@ function formContentHTML(t) {
 function drawPoRcv(box, t) {
   const d = t.form.data, p = getP(d.projectId), can = p && (cap('fin.actual.confirm', p) || cap('fin.actual.edit', p));
   if (!p || !(cap('fin.actual.view', p) || can)) { box.innerHTML = `<div class="hint">${ic('lock', 12)} Thông tin thực nhận chỉ hiện với người có quyền chi phí của công trình.</div>`; return; }
-  getDocs(query(collection(db, 'receipts'), where('poId', '==', t.id))).then(sn => {
+  Promise.all([getDocs(query(collection(db, 'receipts'), where('poId', '==', t.id), where('mode', '==', 'site'), where('projectId', '==', d.projectId))), getDocs(collection(db, 'po_track', t.id, 'lines'))]).then(([sn, tsn]) => {
     const R = sn.docs.map(x => ({ ...x.data(), id: x.id })).sort((a2, b2) => a2.at - b2.at); R.forEach(r => (S.receipts = S.receipts || {})[r.id] = r);
-    const got = {}; R.forEach(r => r.lines.forEach(l => got[l.i] = (got[l.i] || 0) + l.qty));
+    const got = {}; tsn.docs.forEach(x => got[+x.id] = x.data().rcv);              // lũy kế đã ghi (theo dòng, máy chủ kiểm)
     const items = (d.items || []).map((r, i) => ({ i, ten: r.ten, dvt: r.dvt, sl: +parseQ(String(r.sl ?? '')) || 0, gia: +r.gia || 0, got: got[i] || 0 }));
     const totRcv = R.reduce((s2, r) => s2 + r.total, 0);
     box.innerHTML = `<div class="card list-card" style="margin-top:12px"><div class="ch"><h3>Thực nhận hàng (mua giao thẳng)</h3><span class="hint">Chi phí vật tư công trình chỉ ghi khi xác nhận thực nhận</span><span class="sp"></span>${can ? `<button class="btn sm" id="rcvAdd">${ic('package-check', 15)}Xác nhận thực nhận</button><button class="btn ghost sm" id="poClose">Đóng đơn / hủy phần còn lại</button>` : ''}</div>
       <div class="tw"><table class="tbl2 sm0"><thead><tr><th>Vật tư</th><th class="r" style="width:90px">Đặt</th><th class="r" style="width:110px">Đã nhận</th><th class="r" style="width:100px">Còn thiếu</th></tr></thead><tbody>${items.map(x => `<tr><td>${esc(x.ten)}</td><td class="num r">${fmtQ(x.sl)} ${esc(x.dvt || '')}</td><td class="num r">${fmtQ(x.got)}</td><td class="num r ${x.sl - x.got > 0 ? 'c-soon' : 'c-ok'}">${fmtQ(Math.max(0, x.sl - x.got))}</td></tr>`).join('')}</tbody></table></div>
-      ${R.length ? `<div class="cbody sm">${R.map(r => `<div class="mrow"><span>${fmtT(r.at)} · ${esc(uname(r.by))}${r.note ? ' · ' + esc(r.note) : ''}</span><b class="${r.total < 0 ? 'c-ok' : ''}">${fmtMoney(r.total)}</b></div>`).join('')}<div class="mrow"><span><b>Tổng giá trị đã thực nhận</b></span><b>${fmtMoney(totRcv)}</b></div></div>` : '<div class="empty sm"><b>Chưa xác nhận thực nhận lần nào</b></div>'}</div>`;
+      ${R.length ? `<div class="cbody sm">${R.map(r => `<div class="mrow"><span>${fmtT(r.at)} · ${esc(uname(r.by))}${r.status === 'dang-ghi' ? ' · <b class="c-soon">đang ghi dở</b>' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span><b class="${r.total < 0 ? 'c-ok' : ''}">${fmtMoney(r.total)}</b></div>`).join('')}<div class="mrow"><span><b>Tổng giá trị đã thực nhận</b></span><b>${fmtMoney(totRcv)}</b></div></div>` : '<div class="empty sm"><b>Chưa xác nhận thực nhận lần nào</b></div>'}</div>`;
     $('#rcvAdd') && ($('#rcvAdd').onclick = () => openModal(`<h3>Xác nhận thực nhận</h3><p class="hint">Nhập số lượng thực nhận lần này (số âm = trả lại nhà cung cấp) và đơn giá thực tế (nếu khác giá đặt).</p>
       <div class="tw"><table class="tbl2 sm0"><thead><tr><th>Vật tư</th><th class="r" style="width:90px">Còn thiếu</th><th style="width:110px">SL nhận</th><th style="width:140px">Đơn giá</th></tr></thead><tbody>${items.map(x => `<tr><td>${esc(x.ten)}</td><td class="num r">${fmtQ(Math.max(0, x.sl - x.got))}</td><td><input class="in sm num" data-rq="${x.i}" inputmode="decimal" value="${Math.max(0, x.sl - x.got) || ''}"></td><td><input class="in sm num" data-rp="${x.i}" inputmode="numeric" value="${x.gia ? x.gia.toLocaleString('vi-VN') : ''}"></td></tr>`).join('')}</tbody></table></div>
       <div style="margin-top:8px"><label class="f">Ghi chú (số biên bản giao nhận…)</label><input class="in" id="rcvN"></div><div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Xác nhận</button></div>`, b => {
@@ -2939,27 +2998,32 @@ function drawPoRcv(box, t) {
       b.querySelector('[data-x]').onclick = closeModal; b.querySelector('[data-ok]').onclick = async () => { try { await closePO(t, b.querySelector('#pcW').value.trim()); closeModal(); toast('Đã đóng đơn.'); } catch (err) { toast(err.message || errMsg(err)); } }; }));
   }).catch(err => { box.innerHTML = `<div class="hint">${esc(errMsg(err))}</div>`; });
 }
-/** Nhận hàng theo đơn mua (cả nhập kho và giao thẳng): SL đặt / đã nhận / vượt đã duyệt; đề nghị nhận vượt; BGĐ duyệt */
+/** Nhận hàng theo đơn mua (cả nhập kho và giao thẳng): lũy kế theo dòng; phiếu đang ghi dở; đề nghị nhận vượt theo dòng; BGĐ duyệt */
 function drawPoTrack(box, t) {
-  const d = t.form.data || {}, canReq = cap('kho.op') || capAny('fin.actual.confirm') || capAny('fin.actual.edit'), isB = cap('fin.estimate.approve');
-  Promise.all([getDoc(doc(db, 'po_track', t.id)), getDocs(query(collection(db, 'po_over'), where('poId', '==', t.id)))]).then(([ts, os]) => {
-    const tr = ts.exists() ? ts.data() : null, ovs = os.docs.map(x => ({ ...x.data(), id: x.id })).sort((a2, b2) => b2.at - a2.at), it = d.items || [];
+  const d = t.form.data || {}, it = d.items || [], canReq = cap('kho.op') || capAny('fin.actual.confirm') || capAny('fin.actual.edit'), isB = cap('fin.estimate.approve'), site = d.nhanhang === 'Giao thẳng công trình';
+  const rq = site ? (d.projectId && capAny('fin.actual.view') ? query(collection(db, 'receipts'), where('poId', '==', t.id), where('mode', '==', 'site'), where('projectId', '==', d.projectId)) : null)
+    : (cap('kho.op') || cap('kho.price') ? query(collection(db, 'receipts'), where('poId', '==', t.id), where('mode', '==', 'kho')) : null);
+  Promise.all([getDocs(collection(db, 'po_track', t.id, 'lines')), getDocs(query(collection(db, 'po_over'), where('poId', '==', t.id))), rq ? getDocs(rq).catch(() => ({ docs: [] })) : { docs: [] }]).then(([ts, os, rs]) => {
+    const tr = {}; ts.docs.forEach(x => tr[+x.id] = x.data());
+    const L = it.map((r, i) => ({ i, ten: r.ten || 'Dòng ' + (i + 1), ...(tr[i] || { ord: ordOf(t, i), rcv: 0, extra: 0 }) }));
+    const ovs = os.docs.map(x => ({ ...x.data(), id: x.id })).sort((a2, b2) => b2.at - a2.at), RS = rs.docs.map(x => ({ ...x.data(), id: x.id })).sort((a2, b2) => b2.at - a2.at);
+    const pend = RS.filter(r => r.status === 'dang-ghi'), noMv = RS.filter(r => r.mode === 'kho' && r.status === 'xong' && !r.stockMoveId);
     const OS = { pending: ['Chờ BGĐ duyệt', 'b-soon'], approved: ['Đã duyệt', 'b-done'], rejected: ['Từ chối', 'b-over'] };
-    box.innerHTML = `<div class="card list-card" style="margin-top:12px"><div class="ch"><h3>Nhận hàng theo đơn mua</h3><span class="hint">${d.nhanhang === 'Giao thẳng công trình' ? 'Giao thẳng công trình' : 'Nhập kho – phiếu nhập chọn đơn mua này'} · tối đa 100% SL đặt, vượt phải được BGĐ duyệt</span><span class="sp"></span>
-      ${tr && canReq ? '<button class="btn ghost sm" id="ovReq">Đề nghị nhận vượt</button>' : ''}${!tr && cap('sys.grantFin') ? '<button class="btn sm" id="trInit">Lập sổ theo dõi (đơn cũ)</button>' : ''}</div>
-      ${tr ? `<div class="tw"><table class="tbl2 sm0"><thead><tr><th>Hàng</th><th class="r" style="width:90px">Đặt</th><th class="r" style="width:100px">Vượt đã duyệt</th><th class="r" style="width:100px">Đã nhận</th><th class="r" style="width:100px">Còn được nhận</th></tr></thead><tbody>
-        ${tr.ord.map((o, i) => `<tr><td>${esc((it[i] || {}).ten || 'Dòng ' + (i + 1))}</td><td class="num r">${fmtQ(o)}</td><td class="num r">${tr.extra[i] ? fmtQ(tr.extra[i]) : '—'}</td><td class="num r">${fmtQ(tr.rcv[i])}</td><td class="num r">${fmtQ(Math.max(0, o + tr.extra[i] - tr.rcv[i]))}</td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="empty sm"><b>Đơn chưa có sổ theo dõi nhận hàng</b><span>Đơn duyệt trước GĐ 2.3 – Ban giám đốc lập sổ (đối soát D-07).</span></div>`}
-      ${ovs.length ? `<div class="cbody sm">${ovs.map(o => `<div class="mrow"><span><span class="b2 ${OS[o.status][1]}">${OS[o.status][0]}</span> ${fmtT(o.at)} · ${esc(o.byName || uname(o.by))} · vượt ${o.dq.map((q, i) => q ? `${esc((it[i] || {}).ten || '#' + (i + 1))} +${fmtQ(q)}` : '').filter(Boolean).join(', ')} · Lý do: ${esc(o.reason)}${o.aBy ? ' · ' + esc(uname(o.aBy)) : ''}</span>${o.status === 'pending' && isB && o.by !== S.me.uid ? `<span><button class="btn xs green" data-ova="${o.id}">Duyệt</button> <button class="btn xs ghost" data-ovr="${o.id}">Từ chối</button></span>` : ''}</div>`).join('')}</div>` : ''}</div>`;
-    $('#trInit', box) && ($('#trInit', box).onclick = async e => { e.target.disabled = true; try { await initTrackLegacy(t); toast('Đã lập sổ theo dõi nhận hàng.'); drawPoTrack(box, t); } catch (err) { e.target.disabled = false; toast(err.message || errMsg(err)); } });
-    $('#ovReq', box) && ($('#ovReq', box).onclick = () => openModal(`<h3>Đề nghị nhận vượt số lượng đặt</h3><p class="hint">Nhập số lượng VƯỢT thêm cho từng dòng và lý do. Ban giám đốc duyệt (người đề nghị không tự duyệt).</p>
-      <div class="tw"><table class="tbl2 sm0"><thead><tr><th>Hàng</th><th class="r">Đặt</th><th style="width:120px">SL vượt</th></tr></thead><tbody>${tr.ord.map((o, i) => `<tr><td>${esc((it[i] || {}).ten || 'Dòng ' + (i + 1))}</td><td class="num r">${fmtQ(o)}</td><td><input class="in sm num" data-ovq="${i}" inputmode="decimal"></td></tr>`).join('')}</tbody></table></div>
+    box.innerHTML = `<div class="card list-card" style="margin-top:12px"><div class="ch"><h3>Nhận hàng theo đơn mua</h3><span class="hint">${site ? 'Giao thẳng công trình' : 'Nhập kho – phiếu nhập chọn đơn mua này'} · ${it.length} dòng · tối đa 100% SL đặt, vượt phải được BGĐ duyệt</span><span class="sp"></span>${canReq ? '<button class="btn ghost sm" id="ovReq">Đề nghị nhận vượt</button>' : ''}</div>
+      <div class="tw"><table class="tbl2 sm0"><thead><tr><th>Hàng</th><th class="r" style="width:90px">Đặt</th><th class="r" style="width:100px">Vượt đã duyệt</th><th class="r" style="width:100px">Đã nhận</th><th class="r" style="width:100px">Còn được nhận</th></tr></thead><tbody>
+        ${L.map(x => `<tr><td>${esc(x.ten)}</td><td class="num r">${fmtQ(x.ord)}</td><td class="num r">${x.extra ? fmtQ(x.extra) : '—'}</td><td class="num r">${fmtQ(x.rcv)}</td><td class="num r">${fmtQ(Math.max(0, x.ord + x.extra - x.rcv))}</td></tr>`).join('')}</tbody></table></div>
+      ${pend.length ? `<div class="cbody sm">${pend.map(r => `<div class="mrow"><span><span class="b2 b-soon">Đang ghi dở</span> ${fmtT(r.at)} · ${esc(uname(r.by))} · ${r.plan.length} dòng</span>${r.by === S.me.uid ? `<button class="btn xs" data-rres="${r.id}">Tiếp tục ghi</button>` : ''}</div>`).join('')}</div>` : ''}
+      ${noMv.length && cap('kho.op') ? `<div class="cbody sm">${noMv.map(r => `<div class="mrow"><span><span class="b2 b-soon">Đã nhận, chưa lập phiếu kho</span> ${fmtT(r.at)} · ${r.plan.length} dòng</span><button class="btn xs" data-rmv="${r.id}">Lập phiếu nhập kho</button></div>`).join('')}</div>` : ''}
+      ${ovs.length ? `<div class="cbody sm">${ovs.map(o => `<div class="mrow"><span><span class="b2 ${OS[o.status][1]}">${OS[o.status][0]}</span> ${fmtT(o.at)} · ${esc(o.byName || uname(o.by))} · ${esc((it[o.line] || {}).ten || '#' + (o.line + 1))} +${fmtQ(o.qty)} · Lý do: ${esc(o.reason)}${o.aBy ? ' · ' + esc(uname(o.aBy)) : ''}</span>${o.status === 'pending' && isB && o.by !== S.me.uid ? `<span><button class="btn xs green" data-ova="${o.id}">Duyệt</button> <button class="btn xs ghost" data-ovr="${o.id}">Từ chối</button></span>` : ''}</div>`).join('')}</div>` : ''}</div>`;
+    $$('[data-rres]', box).forEach(b => b.onclick = async () => { b.disabled = true; try { await resumeReceipt(t, pend.find(r => r.id === b.dataset.rres)); toast('Đã ghi tiếp đủ các dòng.'); drawPoTrack(box, t); } catch (err) { b.disabled = false; toast(err.message || errMsg(err)); } });
+    $$('[data-rmv]', box).forEach(b => b.onclick = () => { const r = noMv.find(x => x.id === b.dataset.rmv); stockDialog('in', { rcvId: r.id, poId: t.id, ncc: d.ncc || '', lines: r.plan.map(l => ({ name: it[l.i].ten || '', unit: it[l.i].dvt || '', qty: String(l.qty), price: +it[l.i].gia || 0, poLine: l.i })) }, () => drawPoTrack(box, t)); });
+    $('#ovReq', box) && ($('#ovReq', box).onclick = () => openModal(`<h3>Đề nghị nhận vượt số lượng đặt</h3><p class="hint">Chọn dòng, SL VƯỢT và lý do. Ban giám đốc duyệt (người đề nghị không tự duyệt).</p>
+      <div class="grid g3"><div><label class="f">Dòng hàng</label><select class="in" id="ovL">${L.map(x => `<option value="${x.i}">${x.i + 1}. ${esc(x.ten)} (đặt ${fmtQ(x.ord)})</option>`).join('')}</select></div><div><label class="f">SL vượt</label><input class="in num" id="ovQ" inputmode="decimal"></div></div>
       <div style="margin-top:8px"><label class="f">Lý do <span class="req">*</span></label><textarea class="in" id="ovW" placeholder="VD: thực tế thi công cần thêm 20 m ống do đổi tuyến"></textarea></div><div class="mact"><button class="btn ghost" data-x>Hủy</button><button class="btn" data-ok>Gửi đề nghị</button></div>`, b => {
       b.querySelector('[data-x]').onclick = closeModal;
-      b.querySelector('[data-ok]').onclick = async e => { const dq = tr.ord.map((o, i) => Math.max(0, +parseQ(b.querySelector(`[data-ovq="${i}"]`).value || '0') || 0)); if (!dq.some(Boolean)) { toast('Nhập SL vượt ít nhất 1 dòng.'); return; }
-        e.target.disabled = true; try { await requestOver(t, dq, b.querySelector('#ovW').value); closeModal(); toast('Đã gửi đề nghị nhận vượt.'); drawPoTrack(box, t); } catch (err) { e.target.disabled = false; toast(err.message || errMsg(err)); } }; }));
+      b.querySelector('[data-ok]').onclick = async e => { e.target.disabled = true; try { await requestOver(t, +b.querySelector('#ovL').value, +parseQ(b.querySelector('#ovQ').value || '0') || 0, b.querySelector('#ovW').value); closeModal(); toast('Đã gửi đề nghị nhận vượt.'); drawPoTrack(box, t); } catch (err) { e.target.disabled = false; toast(err.message || errMsg(err)); } }; }));
     $$('[data-ova],[data-ovr]', box).forEach(x => x.onclick = async () => { const ok = !!x.dataset.ova, o = ovs.find(y => y.id === (x.dataset.ova || x.dataset.ovr)); x.disabled = true;
-      try { await decideOver(o, ok, ''); toast(ok ? 'Đã duyệt nhận vượt.' : 'Đã từ chối.'); drawPoTrack(box, t); } catch (err) { x.disabled = false; toast(err.message || errMsg(err)); } });
+      try { await decideOver(o, ok, '', t); toast(ok ? 'Đã duyệt nhận vượt.' : 'Đã từ chối.'); drawPoTrack(box, t); } catch (err) { x.disabled = false; toast(err.message || errMsg(err)); } });
   }).catch(err => { box.innerHTML = `<div class="hint">${esc(errMsg(err))}</div>`; });
 }
 /* ================= ĐỐI SOÁT (GĐ 2.3: D-01..D-04, D-07, FW-5, ghi bổ sung FW-1) =================
@@ -2971,7 +3035,9 @@ async function reconLoad() {
     await G(collection(db, 'stock_move_costs'), d => X.mcost[d.id] = d.data()); await G(collection(db, 'item_costs'), d => X.icost[d.id] = d.data()); }
   if (capAny('fin.actual.view')) for (const p of Object.values(S.projects || {})) if (cap('fin.actual.view', p)) { X.entries[p.id] = []; await G(collection(db, 'project_costs', p.id, 'entries'), d => X.entries[p.id].push({ ...d.data(), id: d.id })); }
   if (capAny('fin.debt.view')) { try { await G(collection(db, 'fin_tx'), d => X.fintx[d.id] = d.data()); X.fintxOk = true; } catch {} try { await G(collection(db, 'doc_links'), d => X.links[d.id] = d.data()); } catch {} }
-  try { await G(collection(db, 'po_track'), d => X.track[d.id] = d.data()); } catch {}
+  X.rcv = [];   // phiếu nhận hàng (D-08 dở dang, D-09 nhận kho ↔ phiếu nhập kho)
+  for (const p of Object.values(S.projects || {})) if (cap('fin.actual.view', p)) try { await G(query(collection(db, 'receipts'), where('mode', '==', 'site'), where('projectId', '==', p.id)), d => X.rcv.push({ ...d.data(), id: d.id })); } catch {}
+  if (cap('kho.op') || cap('kho.price')) try { await G(query(collection(db, 'receipts'), where('mode', '==', 'kho')), d => X.rcv.push({ ...d.data(), id: d.id })); } catch {}
   return X;
 }
 function reconRun(X) {
@@ -2997,18 +3063,23 @@ function reconRun(X) {
   const forms = S.tasks.filter(t => isForm(t) && ['mua', 'tamung', 'thanhtoan'].includes(t.formType) && fstat(t).k === 'ok');
   forms.forEach(t => { let ops; try { ops = postingOps(t); } catch (err) { add('D03', [t.code, err.message, t.id]); return; }
     ops.forEach(([r, d]) => { const path = r.path, seg = path.split('/');
-      if (seg[0] === 'po_track') { if (!X.track[t.id]) add('D03', [t.code, 'Chưa có sổ theo dõi nhận hàng (po_track)', t.id]); return; }
       if (seg[0] === 'fin_tx') { if (!X.fintxOk) return; const x = X.fintx[seg[1]]; if (!x) add('D03', [t.code, `Thiếu sổ quỹ ${seg[1]}`, t.id]); else if (Math.abs(num(x.amount) - num(d.amount)) > 0.5) add('D03', [t.code, `${seg[1]}: ${fmtMoney(x.amount)} ≠ ${fmtMoney(d.amount)}`, t.id]); return; }
       if (seg[0] === 'project_costs') { if (!(seg[1] in X.entries)) return; const e = E[seg[1] + '/' + seg[3]]; if (!e) add('D03', [t.code, `Thiếu bút toán ${seg[3]}`, t.id]); else if (Math.abs(num(e.amount) - num(d.amount)) > 0.5) add('D03', [t.code, `${seg[3]}: ${fmtMoney(e.amount)} ≠ ${fmtMoney(d.amount)}`, t.id]); } });
     const exp = new Set(ops.map(([r]) => r.path.split('/').pop()));
     Object.values(X.entries).flat().filter(e => e.ref === t.id && /^(c|tt)_/.test(e.id) && !exp.has(e.id)).forEach(e => add('D03', [t.code, `Bút toán thừa / trùng ${e.id} (${fmtMoney(e.amount)}) – xử lý bằng bút toán đảo`, '']));
     if (t.formType === 'thanhtoan' && !(t.form.data || {}).alloc && (t.form.data || {}).projectId && !(t.form.data || {}).refpo) add('D03', [t.code, 'Đơn cũ không có phân bổ – kế toán ghi bút toán nhập tay (m_) có tham chiếu đơn', '']); });
+  // D-08 phiếu nhận ghi dở · D-09 phiếu nhận kho ↔ phiếu nhập kho
+  (X.rcv || []).filter(r => r.status === 'dang-ghi' && Date.now() - r.at > 10 * 60e3).forEach(r => add('D08', [r.poCode || r.poId, `Phiếu nhận ${r.id} của ${uname(r.by)} còn "đang ghi" (${r.plan.length} dòng) – người lập mở đơn mua, bấm "Tiếp tục ghi"`, '']));
+  (X.rcv || []).filter(r => r.mode === 'kho' && r.status === 'xong').forEach(r => { if (!r.stockMoveId) { add('D09', [r.poCode || r.poId, `Phiếu nhận ${r.id} đã nhận nhưng chưa lập phiếu nhập kho`, '']); return; }
+    const m = X.moves.find(x => x.id === r.stockMoveId); if (!m) { if (cap('kho.price')) add('D09', [r.poCode, `Không thấy phiếu kho ${r.stockMoveId}`, '']); return; }
+    const want = {}; r.plan.forEach(l => want[l.i] = q3((want[l.i] || 0) + l.qty)); const got = m.poLines || {};
+    const diff = Object.keys({ ...want, ...got }).filter(k => Math.abs((want[k] || 0) - (+got[k] || 0)) > 1e-9); if (diff.length) add('D09', [r.poCode, `Phiếu kho ${m.code} lệch SL so với phiếu nhận ở dòng ${diff.map(k => +k + 1).join(', ')}`, '']); });
   // FW-5 chứng từ cũ tham chiếu gõ tay
   forms.filter(t => t.formType === 'thanhtoan' && (t.form.data || {}).refpo && !S.tasks.some(y => y.id === t.form.data.refpo) && !X.links[t.id]).forEach(t => add('FW5', [t.code, `Tham chiếu "${t.form.data.refpo}" không phải mã chứng từ`, t.id]));
   return out;
 }
 function drawRecon(box) {
-  const T = [['D01', 'D-01 Số lượng tồn kho (danh mục ↔ sổ kho ↔ sổ giá)'], ['D02', 'D-02 Giá trị tồn kho ↔ sổ giá (chuỗi tồn đầu / tồn cuối)'], ['D03', 'D-03 Chứng từ đã duyệt ↔ bút toán / sổ quỹ'], ['D04', 'D-04 Phiếu xuất / hoàn trả ↔ chi phí công trình'], ['FW5', 'FW-5 Chứng từ cũ chưa có ID liên kết']];
+  const T = [['D01', 'D-01 Số lượng tồn kho (danh mục ↔ sổ kho ↔ sổ giá)'], ['D02', 'D-02 Giá trị tồn kho ↔ sổ giá (chuỗi tồn đầu / tồn cuối)'], ['D03', 'D-03 Chứng từ đã duyệt ↔ bút toán / sổ quỹ'], ['D04', 'D-04 Phiếu xuất / hoàn trả ↔ chi phí công trình'], ['D08', 'D-08 Phiếu nhận hàng ghi dở'], ['D09', 'D-09 Phiếu nhận kho ↔ phiếu nhập kho'], ['FW5', 'FW-5 Chứng từ cũ chưa có ID liên kết']];
   box.innerHTML = `<div class="cbody"><p class="hint" style="margin-top:0">Đối soát chạy khi bấm nút, chỉ trên dữ liệu bạn được xem. Mỗi lần chạy đọc toàn bộ phiếu kho, sổ giá và bút toán của các công trình trong phạm vi (xem FIREBASE-COST-ESTIMATE). D-07 (trước / sau chuyển đổi): tải "Ảnh chụp số liệu" trước và sau, so bằng <code>tools/doi-soat-migration.mjs</code>.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rcRun">${ic('list-checks', 15)} Chạy đối soát</button><button class="btn ghost sm" id="rcSnap">Tải ảnh chụp số liệu (D-07)</button></div><div id="rcOut" style="margin-top:12px"></div></div>`;
   let X = null;
@@ -3027,7 +3098,7 @@ function drawRecon(box) {
     } catch (err) { $('#rcOut', box).innerHTML = `<div class="hint">${esc(errMsg(err))}</div>`; } finally { e.target.disabled = false; } };
   $('#rcSnap', box).onclick = async e => { e.target.disabled = true;
     try { const Y = X || await reconLoad(), sum = (o, f) => Object.values(o).reduce((s2, x) => s2 + (+f(x) || 0), 0);
-      const snap = { at: new Date().toISOString(), by: S.me.uid, scope: S.me.profile, counts: { items: Object.keys(S.items).length, stock_moves: Y.moves.length, stock_move_costs: Object.keys(Y.mcost).length, item_costs: Object.keys(Y.icost).length, entries: Object.values(Y.entries).flat().length, fin_tx: Object.keys(Y.fintx).length, po_track: Object.keys(Y.track).length, forms_done: S.tasks.filter(t => isForm(t) && fstat(t).k === 'ok').length },
+      const snap = { at: new Date().toISOString(), by: S.me.uid, scope: S.me.profile, counts: { items: Object.keys(S.items).length, stock_moves: Y.moves.length, stock_move_costs: Object.keys(Y.mcost).length, item_costs: Object.keys(Y.icost).length, entries: Object.values(Y.entries).flat().length, fin_tx: Object.keys(Y.fintx).length, receipts: (Y.rcv || []).length, forms_done: S.tasks.filter(t => isForm(t) && fstat(t).k === 'ok').length },
         sums: { item_qty: sum(S.items, x => x.qty), item_value: sum(Y.icost, x => x.value), entries_actual: Object.values(Y.entries).flat().filter(x => (x.kind || 'actual') === 'actual').reduce((s2, x) => s2 + (+x.amount || 0), 0), entries_commit: Object.values(Y.entries).flat().filter(x => x.kind === 'commit').reduce((s2, x) => s2 + (+x.amount || 0), 0), fin_tx: sum(Y.fintx, x => x.amount) },
         perItem: Object.fromEntries(Object.values(S.items).map(it => [it.uid, [+it.qty || 0, Math.round(+(Y.icost[it.uid] || {}).value || 0)]])),
         perProject: Object.fromEntries(Object.entries(Y.entries).map(([pid, L]) => [pid, [L.length, L.reduce((s2, x) => s2 + (+x.amount || 0), 0)]])) };
@@ -3248,11 +3319,10 @@ async function saveMove(m, lines) {
     for (const iid of move.itemIds) { it[iid] = await tx.get(doc(db, 'items', iid)); ic0[iid] = await tx.get(doc(db, 'item_costs', iid)); if (!it[iid].exists()) throw new Error('Vật tư không còn trong danh mục.'); }
     let orig = null, origRef = null;
     if (m.ret) { origRef = doc(db, 'stock_move_costs', m.retOf); orig = await tx.get(origRef); if (!orig.exists()) throw new Error('Không tìm thấy giá của phiếu xuất gốc.'); }
-    let trRef = null, trNew = null;   // FW-3: phiếu nhập theo đơn mua – cộng SL vào po_track cùng giao dịch, chặn vượt
-    if (m.poId) { if (m.type !== 'in' || m.ret) throw new Error('Chỉ phiếu nhập mới chọn đơn mua.'); trRef = doc(db, 'po_track', m.poId); const ts = await tx.get(trRef); if (!ts.exists()) throw new Error('Đơn mua chưa có sổ theo dõi nhận hàng.');
-      const tr = ts.data(); if ((m.poDq || []).length !== tr.ord.length) throw new Error('Dữ liệu đơn mua đã thay đổi – mở lại phiếu.');
-      const rcv = tr.rcv.map((v, i) => q3(v + (+m.poDq[i] || 0))); rcv.forEach((v, i) => { if (v > tr.ord[i] + tr.extra[i] + 1e-9) throw new Error(`Dòng ${i + 1} của đơn mua: nhận lũy kế ${fmtQ(v)} vượt ${fmtQ(tr.ord[i] + tr.extra[i])}.`); });
-      trNew = { rcv, lastSrc: 'mv_' + id, at: now }; }
+    // FW-3 (2.3.1): phiếu nhập theo đơn mua gắn 1 phiếu nhận 'kho' đã hoàn tất (SL đã qua lũy kế theo dòng); mỗi phiếu nhận 1 phiếu kho
+    let rcRef = null;
+    if (m.poId) { if (m.type !== 'in' || m.ret || !m.rcvId) throw new Error('Phiếu nhập theo đơn mua phải gắn phiếu nhận hàng.'); rcRef = doc(db, 'receipts', m.rcvId); const rs = await tx.get(rcRef);
+      if (!rs.exists() || rs.data().status !== 'xong' || rs.data().mode !== 'kho' || rs.data().poId !== m.poId) throw new Error('Phiếu nhận hàng chưa hoàn tất.'); if (rs.data().stockMoveId) throw new Error('Phiếu nhận này đã lập phiếu kho.'); }
     // trạng thái hiện tại từng vật tư (số lượng lấy từ items – nguồn tồn kho; giá trị lấy từ item_costs)
     const st = {}; move.itemIds.forEach(iid => { const c = ic0[iid].exists() ? ic0[iid].data() : {}, q = +it[iid].data().qty || 0;
       st[iid] = { q, v: c.value !== undefined ? +c.value : r0(q * (+c.avg || +c.price || 0)), last: +c.last || +c.price || 0 };
@@ -3282,7 +3352,7 @@ async function saveMove(m, lines) {
     ledger = { method, lines: out, total, at: now, by: S.me.uid, ...(m.retOf ? { retOf: m.retOf } : {}) };
     tx.set(doc(db, 'stock_moves', id), move);
     tx.set(doc(db, 'stock_move_costs', id), ledger);
-    if (trRef) tx.update(trRef, trNew);
+    if (rcRef) tx.update(rcRef, { stockMoveId: id });
     if (orig) tx.update(origRef, { returned: retUsed });
     for (const iid of move.itemIds) { const s0 = st[iid];
       tx.update(doc(db, 'items', iid), { qty: s0.q, updatedAt: now });
@@ -3428,14 +3498,15 @@ function stockDialog(type, pre = {}, onDone) {
     const sPo = b.querySelector('#sPo');
     if (sPo) sPo.onchange = async () => {
       poSel = null; if (!sPo.value) return; const po = S.tasks.find(x => x.id === sPo.value); if (!po) return;
-      try { const ts = await getDoc(doc(db, 'po_track', po.id)); if (!ts.exists()) { toast('Đơn mua chưa có sổ theo dõi nhận hàng – Ban giám đốc lập sổ trong chi tiết đơn.'); sPo.value = ''; return; }
-        const tr = ts.data(), it = po.form.data.items || []; poSel = { po, tr };
+      try { const tsn = await getDocs(collection(db, 'po_track', po.id, 'lines')), it = po.form.data.items || [], tl = {}; tsn.docs.forEach(x => tl[+x.id] = x.data());
+        const tr = { ord: it.map((r, i) => (tl[i] || {}).ord ?? ordOf(po, i)), rcv: it.map((r, i) => (tl[i] || {}).rcv || 0), extra: it.map((r, i) => (tl[i] || {}).extra || 0) }; poSel = { po, tr };
         lines.length = 0; it.forEach((r, i) => { const left = q3(tr.ord[i] + tr.extra[i] - tr.rcv[i]); if (left > 0) { const l = { name: r.ten || '', unit: r.dvt || '', qty: String(left), price: +r.gia || 0, poLine: i }; sync(l, l.name); l.price = +r.gia || l.price; lines.push(l); } });
         if (!lines.length) { lines.push({}); toast('Đơn mua đã nhận đủ 100% – muốn nhận thêm cần đề nghị nhận vượt.'); }
         const nc = b.querySelector('#sA'); if (nc && !nc.value) nc.value = po.form.data.ncc || ''; draw();
       } catch (err) { toast(errMsg(err)); }
     };
-    if (sPo && pre.poId) sPo.onchange();
+    if (sPo && pre.poId && !pre.rcvId) sPo.onchange();
+    if (pre.rcvId && sPo) { sPo.value = pre.poId; sPo.disabled = true; }
     b.querySelector('[data-x]').onclick = closeModal;
     b.querySelector('[data-ok]').onclick = async e => {
       const ls = lines.map(l => ({ ...l, name: (l.name || '').trim(), unit: (l.unit || '').trim(), qty: parseQ(l.qty) })).filter(l => l.name);
@@ -3451,9 +3522,12 @@ function stockDialog(type, pre = {}, onDone) {
       const ctv = IN ? B : A, pj = om ? getP(om.projectId) : findProj(ctv);
       if (ret && !om) { toast('Phiếu hoàn trả phải chọn phiếu xuất gốc.'); return; }
       if (poSel && ret) { toast('Phiếu hoàn trả không chọn đơn mua.'); return; }
-      const m = { ...(poSel ? { poId: poSel.po.id, poCode: poSel.po.code, poDq: poSel.tr.ord.map((o, i) => q3(ls.filter(l => l.poLine === i).reduce((s2, l) => s2 + l.qty, 0))) } : {}), ...(pj ? { projectId: pj.id } : (om ? { projectId: om.projectId } : {})), ...(ret ? { ret: true, retOf } : {}), type, date: b.querySelector('#sDate').value || ymd(), note: b.querySelector('#sNote').value.trim(), ...(IN ? { ncc: A, congtrinh: pj ? pj.name : B } : { congtrinh: pj ? pj.name : A, nguoinhan: B }), ...(pre.refTask ? { refTask: pre.refTask, refCode: pre.refCode } : {}) };
+      const poL = poSel ? ls.reduce((m2, l) => (m2[l.poLine] = q3((m2[l.poLine] || 0) + l.qty), m2), {}) : null;
+      const m = { ...(poSel || pre.rcvId ? { poId: (poSel ? poSel.po.id : pre.poId), poCode: (poSel ? poSel.po.code : ''), poLines: poL || ls.reduce((m2, l) => (m2[l.poLine] = q3((m2[l.poLine] || 0) + l.qty), m2), {}), ...(pre.rcvId ? { rcvId: pre.rcvId } : {}) } : {}), ...(pj ? { projectId: pj.id } : (om ? { projectId: om.projectId } : {})), ...(ret ? { ret: true, retOf } : {}), type, date: b.querySelector('#sDate').value || ymd(), note: b.querySelector('#sNote').value.trim(), ...(IN ? { ncc: A, congtrinh: pj ? pj.name : B } : { congtrinh: pj ? pj.name : A, nguoinhan: B }), ...(pre.refTask ? { refTask: pre.refTask, refCode: pre.refCode } : {}) };
       const btn = e.target; btn.disabled = true; btn.textContent = 'Đang lưu…';
-      try { const r = await saveMove(m, ls); closeModal(); toast(`Đã lưu ${MV[type].l.toLowerCase()} ${r.code}.`); onDone && onDone(r); }
+      try {
+        if (poSel && !m.rcvId) { btn.textContent = 'Đang ghi nhận theo đơn mua…'; const rc = await postReceipt(poSel.po, Object.entries(poL).map(([i, q]) => ({ i: +i, qty: q })), m.note, 'kho', (n, N) => { btn.textContent = `Ghi nhận ${n}/${N} dòng…`; }); m.rcvId = rc.id; }
+        const r = await saveMove(m, ls); closeModal(); toast(`Đã lưu ${MV[type].l.toLowerCase()} ${r.code}.`); onDone && onDone(r); }
       catch (err) { btn.disabled = false; btn.textContent = IN ? 'Lưu phiếu nhập' : 'Lưu phiếu xuất'; toast(err.code ? errMsg(err) : err.message); }
     };
   });

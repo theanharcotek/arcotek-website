@@ -1,6 +1,16 @@
 # SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.3)
 
-## GĐ 2.3 – cập nhật
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – cập nhật
+- Lỗi vượt 1.000 biểu thức ở nhận hàng (15 dòng) → thiết kế lại theo dòng, giữ đủ kiểm soát (RECEIPT-ARCHITECTURE).
+- Q1-R không còn nới quyền đọc; thêm chế độ bảo trì.
+- `task.assignInternal`: việc nội bộ chỉ BGĐ / Quản lý được cấp; CHT chỉ giao trong công trình mình.
+- Tìm kiếm phía máy chủ luôn kèm điều kiện phạm vi khớp Rules (ca S01–S04).
+- Apps Script thử nghiệm: thêm tải file lớn theo phần (phiên gắn đúng thư mục đã kiểm quyền), email chỉ tới thành viên còn hoạt động, hàm kiểm quyền chia sẻ Drive; tự kiểm giả lập 14/14 – chưa chạy trên Google thật.
+- Bộ chạy kiểm thử không còn che mã lỗi; tự kiểm 6/6 tình huống (lỗi, bỏ qua, ngắt, quá giờ, thiếu tệp, Emulator chưa chạy).
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – cập nhật
 | Mục | Trạng thái |
 |---|---|
 | Lỗi Emulator của bản 2.2 (R09 toán tử `? :`, vượt 1.000 biểu thức, R11) | Sửa bằng RC2 (người rà soát chạy Emulator 362/362 + 3/3); đã tích hợp nguyên trạng |

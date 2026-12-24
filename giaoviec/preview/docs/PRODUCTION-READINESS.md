@@ -1,6 +1,22 @@
 # PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai (giai đoạn 2.3)
 
-## Kết luận: **NO-GO** – giữ nguyên cho tới khi có bằng chứng Emulator trên đúng phiên bản đã tích hợp và bằng chứng Staging.
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – Kết luận hiện hành: **NO-GO**
+| # | Điều kiện GO | Trạng thái 2.3.1 |
+|---|---|---|
+| 1 | 4 bộ Rules (chính 592, Q1-R 72, bảo trì 48, đồng thời 3) **PASS Emulator trên đúng SHA**, bộ chạy chặt xác nhận đủ số, không bỏ qua / ngắt | **CHƯA KIỂM THỬ** |
+| 2 | Nhận hàng 1–100 dòng, đồng thời, ngắt giữa chừng đạt trên Emulator | CHƯA KIỂM THỬ (PASS mô phỏng) |
+| 3 | Q1-R tương đương quyền bản chính; có chế độ bảo trì | Đã soạn; CHƯA KIỂM THỬ Emulator |
+| 4 | Ghép Rules đang chạy (công cụ `merge-running-rules.mjs`) + chạy lại Emulator | Chờ toàn văn Rules đang chạy |
+| 5 | Số dư đầu kỳ được thủ kho + kế toán xác nhận; chuyển đổi + D-07 v3 ĐẠT trên Staging | Công cụ sẵn sàng; CHƯA chạy |
+| 6 | Apps Script thử nghiệm (file lớn, email, quyền Drive) kiểm trên Google thật | CHƯA KIỂM THỬ (PASS giả lập 14/14) |
+| 7 | Kiểm nhiều người dùng + dữ liệu quy mô lớn trên Staging | Công cụ sẵn sàng; CHƯA chạy |
+| 8 | Lượt đọc đo trên Staging dưới hạn mức | CHƯA đo thật (ước tính 40–45 nghìn / ngày) |
+Chi tiết: GD2.3.1-BAO-CAO.md.
+
+
+## [LỊCH SỬ 2.3] Kết luận: **NO-GO** – giữ nguyên cho tới khi có bằng chứng Emulator trên đúng phiên bản đã tích hợp và bằng chứng Staging.
 
 ## 1. Bảng điều kiện (GĐ 2.3)
 | # | Điều kiện | Trạng thái | Bằng chứng / còn thiếu |
@@ -42,7 +58,7 @@
 - Chính sách giao việc **không gắn công trình** (RC2 đề nghị duyệt lại): đề xuất cho mọi người có quyền giao việc ở bất kỳ phạm vi nào.
 - Có làm phương án A (bộ nhớ đệm offline, trang 100) trước Staging không.
 
-## Phụ lục – bảng điều kiện GĐ 2.2 (giữ để đối chiếu)
+## [LỊCH SỬ 2.2] Phụ lục – bảng điều kiện GĐ 2.2 (giữ để đối chiếu)
 
 | # | Hạng mục | Tiêu chí đạt | Hiện trạng | Kết quả |
 |---|---|---|---|---|
@@ -71,7 +87,7 @@
 6. Làm các phần còn thiếu ưu tiên: phân trang `tasks`; màn đối soát D-03; Rules tương thích Q1-R; giao diện phân bổ chi phí (nếu cần ngay).
 7. Họp Go / No-Go với bảng này.
 
-### 3. Những gì giai đoạn 2.2 **chưa thực hiện được** (báo cáo trung thực)
+### [LỊCH SỬ 2.2] 3. Những gì giai đoạn 2.2 **chưa thực hiện được** (báo cáo trung thực)
 - Chạy Firestore Emulator: bị chặn tải emulator từ `storage.googleapis.com` trong môi trường làm việc.
 - Thay đổi / kiểm tra Apps Script và quyền chia sẻ Drive: không được thay đổi Apps Script thật; không có quyền xem Drive.
 - Ghép với Rules đang chạy: workspace không có bản đầy đủ.

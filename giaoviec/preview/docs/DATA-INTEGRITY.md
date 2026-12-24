@@ -1,6 +1,16 @@
 # DATA-INTEGRITY – Toàn vẹn dữ liệu và khả năng mở rộng (giai đoạn 2.2)
 
-## GĐ 2.3 – đối soát đã có (Cài đặt › Đối soát, chạy khi bấm)
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1
+| Mã | Thay đổi |
+|---|---|
+| D-07 v3 | Tích hợp bản sửa D07 v2 của người rà soát (đối chiếu từng mã, đủ ID cũ, băm lồng nhau) + chuẩn hóa kiểu Firestore (Timestamp, Reference, GeoPoint, Bytes) + **băm nội dung chuẩn hóa** (phát hiện sửa chứng từ dù tổng tiền không đổi) + **bắt buộc số dư đầu kỳ đã được thủ kho và kế toán (2 người khác nhau) xác nhận**; không suy giá trị tồn từ giá nhập gần nhất. 12 ca kiểm thử: `staging/scripts/d07-tests.mjs` |
+| D-08 | Phiếu nhận hàng còn "đang ghi" quá 10 phút |
+| D-09 | Phiếu nhận kho ↔ phiếu nhập kho (chưa lập phiếu kho; lệch SL theo dòng) |
+Quy trình số dư đầu kỳ: `migrate-2.3.mjs --lap-mau-so-du` xuất mẫu (giá trị để trống, giá nhập gần nhất chỉ là gợi ý) → thủ kho kiểm đếm, kế toán đối chiếu chứng từ, điền giá trị → hai người ký biên bản giấy và ghi `confirmed.kho`, `confirmed.ketoan` vào tệp → script từ chối ghi thật nếu thiếu xác nhận, thiếu giá trị, hoặc SL lệch tồn hiện tại.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – đối soát đã có (Cài đặt › Đối soát, chạy khi bấm)
 | Mã | Đối soát | Cách kiểm | Ai dùng |
 |---|---|---|---|
 | D-01 | Số lượng tồn kho | Tồn danh mục = tồn cuối sổ kho = SL sổ giá, từng mặt hàng | Thủ kho, BGĐ, Kế toán |

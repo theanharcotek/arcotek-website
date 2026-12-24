@@ -1,0 +1,12 @@
+ĐẠT Không có token → Chưa đăng nhập.
+ĐẠT Token giả → Phiên đăng nhập không hợp lệ.
+ĐẠT Tài khoản bị khóa → Tài khoản bị khóa
+ĐẠT Kế toán tải file vào đơn được xem → OK
+ĐẠT Thi công tải file vào đơn KHÔNG được xem → Không có quyền với công việc / đơn này
+ĐẠT CHT (u3) tải hồ sơ công trình p0 – thiếu proj.edit → Thiếu quyền proj.edit
+ĐẠT PM (u8) tải hồ sơ công trình p0 → OK
+ĐẠT PM (u8) tải hồ sơ TÀI CHÍNH p0 – thiếu fin.docs → Thiếu quyền fin.docs.edit
+ĐẠT Kế toán tải hồ sơ tài chính p0 → OK
+File không chia sẻ công khai: ĐẠT
+ĐẠT Trỏ nhầm project production → Bản STAGING không được trỏ tới project production.
+TỔNG 10/10

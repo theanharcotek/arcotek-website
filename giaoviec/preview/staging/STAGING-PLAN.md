@@ -1,7 +1,18 @@
-# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3)
+# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.1)
 
 > Chưa tạo môi trường nào. Tài liệu này là kế hoạch + công cụ để anh (hoặc người được giao) dựng Staging.
 > Không gửi mật khẩu, khóa riêng, token qua chat. Mọi bước dùng đăng nhập của chính người thực hiện trên máy của họ.
+
+## GĐ 2.3.1 – bổ sung
+| Hạng mục | Công cụ / thay đổi |
+|---|---|
+| Ghép Rules hiện hành | `security/tools/merge-running-rules.mjs rules-dang-chay.txt` → `firestore.rules.tpl.merged` + báo cáo: khối giữ bản 2.3.1, khối chép nguyên văn, **khối con phải chép tay**, hàm trùng tên đổi `_old`, cảnh báo còn dùng `isMgr/isAdmin/isKho/role`. Không tự xuất bản |
+| Quay lui an toàn | (1) `firestore.rules.maint` – chỉ đọc; (2) commit an toàn gần nhất đã PASS Emulator; (3) Q1-R (quyền tương đương bản chính) + giao diện cũ có bản vá – chỉ khi BGĐ chấp nhận màn hình không tải được |
+| Apps Script | `Code.gs` thêm `init/chunk/finish` (file ≤ 2 GB, phần ≤ 8 MB, phiên gắn thư mục đã kiểm quyền, tiếp tục theo vị trí Drive trả về), `notify` (MailApp, chỉ thành viên còn hoạt động, tối đa 20 người), `kiemTraQuyenDrive()` (chạy tay, liệt kê file / thư mục chia sẻ công khai hoặc ra ngoài) |
+| Quyền Google Drive | Chạy `kiemTraQuyenDrive()` trước và sau diễn tập; phải "ĐẠT – không có file chia sẻ ngoài phạm vi" |
+| Nhiều người dùng | `security/rules.concurrency.test.mjs` (Emulator, 10 người); trên Staging: 3–5 người thật cùng nhận 1 đơn 30 dòng, cùng duyệt 1 đề nghị vượt – đối chiếu lũy kế + D-08 / D-09 |
+| Dữ liệu lớn | `scripts/seed-large.mjs --project <staging> [--scale 0.1]` – 50 người, 500 CT, 20.000 việc, 10.000 phiếu kho, 100.000 tin nhắn, đơn mua 1–100 dòng (giả lập, từ chối production) |
+| Số dư đầu kỳ | `migrate-2.3.mjs --lap-mau-so-du` → thủ kho + kế toán điền, ký → `--so-du so-du.json --apply` |
 
 ## 0. Nguyên tắc
 - Staging là **một project Firebase riêng** (đề xuất tên `arcotek-giaoviec-staging`), gói **Spark (miễn phí)** – theo quyết định 7, chưa bật Blaze.
@@ -56,14 +67,14 @@ Bản đang chạy **không có trong kho mã**. Quy trình:
 
 Thời gian dự kiến: 2–3 giờ với dữ liệu hiện có. Ghi lại thời gian thực tế từng bước.
 
-## 5. Kiểm Apps Script + Drive trên Staging
+## 5. Kiểm Apps Script + Drive trên Staging (bản 2.3 – xem bổ sung 2.3.1 ở đầu tài liệu)
 Đã tự kiểm logic bằng giả lập (`apps-script/selftest.mjs`, 10/10, **không gọi Google thật**). Trên Staging phải kiểm thật:
 - Không token / token giả / token hết hạn / tài khoản khóa → từ chối.
 - Tải file vào đơn không được xem (theo Rules) → từ chối; vào đơn được xem → OK.
 - Hồ sơ công trình: CHT không có `proj.edit` → từ chối; PM → OK. Hồ sơ tài chính: chỉ `fin.docs.*`.
 - File mới **không chia sẻ công khai**; nằm trong `ARCOTEK-STAGING-FILES`; có dòng nhật ký.
 - Đổi `FIREBASE_PROJECT_ID` thành production → script từ chối.
-- Chưa có ở bản thử nghiệm: tải file > 10 MB theo từng phần, gửi email. Hai chức năng này phải ghép từ bản đang chạy sau khi có mã nguồn bản đang chạy.
+- [2.3.1] Đã thêm tải file lớn theo phần và gửi email ở bản thử nghiệm; vẫn phải đối chiếu với bản đang chạy khi có mã nguồn.
 
 ## 6. Diễn tập quay lui (trên Staging)
 | Mức | Diễn tập | Đạt khi |

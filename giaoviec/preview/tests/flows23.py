@@ -44,17 +44,53 @@ TESTS = {
     const n = await A.repostForm(S.tasks.find(t => t.id === id) || { ...D['tasks/g08f'], id });
     ok(D['project_costs/p1/entries/tt_g08f_0']?.amount === 500000 && n === 0, 'thử lại sai, n=' + n);
     return 'lần 1 lỗi → 0 bản ghi; lần 2 đủ; ghi bổ sung = 0 (không trùng)'; """),
-  ('G11', 'Thực nhận giao thẳng: vượt 100% bị chặn; trong hạn ghi receipts + po_track + chi phí cùng giao dịch', """
-    const po = S.tasks.find(t => t.id === window.__demoPO); const tr0 = JSON.parse(JSON.stringify(D['po_track/' + po.id]));
-    const left = tr0.ord[0] + tr0.extra[0] - tr0.rcv[0];
+  ('G11', 'Thực nhận giao thẳng theo dòng: vượt 100% bị chặn; trong hạn ghi phiếu + dòng + lũy kế + chi phí theo dòng', """
+    const po = S.tasks.find(t => t.id === window.__demoPO), tr0 = JSON.parse(JSON.stringify(D['po_track/' + po.id + '/lines/0'] || { ord: po.form.data.items[0].sl, rcv: 0, extra: 0 }));
+    const left = tr0.ord + tr0.extra - tr0.rcv;
     const e = await fails(A.postReceipt(po, [{ i: 0, qty: left + 1, price: 1000 }], 'vượt')); ok(/vượt/.test(e), 'không chặn vượt: ' + e);
     const r = await A.postReceipt(po, [{ i: 0, qty: 1, price: 1000 }], 'G11');
-    ok(D['po_track/' + po.id].rcv[0] === +(tr0.rcv[0] + 1).toFixed(3) && D['receipts/' + r.id]?.dq[0] === 1 && D['project_costs/' + po.form.data.projectId + '/entries/rcv_' + r.id]?.amount === 1000, 'ghi sai');
-    return `còn được nhận ${left} → nhận ${left + 1} bị chặn; nhận 1 ghi đủ 3 bản ghi`; """),
-  ('G12', 'Phát lại phiếu thực nhận cũ để cộng SL lần 2 vào po_track → Rules chặn', """
-    const po = window.__demoPO, tr = D['po_track/' + po], old = Object.keys(D).find(k => k.startsWith('receipts/') && D[k].poId === po).split('/')[1];
-    ok(await denied(F.updateDoc(F.doc(db, 'po_track', po), { rcv: tr.rcv.map((v, i) => v + (D['receipts/' + old].dq[i] || 0)), lastSrc: 'rc_' + old, at: Date.now() })), 'không bị chặn');
-    return 'chặn'; """),
+    ok(D['po_track/' + po.id + '/lines/0'].rcv === +(tr0.rcv + 1).toFixed(3) && D['receipts/' + r.id + '/lines/0']?.qty === 1 && D['receipts/' + r.id].status === 'xong' && D['project_costs/' + po.form.data.projectId + '/entries/rcv_' + r.id + '_0']?.amount === 1000, 'ghi sai');
+    return `còn được nhận ${left} → nhận ${left + 1} bị chặn; nhận 1 ghi đủ phiếu/dòng/lũy kế/chi phí`; """),
+  ('G12', 'Phát lại dòng phiếu nhận cũ / cộng lũy kế sai → Rules chặn', """
+    const po = window.__demoPO, k = Object.keys(D).find(x => /^receipts\/[^/]+\/lines\/0$/.test(x) && D[x.split('/').slice(0, 2).join('/')].poId === po), rid_ = k.split('/')[1], tr = D['po_track/' + po + '/lines/0'];
+    ok(await denied(F.updateDoc(F.doc(db, 'po_track', po, 'lines', '0'), { rcv: tr.rcv + D[k].qty, last: rid_ + '_0', at: Date.now() })), 'phát lại không bị chặn');
+    ok(await denied(F.updateDoc(F.doc(db, 'po_track', po, 'lines', '0'), { rcv: tr.rcv + 999, at: Date.now() })), 'cộng tùy ý không bị chặn');
+    return 'chặn phát lại và cộng tùy ý'; """),
+  ('G19', 'Đơn mua 1/5/10/15/20/30/50/100 dòng: nhận đúng 100% mỗi dòng, lũy kế chính xác', """
+    const out = [];
+    for (const n of [1, 5, 10, 15, 20, 30, 50, 100]) { const id = 'g19_' + n;
+      D['tasks/' + id] = { kind: 'form', formType: 'mua', code: 'DTG19-' + n, memberUids: ['u7', 'u1'], completedAt: Date.now(), form: { type: 'mua', total: n * 100, data: { projectId: 'p1', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: n }, (_, i) => ({ ten: 'VT ' + (i + 1), sl: 10, gia: 10 })) } }, steps: [] };
+      const po = { ...D['tasks/' + id], id };
+      await A.postReceipt(po, po.form.data.items.map((r, i) => ({ i, qty: 4, price: 10 })), 'lần 1');                 // nhận một phần
+      await A.postReceipt(po, po.form.data.items.map((r, i) => ({ i, qty: 6, price: 10 })), 'lần 2');                 // giao nhiều lần
+      const okAll = po.form.data.items.every((r, i) => D['po_track/' + id + '/lines/' + i]?.rcv === 10);
+      const e = await fails(A.postReceipt(po, [{ i: n - 1, qty: 1, price: 10 }], 'vượt'));
+      ok(okAll && /vượt/.test(e), `n=${n}: lũy kế ${okAll} / chặn vượt ${!!e}`); out.push(n); }
+    return 'đạt các mốc ' + out.join(', ') + ' dòng (2 lần giao, nhận một phần, chặn vượt dòng cuối)'; """),
+  ('G20', 'Hai người nhận cùng dòng đồng thời: ghi dựa trên lũy kế cũ bị Rules chặn; giao dịch đọc lại thì đúng', """
+    const id = 'g20'; D['tasks/' + id] = { kind: 'form', formType: 'mua', code: 'DTG20', memberUids: ['u7'], completedAt: Date.now(), form: { type: 'mua', total: 100, data: { projectId: 'p1', nhanhang: 'Giao thẳng công trình', items: [{ ten: 'Ống', sl: 10, gia: 10 }] } }, steps: [] };
+    const po = { ...D['tasks/' + id], id };
+    await A.postReceipt(po, [{ i: 0, qty: 6, price: 10 }], 'người A');
+    // người B tính lũy kế từ số cũ (0) – mô phỏng ghi chồng không đọc lại
+    await F.setDoc(F.doc(db, 'receipts', 'g20b'), { poId: id, mode: 'site', projectId: 'p1', plan: [{ i: 0, qty: 6, price: 10 }], status: 'dang-ghi', by: 'u7', at: Date.now() });
+    const b = F.writeBatch(db); b.set(F.doc(db, 'receipts', 'g20b', 'lines', '0'), { qty: 6, price: 10, at: 1 }); b.update(F.doc(db, 'po_track', id, 'lines', '0'), { rcv: 6, last: 'g20b_0', at: 1 });
+    b.set(F.doc(db, 'project_costs', 'p1', 'entries', 'rcv_g20b_0'), { kind: 'actual', cat: 'vt', amount: 60, by: 'u7', confirmed: true });
+    ok(await denied(b.commit()), 'ghi chồng không bị chặn');
+    const e = await fails(A.resumeReceipt(po, { ...D['receipts/g20b'], id: 'g20b' })); ok(/vượt/.test(e), 'đọc lại vẫn cho vượt: ' + e);
+    ok(D['po_track/' + id + '/lines/0'].rcv === 6, 'lũy kế sai ' + D['po_track/' + id + '/lines/0'].rcv);
+    return 'ghi chồng bị chặn; đọc lại phát hiện vượt (6+6 > 10); lũy kế giữ 6'; """),
+  ('G21', 'Mất kết nối giữa phiếu 30 dòng: phiếu "đang ghi", tiếp tục ghi đủ, không trùng', """
+    const id = 'g21'; D['tasks/' + id] = { kind: 'form', formType: 'mua', code: 'DTG21', memberUids: ['u7'], completedAt: Date.now(), form: { type: 'mua', total: 3000, data: { projectId: 'p1', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: 30 }, (_, i) => ({ ten: 'VT' + i, sl: 10, gia: 10 })) } }, steps: [] };
+    const po = { ...D['tasks/' + id], id }, real = F.runTransaction; let n = 0;
+    window.__cut = () => { if (++n === 13) throw Object.assign(new Error('Mất kết nối (giả lập)'), { code: 'unavailable' }); };
+    const e = await fails(A.postReceipt(po, po.form.data.items.map((r, i) => ({ i, qty: 10, price: 10 })), 'G21', 'site', () => window.__cut()));
+    const rid_ = Object.keys(D).find(k => /^receipts\/[^/]+$/.test(k) && D[k].poId === id).split('/')[1];
+    const got = Object.keys(D).filter(k => k.startsWith('receipts/' + rid_ + '/lines/')).length;
+    ok(e && D['receipts/' + rid_].status === 'dang-ghi' && got > 0 && got < 30, `trạng thái ${D['receipts/' + rid_].status}, ${got} dòng`);
+    await A.resumeReceipt(po, { ...D['receipts/' + rid_], id: rid_ });
+    const all = Array.from({ length: 30 }, (_, i) => D['po_track/' + id + '/lines/' + i]?.rcv === 10).every(Boolean), ent = Object.keys(D).filter(k => k.includes('/entries/rcv_' + rid_ + '_')).length;
+    ok(all && ent === 30 && D['receipts/' + rid_].status === 'xong', `lũy kế ${all}, bút toán ${ent}`);
+    return `ngắt sau ${got} dòng → tiếp tục ghi đủ 30 dòng, 30 bút toán, không trùng`; """),
   ('G15', 'Đối soát D-03: phát hiện đơn đã duyệt thiếu bút toán; ghi bổ sung; chạy lại không trùng', """
     let X = await A.reconLoad(), R = A.reconRun(X), miss = (R.D03 || []).filter(r => /Thiếu bút toán tt_/.test(r[1]) && r[2]);
     ok(miss.length > 0, 'không phát hiện');
@@ -102,6 +138,11 @@ TESTS = {
     ok(await denied(F.setDoc(F.doc(db, 'project_costs', al.projectId, 'entries', eid), { kind: 'actual', cat: al.cat, amount: al.amount * 10, by: 'u3', confirmed: true })), 'sai số tiền không bị chặn');
     ok(await denied(F.setDoc(F.doc(db, 'project_costs', al.projectId, 'entries', eid), { kind: 'actual', cat: al.cat, amount: al.amount, by: 'u3', confirmed: true })), 'ghi ngoài giao dịch duyệt không bị chặn');
     return 'chặn cả sai số tiền lẫn ghi ngoài giao dịch duyệt'; """),
+  ('G22', 'Việc nội bộ (không gắn công trình): CHT/NV không giao được; việc trong CT mình là CHT thì được', """
+    ok(await denied(F.setDoc(F.doc(db, 'tasks', 'g22a'), { title: 'nội bộ', memberUids: ['u3', 'u4'] })), 'giao việc nội bộ không bị chặn');
+    const lead = Object.entries(D).find(([k, v]) => /^projects\/[^/]+$/.test(k) && (v.team || {}).lead === 'u3')[0].split('/')[1];
+    ok(!(await denied(F.setDoc(F.doc(db, 'tasks', 'g22b'), { title: 'hiện trường', projectId: lead, memberUids: ['u3', 'u4'] }))), 'việc CT mình là CHT bị chặn');
+    return 'nội bộ: chặn; trong CT ' + lead + ': cho phép'; """),
  ],
  'u10': [
   ('G04', 'Quản trị hệ thống cấp kho.op (quyền chỉ BGĐ cấp) cho nhân viên → chặn', """
@@ -132,28 +173,28 @@ TESTS = {
  'u9': [
   ('G13', 'Nhận vượt: Thủ kho đề nghị (có lý do), không tự duyệt; BGĐ duyệt → cộng phần vượt', """
     const po = window.__khoPO; ok(po, 'không có đơn nhập kho');
-    const oid = await A.requestOver(S.tasks.find(t => t.id === po), D['po_track/' + po].ord.map((x, i) => i ? 0 : 3), 'thử nghiệm G13 – hao hụt');
+    const oid = await A.requestOver(S.tasks.find(t => t.id === po), 0, 3, 'thử nghiệm G13 – hao hụt');
     ok(await denied(F.updateDoc(F.doc(db, 'po_over', oid), { status: 'approved', aBy: 'u9', aAt: Date.now() })), 'tự duyệt không bị chặn');
-    const e = await fails(A.requestOver(S.tasks.find(t => t.id === po), [1], 'ngắn')); ok(e, 'lý do ngắn không bị chặn');
+    const e = await fails(A.requestOver(S.tasks.find(t => t.id === po), 0, 1, 'ngắn')); ok(e, 'lý do ngắn không bị chặn');
     window.__g13 = oid; return 'đề nghị tạo được; tự duyệt bị chặn; lý do < 5 ký tự bị chặn'; """),
-  ('G14', 'Phiếu nhập kho theo đơn mua: trong hạn cộng po_track cùng giao dịch; vượt bị chặn; bỏ qua po_track bị Rules chặn', """
-    const po = window.__khoPO, t = S.tasks.find(x => x.id === po), tr0 = JSON.parse(JSON.stringify(D['po_track/' + po])), it = t.form.data.items;
-    const left = tr0.ord[0] + tr0.extra[0] - tr0.rcv[0], dq = tr0.ord.map((x, i) => i ? 0 : 1);
-    const line = { name: it[0].ten, unit: it[0].dvt || 'cái', qty: 1, price: it[0].gia || 1000, poLine: 0 };
-    const r = await A.saveMove({ type: 'in', poId: po, poCode: t.code, poDq: dq, date: '2026-12-24', note: 'G14', ncc: 'x' }, [{ ...line }]);
-    ok(D['po_track/' + po].rcv[0] === +(tr0.rcv[0] + 1).toFixed(3) && D['po_track/' + po].lastSrc === 'mv_' + r.id, 'po_track không cập nhật');
-    const big = tr0.ord.map((x, i) => i ? 0 : left + 5);
-    const e = await fails(A.saveMove({ type: 'in', poId: po, poDq: big, date: '2026-12-24', note: 'G14b' }, [{ ...line, qty: left + 5 }])); ok(/vượt/.test(e), 'vượt không bị chặn: ' + e);
-    const b = F.writeBatch(db); b.set(F.doc(db, 'stock_move_costs', 'g14x'), { lines: [], total: 0 }); b.set(F.doc(db, 'stock_moves', 'g14x'), { type: 'in', poId: po, poDq: dq, byUid: 'u9', items: [] });
-    ok(await denied(b.commit()), 'không cập nhật po_track mà vẫn lưu được');
-    return 'trong hạn OK; vượt bị chặn; thiếu po_track bị chặn'; """),
+  ('G14', 'Nhập kho theo đơn mua: phiếu nhận "kho" theo dòng + phiếu nhập gắn đúng 1 lần; vượt bị chặn; phiếu kho tự khai đơn mua bị chặn', """
+    const po = window.__khoPO, t = S.tasks.find(x => x.id === po), it = t.form.data.items, tr0 = JSON.parse(JSON.stringify(D['po_track/' + po + '/lines/0'] || { ord: it[0].sl, rcv: 0, extra: 0 }));
+    const left = tr0.ord + tr0.extra - tr0.rcv;
+    const rc = await A.postReceipt(t, [{ i: 0, qty: 1 }], 'G14', 'kho');
+    const r = await A.saveMove({ type: 'in', poId: po, poCode: t.code, rcvId: rc.id, poLines: { 0: 1 }, date: '2026-12-24', note: 'G14', ncc: 'x' }, [{ name: it[0].ten, unit: it[0].dvt || 'cái', qty: 1, price: it[0].gia || 1000, poLine: 0 }]);
+    ok(D['po_track/' + po + '/lines/0'].rcv === +(tr0.rcv + 1).toFixed(3) && D['receipts/' + rc.id].stockMoveId === r.id, 'chưa gắn phiếu');
+    const e2 = await fails(A.saveMove({ type: 'in', poId: po, rcvId: rc.id, date: '2026-12-24' }, [{ name: it[0].ten, unit: 'cái', qty: 1, price: 1000, poLine: 0 }])); ok(/đã lập phiếu kho/.test(e2), 'lập phiếu kho 2 lần: ' + e2);
+    const e = await fails(A.postReceipt(t, [{ i: 0, qty: left + 5 }], 'G14b', 'kho')); ok(/vượt/.test(e), 'vượt không bị chặn: ' + e);
+    const b = F.writeBatch(db); b.set(F.doc(db, 'stock_move_costs', 'g14x'), { lines: [], total: 0 }); b.set(F.doc(db, 'stock_moves', 'g14x'), { type: 'in', poId: po, byUid: 'u9', items: [] });
+    ok(await denied(b.commit()), 'phiếu kho tự khai đơn mua không bị chặn');
+    return 'nhận theo dòng + gắn phiếu 1 lần; vượt và tự khai bị chặn'; """),
  ],
 }
 TESTS_U1_AFTER = [('G13b', 'BGĐ duyệt đề nghị nhận vượt → po_track.extra tăng đúng, trong cùng giao dịch', """
     const oid = Object.keys(D).filter(k => k.startsWith('po_over/') && D[k].status === 'pending' && D[k].by === 'u9').map(k => k.split('/')[1]).pop(); ok(oid, 'không có đề nghị');
-    const o = { ...D['po_over/' + oid], id: oid }, e0 = D['po_track/' + o.poId].extra.slice();
+    const o = { ...D['po_over/' + oid], id: oid }, e0 = (D['po_track/' + o.poId + '/lines/' + o.line] || { extra: 0 }).extra;
     await A.decideOver(o, true, '');
-    ok(D['po_over/' + oid].status === 'approved' && D['po_track/' + o.poId].extra.every((v, i) => v === +(e0[i] + o.dq[i]).toFixed(3)), 'extra sai');
+    ok(D['po_over/' + oid].status === 'approved' && D['po_track/' + o.poId + '/lines/' + o.line].extra === +(e0 + o.qty).toFixed(3), 'extra sai');
     return 'duyệt OK, extra cộng đúng'; """)]
 
 async def run_role(b, uid, tests, out):

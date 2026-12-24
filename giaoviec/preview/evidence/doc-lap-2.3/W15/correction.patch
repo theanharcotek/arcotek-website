@@ -1,0 +1,11 @@
+--- a/rules.test.mjs
++++ b/rules.test.mjs
+@@ -141,7 +141,7 @@
+     await seed(); const db = DB(uid), ref = doc(db, 'project_budget', 'p0', 'adjustments', 'self_' + uid);
+     await assertSucceeds(setDoc(ref, { lineId: 'vt', amount: 1, by: uid, status: 'pending', at: 1 }));
+     await assertFails(updateDoc(ref, { status: 'approved', dBy: uid, dAt: 2 }));
+-    const r = await env.withSecurityRulesDisabled(async ctx => (await getDoc(doc(ctx.firestore(), 'project_budget', 'p0', 'adjustments', 'self_' + uid))).data());
++    const r = (await getDoc(ref)).data();
+     if (r.status !== 'pending') throw Error('Trạng thái thay đổi');
+   });
+ }

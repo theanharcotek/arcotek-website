@@ -11,6 +11,8 @@ var PermModel = (function () {
    Giá trị: true (cờ) · 'all' (mọi công trình) · 'assigned' (CT mình có trong memberUids)
             · 'pm' (CT mình là Quản lý công trình – team.pm) · 'site' (CT mình là PM hoặc Chỉ huy trưởng – team.pm / team.lead)
             · 'own' (của mình / được giao) · '' (không)
+   GĐ 2.3.1: Giao việc KHÔNG gắn công trình cần quyền riêng task.assignInternal: BGĐ có mặc định; Quản lý chỉ khi được cấp
+             (ngoại lệ grants); Chỉ huy trưởng / nhân viên không có.
    GĐ 2.3: Chỉ huy trưởng (team.lead) KHÔNG còn được coi là PM; chỉ có quyền điều hành hiện trường ('site').
            Kế toán chỉ xem nhóm đơn tài chính (form.viewFin), không xem đơn nhân sự (nghỉ phép).
            Hồ sơ / ngoại lệ có quyền trong RESTRICTED_CAPS (tài chính + kho.op) chỉ người có sys.grantFin (BGĐ) được cấp.
@@ -22,7 +24,8 @@ const CAPDEF = [
   ['proj.edit', 'Công trình', 'Sửa thông tin, mốc thời gian, trạng thái', 'scope'],
   ['proj.team', 'Công trình', 'Thay đổi nhân sự công trình', 'scope'],
   ['task.view', 'Công việc', 'Xem công việc', 'scope'],
-  ['task.assign', 'Công việc', 'Giao việc', 'scope'],
+  ['task.assign', 'Công việc', 'Giao việc thuộc công trình', 'scope'],
+  ['task.assignInternal', 'Công việc', 'Giao việc nội bộ (không gắn công trình)', 'flag'],
   ['task.schedule', 'Công việc', 'Sửa, dời hạn, liên kết phụ thuộc', 'scope'],
   ['task.delete', 'Công việc', 'Xóa công việc chưa có phụ thuộc', 'flag'],
   ['tpl.edit', 'Công việc', 'Tạo / sửa mẫu quy trình', 'flag'],

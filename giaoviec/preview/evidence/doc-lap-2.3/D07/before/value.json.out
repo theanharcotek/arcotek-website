@@ -1,0 +1,26 @@
+┌─────────┬─────────┬────────────────────────────────────────────────┬─────────┬─────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                       │ Trước   │ Sau     │
+├─────────┼─────────┼────────────────────────────────────────────────┼─────────┼─────────┤
+│ 0       │ 'ĐẠT'   │ 'Số tài liệu users'                            │ 1       │ 1       │
+│ 1       │ 'ĐẠT'   │ 'Số tài liệu projects'                         │ 1       │ 1       │
+│ 2       │ 'ĐẠT'   │ 'Số tài liệu tasks'                            │ 1       │ 1       │
+│ 3       │ 'ĐẠT'   │ 'Số tài liệu items'                            │ 1       │ 1       │
+│ 4       │ 'ĐẠT'   │ 'Số tài liệu item_costs'                       │ 0       │ 1       │
+│ 5       │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                      │ 1       │ 1       │
+│ 6       │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                 │ 0       │ 1       │
+│ 7       │ 'ĐẠT'   │ 'Số tài liệu receipts'                         │ 0       │ 0       │
+│ 8       │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                           │ 0       │ 0       │
+│ 9       │ 'ĐẠT'   │ 'Số tài liệu po_track'                         │ 0       │ 1       │
+│ 10      │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                       │ 0       │ 1       │
+│ 11      │ 'ĐẠT'   │ 'Số tài liệu templates'                        │ 0       │ 0       │
+│ 12      │ 'ĐẠT'   │ 'Số tài liệu entries'                          │ 0       │ 0       │
+│ 13      │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                      │ 10      │ 10      │
+│ 14      │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                    │ '10/0'  │ '10/0'  │
+│ 15      │ 'ĐẠT'   │ 'Giá trị phiếu cũ → sổ giá mới'                │ 500000  │ 500000  │
+│ 16      │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'   │ ''      │ 0       │
+│ 17      │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                          │ 500000  │ 500000  │
+│ 18      │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                           │ 0       │ 0       │
+│ 19      │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                        │ '0 / 0' │ '0 / 0' │
+│ 20      │ 'ĐẠT'   │ 'Tài liệu ngoài phạm vi chuyển đổi giữ nguyên' │ 0       │ 0       │
+└─────────┴─────────┴────────────────────────────────────────────────┴─────────┴─────────┘
+ĐẠT – đủ điều kiện chuyển sang bước kiểm thử theo vai trò.

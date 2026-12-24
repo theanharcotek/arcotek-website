@@ -1,0 +1,77 @@
+// Kiểm thử D-07 + chuyển đổi trên Firestore GIẢ LẬP trong bộ nhớ (không cần Firebase). node d07-tests.mjs
+// Kết quả là "PASS mô phỏng" – chưa thay thế chạy trên Emulator / Staging.
+import { snapshot } from './snapshot-lib.mjs';
+import { compare } from './doi-soat-migration.mjs';
+import { buildPlan, applyPlan, openingTemplate, checkOpening } from './migrate-lib.mjs';
+
+// ---------- Firestore giả lập (đủ cho script: collection/doc/get/where/batch, cập nhật trường lồng "a.b", xóa trường) ----------
+const DEL = { __del: true };
+class TS { constructor(s, n) { this.seconds = s; this.nanoseconds = n; } toDate() { return new Date(this.seconds * 1000); } }
+class REF { constructor(path) { this.path = path; this.id = path.split('/').pop(); this.firestore = {}; } }
+class GEO { constructor(a, b) { this.latitude = a; this.longitude = b; } }
+const clone = v => v instanceof TS ? new TS(v.seconds, v.nanoseconds) : v instanceof REF ? new REF(v.path) : v instanceof GEO ? new GEO(v.latitude, v.longitude) : v instanceof Uint8Array ? new Uint8Array(v) : Array.isArray(v) ? v.map(clone) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clone(x)])) : v;
+function fakeDb(seed) {
+  const M = new Map(Object.entries(clone(seed)));
+  const snap = (p) => ({ id: p.split('/').pop(), exists: M.has(p), data: () => clone(M.get(p)) });
+  const db = {
+    M,
+    collection: c => { const q = { w: [] }; const api = { where: (f, op, v) => { q.w.push([f, v]); return api; },
+      get: async () => { const docs = [...M.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).filter(k => q.w.every(([f, v]) => M.get(k)[f] === v)).map(snap); return { size: docs.length, docs }; } }; return api; },
+    doc: p => ({ path: p, get: async () => snap(p) }),
+    batch: () => { const ops = []; return { set: (r, d) => ops.push(['s', r.path, d]), update: (r, d) => ops.push(['u', r.path, d]),
+      commit: async () => { for (const [t, p, d] of ops) { if (t === 's') { M.set(p, clone(d)); continue; } const o = clone(M.get(p)); if (!o) throw Error('update thiếu ' + p);
+        for (const [k, v] of Object.entries(d)) { const ks = k.split('.'); let x = o; ks.slice(0, -1).forEach(s => x = x[s] = x[s] || {}); if (v === DEL) delete x[ks.at(-1)]; else x[ks.at(-1)] = clone(v); } M.set(p, o); } } }; },
+  };
+  return db;
+}
+// ---------- dữ liệu mẫu ----------
+const base = (extra = {}) => ({
+  'users/u1': { name: 'BGĐ', role: 'admin' }, 'users/u2': { name: 'Thủ kho', role: 'staff', kho: true },
+  'projects/p1': { name: 'CT 1', team: { pm: 'u1', lead: 'u2', design: ['u3'] }, memberUids: ['u1', 'u2'] },
+  'items/i1': { name: 'Ống DN50', qty: 10, price: 50000 }, 'items/i2': { name: 'Van', qty: 4, price: 120000 }, 'items/i3': { name: 'Bình bột', qty: 6 },   // i3: kho thiếu giá
+  'stock_moves/m1': { type: 'in', items: [{ itemId: 'i1', qty: 10, price: 50000 }, { itemId: 'i3', qty: 6 }], total: 500000 },
+  'tasks/f1': { kind: 'form', formType: 'mua', form: { total: 900000, data: { items: [{ ten: 'Ống', sl: '10', gia: '50.000' }, { ten: 'Van', sl: '4', gia: '100000' }] } }, createdAt: new TS(1766500000, 123), ref: new REF('projects/p1'), loc: new GEO(10.95, 106.82), sig: new Uint8Array([1, 2, 3]) },
+  'tasks/f2': { kind: 'form', formType: 'congtac', form: { total: 800000, data: {} } },
+  'fin_tx/pay_x': { amount: 5 }, 'project_costs/p1/entries/e1': { amount: 100 },
+  ...extra });
+const OB_OK = (db, values = { i1: 480000, i2: 480000, i3: 900000 }) => ({ loai: 'so-du-dau-ky', items: Object.fromEntries([...db.M.keys()].filter(k => k.startsWith('items/')).map(k => [k.split('/')[1], { qty: db.M.get(k).qty, value: values[k.split('/')[1]] ?? Math.round(db.M.get(k).qty * (db.M.get(k).price || 1000)) }])), confirmed: { kho: { uid: 'u2', at: 1 }, ketoan: { uid: 'u7', at: 1 } } });
+async function migrate(db, OB, onBatch) { const G = await buildPlan(db, { OB, DEL }); return applyPlan(db, G, onBatch); }
+async function scenario(extra) { const db = fakeDb(base(extra)); const A = await snapshot(db); const OB = OB_OK(db); await migrate(db, OB); return { db, A, OB }; }
+const R = []; const T = async (id, name, fn) => { try { const d = await fn(); R.push([id, 'PASS mô phỏng', name, d]); } catch (e) { R.push([id, 'FAIL', name, e.message]); } };
+const expectBad = (res, re) => { const hit = res.bad.filter(b => re.test(b)); if (!hit.length) throw Error('không phát hiện; lỗi báo: ' + res.bad.join(' | ')); return hit[0]; };
+const ok = (c, m) => { if (!c) throw Error(m); };
+
+await T('B0', 'Chuyển đổi chuẩn với số dư đầu kỳ đã xác nhận → ĐẠT', async () => { const { db, A, OB } = await scenario(); const r = compare(A, await snapshot(db), OB); ok(!r.bad.length, r.bad.join('; ')); return 'ĐẠT, ' + r.rows.length + ' chỉ tiêu'; });
+await T('D1', 'Sai giá trị tồn, đúng số lượng', async () => { const { db, A, OB } = await scenario(); db.M.get('item_costs/i1').value -= 100000; return expectBad(compare(A, await snapshot(db), OB), /giá trị tồn sau chuyển đổi.*i1/); });
+await T('D2', 'Sai số lượng, tổng tiền không đổi', async () => { const { db, A, OB } = await scenario(); db.M.get('items/i1').qty += 2; db.M.get('items/i2').qty -= 2; const r = compare(A, await snapshot(db), OB); return expectBad(r, /i1|i2/); });
+await T('D3', 'Sai giá trị giữa 2 mã, tổng toàn kho không đổi', async () => { const { db, A, OB } = await scenario(); db.M.get('item_costs/i1').value += 70000; db.M.get('item_costs/i2').value -= 70000; const r = compare(A, await snapshot(db), OB); ok(r.bad.filter(b => /i1|i2/.test(b)).length >= 2, r.bad.join(' | ')); return '2 mã bị báo lệch'; });
+await T('D4', 'Thay đổi nhân sự trong dữ liệu lồng nhau (projects.team.pm)', async () => { const { db, A, OB } = await scenario(); db.M.get('projects/p1').team.pm = 'u9'; return expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/); });
+await T('D5', 'Sửa nội dung chứng từ, tổng tiền không đổi', async () => { const { db, A, OB } = await scenario(); db.M.get('tasks/f1').form.data.items[0].ten = 'Ống DN65'; const r = compare(A, await snapshot(db), OB); return expectBad(r, /Nội dung chuẩn hóa/); });
+await T('D6', 'Thiếu dữ liệu 1 mã vật tư', async () => { const { db, A, OB } = await scenario(); db.M.delete('items/i2'); return expectBad(compare(A, await snapshot(db), OB), /Đủ ID cũ items/); });
+await T('D7', 'Kho thiếu giá: không tự định giá; bắt buộc số dư xác nhận', async () => { const db = fakeDb(base()); const A = await snapshot(db); ok(A.missingPrice.includes('i3'), 'không phát hiện mã thiếu giá');
+  const tpl = await openingTemplate(db); ok(tpl.items.i3.value === null && tpl.items.i1.value === null && tpl.items.i1.goiY_giaNhapGanNhat === 50000, 'mẫu tự điền giá trị');
+  const errs = checkOpening(tpl, Object.fromEntries([...db.M.keys()].filter(k => k.startsWith('items/')).map(k => [k.split('/')[1], db.M.get(k)]))); ok(errs.some(e => /i3/.test(e)) && errs.some(e => /xác nhận/.test(e)), 'không chặn khi chưa xác nhận');
+  await migrate(db, null); ok(!db.M.has('item_costs/i1') && !db.M.has('item_costs/i3'), 'tự tạo giá trị tồn khi chưa có số dư xác nhận');
+  expectBad(compare(A, await snapshot(db), null), /số dư đầu kỳ/);
+  const db2 = fakeDb(base()), A2 = await snapshot(db2), OB = OB_OK(db2, { i1: 480000, i2: 480000, i3: 900000 }); await migrate(db2, OB);
+  ok(db2.M.get('item_costs/i1').value === 480000, 'không dùng số dư đã xác nhận (dùng giá gần nhất 500.000?)'); ok(!compare(A2, await snapshot(db2), OB).bad.length, 'có số dư xác nhận vẫn lệch');
+  ok(db2.M.get('stock_move_costs/m1').lines[1].priceMissing === true, 'không đánh dấu dòng phiếu thiếu giá');
+  return 'mẫu không tự định giá; thiếu xác nhận → chặn; có xác nhận → dùng đúng số dư (480.000 ≠ 10 × 50.000)'; });
+await T('D8', 'Chạy lại chuyển đổi nhiều lần: không ghi thêm, kết quả không đổi', async () => { const { db, A, OB } = await scenario(); const s1 = await snapshot(db); const n2 = await migrate(db, OB), n3 = await migrate(db, OB); const s3 = await snapshot(db);
+  ok(n2 === 0 && n3 === 0, `lần 2 ghi ${n2}, lần 3 ghi ${n3}`); ok(JSON.stringify(s1.canon) === JSON.stringify(s3.canon), 'dữ liệu đổi sau khi chạy lại'); ok(!compare(A, s3, OB).bad.length, 'đối soát lệch'); return 'lần 2, 3: 0 thao tác'; });
+await T('D9', 'Chuyển đổi bị ngắt giữa chừng: không thực thể dở dang; chạy lại hoàn tất', async () => { const extra = {}; for (let i = 0; i < 450; i++) extra['items/x' + i] = { name: 'VT ' + i, qty: i % 7, price: 1000 + i };
+  const db = fakeDb(base(extra)), A = await snapshot(db), OB = OB_OK(db);
+  let err = ''; try { await migrate(db, OB, k => { if (k === 1) throw Error('ngắt'); }); } catch (e) { err = e.message; } ok(err === 'ngắt', 'không ngắt được');
+  const half = [...db.M.keys()].filter(k => k.startsWith('items/') && !('price' in db.M.get(k)) && !db.M.has('item_costs/' + k.split('/')[1]));
+  ok(half.length === 0, 'có thực thể dở dang: ' + half.slice(0, 3)); const done1 = [...db.M.keys()].filter(k => k.startsWith('item_costs/')).length;
+  await migrate(db, OB); const r = compare(A, await snapshot(db), OB); ok(!r.bad.length, r.bad.slice(0, 3).join('; ')); return `ngắt sau ${done1} mã; chạy lại đủ ${Object.keys(A.inventory).length} mã, ĐẠT`; });
+await T('D10', 'Kiểu Timestamp / Reference / GeoPoint / Bytes: không lỗi, phát hiện thay đổi', async () => { const { db, A, OB } = await scenario(); ok(!compare(A, await snapshot(db), OB).bad.length, 'nền lệch');
+  db.M.get('tasks/f1').createdAt = new TS(1766500000, 124); const r1 = compare(A, await snapshot(db), OB); expectBad(r1, /Nội dung chuẩn hóa/); db.M.get('tasks/f1').createdAt = new TS(1766500000, 123);
+  db.M.get('tasks/f1').ref = new REF('projects/p2'); expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/); db.M.get('tasks/f1').ref = new REF('projects/p1');
+  db.M.get('tasks/f1').sig = new Uint8Array([1, 2, 4]); expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/);
+  return 'Timestamp (1 nano giây), Reference, Bytes đều bị phát hiện'; });
+await T('D11', 'Chuyển đổi đơn mua SL dạng chữ "10" → 10 không bị coi là sửa nội dung', async () => { const { db } = await scenario(); ok(db.M.get('tasks/f1').form.data.items[0].sl === 10 && db.M.get('tasks/f1').form.data.items[0].gia === 50000, 'chưa chuẩn hóa'); return 'chuẩn hóa đúng, đối soát ĐẠT (xem B0)'; });
+for (const [id, st, name, d] of R) console.log(st.padEnd(14), id.padEnd(4), name, '|', d);
+console.log(`TỔNG ${R.filter(r => r[1].startsWith('PASS')).length}/${R.length}`);
+import { writeFileSync } from 'node:fs'; writeFileSync('d07-tests-result.json', JSON.stringify(R.map(([id, result, name, detail]) => ({ id, result, name, detail })), null, 1));
+process.exit(R.every(r => r[1].startsWith('PASS')) ? 0 : 1);

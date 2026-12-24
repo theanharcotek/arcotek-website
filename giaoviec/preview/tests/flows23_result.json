@@ -30,16 +30,37 @@
  {
   "id": "G11",
   "role": "u7",
-  "name": "Thực nhận giao thẳng: vượt 100% bị chặn; trong hạn ghi receipts + po_track + chi phí cùng giao dịch",
+  "name": "Thực nhận giao thẳng theo dòng: vượt 100% bị chặn; trong hạn ghi phiếu + dòng + lũy kế + chi phí theo dòng",
   "result": "PASS mô phỏng",
-  "detail": "còn được nhận 2 → nhận 3 bị chặn; nhận 1 ghi đủ 3 bản ghi"
+  "detail": "còn được nhận 2 → nhận 3 bị chặn; nhận 1 ghi đủ phiếu/dòng/lũy kế/chi phí"
  },
  {
   "id": "G12",
   "role": "u7",
-  "name": "Phát lại phiếu thực nhận cũ để cộng SL lần 2 vào po_track → Rules chặn",
+  "name": "Phát lại dòng phiếu nhận cũ / cộng lũy kế sai → Rules chặn",
   "result": "PASS mô phỏng",
-  "detail": "chặn"
+  "detail": "chặn phát lại và cộng tùy ý"
+ },
+ {
+  "id": "G19",
+  "role": "u7",
+  "name": "Đơn mua 1/5/10/15/20/30/50/100 dòng: nhận đúng 100% mỗi dòng, lũy kế chính xác",
+  "result": "PASS mô phỏng",
+  "detail": "đạt các mốc 1, 5, 10, 15, 20, 30, 50, 100 dòng (2 lần giao, nhận một phần, chặn vượt dòng cuối)"
+ },
+ {
+  "id": "G20",
+  "role": "u7",
+  "name": "Hai người nhận cùng dòng đồng thời: ghi dựa trên lũy kế cũ bị Rules chặn; giao dịch đọc lại thì đúng",
+  "result": "PASS mô phỏng",
+  "detail": "ghi chồng bị chặn; đọc lại phát hiện vượt (6+6 > 10); lũy kế giữ 6"
+ },
+ {
+  "id": "G21",
+  "role": "u7",
+  "name": "Mất kết nối giữa phiếu 30 dòng: phiếu \"đang ghi\", tiếp tục ghi đủ, không trùng",
+  "result": "PASS mô phỏng",
+  "detail": "ngắt sau 13 dòng → tiếp tục ghi đủ 30 dòng, 30 bút toán, không trùng"
  },
  {
   "id": "G15",
@@ -84,6 +105,13 @@
   "detail": "chặn cả sai số tiền lẫn ghi ngoài giao dịch duyệt"
  },
  {
+  "id": "G22",
+  "role": "u3",
+  "name": "Việc nội bộ (không gắn công trình): CHT/NV không giao được; việc trong CT mình là CHT thì được",
+  "result": "PASS mô phỏng",
+  "detail": "nội bộ: chặn; trong CT p0: cho phép"
+ },
+ {
   "id": "G04",
   "role": "u10",
   "name": "Quản trị hệ thống cấp kho.op (quyền chỉ BGĐ cấp) cho nhân viên → chặn",
@@ -121,9 +149,9 @@
  {
   "id": "G14",
   "role": "u9",
-  "name": "Phiếu nhập kho theo đơn mua: trong hạn cộng po_track cùng giao dịch; vượt bị chặn; bỏ qua po_track bị Rules chặn",
+  "name": "Nhập kho theo đơn mua: phiếu nhận \"kho\" theo dòng + phiếu nhập gắn đúng 1 lần; vượt bị chặn; phiếu kho tự khai đơn mua bị chặn",
   "result": "PASS mô phỏng",
-  "detail": "trong hạn OK; vượt bị chặn; thiếu po_track bị chặn"
+  "detail": "nhận theo dòng + gắn phiếu 1 lần; vượt và tự khai bị chặn"
  },
  {
   "id": "G13b",

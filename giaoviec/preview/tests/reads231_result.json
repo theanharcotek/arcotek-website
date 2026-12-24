@@ -1,0 +1,362 @@
+[
+ {
+  "role": "u1",
+  "big": false,
+  "login_dashboard": 193,
+  "open_project": 16,
+  "lookup": 2,
+  "load_more_tasks": null,
+  "tasks_loaded": 68,
+  "moves_loaded": 14,
+  "top_sources": [
+   [
+    "L tasks",
+    82
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L stock_moves",
+    14
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L project_costs/p1/entries",
+    11
+   ]
+  ]
+ },
+ {
+  "role": "u8",
+  "big": false,
+  "login_dashboard": 78,
+  "open_project": 0,
+  "lookup": 4,
+  "load_more_tasks": null,
+  "tasks_loaded": 11,
+  "moves_loaded": 14,
+  "top_sources": [
+   [
+    "L items",
+    30
+   ],
+   [
+    "L stock_moves",
+    14
+   ],
+   [
+    "L tasks",
+    12
+   ],
+   [
+    "L users",
+    10
+   ],
+   [
+    "Q tasks",
+    4
+   ],
+   [
+    "C tasks",
+    3
+   ]
+  ]
+ },
+ {
+  "role": "u3",
+  "big": false,
+  "login_dashboard": 120,
+  "open_project": 0,
+  "lookup": 4,
+  "load_more_tasks": null,
+  "tasks_loaded": 33,
+  "moves_loaded": 14,
+  "top_sources": [
+   [
+    "L tasks",
+    42
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L stock_moves",
+    14
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L users",
+    10
+   ],
+   [
+    "L chats",
+    4
+   ]
+  ]
+ },
+ {
+  "role": "u7",
+  "big": false,
+  "login_dashboard": 147,
+  "open_project": 16,
+  "lookup": 4,
+  "load_more_tasks": null,
+  "tasks_loaded": 28,
+  "moves_loaded": 14,
+  "top_sources": [
+   [
+    "L tasks",
+    40
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L stock_moves",
+    14
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L project_costs/p1/entries",
+    11
+   ]
+  ]
+ },
+ {
+  "role": "u9",
+  "big": false,
+  "login_dashboard": 113,
+  "open_project": 0,
+  "lookup": 3,
+  "load_more_tasks": null,
+  "tasks_loaded": 7,
+  "moves_loaded": 14,
+  "top_sources": [
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L stock_moves",
+    14
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L users",
+    10
+   ],
+   [
+    "L tasks",
+    8
+   ]
+  ]
+ },
+ {
+  "role": "u1",
+  "big": true,
+  "login_dashboard": 313,
+  "open_project": 16,
+  "lookup": 2,
+  "load_more_tasks": 100,
+  "tasks_loaded": 208,
+  "moves_loaded": 100,
+  "top_sources": [
+   [
+    "L tasks",
+    114
+   ],
+   [
+    "Q tasks",
+    102
+   ],
+   [
+    "L stock_moves",
+    100
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L projects",
+    12
+   ]
+  ]
+ },
+ {
+  "role": "u8",
+  "big": true,
+  "login_dashboard": 303,
+  "open_project": 0,
+  "lookup": 4,
+  "load_more_tasks": null,
+  "tasks_loaded": 150,
+  "moves_loaded": 100,
+  "top_sources": [
+   [
+    "L tasks",
+    151
+   ],
+   [
+    "L stock_moves",
+    100
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L users",
+    10
+   ],
+   [
+    "Q tasks",
+    4
+   ],
+   [
+    "C tasks",
+    3
+   ]
+  ]
+ },
+ {
+  "role": "u3",
+  "big": true,
+  "login_dashboard": 416,
+  "open_project": 0,
+  "lookup": 4,
+  "load_more_tasks": 100,
+  "tasks_loaded": 236,
+  "moves_loaded": 100,
+  "top_sources": [
+   [
+    "L tasks",
+    250
+   ],
+   [
+    "Q tasks",
+    104
+   ],
+   [
+    "L stock_moves",
+    100
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L users",
+    10
+   ]
+  ]
+ },
+ {
+  "role": "u7",
+  "big": true,
+  "login_dashboard": 307,
+  "open_project": 16,
+  "lookup": 4,
+  "load_more_tasks": 100,
+  "tasks_loaded": 202,
+  "moves_loaded": 100,
+  "top_sources": [
+   [
+    "L tasks",
+    114
+   ],
+   [
+    "Q tasks",
+    104
+   ],
+   [
+    "L stock_moves",
+    100
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L projects",
+    12
+   ]
+  ]
+ },
+ {
+  "role": "u9",
+  "big": true,
+  "login_dashboard": 199,
+  "open_project": 0,
+  "lookup": 3,
+  "load_more_tasks": null,
+  "tasks_loaded": 7,
+  "moves_loaded": 100,
+  "top_sources": [
+   [
+    "L stock_moves",
+    100
+   ],
+   [
+    "L items",
+    30
+   ],
+   [
+    "L item_costs",
+    30
+   ],
+   [
+    "L projects",
+    12
+   ],
+   [
+    "L users",
+    10
+   ],
+   [
+    "L tasks",
+    8
+   ]
+  ]
+ }
+]

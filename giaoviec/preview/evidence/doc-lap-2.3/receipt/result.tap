@@ -1,0 +1,43 @@
+TAP version 13
+# Subtest: Nhận đúng số lượng còn lại, 1 dòng
+ok 1 - Nhận đúng số lượng còn lại, 1 dòng
+  ---
+  duration_ms: 6170.283339
+  type: 'test'
+  ...
+# Subtest: Nhận đúng số lượng còn lại, 5 dòng
+ok 2 - Nhận đúng số lượng còn lại, 5 dòng
+  ---
+  duration_ms: 1110.175374
+  type: 'test'
+  ...
+# Subtest: Nhận đúng số lượng còn lại, 10 dòng
+ok 3 - Nhận đúng số lượng còn lại, 10 dòng
+  ---
+  duration_ms: 871.614253
+  type: 'test'
+  ...
+# [2026-12-24T03:03:21.952Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x18534bc6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L174:24 for 'create' @ L174, false for 'update' @ L180, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L215, evaluation error at L145:24 for 'create' @ L145, evaluation error at L167:24 for 'update' @ L167, false for 'create' @ L174, false for 'create' @ L145, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L215
+# Subtest: Nhận đúng số lượng còn lại, 15 dòng
+not ok 4 - Nhận đúng số lượng còn lại, 15 dòng
+  ---
+  duration_ms: 650.28635
+  type: 'test'
+  location: '/workspace/scratch/011bbf1547af/gd23/bound/rules.test.mjs:133:29'
+  failureType: 'testCodeFailure'
+  error: |-
+    7 PERMISSION_DENIED: 
+    evaluation error at L174:24 for 'create' @ L174, false for 'update' @ L180, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L215, evaluation error at L145:24 for 'create' @ L145, evaluation error at L167:24 for 'update' @ L167, false for 'create' @ L174, false for 'create' @ L145, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'update' @ L215
+  code: 'permission-denied'
+  name: 'FirebaseError'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9527.045718

@@ -1,6 +1,22 @@
 # DATABASE SCHEMA – Firestore (bản 2.2, đề xuất)
 
-## GĐ 2.3 – thay đổi lược đồ (bản xem trước, chưa áp dụng dữ liệu thật)
+> **Trạng thái hiện hành: GĐ 2.3.1 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.1-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.1.
+
+## GĐ 2.3.1 – lược đồ hiện hành (thay phần `po_track` mảng của 2.3)
+| Collection / trường | Mô tả |
+|---|---|
+| `receipts/{rid}` | Phiếu nhận: `poId, mode ('site' giao thẳng / 'kho' nhập kho), projectId (site), plan[{i,qty,price}], status 'dang-ghi'/'xong', by, at, stockMoveId (kho)` |
+| `receipts/{rid}/lines/{i}` | Dòng đã ghi: `qty, price (site), at` – chỉ tạo mới |
+| `po_track/{po}/lines/{i}` | Lũy kế theo dòng: `ord, rcv, extra, last, at` (tạo ở lần nhận / duyệt vượt đầu tiên của dòng) |
+| `po_over/{oid}` | Đề nghị vượt **theo dòng**: `poId, line, qty, reason, status, by, aBy` |
+| `project_costs/{pid}/entries/rcv_{rid}_{i}` | Chi phí thực nhận theo dòng |
+| `stock_moves.rcvId / poLines` | Phiếu nhập kho theo đơn mua gắn phiếu nhận `kho` |
+| `tasks.titleN` | Tên không dấu (tìm theo đầu tên phía máy chủ) |
+| `tasks.completedAt = null` | Việc chưa xong ghi **rõ null** để đếm phía máy chủ (`== null`) |
+Bỏ: `po_track/{po}` dạng mảng, `receipts.dq`, `stock_moves.poDq`.
+Chỉ mục kết hợp bổ sung: `tasks(memberUids array-contains, code)`, `tasks(memberUids array-contains, titleN)`, `tasks(projectId in, code / titleN)`, `tasks(kind, formType in, code)`, `tasks(memberUids array-contains, completedAt, due)`, `receipts(poId, mode, projectId)`.
+
+## [LỊCH SỬ 2.3 – xem 2.3.1] GĐ 2.3 – thay đổi lược đồ (bản xem trước, chưa áp dụng dữ liệu thật)
 | Collection / trường | Mới / đổi | Mô tả | Ai ghi |
 |---|---|---|---|
 | `tasks.form.data.alloc[]` | Mới | Phân bổ chứng từ: `{projectId, cat, amount, cum}` ≤ 10 dòng; `cum` cộng dồn, dòng cuối ≤ `form.total` (Rules kiểm khi tạo) | Người tạo đơn |
@@ -138,7 +154,7 @@ Các trường preview 2.0 chưa từng có trên database thật, nên chỉ `i
 ## 6. Ước tính lượt đọc
 Mỗi người có quyền tài chính đăng ký thêm tối đa 4 listener cho mỗi công trình trong phạm vi (fin, budget, adjustments, costs). Với 12 công trình là khoảng 48 listener và vài trăm lượt đọc ban đầu; sau đó chỉ tính tài liệu thay đổi. Nếu số công trình tăng trên ~100, nên chuyển sang chỉ đăng ký khi mở chi tiết công trình (xem rủi ro R6 trong TEST-CHECKLIST).
 
-## 7. Bổ sung giai đoạn 2.2
+## [LỊCH SỬ 2.2] 7. Bổ sung giai đoạn 2.2
 
 ### 7.1 Quyền
 | Collection / trường | Nội dung |
