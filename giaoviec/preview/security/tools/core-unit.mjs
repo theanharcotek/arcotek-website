@@ -124,7 +124,8 @@ await T('U12', 'Xung đột phiên bản kéo dài → thử lại ĐÚNG maxRet
   const rt = async () => { throw Object.assign(new Error('aborted'), { code: 'aborted' }); }; const C2 = core(A, { runTransaction: rt }); const tr = [];
   const e = await rej(C2.run(PO, 'r12', h, { trace: tr }), 'xung-dot'); const n = tr.filter(x => x.fb === 'aborted').length; ok(n === RCV_DEFAULTS.maxRetry + 1, 'số lần thử ' + n); void e; return `${n} lần thử = maxRetry ${RCV_DEFAULTS.maxRetry} + 1`; });
 await T('U13', 'Giới hạn thử lại ĐỒNG BỘ web ↔ kiểm thử: app.js không tự đặt maxRetry (dùng RCV_DEFAULTS), concurrency test dùng RCV_DEFAULTS.maxRetry', async () => {
-  const app = readFileSync(join(here, '..', '..', '..', 'app.js'), 'utf8'), m = app.slice(app.indexOf('const RC = () => receiptCore('), app.indexOf('const rcvErr'));
+  const cand = [join(here, '..', '..', '..', 'app.js'), join(here, '..', 'ma-web', 'app.js')], f = cand.find(x => { try { readFileSync(x); return true; } catch { return false; } }); ok(f, 'không thấy app.js (repo) hoặc ma-web/app.js (gói)');
+  const app = readFileSync(f, 'utf8'), m = app.slice(app.indexOf('const RC = () => receiptCore('), app.indexOf('const rcvErr'));
   ok(m && !/maxRetry\s*:/.test(m), 'app.js tự đặt maxRetry'); const ct = readFileSync(join(here, '..', 'rules.concurrency.test.mjs'), 'utf8');
   ok(/maxRetry:\s*RCV_DEFAULTS\.maxRetry/.test(ct) && !/maxRetry\s*\?\?\s*10/.test(ct), 'concurrency test không dùng RCV_DEFAULTS'); return 'maxRetry = ' + RCV_DEFAULTS.maxRetry + ' ở cả hai'; });
 await T('U14', 'Không còn thao tác nào chờ vô hạn: mất mạng ở MỌI bước (lập, ghi, đóng, duyệt) đều trả lỗi trong thời hạn', async () => {

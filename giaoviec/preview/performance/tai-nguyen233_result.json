@@ -27,7 +27,7 @@
   "id": "R03",
   "name": "Đếm số tài liệu trên máy chủ → nhãn THẬT",
   "result": "PASS mô phỏng",
-  "detail": "Số tài liệu users\t10\tTHẬT\tđếm trên máy chủ lúc 09:30:24\nSố tài liệu projects\t12\tTHẬT\tđếm trên máy chủ lúc 09:30:24\nSố tài liệu tasks\t68\tTHẬT\tđếm trên máy chủ lú"
+  "detail": "Số tài liệu users\t10\tTHẬT\tđếm trên máy chủ lúc 17:24:46\nSố tài liệu projects\t12\tTHẬT\tđếm trên máy chủ lúc 17:24:46\nSố tài liệu tasks\t68\tTHẬT\tđếm trên máy chủ lú"
  },
  {
   "id": "R04",
@@ -57,7 +57,7 @@
   "id": "R08",
   "name": "Dự báo vượt 60% → ghi lịch sử cảnh báo (≤ 20 mục) và hiển thị",
   "result": "PASS mô phỏng",
-  "detail": "[{'at': 1798425027604, 'lvl': 80, 'reads': 44240, 'src': 'uoc-tinh'}]"
+  "detail": "[{'at': 1798453489433, 'lvl': 80, 'reads': 43616, 'src': 'uoc-tinh'}]"
  },
  {
   "id": "R09",
@@ -69,6 +69,6 @@
   "id": "R10",
   "name": "Trang đầu công việc ≤ 50 (+ đơn ≤ 50 / nhóm) thay vì 100",
   "result": "PASS mô phỏng",
-  "detail": "81"
+  "detail": "82"
  }
 ]

@@ -80,3 +80,11 @@ Làm trước khi số việc vượt ~3.000 hoặc người dùng vượt ~20 (
 
 ## GĐ 2.3.3 – bổ sung
 Thứ tự dán Rules khi triển khai thật (sau khi Staging đạt): Rules chính hiện hành → BGĐ lập đợt chốt + bật cờ → **bảo trì** → kiểm kê → **chốt sổ** → lập + ký → **bảo trì** → chuyển đổi → đối soát → **Rules 2.3.3 chính** → tắt cờ, kết thúc đợt. Mỗi bước có bằng chứng (drill-ket-qua/). Không tự triển khai.
+
+---
+
+## GĐ 2.3.4 – điều kiện bổ sung trước khi triển khai (vẫn NO-GO)
+
+- Dán Rules mới (nhật ký xóa + catalog) **cùng lúc** với mã web mới: mã web cũ xóa không kèm nhật ký sẽ bị Rules mới từ chối (xóa việc / mẫu / nhóm chat). Thứ tự: bật cờ bảo trì → Rules bảo trì → đưa mã web → Rules mới → tắt cờ.
+- Trước ngày đưa lên: chạy `lam-moi-danh-muc.mjs --kieu full --ghi` (nếu chưa có ảnh chụp, web tự dùng cách đọc cũ – không lỗi).
+- Cài lịch sao lưu trên máy công ty (SAO-LUU-KHOI-PHUC §6) và diễn tập khôi phục đạt trước khi bỏ hệ thống cũ.

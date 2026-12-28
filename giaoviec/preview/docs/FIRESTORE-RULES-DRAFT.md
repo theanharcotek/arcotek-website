@@ -446,3 +446,16 @@ service cloud.firestore {
 - Chốt sổ: `chot_so` (BGĐ, 3 người ký đúng hồ sơ, khác nhau, khung ≤ 3 ngày, không có số dư trước); ký: đúng người được chỉ định, `at == request.time`, Thủ kho → Kế toán → BGĐ.
 - `system/{k}`: `bao_tri` (BGĐ) · `tiet_kiem`, `canh_bao` (BGĐ / quản trị) · còn lại (VD `sao_luu`) máy khách không ghi.
 - **Chưa biên dịch bằng Emulator thật** – xem GD2.3.3-BAO-CAO §7.
+
+---
+
+## GĐ 2.3.4 – thay đổi Rules (sinh từ `firestore.rules.tpl`, 4 chế độ chính / Q1-R / bảo trì / chốt sổ)
+
+1. **Hàm `tomb(k)`**: `existsAfter(_xoa/k) && getAfter(_xoa/k).data.deletedAt == request.time`. Thêm vào **mọi** quy tắc `allow delete` đang cho phép: `tasks` (giữ điều kiện cũ: có quyền xóa, không phải đơn đã duyệt), `templates`, `chats` (quản trị hoặc người tạo nhóm), `chats/*/messages` (quản trị), `project_fin`, `project_findocs`, `item_costs`, `meta/costing`, `meta/holidays`. Các collection đang cấm xóa giữ nguyên cấm (vật tư, công trình, chứng từ, bút toán, nhật ký phân quyền…).
+2. **`match /_xoa/{k}`**: đọc / xóa: `false`; tạo / sửa: tài khoản đang hoạt động, chỉ các khóa `path, col, by, deletedAt, ver`; `by == uid`; `deletedAt == request.time`; `k == path.replace('/', '~')`; `col == path.split('/')[0]`; `ver == (chưa có ? 1 : ver cũ + 1)`; tài liệu `path` **tồn tại trước** lô và **không còn sau** lô.
+3. **`match /catalog/{id}`**: đọc: `active()`; ghi: `false` (chỉ Admin).
+4. Chế độ bảo trì / chốt sổ: các quy tắc ghi mới cũng bị khóa tự động (`if false && …`) như mọi quy tắc ghi khác.
+
+Kiểm thử: `rules.xoa.test.mjs` 18 ca (xóa thiếu nhật ký bị chặn; nhật ký giả / sai khóa / sai người / sai giờ / trường lạ bị chặn; không có quyền xóa → chặn cả lô; đơn đã duyệt vẫn không xóa được; máy khách không đọc / sửa / xóa nhật ký; xóa – tạo lại – xóa ver 2; mẫu, nhóm chat, tin nhắn; tài khoản khóa; vật tư vẫn cấm xóa) và `rules.danhmuc.test.mjs` 9 ca – **CHƯA KIỂM THỬ trên Emulator**; mô phỏng Rules trên bản xem trước: G40, G41, G48 **PASS MÔ PHỎNG**.
+
+Lưu ý tương thích: nút "Xóa vật tư" trên giao diện (chỉ khi tồn = 0) **vẫn bị Rules chặn** như GĐ 2.3.3 (`items` cấm xóa) – đây là hành vi đã có, không phải lỗi mới; cần quyết định nghiệp vụ (giữ cấm hay chuyển thành "ngừng sử dụng").

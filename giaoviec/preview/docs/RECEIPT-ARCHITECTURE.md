@@ -54,3 +54,36 @@ Giao dịch phía ứng dụng **đọc lũy kế hiện tại rồi ghi** → h
 
 ## GĐ 2.3.3 – vòng đời phiếu + xử lý lỗi
 Xem GD2.3.3-BAO-CAO §3.1–3.2: `receipt-core.js` dùng chung web / kiểm thử; tiến độ đầu phiếu phía máy chủ; phân loại lỗi có xác minh; thử lại có giới hạn với mã thao tác cố định; tự hủy phiếu rỗng; đóng một phần; BGĐ đóng phiếu quá 24 giờ; D-10 / D-11.
+
+---
+
+## GĐ 2.3.4 – Chống treo khi mất mạng (sửa M9) và phân loại lỗi
+
+**Lỗi tìm thấy (kiểm thử độc lập 2.3.3, `diag-timeout.tap`):** M9 quá thời gian 30 giây – khi SDK mất mạng, `runTransaction` **chờ vô hạn** (SDK web không tự báo lỗi), giao diện quay vô hạn; M4 dùng HAI thực thể Firestore trong một giao dịch (lỗi "khác thực thể" bị tính là "Rules chặn" → đạt sai); giới hạn thử lại web (5) ≠ kiểm thử (10).
+
+**Thiết kế mới (`receipt-core.js`, bản sao byte-đúng `security/model/receipt-core.js`, kiểm bằng `sync-models.mjs --check`):**
+
+| # | Cơ chế | Chi tiết |
+|---|---|---|
+| 1 | `RCV_DEFAULTS` dùng chung | `maxRetry 4`, giao dịch 20 s, đọc 8 s. Web **không** tự đặt; kiểm thử dùng `RCV_DEFAULTS.maxRetry` (chỉ rút ngắn thời hạn, ghi rõ). Phép thử U13 kiểm tĩnh cả hai phía. |
+| 2 | Mọi thao tác máy chủ có thời hạn | đọc (`withTimeout`), giao dịch dòng, tạo phiếu, đóng phiếu, duyệt nhận vượt. Không còn vòng quay vô hạn; nút "Tiếp tục ghi" hiển thị "Đang ghi… (tối đa ~20 giây)" rồi bật lại. |
+| 3 | Đọc lại đầu phiếu từ máy chủ trước khi chạy / tiếp tục (`fresh`) | 1 lượt đọc: kiểm kết nối + trạng thái mới nhất (đã đóng? đúng người lập?). `permission-denied` **không** bị coi là mất mạng: đọc hồ sơ người dùng để xác minh rồi mới kết luận `mat-quyen`. |
+| 4 | Kiểm kết nối + quyền TRƯỚC khi lập phiếu | tránh lệnh ghi xếp hàng ngoại tuyến tự tạo phiếu khi có mạng lại. |
+| 5 | Giao dịch quá hạn → đánh dấu hủy → xác minh | giao dịch cũ nếu chạy tiếp khi có mạng sẽ tự dừng **trước khi ghi** (kiểm cờ hủy sau khi đọc). Xác minh trên máy chủ: dòng đã có đúng số lượng → `da-ghi-mat-phan-hoi` (đã ghi nhưng mất phản hồi – coi như xong dòng, không ghi lại); chưa có → `chua-xac-dinh`; không đọc được → `mat-mang`. **Không tự ghi lại** trước khi người dùng bấm "Tiếp tục ghi". |
+| 6 | Khóa theo phiếu trong trang | còn giao dịch **đã quá hạn** chưa kết thúc → `dang-xu-ly` (không mở giao dịch thứ hai). Giao dịch bình thường song song (2 phiên / 2 thiết bị) vẫn chạy – an toàn nhờ mã thao tác cố định (M7 / G33 giữ nguyên kỳ vọng). |
+| 7 | Mã thao tác cố định + Rules chỉ-tạo-mới | `receipts/{rid}/lines/{i}`, `rcv_{rid}_{i}`: giao dịch cũ "đến muộn" bị máy chủ từ chối / chạy lại thấy dòng đã có → bỏ qua → **không ghi trùng**. |
+| 8 | Duyệt nhận vượt mất phản hồi | xác minh thấy **chính mình** đã duyệt (`aBy` = mình, đúng trạng thái) → thành công, không báo nhầm "người khác đã duyệt". |
+
+**Bảy trạng thái lỗi phân biệt:** `mat-mang` (mất mạng) · `mat-quyen` (mất quyền – đã xác minh) · `het-so-luong` (hết số lượng) · `da-xu-ly` (người khác đã duyệt / xử lý) · `xung-dot` (xung đột phiên bản sau `maxRetry` lần) · `da-ghi-mat-phan-hoi` (đã ghi, mất phản hồi) · `chua-xac-dinh` (chưa xác định – không tự ghi lại); cùng các mã cũ (`phieu-da-dong`, `khong-phai-nguoi-lap`, `dong-da-ghi-khac`, `khong-xac-minh`, `rules-khong-giai-thich`, `dang-xu-ly`).
+
+**Kiểm thử:**
+
+| Bộ | Kịch bản | Kết quả |
+|---|---|---|
+| `tools/core-unit.mjs` (15 ca, Firestore giả lập có giao dịch lạc quan) | mất mạng trước / giữa phiếu, mất phản hồi sau commit, treo khi đọc, treo ở bước gửi ghi (máy chủ nhận muộn), giao dịch cũ chạy sau khi phiên mới hoàn tất, thu hồi quyền trước / giữa giao dịch, duyệt mất phản hồi, 2 thiết bị, 2 người nhận, tải lại / đăng nhập lại, xung đột kéo dài, đồng bộ maxRetry, không thao tác nào chờ vô hạn | **15/15 PASS MÔ PHỎNG** |
+| `tests/flows234.py` (Chrome thật, mã web thật, Firestore + Rules mô phỏng) | G42 treo → "chưa xác định" sau 20 s, bấm lại → "đang chờ máy chủ", giao dịch cũ tự dừng; G43 mất phản hồi → xác minh "đã ghi"; G44 tài khoản bị khóa → "mất quyền"; **G46 GIAO DIỆN THẬT**: bấm "Tiếp tục ghi" khi mất mạng → thông báo sau ~30 ms, nút bật lại, có mạng → 3/3 dòng | **PASS MÔ PHỎNG** |
+| `rules.ketnoi.test.mjs` K01–K08 (Emulator thật) | như trên + đóng trình duyệt (terminate) giữa phiếu, 2 người nhận + 2 thiết bị (1 mất mạng) | **CHƯA KIỂM THỬ** (cần Emulator) |
+| `rules.concurrency.test.mjs` M1–M10 | M4 sửa: một thực thể + khẳng định đúng `permission-denied`; maxRetry = RCV_DEFAULTS | **CHƯA KIỂM THỬ** (cần Emulator) |
+| `browser/m4-browser.mjs` | "Tiếp tục ghi" qua `C.fresh` (mọi lỗi đi qua lõi) | **CHƯA KIỂM THỬ** (cần Emulator + Playwright) |
+
+Sau mỗi kịch bản đều đối soát: đầu phiếu, số dòng, SL từng dòng, tổng tiền, lũy kế PO, bút toán, trạng thái, D-10, D-11.

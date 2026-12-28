@@ -196,3 +196,17 @@ Mỗi người có quyền tài chính đăng ký thêm tối đa 4 listener cho
 | `chot_so/{id}` | đợt chốt: `cutoff`, `openFrom`, `openUntil` (ms), `signers {kho, ketoan, bgd}`, `maxItems`, `status mo/dong`, `createdBy`, `createdTs`, `closedBy`, `closedTs` |
 | `opening_balance/{id}` (id = id đợt) | thêm `createdTs` (thời gian máy chủ); `sign/{kho|ketoan|bgd}.at` = **thời gian máy chủ** (Timestamp, trước đây số ms máy khách) |
 | `system/bao_tri` · `system/tiet_kiem` · `system/canh_bao` · `system/sao_luu` | cờ bảo trì / chốt sổ · chế độ tiết kiệm · lịch sử cảnh báo hạn mức (≤ 20) · trạng thái sao lưu (chỉ script) |
+
+---
+
+## GĐ 2.3.4 – bổ sung
+
+| Collection | Trường | Ai ghi | Ai đọc | Ghi chú |
+|---|---|---|---|---|
+| `_xoa/{đường dẫn, '/'→'~'}` | `path` (chuỗi), `col` (= đoạn đầu của path), `by` (uid người xóa hoặc `quan-tri:<user>`), `deletedAt` (Timestamp máy chủ), `ver` (số lần xóa, tăng 1), `lyDo` (chỉ script quản trị) | máy khách: chỉ trong CÙNG lô với lệnh xóa (Rules); script `xoa-quan-tri.mjs` | chỉ script quản trị (Admin) – máy khách không đọc | nhật ký xóa có phiên bản; không bao giờ xóa |
+| `catalog/vattu` | `at` (ms, mốc readTime máy chủ khi dựng), `parts`, `n`, `ver`, `by`, `byTs` | chỉ script `lam-moi-danh-muc.mjs` (Admin) | mọi tài khoản đang hoạt động | chỉ mục ảnh chụp danh mục |
+| `catalog/vattu-{k}` | `items: { <id>: { code, name, spec, unit, group, qty, min, updatedAt } }`, `at` | chỉ script quản trị | mọi tài khoản đang hoạt động | ≤ 800 mã / tài liệu; **không có giá / giá trị / đơn giá bình quân** |
+
+Index miễn phí cần cho sao lưu gia tăng trên Firestore thật (collection group, 1 trường): `messages.t`, `lines.at`, `entries.at`; truy vấn `items.updatedAt > x` (1 trường, tự động).
+
+Không đổi cấu trúc dữ liệu nghiệp vụ hiện có; không cần chuyển đổi dữ liệu cho hai collection mới (chưa có = ứng dụng tự quay về cách đọc cũ).

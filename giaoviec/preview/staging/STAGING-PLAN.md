@@ -145,3 +145,14 @@ Chỉ bảo trì **ngoài giờ** (đề xuất 19:00–22:00 ngày làm việc 
 2. Biên bản diễn tập §4, §6 (thời gian, kết quả đối soát D-07).
 3. Kết quả kiểm Apps Script §5 + nhật ký Sheet.
 4. TEST-CHECKLIST điền cột "PASS Staging".
+
+---
+
+## GĐ 2.3.4 – bổ sung vào kế hoạch Staging (chưa thực hiện – cần project Staging Spark miễn phí riêng)
+
+1. Chạy đủ bộ kiểm thử độc lập: `security/chay-kiem-thu.bat` (987 phép thử cũ + 35 mới, theo nhóm, lặp M1–M4 ×10, M4 trình duyệt) → mã 0, đủ bằng chứng độ phủ từng nhóm.
+2. `staging/scripts/sao-luu-emulator.bat` (kịch bản 200 vật tư bằng lệnh thật) → 26/26, mã 0.
+3. `staging/scripts/run-drill.bat` (R0–R5 + R9) → đạt trên cùng bộ dữ liệu, không có chữ ký tạo bằng Admin.
+4. Trên Staging: tạo index collection group `messages.t`, `lines.at`, `entries.at`; chạy `lam-moi-danh-muc.mjs --kieu full --ghi`; đo **số thật** Firebase Console 7 ngày liên tiếp (gồm 1 ngày sao lưu toàn bộ, 1 ngày đối soát) → điền `performance/so-do-that.json`, chạy lại dự báo.
+5. Đo Drive / Apps Script thật: tệp 10 MB → 2 GB, Wi-Fi và 4G, ngắt mạng giữa chừng.
+6. Diễn tập khôi phục chế độ A vào project trống + chế độ B vào Staging có thay đổi sau sao lưu.

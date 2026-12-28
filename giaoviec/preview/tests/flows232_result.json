@@ -3,41 +3,47 @@
   "id": "G23",
   "name": "Kế toán lập số dư; băm trình duyệt = băm script chuyển đổi; nội dung không sửa được",
   "result": "PASS mô phỏng",
-  "detail": "băm 5013d620198c… khớp=True; sửa bị chặn=True"
+  "detail": "băm cabc1171a415… khớp=True; sửa bị chặn=True"
  },
  {
   "id": "G24",
-  "name": "BGĐ duyệt trước khi đủ chữ ký → chặn",
+  "name": "BGĐ duyệt trước khi đủ chữ ký → chặn (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "chặn"
  },
  {
   "id": "G24",
-  "name": "Kế toán ký thay vai trò Thủ kho → chặn",
+  "name": "Kế toán ký TRƯỚC Thủ kho → chặn (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "chặn"
  },
  {
   "id": "G24",
-  "name": "Thủ kho ký số lượng → cho phép",
+  "name": "Kế toán ký thay vai trò Thủ kho → chặn (Rules mô phỏng + giao diện)",
+  "result": "PASS mô phỏng",
+  "detail": "chặn"
+ },
+ {
+  "id": "G24",
+  "name": "Thủ kho ký số lượng → cho phép (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "được"
  },
  {
   "id": "G24",
-  "name": "Nhân viên thi công ký vai trò Kế toán → chặn",
+  "name": "Nhân viên thi công ký vai trò Kế toán → chặn (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "chặn"
  },
  {
   "id": "G24",
-  "name": "Kế toán ký giá trị → cho phép",
+  "name": "Kế toán ký giá trị → cho phép (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "được"
  },
  {
   "id": "G24",
-  "name": "BGĐ phê duyệt → cho phép",
+  "name": "BGĐ phê duyệt → cho phép (Rules mô phỏng + giao diện)",
   "result": "PASS mô phỏng",
   "detail": "được"
  },

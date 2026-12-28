@@ -70,3 +70,11 @@ Giao diện cũ đọc `role`, `kho`, `ketoan`, `price` trong `items`. Bản Q1-
 ## GĐ 2.3.3 – bổ sung
 - Chưa chọn commit quay lui (theo quyết định). Mức quay lui: (1) Rules bảo trì (chỉ đọc); (2) commit an toàn gần nhất **đã PASS Emulator** – chọn sau R0–R5; (3) khôi phục từ sao lưu vào Staging (`khoi-phuc.mjs`, giữ giao dịch sau mốc) rồi đối soát.
 - Diễn tập: `staging/scripts/drill-r1-r5.mjs` (R0 → R5 → R9 mở lại), `sao-luu-emulator.sh` – **chưa chạy**.
+
+---
+
+## GĐ 2.3.4 – quay lui
+
+- Quay lui mã web về 2.3.3 / bản đang chạy: phải quay lui **Rules** về bản tương ứng (bản cũ không ghi nhật ký xóa → bị Rules 2.3.4 chặn khi xóa). Q1-R 2.3.4 đã gồm nhật ký xóa → giao diện cũ (Q1) xóa việc sẽ bị chặn: dùng chế độ bảo trì hoặc bổ sung nhật ký xóa vào bản vá main-compat trước khi dùng Q1-R.
+- `_xoa` và `catalog` có thể để nguyên khi quay lui (không ảnh hưởng mã cũ).
+- Khôi phục dữ liệu khi sự cố: **luôn** khôi phục chế độ A vào project Staging trống, đối soát, rồi mới quyết định chế độ B vào production (script từ chối khôi phục thẳng vào production).

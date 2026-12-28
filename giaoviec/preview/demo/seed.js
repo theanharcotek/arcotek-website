@@ -376,6 +376,11 @@
       window.__pvScale = { muc: sc, docs: Object.keys(D).length };
     } }
   /* GĐ 2.3.2 – mô phỏng "tải lại trang" giữ dữ liệu: kiểm thử ghi tạm toàn bộ dữ liệu giả vào sessionStorage('pv-db') rồi tải lại */
+  // GĐ 2.3.4 – ảnh chụp danh mục vật tư (giả lập kết quả của script quản trị lam-moi-danh-muc.mjs): chỉ trường hiển thị, KHÔNG giá
+  try { if (sessionStorage.getItem('pv-catalog') !== 'off') { const F = ['code', 'name', 'spec', 'unit', 'group', 'qty', 'min', 'updatedAt'], ids = Object.keys(D).filter(k => /^items\/[^/]+$/.test(k)).map(k => k.split('/')[1]).sort(), at = Date.now();
+    const parts = []; for (let i = 0; i < ids.length; i += 800) parts.push(Object.fromEntries(ids.slice(i, i + 800).map(id => [id, Object.fromEntries(F.filter(k => D['items/' + id][k] !== undefined).map(k => [k, D['items/' + id][k]]))])));
+    parts.forEach((x, i) => { D['catalog/vattu-' + (i + 1)] = { items: x, at }; }); D['catalog/vattu'] = { at, parts: parts.length, n: ids.length, ver: 1, by: 'script' };
+    ids.forEach(id => { const it = D['items/' + id]; if (!(it.updatedAt < at - 11 * 60e3)) it.updatedAt = at - 12 * 60e3; }); } } catch {}
   try { const keep = sessionStorage.getItem('pv-db'); if (keep) { const K = JSON.parse(keep); Object.keys(D).forEach(k => delete D[k]); Object.assign(D, K); sessionStorage.removeItem('pv-db'); window.__pvRestored = true; } } catch {}
   /* ---------- Mô phỏng Firestore Rules (cùng logic với FIRESTORE-RULES-DRAFT) – chặn ĐỌC/GHI ngay tại "backend" giả lập ---------- */
   const P = window.PERM;
@@ -393,7 +398,13 @@
     const keysCh = () => Object.keys(nd).filter(k => JSON.stringify(nd[k]) !== JSON.stringify((old || {})[k]));
     const form = id => D['tasks/' + id] || {}, srcId = e => e.split('_')[1];
     const pending = window.__pendingWrites || {};                                             // ghi cùng giao dịch (mô phỏng existsAfter)
-    const after = p2 => pending[p2] || D[p2];
+    const after = p2 => p2 in pending ? pending[p2] : D[p2];
+    // GĐ 2.3.4 – nhật ký xóa: mọi lệnh xóa ở các collection cho phép xóa phải kèm _xoa/<đường dẫn> cùng lô (mô phỏng tomb() của Rules)
+    const tomb = () => { const t = pending['_xoa/' + path.replace(/\//g, '~')]; return !!t && t.by === uid && t.deletedAt === '__SERVER_TS__' && t.path === path; };
+    if (op === 'delete' && ['tasks', 'templates', 'chats', 'project_fin', 'project_findocs', 'item_costs', 'meta'].includes(c) && !tomb()) return false;
+    if (c === '_xoa') { if (rd || op === 'delete') return false; const tp = nd.path;
+      return !!u && u.active !== false && nd.by === uid && nd.deletedAt === '__SERVER_TS__' && typeof tp === 'string' && pid === tp.replace(/\//g, '~') && nd.col === tp.split('/')[0]
+        && !!nd.ver && Object.keys(nd).every(k => ['path', 'col', 'by', 'deletedAt', 'ver'].includes(k)) && !!D[tp] && pending[tp] === null; }
     // GĐ 2.3.3 – mô phỏng chế độ Rules: 'maint' chỉ đọc; 'chotso' chỉ đọc + lập / ký số dư (sessionStorage pv-mode)
     if (!rd && (window.__rulesMode === 'maint' || (window.__rulesMode === 'chotso' && c !== 'opening_balance'))) return false;
     switch (c) {
@@ -534,6 +545,7 @@
         return ((old.memberUids || []).includes(uid) && ch.every(k => ['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled'].includes(k)))
           || (old.kind !== 'form' && !!old.projectId && capP('task.schedule', old.projectId)) || (!old.projectId && old.kind !== 'form' && capA('task.schedule')); }
       case 'templates': return rd || capA('tpl.edit');
+      case 'catalog': return rd;                                                              // GĐ 2.3.4: chỉ script quản trị ghi
       default: return true;   // chats, reads, state… (giữ như bản đang chạy)
     }
   };

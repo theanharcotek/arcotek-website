@@ -81,3 +81,18 @@ Rules mô phỏng trong bản xem trước đọc cùng `perm-model.js`, và k�
 - Ký số dư chỉ trong chế độ chốt sổ, đúng người được chỉ định, thời gian máy chủ, thứ tự Thủ kho → Kế toán → BGĐ; tài khoản cũ chưa có hồ sơ không ký được.
 - Kênh Apps Script khóa khi bảo trì / chốt sổ (không đọc được cờ → khóa). Sao lưu dùng ADC trên máy công ty, mã hóa AES-256-GCM tùy chọn, khóa không lưu cùng bản sao, không có khóa ở giao diện.
 - Dữ liệu tài chính chỉ trong bộ nhớ, xóa khi đăng xuất / đổi quyền.
+
+---
+
+## GĐ 2.3.4 – đánh giá an ninh bổ sung
+
+| Hạng mục | Kết quả | Trạng thái kiểm |
+|---|---|---|
+| Nhật ký xóa không thể giả (che dữ liệu bằng tombstone giả) | Rules đòi tài liệu tồn tại trước + không còn sau lô, đúng khóa, đúng người, giờ máy chủ | Rules: CHƯA KIỂM THỬ Emulator (18 ca sẵn sàng); mô phỏng G40 PASS |
+| Lộ giá qua ảnh chụp danh mục | chỉ script quản trị ghi, danh sách trường cho phép, bộ thử DM1 kiểm không có `price/value/avg` | PASS MÔ PHỎNG; Rules 9 ca CHƯA KIỂM THỬ |
+| Khóa sao lưu | chỉ ở biến môi trường `SAO_LUU_KHOA`; không trong mã, manifest, nhật ký, ZIP (C11) | PASS MÔ PHỎNG |
+| Khôi phục vào production | `khoi-phuc.mjs` từ chối `arcotek-giaoviec` khi không phải Emulator; `xoa-quan-tri.mjs` từ chối project không phải demo khi thiếu `--xac-nhan-production` | kiểm mã |
+| Dữ liệu tài chính đã khóa | chế độ B không bao giờ ghi đè (kể cả có phê duyệt) | PASS MÔ PHỎNG (C12, S200-B) |
+| permission-denied bị hiểu nhầm là mất mạng | `fresh()` xác minh bằng hồ sơ người dùng | PASS MÔ PHỎNG (U06, U07, G44) |
+| Thao tác nặng khi gần hạn mức | cổng 80 / 90%, không bỏ ghi chép / kiểm quyền | PASS MÔ PHỎNG (G47) |
+| Dữ liệu thật / thông tin đăng nhập trong ZIP | không có (kiểm khi đóng gói: không node_modules, không .env, không khóa) | kiểm khi đóng gói |

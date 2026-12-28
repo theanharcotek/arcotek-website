@@ -1,4 +1,4 @@
-# TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới)
+# TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới) – mục GĐ 2.3.4 ở CUỐI tệp
 
 > **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
@@ -299,3 +299,49 @@ Xem PERMISSION-COMPLIANCE.md mục 5 (360 phép thử).
 | R08 | Dự báo vượt 60% → ghi lịch sử cảnh báo (≤ 20 mục) và hiển thị | PASS mô phỏng | tai-nguyen233 |
 | R09 | Danh mục vật tư chỉ tải khi vào Kho, hủy listener khi rời | PASS mô phỏng | tai-nguyen233 |
 | R10 | Trang đầu công việc ≤ 50 (+ đơn ≤ 50 / nhóm) thay vì 100 | PASS mô phỏng | tai-nguyen233 |
+
+
+---
+
+## GĐ 2.3.4 – HỒI QUY TOÀN HỆ THỐNG (32 nhóm, chạy lại trên mã commit hiện tại – KHÔNG dùng kết quả 2.3.3)
+
+Quy ước: **PASS MÔ PHỎNG** = mã web thật trên bản xem trước (Chrome thật, Firestore + Rules mô phỏng) hoặc thư viện chạy trên Firestore giả lập; **PASS TRÌNH DUYỆT** = thao tác giao diện thật trên bản xem trước; **PASS EMULATOR / PASS STAGING** = chưa có (Emulator bị chặn tải trong môi trường Claude; chưa có Staging). Không nhóm nào FAIL.
+
+Bộ đã chạy lại 2026-12-28 (tất cả đạt): flows 26/26 · flows23 23/23 · flows232 9/9 · flows233 8/8 · **flows234 9/9 (mới)** · search231 12/12 · rules_matrix 360/360 · t4_flows21 16/16 · t2_gantt (0 xung đột) · tai-nguyen233 12/12 · d07 29/29 · **sao-luu-tests 28/28 (mới)** · **kịch bản 200 vật tư 26/26 (mới)** · **danh-muc-tests 4/4 (mới)** · Apps Script selftest 28/28 · **core-unit 15/15 (mới)** · tự kiểm runner 17/17 · `npm run check` · kiem-tra-admin · kiem-tra-nhom (1.022 phép thử Emulator chia 14 nhóm, mỗi ca đúng 1 nhóm).
+
+| # | Nhóm | Bằng chứng | Mô phỏng / trình duyệt | Emulator | Staging |
+|---|---|---|---|---|---|
+| 1 | Phân quyền 8 hồ sơ | rules_matrix 360/360 · flows P01–P05 · 808 ca bộ chính (Emulator) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ (808 ca sẵn sàng) | CHƯA KIỂM THỬ |
+| 2 | Ngoại lệ phân quyền từng tài khoản | flows P01/P03, rules_matrix (grants) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 3 | Khóa tài khoản | flows P05, G44, core-unit U06/U07, X16 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 4 | Giao việc nội bộ | flows (GĐ 2.0–2.2), t4 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 5 | Giao việc theo công trình | flows W33/W34, t4, G40 (xóa kèm nhật ký) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 6 | Chỉ huy trưởng | rules_matrix (site), flows23 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 7 | Quản lý công trình | rules_matrix, flows23 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 8 | Kế toán | rules_matrix, flows232 G23–G24, flows233 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 9 | Thủ kho | flows K01–K09, G48 (ảnh chụp danh mục) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 10 | Ban giám đốc | rules_matrix, flows, G45 (đợt chốt), G47 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 11 | Mẫu quy trình | flows, G41 (xóa mẫu kèm nhật ký) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 12 | Gantt và liên kết phụ thuộc | t2_gantt, t4 (chặn liên kết vòng) | PASS TRÌNH DUYỆT (bản xem trước) | — | CHƯA KIỂM THỬ |
+| 13 | Dự toán và điều chỉnh dự toán | t4, flows23 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 14 | Giá nhập / giá xuất bình quân gia quyền | flows K01–K02 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 15 | Nhập kho, xuất kho, hoàn trả | flows K0x, t4 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 16 | Đơn mua giao thẳng | flows23, flows233 G30–G35, core-unit | PASS MÔ PHỎNG | CHƯA KIỂM THỬ (M1–M10, K01–K08) | CHƯA KIỂM THỬ |
+| 17 | Đơn mua qua kho | flows23 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 18 | Nhận hàng từng phần | flows233 G31, core-unit, M6 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 19 | Nhận vượt số lượng có phê duyệt | flows23, core-unit U08, M2, K06 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 20 | Tạm ứng, hoàn ứng và thanh toán | flows C0x, t6 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 21 | Phân bổ chi phí nhiều công trình | flows23 (FW-4) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 22 | Bút toán đảo | flows23 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 23 | Chống ghi trùng | core-unit U03/U04b/U05/U09, G42/G43, M7/M10, S200-A | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 24 | Đối soát D-01 đến D-11 | flows233 G36, d07 29/29 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 25 | Chốt số dư đầu kỳ | flows232 G23–G24, G45; chốt sổ 17 ca (Emulator) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ (17 ca đã sửa lỗi seed) | CHƯA KIỂM THỬ |
+| 26 | Bảo trì | flows233 G37; 48 ca bảo trì | PASS MÔ PHỎNG | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 27 | Quay lui | 104 ca Q1-R; ROLLBACK-PLAN | — | CHƯA KIỂM THỬ | CHƯA KIỂM THỬ |
+| 28 | Sao lưu và khôi phục | sao-luu-tests 28/28, kịch bản 200 vật tư 26/26 (lệnh thật, Admin giả lập) | PASS MÔ PHỎNG | CHƯA KIỂM THỬ (sao-luu-emulator.sh/.bat) | CHƯA KIỂM THỬ |
+| 29 | Tìm kiếm và phân trang | search231 12/12 | PASS MÔ PHỎNG | — | CHƯA KIỂM THỬ |
+| 30 | Dashboard và tài nguyên hệ thống | tai-nguyen233 12/12, G47 | PASS MÔ PHỎNG | — | CHƯA KIỂM THỬ |
+| 31 | Tin nhắn và tệp đính kèm | flows (chat), G41; Apps Script selftest 28/28 | PASS MÔ PHỎNG | CHƯA KIỂM THỬ (Drive / Apps Script thật) | CHƯA KIỂM THỬ |
+| 32 | Giao diện máy tính và điện thoại | t1_smoke (GĐ trước), G46 (giao diện "Tiếp tục ghi") | PASS TRÌNH DUYỆT (bản xem trước, G46) | — | CHƯA KIỂM THỬ |
+
+Phép thử Emulator sẵn sàng, **CHƯA KIỂM THỬ**: 987 cũ (chính 808, Q1-R 104, bảo trì 48, đồng thời 10, chốt sổ 17) + 35 mới GĐ 2.3.4 (nhật ký xóa 18, kết nối 8, ảnh chụp danh mục 9) + lặp M1–M4 ×10 + M4 trình duyệt + diễn tập R0–R5 + R9 + kịch bản 200 vật tư.

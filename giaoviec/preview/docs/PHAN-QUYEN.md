@@ -109,3 +109,12 @@ Kỳ vọng kiểm thử đổi theo quyết định (ghi rõ, không sửa âm 
 | Ký SỐ LƯỢNG → GIÁ TRỊ → PHÊ DUYỆT | Thủ kho → Kế toán → BGĐ **được chỉ định** (chỉ chế độ chốt sổ) |
 | Đóng phiếu nhận "một phần" / "hủy" | người lập; BGĐ khi phiếu "đang ghi" quá 24 giờ |
 | Màn Tài nguyên hệ thống, chế độ tiết kiệm | BGĐ, quản trị kỹ thuật |
+
+---
+
+## GĐ 2.3.4 – không đổi quyền nghiệp vụ
+
+- Quyền xóa của từng vai trò **giữ nguyên**; chỉ thêm điều kiện "phải ghi nhật ký xóa cùng lô". Không vai trò nào được đọc nhật ký xóa trên giao diện.
+- Ảnh chụp danh mục vật tư: mọi tài khoản đang hoạt động đọc được (như danh mục `items` hiện nay), **không có giá** (giá vẫn ở `item_costs`, chỉ `kho.price`). Không máy khách nào ghi được.
+- Màn Tài nguyên hệ thống: vẫn chỉ BGĐ / quản trị kỹ thuật. Mức ước tính ≥ 90%: chỉ BGĐ / quản trị chạy được thao tác nặng (đối soát toàn bộ, đếm tài liệu); nhân viên khác được báo tạm hoãn.
+- Script quản trị mới (`xoa-quan-tri.mjs`, `lam-moi-danh-muc.mjs`, `sao-luu.mjs`, `khoi-phuc.mjs`) chạy bằng ADC của người chạy trên máy công ty; không có khóa trong mã / ZIP.

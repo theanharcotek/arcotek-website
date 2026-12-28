@@ -113,3 +113,24 @@ Chi tiết: GD2.3.3-BAO-CAO.md (lịch sử: GD2.3.2-BAO-CAO.md, GD2.3.1-BAO-CAO
 2. Lặp M1–M4 × 10 đạt cả 10 lần; M4 trình duyệt đạt.
 3. Diễn tập R0–R5 (+R9) đạt trên Emulator và Staging; sao lưu → khôi phục đạt.
 4. Số đo hạn mức thật trên Staging (Console) ≤ mục tiêu (< 25.000 đọc, < 10.000 ghi / ngày) cho số người dự kiến.
+
+---
+
+## GĐ 2.3.4 – ĐIỀU KIỆN NGHIỆM THU (mục XV) – KẾT LUẬN: **NO-GO**
+
+| # | Điều kiện | Trạng thái | Còn thiếu |
+|---|---|---|---|
+| 1 | 987/987 phép thử cũ đạt trên Emulator cùng phiên bản | **CHƯA** | chạy `security/chay-kiem-thu.bat` (Emulator bị chặn trong môi trường Claude) |
+| 2 | Toàn bộ phép thử mới GĐ 2.3.4 đạt | **MỘT PHẦN** | mô phỏng đạt hết (core-unit 15, sao lưu 28, kịch bản 200: 26, danh mục 4, flows234 9); 35 ca Emulator chưa chạy |
+| 3 | M1–M4 lặp 10/10 | **CHƯA** (2.3.3 độc lập: 10/10 trên mã cũ) | chạy lại trên mã 2.3.4 |
+| 4 | M9 không còn treo | **ĐÃ SỬA – PASS MÔ PHỎNG** | xác nhận Emulator (M9, K02) |
+| 5 | 17/17 chốt sổ | **ĐÃ SỬA nguyên nhân** | chạy Emulator |
+| 6 | R0–R5 + R9 trên Emulator | **CHƯA** | `run-drill.bat` |
+| 7 | Không hồi sinh dữ liệu đã xóa hợp lệ | **ĐÃ SỬA – PASS MÔ PHỎNG** (S200, D3–D5, kịch bản 200) | `sao-luu-emulator.bat` |
+| 8 | Không mất giao dịch sau mốc | **PASS MÔ PHỎNG** (S200-B, D2, C12) | Emulator |
+| 9 | Không bút toán trùng | **PASS MÔ PHỎNG** (S200-A, U03–U05, U09, G42–G43) | Emulator |
+| 10 | Không suy giảm phân quyền | **ĐẠT theo thiết kế + mô phỏng** (360/360; Rules chỉ thêm điều kiện; 987 tên + kỳ vọng không đổi) | Emulator |
+| 11 | Sửa lỗi dự báo tài nguyên | **ĐÃ SỬA** (kết nối lại = 0; mô hình 23 khoản × 5 loại ngày) | số Console thật |
+| 12 | Vận hành miễn phí khả thi 5–7 người | **ĐẠT ở dữ liệu hiện tại và ¼ tối đa; CHƯA ĐẠT ở dữ liệu tối đa** (7 người: ngày xấu nhất ~42.100 > 25.000) | tối ưu công trình / đối soát theo phạm vi; số thật |
+| 13 | Bằng chứng, SHA-256, quay lui | **CÓ** (SHA256SUMS-GD2.3.4, ROLLBACK-PLAN) | bằng chứng Emulator |
+| 14 | Không dịch vụ trả phí | **ĐẠT** (Spark; không Blaze, không Functions, không thẻ) | — |
