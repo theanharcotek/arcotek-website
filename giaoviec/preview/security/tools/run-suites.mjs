@@ -17,10 +17,11 @@ import { listTests, patternFor, chunk, execGroup, keyOf, sha } from './nhom-lib.
 const OLD = [   // [tệp, khóa bộ, số phép thử, Rules] – 987 phép thử của GĐ 2.3.3 (852 ca gốc 2.3.2 + 135 ca mới 2.3.3)
   ['rules.test.mjs', 'chinh', 808, 'firestore.rules'], ['rules.q1r.test.mjs', 'q1r', 104, 'firestore.rules.q1r'], ['rules.maint.test.mjs', 'bao-tri', 48, 'firestore.rules.maint'],
   ['rules.concurrency.test.mjs', 'dong-thoi', 10, 'firestore.rules'], ['rules.chotso.test.mjs', 'chot-so', 17, 'firestore.rules.chotso'] ];
-const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 8, 'firestore.rules'], ['rules.danhmuc.test.mjs', 'danh-muc', 9, 'firestore.rules'] ];
+const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 9, 'firestore.rules'], ['rules.danhmuc.test.mjs', 'danh-muc', 9, 'firestore.rules'] ];   // ket-noi: K01–K08 (2.3.4) + K09 kiểm phạm vi (2.3.4.1)
+const NEW2341 = [ ['rules.theodoi.test.mjs', 'theo-doi', 12, 'firestore.rules'] ];   // GĐ 2.3.4.1: dấu thay đổi máy chủ _u (P0-01)
 const CANARY = process.argv.includes('--canary'), CANARY_COV = process.argv.includes('--canary-cov'), CAN = CANARY || CANARY_COV;
 const SUITES = CAN ? [[process.env.CANARY_FILE || 'canary/canary.test.mjs', 'canary', +(process.env.CANARY_EXPECT || 3), process.env.CANARY_RULES || 'firestore.rules', 'canary']]
-  : [...OLD.map(s => [...s, 'cu']), ...NEW234.map(s => [...s, 'moi234'])];
+  : [...OLD.map(s => [...s, 'cu']), ...NEW234.map(s => [...s, 'moi234']), ...NEW2341.map(s => [...s, 'moi2341'])];
 const BASE232 = process.env.BASELINE_FILE || 'baseline/ca-goc-2.3.2.json', CH233 = process.env.CHANGES_FILE || 'baseline/ky-vong-doi-2.3.3.json';
 const BASE233 = CAN ? null : 'baseline/ca-goc-2.3.3.json', CH234 = 'baseline/ky-vong-doi-2.3.4.json';
 const GROUP = +(process.env.GROUP_SIZE || 120), TIMEOUT_MS = +(process.env.SUITE_TIMEOUT_MS || 30 * 60e3);
@@ -93,10 +94,10 @@ for (const [file, key, expect, rules, nhom] of SUITES) {
   save();
 }
 if (!CAN) { const pick = f => out.suites.filter(f), sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0), cu = pick(x => x.nhom === 'cu'), moi = pick(x => x.nhom === 'moi234');
-  out.totals = { cu987: { pass: sum(cu, x => x.pass), expect: sum(cu, x => x.expect) }, moi234: { pass: sum(moi, x => x.pass), expect: sum(moi, x => x.expect) },
+  out.totals = { cu987: { pass: sum(cu, x => x.pass), expect: sum(cu, x => x.expect) }, moi234: { pass: sum(moi, x => x.pass), expect: sum(moi, x => x.expect) }, moi2341: { pass: sum(pick(x => x.nhom === 'moi2341'), x => x.pass), expect: sum(pick(x => x.nhom === 'moi2341'), x => x.expect) },
     goc232: { pass: sum(cu, x => x.goc232 && x.goc232.pass), expect: sum(cu, x => x.goc232 && x.goc232.expect) }, ca233: { pass: sum(cu, x => x.ca233 && x.ca233.pass), expect: sum(cu, x => x.ca233 && x.ca233.expect) },
     nhom: sum(out.suites, x => x.groups.length), kyVongDoi: out.suites.flatMap(x => x.goc232 ? x.goc232.doiKhaiBao : []), caLoi: out.suites.flatMap(x => x.caLoi.map(n => x.file + ': ' + n)) };
-  console.log(`TỔNG: 987 phép thử cũ ${out.totals.cu987.pass}/${out.totals.cu987.expect} · mới GĐ 2.3.4 ${out.totals.moi234.pass}/${out.totals.moi234.expect} · ca gốc 2.3.2 ${out.totals.goc232.pass}/${out.totals.goc232.expect} · ${out.totals.nhom} nhóm · commit ${commit || 'không rõ'}`); }
+  console.log(`TỔNG: 987 phép thử cũ ${out.totals.cu987.pass}/${out.totals.cu987.expect} · mới GĐ 2.3.4 ${out.totals.moi234.pass}/${out.totals.moi234.expect} (gồm K09 của 2.3.4.1) · mới GĐ 2.3.4.1 ${out.totals.moi2341.pass}/${out.totals.moi2341.expect} · ca gốc 2.3.2 ${out.totals.goc232.pass}/${out.totals.goc232.expect} · ${out.totals.nhom} nhóm · commit ${commit || 'không rõ'}`); }
 // Lặp M1–M4 ≥ 10 lần (bỏ qua bằng NO_REPEAT=1) và M4 trình duyệt (RUN_BROWSER=1) – cần Emulator: chạy trong 1 emulators:exec riêng ở chế độ "mỗi nhóm"
 const inEmu = cmd => MODE === 'san-co' ? spawnSync(process.execPath, cmd, { encoding: 'utf8', timeout: 4 * 3600e3, maxBuffer: 64 * 1024 * 1024, env: process.env })
   : spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['firebase', 'emulators:exec', '--only', 'firestore', '--project', 'demo-arcotek-lap', 'node ' + cmd.join(' ')], { encoding: 'utf8', timeout: 4 * 3600e3, maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32', env: process.env });

@@ -14,5 +14,5 @@ initializeApp(process.env.FIRESTORE_EMULATOR_HOST ? { projectId: P } : { project
 const ref = db.doc(PATH), s = await ref.get(); if (!s.exists) { console.error('Không có tài liệu ' + PATH); process.exit(3); }
 if (!process.argv.includes('--ghi')) { console.log(`CHẠY THỬ: sẽ xóa ${PATH} và ghi _xoa/${PATH.replace(/\//g, '~')} (lý do: ${WHY}). Thêm --ghi để thực hiện.`); process.exit(0); }
 const b = db.batch(); b.delete(ref);
-b.set(db.doc('_xoa/' + PATH.replace(/\//g, '~')), { path: PATH, col: PATH.split('/')[0], by: 'quan-tri:' + userInfo().username, deletedAt: FieldValue.serverTimestamp(), ver: FieldValue.increment(1), lyDo: WHY }, { merge: true });
+b.set(db.doc('_xoa/' + PATH.replace(/\//g, '~')), { path: PATH, col: PATH.split('/')[0], by: 'quan-tri:' + userInfo().username, deletedAt: FieldValue.serverTimestamp(), ver: FieldValue.increment(1), lyDo: WHY, _u: FieldValue.serverTimestamp() }, { merge: true });
 await b.commit(); console.log(`Đã xóa ${PATH} kèm nhật ký xóa.`);

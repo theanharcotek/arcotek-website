@@ -5,7 +5,11 @@
 // Trang thử: dùng ĐÚNG receipt-core.js của web + Firebase JS SDK bản trình duyệt (tải từ gstatic, bộ chạy chuyển hướng về node_modules).
 // Kết nối Firestore Emulator với mã thông báo giả lập (mockUserToken) – không cần tài khoản thật.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, connectFirestoreEmulator, doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, connectFirestoreEmulator, doc, getDoc, getDocFromServer, setDoc as _setDoc, updateDoc as _updateDoc, runTransaction as _runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+// GĐ 2.3.4.1: gắn dấu thay đổi máy chủ _u như app.js (Rules bắt buộc _u == request.time ở mọi lệnh tạo / sửa)
+const dau = d => ({ ...d, _u: serverTimestamp() });
+const setDoc = (r, d, o) => o === undefined ? _setDoc(r, dau(d)) : _setDoc(r, dau(d), o), updateDoc = (r, d) => _updateDoc(r, dau(d));
+const runTransaction = (d, fn, opt) => _runTransaction(d, tx => { const o = { get: r => tx.get(r), set: (r, x, op) => { op === undefined ? tx.set(r, dau(x)) : tx.set(r, dau(x), op); return o; }, update: (r, x) => { tx.update(r, dau(x)); return o; }, delete: r => { tx.delete(r); return o; } }; return fn(o); }, opt);
 import { receiptCore, RCV_DEFAULTS, isNet } from '../model/receipt-core.js';
 import { capCheck } from '../model/perm-model.js';
 const q = new URLSearchParams(location.search), uid = q.get('uid'), [h, p] = q.get('host').split(':');

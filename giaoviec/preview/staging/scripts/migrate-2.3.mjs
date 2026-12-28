@@ -42,7 +42,7 @@ state.runs.push({ at: new Date().toISOString(), planned: G.length, ops: nOps });
 writeFileSync(stateF, JSON.stringify(state, null, 1));
 // Chỉ để diễn tập trên Emulator: MIGRATE_FAIL_AT_BATCH=k giả lập mất kết nối trước lô thứ k
 const failAt = process.env.FIRESTORE_EMULATOR_HOST && process.env.MIGRATE_FAIL_AT_BATCH ? +process.env.MIGRATE_FAIL_AT_BATCH : -1;
-let n = 0; try { n = await applyPlan(db, G, k => { if (k === failAt) throw Error('Giả lập ngắt trước lô ' + k); }, w => { n = w; }); }
+let n = 0; try { n = await applyPlan(db, G, k => { if (k === failAt) throw Error('Giả lập ngắt trước lô ' + k); }, w => { n = w; }, { dau: () => FieldValue.serverTimestamp() }); }
 catch (e) { state.runs[state.runs.length - 1].written = n; state.runs[state.runs.length - 1].error = e.message; writeFileSync(stateF, JSON.stringify(state, null, 1)); LOG({ ketQua: 'ngat', keHoach: nOps, daGhi: n, loi: e.message }); console.error(`NGẮT sau ${n}/${nOps} thao tác: ${e.message} – chạy lại cùng lệnh để tiếp tục`); process.exit(4); }
 state.runs[state.runs.length - 1].written = n; writeFileSync(stateF, JSON.stringify(state, null, 1)); LOG({ ketQua: 'xong', keHoach: nOps, daGhi: n });
 const after = await snapshot(db); writeFileSync(`snapshot-sau-${PROJECT}.json`, JSON.stringify(after, null, 1));

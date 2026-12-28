@@ -23,9 +23,9 @@ export async function lamMoi(db, { kind = 'incr', write = false } = {}) {
   const ids = Object.keys(items).sort(), parts = []; for (let i = 0; i < ids.length; i += PER_PART) parts.push(Object.fromEntries(ids.slice(i, i + PER_PART).map(id => [id, items[id]])));
   st.n = ids.length; st.parts = parts.length; st.at = at;
   if (!write) return st;
-  const b = db.batch(); parts.forEach((p, i) => b.set(db.doc('catalog/vattu-' + (i + 1)), { items: p, at }));
+  const b = db.batch(); parts.forEach((p, i) => b.set(db.doc('catalog/vattu-' + (i + 1)), { items: p, at, _u: FieldValue.serverTimestamp() }));
   for (let i = parts.length + 1; meta && i <= (meta.parts || 0); i++) b.delete(db.doc('catalog/vattu-' + i));           // phần thừa của ảnh chụp cũ
-  b.set(metaRef, { at, parts: parts.length, n: ids.length, ver: 1, by: 'script', byTs: FieldValue.serverTimestamp() }); await b.commit(); st.writes = parts.length + 1;
+  b.set(metaRef, { at, parts: parts.length, n: ids.length, ver: 1, by: 'script', byTs: FieldValue.serverTimestamp(), _u: FieldValue.serverTimestamp() }); await b.commit(); st.writes = parts.length + 1;
   return st;
 }
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1] && process.argv[1].endsWith('lam-moi-danh-muc.mjs')) {

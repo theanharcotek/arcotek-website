@@ -101,10 +101,11 @@ export async function buildPlan(db, { O, DEL }) {
   return G;
 }
 /** Ghi theo lô ≤ 400 thao tác, KHÔNG cắt ngang 1 nhóm. onBatch(i) để giả lập ngắt giữa chừng trong kiểm thử. */
-export async function applyPlan(db, G, onBatch, onWritten) {
+/** GĐ 2.3.4.1: dau = () => FieldValue.serverTimestamp() → mọi tài liệu ghi / sửa mang _u (dấu thay đổi máy chủ) để sao lưu gia tăng nhận biết. */
+export async function applyPlan(db, G, onBatch, onWritten, { dau = null } = {}) {
   let batch = db.batch(), n = 0, written = 0, k = 0;
   const flush = async () => { if (!n) return; if (onBatch) onBatch(k); await batch.commit(); k++; written += n; onWritten && onWritten(written); batch = db.batch(); n = 0; };
   for (const grp of G) { if (n + grp.ops.length > 400) await flush();
-    for (const x of grp.ops) { const r = db.doc(x.col + '/' + x.id); x.kind === 'set' ? batch.set(r, x.data) : batch.update(r, x.data); n++; } }
+    for (const x of grp.ops) { const r = db.doc(x.col + '/' + x.id); const d = dau ? { ...x.data, _u: dau() } : x.data; x.kind === 'set' ? batch.set(r, d) : batch.update(r, d); n++; } }
   await flush(); return written;
 }
