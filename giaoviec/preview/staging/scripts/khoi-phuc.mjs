@@ -1,27 +1,39 @@
-// KHÔI PHỤC từ bản sao lưu JSON – mặc định CHẠY THỬ; chỉ Emulator hoặc project Staging (từ chối production).
-//   node khoi-phuc.mjs --project <id> --thu-muc sao-luu [--den <id bản>] [--ghi] [--ghi-de]
-// Áp bản TOÀN BỘ gần nhất trước mốc + các bản GIA TĂNG sau nó tới mốc. Kiểm SHA-256 + dấu hoàn tất trước khi dùng.
-// Không mất giao dịch sau mốc: tài liệu hiện có MỚI HƠN mốc (theo trường thời gian) được giữ; khác nhau mà không có mốc thời gian → xung đột, không tự ghi đè (--ghi-de để ép).
+// KHÔI PHỤC từ bản sao lưu – GĐ 2.3.4. MẶC ĐỊNH CHẠY THỬ (không ghi). Chỉ Emulator hoặc project Staging (từ chối production).
+//   node khoi-phuc.mjs --project <id> --thu-muc sao-luu --che-do A|B [--den <id bản>] [--phe-duyet phe-duyet.json] [--ghi] [--khac-project] [--tu-ban-dau]
+//   --che-do A : khôi phục ĐÚNG THỜI ĐIỂM vào CSDL TRỐNG (tái tạo chính xác trạng thái tại mốc bản cuối chuỗi). CSDL không trống → từ chối.
+//   --che-do B : khôi phục BỔ SUNG vào CSDL ĐANG CHẠY: không xóa gì, không ghi đè thay đổi sau sao lưu, không hồi sinh tài liệu đã xóa hợp lệ.
+//   Thiếu căn cứ → danh sách XUNG ĐỘT có lý do (xung-dot-*.json), KHÔNG ghi. Lập tệp phê duyệt (chỉ rõ bản + updateTime cho từng đường dẫn) rồi chạy lại.
+//   --tu-ban-dau: dựng chuỗi từ bản toàn bộ SỚM NHẤT (đối soát lịch sử, phát hiện xóa không có nhật ký xóa).
+// Kiểm trước khi dùng: chuỗi liên tục (prev), đủ phần, SHA-256 từng tệp, dấu hoàn tất, giải mã (SAO_LUU_KHOA), số tài liệu từng phần.
+// Sau khi ghi: ĐỐI SOÁT từng đường dẫn + nội dung (giữ kiểu Firestore). Mã thoát: 0 đạt · 2 từ chối production · 3 chuỗi / bản / CSDL đích không hợp lệ
+//   · 4 gián đoạn · 5 còn xung đột chưa phê duyệt · 6 đối soát sai.
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint } from 'firebase-admin/firestore';
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
-import { unpack, verifyManifest, restorePlan, dec, restoreChain } from './sao-luu-lib.mjs';
+import { loadSet, restoreChain, restoreRun } from './sao-luu-lib.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', WRITE = process.argv.includes('--ghi');
+const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
-if (P === 'arcotek-giaoviec') { console.error('TỪ CHỐI: khôi phục trực tiếp vào production không được phép bằng script này – khôi phục vào Staging, đối soát, rồi quyết định.'); process.exit(2); }
+if (!['A', 'B'].includes(MODE)) { console.error('Bắt buộc chọn --che-do A (CSDL trống, đúng thời điểm) hoặc B (bổ sung vào CSDL đang chạy)'); process.exit(1); }
+if (P === 'arcotek-giaoviec' && !process.env.FIRESTORE_EMULATOR_HOST) { console.error('TỪ CHỐI: không khôi phục trực tiếp vào production bằng script này – khôi phục vào Staging, đối soát, rồi quyết định.'); process.exit(2); }
 initializeApp(process.env.FIRESTORE_EMULATOR_HOST ? { projectId: P } : { projectId: P, credential: applicationDefault() }); const db = getFirestore();
-const all = readdirSync(DIR).filter(f => existsSync(join(DIR, f, 'manifest.json'))).map(f => ({ id: f, M: JSON.parse(readFileSync(join(DIR, f, 'manifest.json'), 'utf8')) })).filter(x => x.M.project === P || process.argv.includes('--khac-project')).sort((a, b) => a.M.at - b.M.at);
-const upto = arg('--den') ? all.find(x => x.id === arg('--den')) : all[all.length - 1]; if (!upto) { console.error('Không có bản sao lưu phù hợp'); process.exit(3); }
-const ids = restoreChain(all.filter(x => x.M.at <= upto.M.at).map(x => ({ id: x.id, at: x.M.at, kind: x.M.kind, phan: x.M.phan })));
-if (!ids) { console.error('Không có bản toàn bộ (hoặc đủ các phần) trước mốc'); process.exit(3); }
-const chain = ids.map(id => all.find(x => x.id === id)), sets = [];
-for (const x of chain) { const files = Object.fromEntries(Object.keys(x.M.sha256).map(n => [n, readFileSync(join(DIR, x.id, n))])), errs = verifyManifest(x.M, files);
-  if (errs.length) { console.error(`Bản ${x.id} KHÔNG DÙNG ĐƯỢC: ${errs.join('; ')}`); process.exit(3); }
-  const n = Object.keys(files).find(f => f.startsWith('data.jsonl')); sets.push({ id: x.id, docs: unpack(n, files[n], process.env.SAO_LUU_KHOA) }); }
-const plan = await restorePlan(sets, async p => { const s = await db.doc(p).get(); return s.exists ? s.data() : null; }, { point: upto.M.at, overwrite: process.argv.includes('--ghi-de') });
-const T = { Timestamp, GeoPoint, ref: p => db.doc(p) };
-console.log(`Chuỗi: ${chain.map(x => x.id).join(' → ')} · ghi ${plan.ghi.length} · giữ bản mới hơn mốc ${plan.giuMoiHon.length} · xung đột ${plan.xungDot.length} · giống ${plan.giongNhau}`);
-writeFileSync(`ke-hoach-khoi-phuc-${P}.json`, JSON.stringify({ chain: chain.map(x => x.id), ghi: plan.ghi.map(x => x.path), giuMoiHon: plan.giuMoiHon, xungDot: plan.xungDot }, null, 1));
-if (!WRITE) { console.log('CHẠY THỬ – thêm --ghi để ghi (chỉ Emulator / Staging).'); process.exit(0); }
-let b = db.batch(), n = 0; for (const x of plan.ghi) { b.set(db.doc(x.path), dec(x.data, T)); if (++n % 400 === 0) { await b.commit(); b = db.batch(); } } await b.commit();
-console.log(`Đã ghi ${n} tài liệu. Đối soát lại (doi-soat-migration.mjs / màn Đối soát) trước khi dùng.`);
+const all = readdirSync(DIR).filter(f => !f.endsWith('.dang-ghi') && existsSync(join(DIR, f, 'manifest.json'))).map(f => ({ id: f, M: JSON.parse(readFileSync(join(DIR, f, 'manifest.json'), 'utf8')) }))
+  .filter(x => x.M.complete === true && x.M.id === x.id && (x.M.project === P || process.argv.includes('--khac-project')));
+let sets;
+try { const ids = restoreChain(all, arg('--den'), { tuBanDau: process.argv.includes('--tu-ban-dau') });
+  sets = ids.map(id => { const x = all.find(y => y.id === id), files = {}; for (const n of [...x.M.parts.map(p => p.name), ...Object.keys(x.M.sha256)]) { const f = join(DIR, id, n); if (existsSync(f)) files[n] = readFileSync(f); }
+    return loadSet(x.M, files, process.env.SAO_LUU_KHOA || ''); }); }
+catch (e) { console.error('KHÔNG DÙNG ĐƯỢC BẢN SAO LƯU: ' + e.message); process.exit(3); }
+const approval = arg('--phe-duyet') ? JSON.parse(readFileSync(arg('--phe-duyet'), 'utf8')) : {};
+const rep = await restoreRun(db, { sets, mode: MODE, approval, write: WRITE, T: { Timestamp, GeoPoint, ref: p => db.doc(p) } });
+const stamp = new Date().toISOString().replace(/[:.]/g, '-'), base = `khoi-phuc-${P}-${MODE}-${stamp}`;
+writeFileSync(base + '.json', JSON.stringify(rep, null, 1));
+if (rep.xungDot && rep.xungDot.length) { writeFileSync(`xung-dot-${P}-${MODE}-${stamp}.json`, JSON.stringify(rep.xungDot, null, 1));
+  writeFileSync(`xung-dot-${P}-${MODE}-${stamp}.csv`, 'duong_dan,ly_do,cac_phien_ban\n' + rep.xungDot.map(x => [x.path, x.lyDo, x.phienBan.map(v => v.ban + '@' + v.updateTime).join(' | ')].map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n') + '\n'); }
+console.log(`Chế độ ${MODE} · chuỗi ${rep.chuoi.join(' → ')} · mốc ${rep.moc}`);
+console.log('Kế hoạch: ' + JSON.stringify(rep.keHoach, (k, v) => Array.isArray(v) ? v.length : v));
+if (rep.ghiChu && rep.ghiChu.length) console.log(`Ghi chú: ${rep.ghiChu.length} tài liệu bị xóa KHÔNG có nhật ký xóa (xem ${base}.json)`);
+if (rep.loi) console.log(rep.loi);
+if (rep.chayThu) console.log('CHẠY THỬ – không ghi. Thêm --ghi để ghi (chỉ Emulator / Staging).');
+if (rep.daGhi !== undefined) console.log(`Đã ghi ${rep.daGhi} tài liệu · đối soát sau khôi phục: ${(rep.doiSoat || []).length} sai lệch`);
+console.log(`Báo cáo: ${base}.json · mã thoát ${rep.exit}`);
+process.exit(rep.exit);

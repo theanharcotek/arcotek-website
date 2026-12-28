@@ -1,6 +1,6 @@
 rules_version = '2';
 // =====================================================================
-// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ BẢN NHÁP GIAI ĐOẠN 2.3.1 (nền RC2 → 2.3 → sửa theo kiểm thử độc lập) – SINH TỰ ĐỘNG TỪ perm-model.js (đừng sửa tay khối CAPS)
+// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ BẢN NHÁP GIAI ĐOẠN 2.3.1 (nền RC2 → 2.3 → sửa theo kiểm thử độc lập; GĐ 2.3.4: nhật ký xóa _xoa) – SINH TỰ ĐỘNG TỪ perm-model.js (đừng sửa tay khối CAPS)
 //   node tools/gen-rules.mjs   →   firestore.rules
 // CHƯA đưa lên Firebase thật. Kiểm thử bằng Firestore Emulator (project demo-arcotek).
 // Nguyên tắc: mặc định TỪ CHỐI; chỉ profile + grants quyết định quyền (role/ketoan/fin/kho/finx bị bỏ qua).
@@ -93,11 +93,13 @@ service cloud.firestore {
     // ---------- Tài chính công trình ----------
     match /project_fin/{pid} {
       allow read: if capP('fin.contract.view', pid) || capP('fin.debt.view', pid);
-      allow write: if false && capP('fin.contract.edit', pid);
+      allow create, update: if false && capP('fin.contract.edit', pid);
+      allow delete: if false && capP('fin.contract.edit', pid) && tomb('project_fin~' + pid);
     }
     match /project_findocs/{pid} {
       allow read: if capP('fin.docs.view', pid);
-      allow write: if false && capP('fin.docs.edit', pid);
+      allow create, update: if false && capP('fin.docs.edit', pid);
+      allow delete: if false && capP('fin.docs.edit', pid) && tomb('project_findocs~' + pid);
     }
     match /project_budget/{pid} {
       allow read: if capP('fin.estimate.view', pid);
@@ -385,7 +387,8 @@ service cloud.firestore {
     }
     match /item_costs/{id} {
       allow read: if cap('kho.price');
-      allow write: if false && cap('kho.op') && cap('kho.price');
+      allow create, update: if false && cap('kho.op') && cap('kho.price');
+      allow delete: if false && cap('kho.op') && cap('kho.price') && tomb('item_costs~' + id);
     }
     match /stock_move_costs/{id} {
       allow read: if cap('kho.price');
@@ -395,7 +398,8 @@ service cloud.firestore {
     }
     match /meta/costing {
       allow read: if cap('kho.price');
-      allow write: if false && cap('kho.config');
+      allow create, update: if false && cap('kho.config');
+      allow delete: if false && cap('kho.config') && tomb('meta~costing');
     }
 
     // ---------- Công việc & đơn từ ----------
@@ -438,12 +442,31 @@ service cloud.firestore {
         && !(resource.data.get('kind', '') == 'form' && resource.data.get('completedAt', null) != null
              && changed().hasAny(['form', 'steps', 'assigneeUid', 'memberUids']));          // đơn đã duyệt bất biến
       allow delete: if false && cap('task.delete') && (resource.data.get('kind', '') != 'form'
-        || resource.data.get('rejected', null) != null || resource.data.get('cancelled', null) != null);
+        || resource.data.get('rejected', null) != null || resource.data.get('cancelled', null) != null) && tomb('tasks~' + tid);
     }
-    match /templates/{id} { allow read: if active(); allow write: if false && cap('tpl.edit'); }
+    match /templates/{id} { allow read: if active(); allow create, update: if false && cap('tpl.edit'); allow delete: if false && cap('tpl.edit') && tomb('templates~' + id); }
 
     // ---------- Hệ thống ----------
-    match /meta/holidays { allow read: if active(); allow write: if false && cap('sys.settings'); }
+    match /meta/holidays { allow read: if active(); allow create, update: if false && cap('sys.settings'); allow delete: if false && cap('sys.settings') && tomb('meta~holidays'); }
+    // GĐ 2.3.4 – NHẬT KÝ XÓA (tombstone có phiên bản) phục vụ sao lưu gia tăng / khôi phục không "hồi sinh" dữ liệu đã xóa hợp lệ.
+    // Mọi lệnh xóa của máy khách PHẢI ghi _xoa/{đường dẫn, '/' → '~'} TRONG CÙNG lô ghi: path, col, by = người xóa, deletedAt = giờ máy chủ, ver = increment(1).
+    // Tombstone chỉ hợp lệ khi tài liệu tồn tại trước lô ghi VÀ không còn sau lô ghi (không thể tạo tombstone giả để che dữ liệu).
+    // Máy khách không đọc / không xóa được nhật ký xóa; script sao lưu (Admin) đọc. Quyền xóa của từng collection không đổi.
+    function tomb(k) {
+      return existsAfter(/databases/$(database)/documents/_xoa/$(k))
+        && getAfter(/databases/$(database)/documents/_xoa/$(k)).data.deletedAt == request.time;
+    }
+    match /_xoa/{k} {
+      allow read: if false;
+      allow create, update: if false && active() && request.resource.data.keys().hasOnly(['path', 'col', 'by', 'deletedAt', 'ver'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.deletedAt == request.time
+        && request.resource.data.path is string && k == request.resource.data.path.replace('/', '~')
+        && request.resource.data.col == request.resource.data.path.split('/')[0]
+        && request.resource.data.ver == (resource == null ? 1 : resource.data.ver + 1)
+        && exists(path('/databases/' + database + '/documents/' + request.resource.data.path))
+        && !existsAfter(path('/databases/' + database + '/documents/' + request.resource.data.path));
+      allow delete: if false && false;
+    }
     match /meta/counters { allow read: if active(); allow create, update: if false && cap('proj.create'); }
     // ---------- Chat (GĐ 2.3: chuyển từ bản đang chạy theo bản ghi phiên triển khai chat; isMgr()/isKho()/isAdmin()
     //            được thay bằng taskRead()/cap() của mô hình quyền) – PHẢI đối chiếu nguyên văn với Rules trên Console trước Staging
@@ -472,14 +495,14 @@ service cloud.firestore {
               && changed().hasOnly(['name', 'memberUids']))
           || (resource.data.type == 'group' && changed().hasOnly(['memberUids'])
               && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())));
-      allow delete: if false && cap('sys.users') || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid);
+      allow delete: if false && (cap('sys.users') || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid)) && tomb('chats~' + cid);
       match /messages/{mid} {
         allow read: if active() && chatOk(get(/databases/$(database)/documents/chats/$(cid)).data);
         allow create: if false && active() && request.resource.data.uid == request.auth.uid
           && request.resource.data.text.size() <= 5000
           && chatOk(getAfter(/databases/$(database)/documents/chats/$(cid)).data);
         allow update: if false && active() && resource.data.uid == request.auth.uid && changed().hasOnly(['text', 'files', 'deleted']);
-        allow delete: if false && cap('sys.users');
+        allow delete: if false && cap('sys.users') && tomb('chats~' + cid + '~messages~' + mid);
       }
     }
     match /reads/{uid} {

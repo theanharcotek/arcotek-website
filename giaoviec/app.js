@@ -12,7 +12,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc as _getDoc, setDoc, updateDoc, deleteDoc, collection, query, where,
-  onSnapshot as _onSnapshot, getDocs as _getDocs, startAfter, startAt, endAt, getCountFromServer as _getCount, writeBatch, runTransaction, deleteField, orderBy, limit, arrayUnion, arrayRemove,
+  onSnapshot as _onSnapshot, getDocs as _getDocs, startAfter, startAt, endAt, getCountFromServer as _getCount, writeBatch, runTransaction, increment, deleteField, orderBy, limit, arrayUnion, arrayRemove,
   getDocFromServer as _getDocSrv, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -67,6 +67,14 @@ const ERR = {
   'permission-denied': 'Bạn không có quyền thực hiện thao tác này.',
   'unavailable': 'Mất kết nối máy chủ, vui lòng thử lại.',
 };
+// GĐ 2.3.4 – XÓA KÈM NHẬT KÝ XÓA: tài liệu bị xóa + _xoa/{đường dẫn} ghi trong CÙNG một lô (Rules bắt buộc – thiếu là bị từ chối).
+// Sao lưu gia tăng đọc _xoa để biết tài liệu đã bị xóa hợp lệ → khôi phục KHÔNG hồi sinh dữ liệu đã xóa. ver tăng mỗi lần xóa (xóa – tạo lại – xóa).
+async function xoaCoNhatKy(ref) {
+  const p = ref.path, b = writeBatch(db);
+  b.delete(ref);
+  b.set(doc(db, '_xoa', p.replace(/\//g, '~')), { path: p, col: p.split('/')[0], by: S.me.uid, deletedAt: serverTimestamp(), ver: increment(1) }, { merge: true });
+  await b.commit();
+}
 const errMsg = e => (e && e.code === 'permission-denied' && typeof S !== 'undefined' && S.maint && S.maint.active ? 'Hệ thống đang bảo trì / chốt sổ – chỉ đọc. Thao tác ghi tạm khóa.' : ERR[e && e.code] || (e && e.message) || 'Có lỗi xảy ra.');
 
 /* ================= constants ================= */
@@ -966,7 +974,7 @@ function vTpl(a) {
       ddClose(); const m = x.dataset.m;
       if (m === 'copy') tplDialog(null, tp);
       if (m === 'edit') tplDialog(tp);
-      if (m === 'del' && await confirmBox('Xóa mẫu?', `Xóa mẫu "${tp.name}"? Các việc đã giao không bị ảnh hưởng.`, 'Xóa', true)) { try { await deleteDoc(doc(db, 'templates', tp.id)); toast('Đã xóa mẫu.'); } catch (err) { toast(errMsg(err)); } }
+      if (m === 'del' && await confirmBox('Xóa mẫu?', `Xóa mẫu "${tp.name}"? Các việc đã giao không bị ảnh hưởng.`, 'Xóa', true)) { try { await xoaCoNhatKy(doc(db, 'templates', tp.id)); toast('Đã xóa mẫu.'); } catch (err) { toast(errMsg(err)); } }
     });
   });
 }
@@ -2334,7 +2342,7 @@ function vDetail(a, id = S.param, inDrawer = false) {
     const succ = S.tasks.filter(x => (x.deps || []).some(d => d.id === t.id));
     if (succ.length) { toast(`Không xóa được: ${succ.length} công việc đang phụ thuộc vào việc này (${succ.slice(0, 2).map(x => x.code).join(', ')}). Bỏ liên kết trước.`); return; }
     if (await confirmBox('Xóa công việc?', `Công việc ${t.code} và toàn bộ nhật ký sẽ bị xóa vĩnh viễn.`, 'Xóa', true)) {
-      try { await deleteDoc(doc(db, 'tasks', t.id)); toast('Đã xóa công việc.'); go('viec-cua-toi'); } catch (err) { toast(errMsg(err)); }
+      try { await xoaCoNhatKy(doc(db, 'tasks', t.id)); toast('Đã xóa công việc.'); go('viec-cua-toi'); } catch (err) { toast(errMsg(err)); }
     }
   });
 }
@@ -3363,7 +3371,7 @@ function vFormDetail(a, t) {
   });
   $('#fDel') && ($('#fDel').onclick = async () => {
     if (!await confirmBox('Xóa đơn?', `Đơn ${t.code} và lịch sử duyệt sẽ bị xóa vĩnh viễn.`, 'Xóa', true)) return;
-    try { await deleteDoc(doc(db, 'tasks', t.id)); toast('Đã xóa đơn.'); go('don-tu'); } catch (err) { toast(errMsg(err)); }
+    try { await xoaCoNhatKy(doc(db, 'tasks', t.id)); toast('Đã xóa đơn.'); go('don-tu'); } catch (err) { toast(errMsg(err)); }
   });
 }
 function formActDialog(id, kind) {
@@ -3757,7 +3765,7 @@ function itemDialog(id) {
     del && (del.onclick = async () => {
       if ((+it.qty || 0) !== 0) { toast('Chỉ xóa được vật tư có tồn = 0. Hãy kiểm kê về 0 trước.'); return; }
       if (!await confirmBox('Xóa vật tư?', `Xóa "${it.name}" khỏi danh mục? Các phiếu cũ vẫn giữ nguyên.`, 'Xóa', true)) return;
-      try { await deleteDoc(doc(db, 'items', id)); toast('Đã xóa vật tư.'); } catch (err) { toast(errMsg(err)); }
+      try { await xoaCoNhatKy(doc(db, 'items', id)); toast('Đã xóa vật tư.'); } catch (err) { toast(errMsg(err)); }
     });
   });
 }
@@ -4311,7 +4319,7 @@ function groupDialog(id) {
     const lv = b.querySelector('#gLeave');
     lv && (lv.onclick = async () => { if (!await confirmBox('Rời nhóm?', `Bạn sẽ không nhận tin nhắn của nhóm "${c.name}" nữa.`, 'Rời nhóm', true)) return; try { await updateDoc(doc(db, 'chats', id), { memberUids: arrayRemove(S.me.uid) }); go('chat'); } catch (err) { toast(errMsg(err)); } });
     const dl = b.querySelector('#gDel');
-    dl && (dl.onclick = async () => { if (!await confirmBox('Xóa nhóm?', `Nhóm "${c.name}" sẽ biến mất khỏi danh sách của mọi người.`, 'Xóa nhóm', true)) return; try { await deleteDoc(doc(db, 'chats', id)); go('chat'); } catch (err) { toast(errMsg(err)); } });
+    dl && (dl.onclick = async () => { if (!await confirmBox('Xóa nhóm?', `Nhóm "${c.name}" sẽ biến mất khỏi danh sách của mọi người.`, 'Xóa nhóm', true)) return; try { await xoaCoNhatKy(doc(db, 'chats', id)); go('chat'); } catch (err) { toast(errMsg(err)); } });
   });
 }
 

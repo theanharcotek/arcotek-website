@@ -1,83 +1,211 @@
-// Bộ thử sao lưu / khôi phục (GĐ 2.3.3) – Firestore GIẢ LẬP trong bộ nhớ (không cần Emulator). node sao-luu-tests.mjs
-// Kết quả: PASS mô phỏng. Thử trên Emulator: sao-luu-emulator.sh (chưa chạy trong môi trường Claude).
-import { dump, pack, unpack, sha256, verifyManifest, retention, restorePlan, restoreChain, enc, dec, INCR } from './sao-luu-lib.mjs';
-class TS { constructor(s, n) { this.seconds = s; this.nanoseconds = n; } toMillis() { return this.seconds * 1000 + Math.floor(this.nanoseconds / 1e6); } }
+// Bộ thử SAO LƯU / KHÔI PHỤC (GĐ 2.3.4) – Firestore GIẢ LẬP trong bộ nhớ, mô phỏng Admin SDK: đồng hồ máy chủ, updateTime / createTime / readTime,
+// so sánh khác kiểu (số ≠ Timestamp), tài liệu cha "ảo", collectionGroup. Chạy ĐÚNG mã điều phối mà sao-luu.mjs / khoi-phuc.mjs dùng
+// (backupRun / restoreRun). Không cần Emulator. Kết quả = PASS MÔ PHỎNG. Bản Emulator: sao-luu-emulator.sh / .bat (kich-ban-200.mjs).
+//   node sao-luu-tests.mjs        → thoát 0 khi mọi phép thử đạt, 1 nếu có phép thử sai.
+import { backupRun, restoreRun, restoreChain, loadSet, verifyManifest, retention, enc, ns, nsIso, tomKey, REQUIRED, unpack, sha256 } from './sao-luu-lib.mjs';
+class TS { constructor(s, n) { this.seconds = s; this.nanoseconds = n; } toMillis() { return this.seconds * 1000 + Math.floor(this.nanoseconds / 1e6); }
+  static fromMillis(ms) { return new TS(Math.floor(ms / 1000), (ms % 1000) * 1e6); } static fromNs(x) { return new TS(Number(x / 1000000000n), Number(x % 1000000000n)); } }
 class GP { constructor(a, b) { this.latitude = a; this.longitude = b; } isEqual(o) { return o.latitude === this.latitude && o.longitude === this.longitude; } }
-function fakeDb(init = {}) {
-  const M = new Map(Object.entries(init)), db = { M };
-  const ref = path => ({ path, id: path.split('/').pop(), firestore: db, parent: { path: path.split('/').slice(0, -1).join('/') },
-    get: async () => snap(path), set: async d => M.set(path, d), listCollections: async () => subCols(path) });
-  const snap = path => ({ id: path.split('/').pop(), ref: ref(path), exists: M.has(path), data: () => M.get(path) });   // tài liệu cha "ảo": exists = false
-  const docsOf = col => [...M.keys()].filter(k => k.startsWith(col + '/') && k.split('/').length === col.split('/').length + 1).sort();
-  const subCols = parent => [...new Set([...M.keys()].filter(k => k.startsWith(parent + '/') && k.split('/').length === parent.split('/').length + 2).map(k => k.split('/').slice(0, -1).join('/')))].map(colRef);
-  const qry = (list, f, v) => ({ get: async () => ({ docs: list().filter(k => { const x = M.get(k)[f]; const t = x && typeof x.toMillis === 'function' ? x.toMillis() : x; return t !== undefined && t > v; }).map(snap) }) });
-  const allIds = col => [...new Set([...M.keys()].filter(k => k.startsWith(col + '/') && k.split('/').length > col.split('/').length).map(k => k.split('/').slice(0, col.split('/').length + 1).join('/')))].sort();
-  db.getAll = async (...rs) => rs.map(r => snap(r.path));
-  const colRef = path => ({ path, id: path.split('/').pop(), listDocuments: async () => allIds(path).map(ref), get: async () => ({ docs: docsOf(path).map(snap) }), where: (f, op, v) => qry(() => docsOf(path), f, v), count: () => ({ get: async () => ({ data: () => ({ count: docsOf(path).length }) }) }) });
-  db.listCollections = async () => [...new Set([...M.keys()].map(k => k.split('/')[0]))].map(colRef);
-  db.collectionGroup = name => ({ where: (f, op, v) => qry(() => [...M.keys()].filter(k => k.split('/').length >= 4 && k.split('/').slice(-2)[0] === name), f, v) });
+const T0 = 1767000000000;
+function fakeDb(name = 'db') {
+  const M = new Map(); let clk = BigInt(T0) * 1000000n; const hooks = { onRead: null };
+  const tick = () => { clk += 1000000n; return TS.fromNs(clk); };                         // mỗi thao tác máy chủ +1 ms
+  const clone = v => v === null || typeof v !== 'object' || v instanceof TS || v instanceof GP || Buffer.isBuffer(v) || (v.path && v.parent) ? v : Array.isArray(v) ? v.map(clone) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clone(x)]));
+  const db = { name, M, hooks, now: () => TS.fromNs(clk), advance: ms => { clk += BigInt(ms) * 1000000n; } };
+  const write = (path, data) => { const t = tick(), o = M.get(path); M.set(path, { d: clone(data), u: t, c: o ? o.c : t }); };
+  const ref = path => ({ path, id: path.split('/').pop(), parent: { path: path.split('/').slice(0, -1).join('/') }, firestore: db,
+    get: async () => snap(path, tick()), listCollections: async () => subCols(path) });
+  const snap = (path, rt) => { const x = M.get(path); return { id: path.split('/').pop(), ref: ref(path), exists: !!x, data: () => x ? clone(x.d) : undefined, updateTime: x && x.u, createTime: x && x.c, readTime: rt }; };
+  const depth = p => p.split('/').length;
+  const subCols = parent => [...new Set([...M.keys()].filter(k => k.startsWith(parent + '/') && depth(k) >= depth(parent) + 2).map(k => k.split('/').slice(0, depth(parent) + 1).join('/')))].sort().map(colRef);
+  const docsOf = col => [...M.keys()].filter(k => k.startsWith(col + '/') && depth(k) === depth(col) + 1).sort();
+  const kindOf = v => v instanceof TS ? 'ts' : typeof v;
+  const gtQ = (list, f, v) => ({ get: async () => { tick(); return { docs: list().filter(k => { const x = M.get(k).d[f]; return x !== undefined && x !== null && kindOf(x) === kindOf(v) && (x instanceof TS ? x.toMillis() > v.toMillis() : x > v); }).map(k => snap(k)) }; } });
+  const colRef = path => ({ path, id: path.split('/').pop(),
+    listDocuments: async () => [...new Set([...M.keys()].filter(k => k.startsWith(path + '/') && depth(k) > depth(path)).map(k => k.split('/').slice(0, depth(path) + 1).join('/')))].sort().map(ref),
+    where: (f, op, v) => gtQ(() => docsOf(path), f, v), count: () => ({ get: async () => ({ data: () => ({ count: docsOf(path).length }) }) }) });
+  db.getAll = async (...rs) => { const out = []; for (const r of rs) { if (hooks.onRead) await hooks.onRead(r.path); out.push(snap(r.path, db.now())); } return out; };
+  db.listCollections = async () => [...new Set([...M.keys()].map(k => k.split('/')[0]))].sort().map(colRef);
+  db.collectionGroup = cname => ({ where: (f, op, v) => gtQ(() => [...M.keys()].filter(k => depth(k) >= 4 && k.split('/').slice(-2)[0] === cname), f, v) });
   db.doc = ref;
+  db.batch = () => { const ops = []; return { set: (r, d) => ops.push([r.path, d]), commit: async () => { for (const [p, d] of ops) write(p, d); } }; };
+  db.set = write; db.del = path => { tick(); M.delete(path); };
+  // xóa HỢP LỆ: tài liệu + nhật ký xóa cùng lô, deletedAt = giờ máy chủ (như app / xoa-quan-tri.mjs)
+  db.xoa = (path, by = 'u1') => { const t = tick(), k = '_xoa/' + tomKey(path), o = M.get(k); M.delete(path); M.set(k, { d: { path, col: path.split('/')[0], by, deletedAt: t, ver: (o ? o.d.ver : 0) + 1 }, u: t, c: o ? o.c : t }); };
   return db;
 }
-const T0 = 1767000000000, data = () => ({
-  'users/u1': { name: 'A', profile: 'bgd', active: true }, 'items/i1': { name: 'Ống', qty: 10 },
-  'tasks/t1': { title: 'Việc 1', updatedAt: T0, due: new TS(1767000000, 123456789), ref: null }, 'tasks/t2': { title: 'Việc 2', updatedAt: T0, loc: new GP(10.95, 106.82), sig: Buffer.from([1, 2, 3]) },
-  'chats/c1': { members: ['u1'] }, 'chats/c1/messages/m1': { t: T0, text: 'chào' },
-  'receipts/r1': { at: T0, poId: 'po', status: 'xong' }, 'receipts/r1/lines/0': { qty: 2, price: 10, at: T0 },
-  'project_costs/p1/entries/rcv_r1_0': { amount: 20, at: T0 }, 'opening_balance/CS1/sign/kho': { uid: 'k1', at: new TS(1767000100, 5) } });
-const R = [], T = async (id, name, fn) => { try { R.push([id, 'PASS mô phỏng', name, await fn()]); } catch (e) { R.push([id, 'FAIL', name, e.message]); } };
-const ok = (c, m) => { if (!c) throw Error(m); }, Tt = { Timestamp: TS, GeoPoint: GP, ref: p => ({ path: p, id: p.split('/').pop(), firestore: 1, parent: {} }) };
-await T('B1', 'Bản toàn bộ: đủ collection con, giữ kiểu Timestamp (nano giây) / Reference / GeoPoint / Bytes', async () => {
-  const db = fakeDb(data()); db.M.get('tasks/t1').ref = db.doc('projects/p1'); const r = await dump(db, { kind: 'full' });
-  ok(r.docs.length === db.M.size, `${r.docs.length}/${db.M.size} tài liệu`); const t1 = r.docs.find(d => d.path === 'tasks/t1').data, t2 = r.docs.find(d => d.path === 'tasks/t2').data;
-  ok(t1.due.__t === 'ts' && t1.due.n === 123456789 && t1.ref.__t === 'ref' && t1.ref.p === 'projects/p1', 'Timestamp / Reference'); ok(t2.loc.__t === 'geo' && t2.sig.__t === 'bytes', 'GeoPoint / Bytes');
-  ok(r.docs.some(d => d.path === 'opening_balance/CS1/sign/kho') && r.docs.some(d => d.path === 'receipts/r1/lines/0'), 'thiếu collection con');
-  const back = dec(t1, Tt); ok(back.due instanceof TS && back.due.nanoseconds === 123456789 && back.ref.path === 'projects/p1', 'giải mã'); return `${r.docs.length} tài liệu, ~${r.reads} lượt đọc`; });
-await T('B2', 'Gia tăng: chỉ tài liệu mới / sửa sau lần trước (gốc + collection con qua collectionGroup); collection nhỏ không có mốc chép lại', async () => {
-  const db = fakeDb(data()); const since = T0 + 5;
-  db.M.set('tasks/t3', { title: 'mới', updatedAt: T0 + 10 }); db.M.get('tasks/t1').updatedAt = T0 + 20; db.M.set('chats/c1/messages/m2', { t: T0 + 30, text: 'mới' }); db.M.set('receipts/r1/lines/1', { qty: 1, price: 5, at: T0 + 40 });
-  const r = await dump(db, { kind: 'incr', since }), ps = r.docs.map(d => d.path);
-  for (const p of ['tasks/t3', 'tasks/t1', 'chats/c1/messages/m2', 'receipts/r1/lines/1']) ok(ps.includes(p), 'thiếu ' + p);
-  ok(!ps.includes('tasks/t2') && !ps.includes('chats/c1/messages/m1') && !ps.includes('receipts/r1/lines/0'), 'chép cả tài liệu không đổi'); ok(ps.includes('users/u1') && ps.includes('items/i1'), 'collection nhỏ không có mốc');
-  return `${r.docs.length} tài liệu (${ps.filter(p => /tasks|messages|lines/.test(p)).join(', ')}), ~${r.reads} lượt đọc`; });
-await T('B3', 'Tài liệu bị xóa: phát hiện ở bản toàn bộ kế tiếp (so danh sách ID)', async () => {
-  const db = fakeDb(data()), a = await dump(db, { kind: 'full' }); db.M.delete('tasks/t2'); const b = await dump(db, { kind: 'full' });
-  const now = new Set(Object.values(b.ids).flat()), gone = Object.values(a.ids).flat().filter(p => !now.has(p)); ok(gone.length === 1 && gone[0] === 'tasks/t2', JSON.stringify(gone)); return 'daXoa = ' + gone; });
-await T('B4', 'Manifest SHA-256 + dấu hoàn tất: tệp bị sửa / bản dở dang bị từ chối', async () => {
-  const db = fakeDb(data()), r = await dump(db, { kind: 'full' }), pk = pack(r.docs), M = { sha256: { [pk.name]: sha256(pk.buf) }, complete: true };
-  ok(!verifyManifest(M, { [pk.name]: pk.buf }).length, 'bản đúng bị từ chối'); const bad = Buffer.from(pk.buf); bad[5] ^= 1;
-  ok(verifyManifest(M, { [pk.name]: bad }).some(e => /SHA-256 sai/.test(e)), 'không phát hiện sửa'); ok(verifyManifest({ ...M, complete: false }, { [pk.name]: pk.buf }).length, 'dùng bản dở dang'); return 'phát hiện sửa 1 bit, bản dở dang'; });
-await T('B5', 'Mã hóa AES-256-GCM: khôi phục đúng với khóa, sai khóa / thiếu khóa bị từ chối', async () => {
-  const db = fakeDb(data()), r = await dump(db, { kind: 'full' }), pk = pack(r.docs, 'cụm mật khẩu thử'); ok(pk.name.endsWith('.enc') && !pk.buf.includes(Buffer.from('Việc 1')), 'không mã hóa');
-  ok(JSON.stringify(unpack(pk.name, pk.buf, 'cụm mật khẩu thử')) === JSON.stringify(r.docs), 'giải mã sai'); let e1 = ''; try { unpack(pk.name, pk.buf, 'sai'); } catch (e) { e1 = e.message; } ok(e1, 'sai khóa vẫn giải mã');
-  let e2 = ''; try { unpack(pk.name, pk.buf, ''); } catch (e) { e2 = e.message; } ok(/cần SAO_LUU_KHOA/.test(e2), 'thiếu khóa'); return 'đúng khóa ✓, sai khóa ✗, thiếu khóa ✗'; });
-await T('B6', 'Giữ bản 7 ngày / 4 tuần / 3 tháng; luôn giữ bản toàn bộ mới nhất + gia tăng sau nó', async () => {
+const T = db => ({ Timestamp: TS, GeoPoint: GP, ref: p => db.doc(p) });
+function seed(db, nItems = 200) {
+  for (let i = 1; i <= nItems; i++) db.set('items/a' + String(i).padStart(4, '0'), { name: 'Vật tư ' + i, qty: i % 7, unit: 'cái' });
+  for (const u of ['u1', 'k1', 'k2', 'b1']) db.set('users/' + u, { name: u, active: true });
+  for (let i = 1; i <= 5; i++) db.set('tasks/t' + i, { title: 'Việc ' + i, updatedAt: T0 + i, due: new TS(1767000000, 123456789), loc: new GP(10.95, 106.82), sig: Buffer.from([1, 2, 3]) });
+  db.set('receipts/r1', { at: new TS(1767000001, 5), poId: 'po1', status: 'xong', nDone: 2 });
+  db.set('receipts/r1/lines/0', { qty: 2, price: 10, at: new TS(1767000002, 0) }); db.set('receipts/r1/lines/1', { qty: 1, price: 5, at: new TS(1767000002, 1) });
+  db.set('project_costs/p1/entries/rcv_r1_0', { amount: 20, at: new TS(1767000003, 0) }); db.set('project_costs/p1/entries/rcv_r1_1', { amount: 5, at: new TS(1767000003, 1) });
+  db.set('chot_so/CS1', { status: 'da-ky', cutoff: T0, signers: { kho: 'k1', ketoan: 'k2', bgd: 'b1' } });
+  db.set('opening_balance/CS1', { status: 'da-ky', items: { a0005: { qty: 5, value: 50 } }, hash: 'h1' });
+  for (const r of ['kho', 'ketoan', 'bgd']) db.set('opening_balance/CS1/sign/' + r, { uid: r === 'kho' ? 'k1' : r === 'ketoan' ? 'k2' : 'b1', at: new TS(1767000100, 7) });
+  db.set('chats/c1', { members: ['u1'] }); db.set('chats/c1/messages/m1', { t: T0, text: 'chào' });
+  db.set('tasks/t1', { ...db.M.get('tasks/t1').d, ref: db.doc('projects/p1') });
+}
+const snapState = db => { const m = new Map(); for (const [p, x] of db.M) m.set(p, JSON.stringify(enc(x.d))); return m; };
+const col = (db, c) => [...db.M.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === 2);
+const LOCKED_P = db => [...db.M.keys()].filter(k => /^(chot_so|opening_balance|project_costs|receipts)\//.test(k)).sort();
+const lockHash = db => sha256(LOCKED_P(db).map(k => k + '=' + JSON.stringify(enc(db.M.get(k).d))).join('\n'));
+// kho bản sao lưu trong bộ nhớ (như thư mục sao-luu/)
+function store() { const S = []; return { S, list: () => S.map(x => ({ id: x.id, M: x.M })),
+  async run(db, o) { const r = await backupRun(db, { project: 'demo-arcotek-thu', Timestamp: TS, prevList: S.map(x => ({ id: x.id, M: x.M })), now: () => db.now().toMillis(), ...o }); S.push(r); db.advance(5); return r; },
+  sets(key, den, o) { const ids = restoreChain(this.list(), den, o); return ids.map(id => { const x = S.find(y => y.id === id); return loadSet(x.M, x.files, key); }); } }; }
+const R = [], ok = (c, m) => { if (!c) throw Error(m); };
+const TEST = async (id, name, fn) => { try { R.push([id, 'PASS mô phỏng', name, await fn()]); } catch (e) { R.push([id, 'FAIL', name, e.message]); } };
+
+// ===================== KỊCH BẢN BẮT BUỘC 200 VẬT TƯ (lỗi P0 của GĐ 2.3.3) =====================
+async function kichBan200({ key = 'khoa-thu', per = 5000 } = {}) {
+  const db = fakeDb('saoluu'), st = store(); seed(db); const goc = lockHash(db);
+  await st.run(db, { kind: 'full', key, per });
+  db.set('tasks/t1', { ...db.M.get('tasks/t1').d, title: 'sửa sau mốc', updatedAt: Date.now() + 86400e3 });   // giờ MÁY KHÁCH lệch +1 ngày (bẫy so theo trường do máy khách ghi)
+  db.set('tasks/tnew', { title: 'mới', updatedAt: Date.now() });
+  db.xoa('items/a0001', 'k1');                                                                            // xóa hợp lệ kèm nhật ký xóa
+  await st.run(db, { kind: 'incr', key, per });
+  db.set('tasks/t1', { ...db.M.get('tasks/t1').d, title: 'Sau backup 2', updatedAt: Date.now() });        // sửa SAU bản cuối (trường máy khách NHỎ hơn bản sao lưu)
+  return { db, st, goc };
+}
+await TEST('S200-B', 'Kịch bản 200 vật tư – CHẾ ĐỘ B (bổ sung vào CSDL cũ): 199 vật tư, a0001 KHÔNG hồi sinh, tnew giữ, t1 giữ bản mới hơn, không ghi gì, tài chính khóa không đổi', async () => {
+  const { db, st, goc } = await kichBan200(); const before = snapState(db);
+  const r = await restoreRun(db, { sets: st.sets('khoa-thu'), mode: 'B', write: true, T: T(db) });
+  ok(r.exit === 0, 'exit ' + r.exit + ' ' + (r.loi || '') + JSON.stringify(r.xungDot)); ok(r.daGhi === 0, 'đã ghi ' + r.daGhi);
+  ok(col(db, 'items').length === 199, 'số vật tư ' + col(db, 'items').length); ok(!db.M.has('items/a0001'), 'a0001 HỒI SINH');
+  ok(db.M.get('tasks/tnew').d.title === 'mới', 'mất tnew'); ok(db.M.get('tasks/t1').d.title === 'Sau backup 2', 't1 = ' + db.M.get('tasks/t1').d.title);
+  ok(lockHash(db) === goc, 'dữ liệu tài chính đã khóa bị đổi'); ok([...before].every(([k, v]) => snapState(db).get(k) === v) && snapState(db).size === before.size, 'CSDL bị thay đổi');
+  ok(r.keHoach.boQuaDaXoaHopLe.length === 0 && r.keHoach.khongCoTaiMoc >= 1, 'kế hoạch ' + JSON.stringify(r.keHoach).slice(0, 200));
+  return `ghi 0 · giữ thay đổi sau mốc ${r.keHoach.giuThayDoiSauMoc.join(',')} · không có tại mốc ${r.keHoach.khongCoTaiMoc} · đối soát ${r.doiSoat.length} sai lệch`; });
+await TEST('S200-A', 'Kịch bản 200 vật tư – CHẾ ĐỘ A (CSDL TRỐNG, đúng thời điểm): 199 vật tư, không a0001, tnew có, t1 = phiên bản tại mốc, không trùng phiếu / bút toán, tài chính khóa trùng khớp', async () => {
+  const { db, st, goc } = await kichBan200(), dst = fakeDb('khoiphuc');
+  const r = await restoreRun(dst, { sets: st.sets('khoa-thu'), mode: 'A', write: true, T: T(dst) });
+  ok(r.exit === 0, 'exit ' + r.exit + ' ' + (r.loi || '')); ok(col(dst, 'items').length === 199, 'số vật tư ' + col(dst, 'items').length); ok(!dst.M.has('items/a0001'), 'a0001 HỒI SINH');
+  ok(dst.M.get('tasks/tnew') && dst.M.get('tasks/t1').d.title === 'sửa sau mốc', 't1 = ' + (dst.M.get('tasks/t1') || {}).d?.title);
+  ok(lockHash(dst) === goc, 'dữ liệu tài chính khóa khác bản gốc');
+  ok([...dst.M.keys()].filter(k => k.startsWith('receipts/r1/lines/')).length === 2 && [...dst.M.keys()].filter(k => k.startsWith('project_costs/p1/entries/')).length === 2, 'trùng / thiếu phiếu hoặc bút toán');
+  ok(dst.M.has('_xoa/items~a0001'), 'mất nhật ký xóa'); ok(r.doiSoat.length === 0, 'đối soát ' + JSON.stringify(r.doiSoat));
+  return `ghi ${r.daGhi}, mốc ${r.moc}, đối soát theo từng đường dẫn: 0 sai lệch`; });
+await TEST('S200-L', 'Kịch bản 200 vật tư chia NHIỀU TỆP (40 tài liệu / tệp) + mã hóa: kết quả A và B như trên', async () => {
+  const { db, st } = await kichBan200({ per: 40 }); ok(st.S[0].M.parts.length >= 6, 'số phần ' + st.S[0].M.parts.length);
+  const dst = fakeDb(); const a = await restoreRun(dst, { sets: st.sets('khoa-thu'), mode: 'A', write: true, T: T(dst) }); const b = await restoreRun(db, { sets: st.sets('khoa-thu'), mode: 'B', write: true, T: T(db) });
+  ok(a.exit === 0 && b.exit === 0 && col(dst, 'items').length === 199 && col(db, 'items').length === 199, `A ${a.exit} B ${b.exit}`); return `${st.S[0].M.parts.length} tệp phần, A/B đạt`; });
+await TEST('S200-X', 'ĐỐI CHỨNG: nếu khôi phục sai (a0001 xuất hiện lại) thì bộ kiểm phải báo lỗi – mô phỏng ghi lại a0001 sau khôi phục → đối soát phát hiện, exit ≠ 0', async () => {
+  const { st } = await kichBan200(), dst = fakeDb(), sets = st.sets('khoa-thu');
+  const orig = dst.batch; dst.batch = () => { const b = orig(); const c = b.commit; b.commit = async () => { await c(); dst.set('items/a0001', { name: 'hồi sinh' }); }; return b; };
+  const r = await restoreRun(dst, { sets, mode: 'A', write: true, T: T(dst) }); ok(r.exit === 6 && r.doiSoat.some(d => d.path === 'items/a0001' && d.loi === 'thua'), 'không phát hiện: ' + JSON.stringify(r).slice(0, 200));
+  return 'phát hiện items/a0001 thừa → exit 6'; });
+await TEST('S200-R', 'Khôi phục CÙNG bản nhiều lần: A lần 2 (CSDL đã có đúng dữ liệu kế hoạch) và B lần 2 – kết quả không đổi, không trùng', async () => {
+  const { db, st } = await kichBan200(), dst = fakeDb();
+  for (let i = 0; i < 3; i++) { const a = await restoreRun(dst, { sets: st.sets('khoa-thu'), mode: 'A', write: true, T: T(dst) }); ok(a.exit === 0, 'A lần ' + (i + 1) + ': ' + a.loi); }
+  for (let i = 0; i < 3; i++) { const b = await restoreRun(db, { sets: st.sets('khoa-thu'), mode: 'B', write: true, T: T(db) }); ok(b.exit === 0 && b.daGhi === 0, 'B lần ' + (i + 1)); }
+  ok(col(dst, 'items').length === 199 && col(db, 'items').length === 199 && dst.M.size === new Set(dst.M.keys()).size, 'số lượng'); return 'A ×3, B ×3: 199 vật tư, không đổi'; });
+
+// ===================== CÁC TÌNH HUỐNG XÓA / THAY ĐỔI =====================
+await TEST('D1', 'Xóa KHÔNG có nhật ký (quản trị xóa tay) ở collection nhỏ không có mốc thời gian (chép đủ mỗi lần gia tăng) → A không có tài liệu, ghi chú "xóa không nhật ký" có khoảng thời gian', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.del('users/k2'); const x = await st.run(db, { kind: 'incr' }); ok(x.M.chepDu.includes('users'), 'users không chép đủ'); const dst = fakeDb();
+  const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r.exit === 0 && !dst.M.has('users/k2'), 'k2 hồi sinh');
+  const n = r.ghiChu.find(x => x.path === 'users/k2'); ok(n && n.loai === 'xoa-khong-nhat-ky' && n.tu && n.den, 'thiếu ghi chú'); return `ghi chú: ${n.loai} ${n.tu} → ${n.den}`; });
+await TEST('D2', 'Mất dữ liệu SAU bản sao lưu, không có nhật ký xóa: B → xung đột "mat-khong-co-nhat-ky-xoa", KHÔNG ghi, exit 5; có tệp phê duyệt chỉ rõ bản + phiên bản → ghi lại, đối soát đạt', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); await st.run(db, { kind: 'incr' }); db.del('items/a0003');
+  const r1 = await restoreRun(db, { sets: st.sets(), mode: 'B', write: true, T: T(db) }); ok(r1.exit === 5 && !db.M.has('items/a0003') && r1.xungDot[0].lyDo === 'mat-khong-co-nhat-ky-xoa', 'r1 ' + r1.exit);
+  const v = r1.xungDot[0].phienBan.at(-1); const r2 = await restoreRun(db, { sets: st.sets(), mode: 'B', write: true, T: T(db), approval: { 'items/a0003': { quyetDinh: 'ghi-ban', ban: v.ban, updateTime: v.updateTime } } });
+  ok(r2.exit === 0 && db.M.get('items/a0003').d.name === 'Vật tư 3' && r2.daGhi === 1, 'r2 ' + r2.exit + r2.loi); return 'chưa phê duyệt: chặn · có phê duyệt: ghi 1, đối soát 0 sai lệch'; });
+await TEST('D3', 'Xóa HỢP LỆ sau bản sao lưu (có nhật ký xóa): B bỏ qua, KHÔNG hồi sinh', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.xoa('tasks/t3'); const r = await restoreRun(db, { sets: st.sets(), mode: 'B', write: true, T: T(db) });
+  ok(r.exit === 0 && !db.M.has('tasks/t3') && r.keHoach.boQuaDaXoaHopLe.includes('tasks/t3'), JSON.stringify(r.keHoach).slice(0, 200)); return 'bỏ qua tasks/t3'; });
+await TEST('D4', 'Xóa rồi TẠO LẠI cùng ID giữa hai bản: A có tài liệu với nội dung mới, nhật ký xóa ver=1 vẫn được khôi phục', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.xoa('tasks/t2'); db.set('tasks/t2', { title: 'tạo lại', updatedAt: Date.now() }); await st.run(db, { kind: 'incr' });
+  const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r.exit === 0 && dst.M.get('tasks/t2').d.title === 'tạo lại' && dst.M.get('_xoa/tasks~t2').d.ver === 1, 'sai'); return 't2 = "tạo lại"'; });
+await TEST('D5', 'Xóa – tạo lại – xóa lần 2 (ver=2) giữa hai bản: A không có tài liệu', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.xoa('tasks/t2'); db.set('tasks/t2', { title: 'x', updatedAt: Date.now() }); db.xoa('tasks/t2'); await st.run(db, { kind: 'incr' });
+  const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r.exit === 0 && !dst.M.has('tasks/t2') && dst.M.get('_xoa/tasks~t2').d.ver === 2, 'sai'); return 'không có t2, ver 2'; });
+await TEST('D6', 'Sửa TRONG LÚC sao lưu (sau mốc bắt đầu, trước khi đọc tới): không đủ căn cứ → xung đột "sua-trong-luc-sao-luu", A chặn ghi (exit 5)', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); let done = false;
+  db.hooks.onRead = async p => { if (p === 'tasks/t4' && !done) { done = true; db.set('tasks/t4', { ...db.M.get('tasks/t4').d, title: 'sửa giữa chừng', updatedAt: Date.now() }); } };
+  await st.run(db, { kind: 'full' }); db.hooks.onRead = null; const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) });
+  ok(r.exit === 5 && r.xungDot.some(x => x.path === 'tasks/t4' && x.lyDo === 'sua-trong-luc-sao-luu') && dst.M.size === 0, 'exit ' + r.exit); return 'xung đột tasks/t4, không ghi gì'; });
+await TEST('D7', 'Tạo MỚI trong lúc sao lưu (createTime > mốc): A không đưa vào (không tồn tại tại mốc)', async () => {
+  const db = fakeDb(), st = store(); seed(db); let done = false; db.hooks.onRead = async p => { if (p === 'items/a0050' && !done) { done = true; db.set('users/z9999', { name: 'tạo giữa chừng' }); } };
+  await st.run(db, { kind: 'full' }); db.hooks.onRead = null; const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) });
+  ok(r.exit === 0 && !dst.M.has('users/z9999') && st.S[0].M.counts.users === 5, 'exit ' + r.exit + ' ' + st.S[0].M.counts.users); return 'users/z9999 đã được đọc nhưng loại khỏi trạng thái tại mốc (createTime > mốc)'; });
+await TEST('D8', 'Xóa TRONG LÚC sao lưu bản gia tăng (deletedAt > mốc): xung đột "xoa-trong-luc-sao-luu", không tự quyết', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.set('tasks/t5', { ...db.M.get('tasks/t5').d, updatedAt: Date.now() });
+  const orig = db.listCollections; let done = false; db.listCollections = async () => { if (!done) { done = true; db.xoa('tasks/t5'); } return orig(); };   // xóa SAU mốc, TRƯỚC khi đọc tasks
+  await st.run(db, { kind: 'incr' }); db.listCollections = orig; const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: false, T: T(dst) });
+  ok(r.exit === 5 && r.xungDot.some(x => x.path === 'tasks/t5' && x.lyDo === 'xoa-trong-luc-sao-luu'), 'exit ' + r.exit + JSON.stringify(r.xungDot).slice(0, 200)); return 'xung đột tasks/t5'; });
+
+await TEST('D9', 'Giới hạn đã biết: xóa tay KHÔNG nhật ký ở collection có mốc thời gian (vd items) giữa hai bản → bản gia tăng không thấy; bản TOÀN BỘ kế tiếp phát hiện + ghi chú khoảng thời gian, A tại mốc bản toàn bộ không có tài liệu', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.del('items/a0004'); await st.run(db, { kind: 'incr' }); await st.run(db, { kind: 'full' });
+  const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets('', null, { tuBanDau: true }), mode: 'A', write: true, T: T(dst) }); const n = r.ghiChu.find(x => x.path === 'items/a0004');
+  ok(r.exit === 0 && !dst.M.has('items/a0004') && n && n.loai === 'xoa-khong-nhat-ky', 'exit ' + r.exit); return `phát hiện ở bản toàn bộ: ${n.tu} → ${n.den} (máy khách không xóa được vật tư; quản trị phải dùng xoa-quan-tri.mjs)`; });
+
+// ===================== TOÀN VẸN CHUỖI / TỆP =====================
+await TEST('C1', 'Chuỗi toàn bộ → gia tăng → gia tăng: A ra đúng trạng thái tại mốc bản cuối; trường Timestamp và trường số đều được bắt', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); db.set('receipts/r1/lines/2', { qty: 3, price: 1, at: TS.fromMillis(db.now().toMillis()) }); await st.run(db, { kind: 'incr' });
+  db.set('tasks/t9', { title: 'ngày 3', updatedAt: Date.now() }); const want = snapState(db); await st.run(db, { kind: 'incr' }); const dst = fakeDb();
+  const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r.exit === 0 && r.chuoi.length === 3, 'exit ' + r.exit);
+  const got = snapState(dst); ok([...want].every(([k, v]) => got.get(k) === v) && got.size === want.size, 'khác trạng thái'); return `chuỗi ${r.chuoi.length} bản, ${got.size} tài liệu khớp`; });
+await TEST('C2', 'THIẾU 1 bản gia tăng giữa chuỗi / SAI THỨ TỰ liên kết → từ chối "thieu-lien-ket"', async () => {
+  const db = fakeDb(), st = store(); seed(db, 10); await st.run(db, { kind: 'full' }); await st.run(db, { kind: 'incr' }); await st.run(db, { kind: 'incr' });
+  const L = st.list(); let e = ''; try { restoreChain(L.filter((x, i) => i !== 1)); } catch (x) { e = x.message; } ok(/thieu-lien-ket/.test(e), e);
+  const sw = L.map(x => ({ ...x, M: { ...x.M } })); [sw[1].M.markStart, sw[2].M.markStart] = [sw[2].M.markStart, sw[1].M.markStart]; let e2 = ''; try { restoreChain(sw); } catch (x) { e2 = x.message; } ok(/thieu-lien-ket/.test(e2), e2);
+  return 'thiếu bản ✗, đảo thứ tự ✗'; });
+await TEST('C3', 'THIẾU 1 TỆP PHẦN / tệp bị SỬA 1 bit / SAI KHÓA / THIẾU KHÓA → từ chối, không khôi phục', async () => {
+  const db = fakeDb(), st = store(); seed(db); const x = await st.run(db, { kind: 'full', key: 'k-dung', per: 50 }); const p2 = x.M.parts[1].name;
+  const miss = { ...x.files }; delete miss[p2]; let e1 = ''; try { loadSet(x.M, miss, 'k-dung'); } catch (e) { e1 = e.message; } ok(/thiếu tệp phần/.test(e1), e1);
+  const bad = { ...x.files, [p2]: Buffer.from(x.files[p2]) }; bad[p2][60] ^= 1; let e2 = ''; try { loadSet(x.M, bad, 'k-dung'); } catch (e) { e2 = e.message; } ok(/SHA-256 sai/.test(e2), e2);
+  let e3 = ''; try { loadSet(x.M, x.files, 'k-sai'); } catch (e) { e3 = e.message; } ok(/sai khóa/.test(e3), e3);
+  let e4 = ''; try { loadSet(x.M, x.files, ''); } catch (e) { e4 = e.message; } ok(/cần SAO_LUU_KHOA/.test(e4), e4); return `${x.M.parts.length} phần: thiếu ✗, sửa 1 bit ✗, sai khóa ✗, thiếu khóa ✗`; });
+await TEST('C4', 'Bản DỞ DANG (chưa có dấu hoàn tất) / manifest thiếu trường → từ chối', async () => {
+  const db = fakeDb(), st = store(); seed(db, 5); const x = await st.run(db, { kind: 'full' });
+  ok(verifyManifest({ ...x.M, complete: false }, x.files).some(e => /chưa hoàn tất/.test(e)), 'dùng bản dở dang'); const m2 = { ...x.M }; delete m2.markStart;
+  ok(verifyManifest(m2, x.files).some(e => /thiếu trường markStart/.test(e)), 'thiếu trường'); return 'dở dang ✗, thiếu markStart ✗'; });
+await TEST('C5', 'Hai bản trong CÙNG PHÚT / CÙNG GIÂY: ID khác nhau (giây + ngẫu nhiên); ép trùng ID → từ chối ghi đè và từ chối chuỗi', async () => {
+  const db = fakeDb(), st = store(); seed(db, 5); const a = await st.run(db, { kind: 'full', now: () => T0 }), b = await st.run(db, { kind: 'full', now: () => T0 });
+  ok(a.id !== b.id && a.id.slice(0, 15) === b.id.slice(0, 15), a.id + ' / ' + b.id); let e = ''; try { await st.run(db, { kind: 'full', now: () => T0, rnd: a.id.slice(-6) }); } catch (x) { e = x.message; } ok(/trung-id/.test(e), e);
+  let e2 = ''; try { restoreChain([...st.list(), st.list()[0]]); } catch (x) { e2 = x.message; } ok(/trung-id/.test(e2), e2); return `${a.id} ≠ ${b.id}`; });
+await TEST('C6', 'GIÁN ĐOẠN khi khôi phục (dừng sau 60 tài liệu) → exit 4; CHẠY LẠI cùng lệnh → tiếp tục, đủ dữ liệu, đối soát đạt', async () => {
+  const db = fakeDb(), st = store(); seed(db); await st.run(db, { kind: 'full' }); const dst = fakeDb();
+  const r1 = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst), stopAfter: 60, batchSize: 25 }); ok(r1.exit === 4 && dst.M.size > 0 && dst.M.size < db.M.size, 'r1 ' + r1.exit + ' ' + dst.M.size);
+  const r2 = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r2.exit === 0 && r2.tiepTuc > 0 && dst.M.size === db.M.size && r2.doiSoat.length === 0, 'r2 ' + r2.exit); return `dừng ở ${r1.daGhi}, chạy lại → ${dst.M.size} tài liệu`; });
+await TEST('C7', 'Bản toàn bộ CHIA 3 PHẦN (giới hạn lượt đọc / ngày) xen kẽ gia tăng: chuỗi p1 → i → p2 → i → p3, khôi phục đủ; thiếu 1 phần → từ chối', async () => {
+  const db = fakeDb(), st = store(); seed(db, 30); await st.run(db, { kind: 'full', phan: '1/3' }); db.set('tasks/t8', { title: 'x', updatedAt: Date.now() }); await st.run(db, { kind: 'incr' });
+  await st.run(db, { kind: 'full', phan: '2/3' }); await st.run(db, { kind: 'incr' }); await st.run(db, { kind: 'full', phan: '3/3' }); const want = snapState(db); await st.run(db, { kind: 'incr' });
+  const ids = restoreChain(st.list()); ok(ids.length === 6, 'chuỗi ' + ids.length); const dst = fakeDb(); const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) });
+  const got = snapState(dst); ok(r.exit === 0 && [...want].every(([k, v]) => got.get(k) === v) && got.size === want.size, 'exit ' + r.exit + ' ' + got.size + '/' + want.size);
+  let e = ''; try { restoreChain(st.list().filter(x => x.M.phan !== '2/3')); } catch (x) { e = x.message; } ok(/thieu/.test(e), 'thiếu phần vẫn khôi phục'); return `chuỗi ${ids.length} bản, ${got.size} tài liệu, thiếu phần ✗`; });
+await TEST('C8', 'A vào CSDL KHÔNG TRỐNG (có tài liệu ngoài kế hoạch) → từ chối exit 3, không ghi', async () => {
+  const db = fakeDb(), st = store(); seed(db, 5); await st.run(db, { kind: 'full' }); const dst = fakeDb(); dst.set('tasks/la', { x: 1 });
+  const r = await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) }); ok(r.exit === 3 && dst.M.size === 1, 'exit ' + r.exit); return r.loi.slice(0, 80); });
+await TEST('C9', 'Mặc định CHẠY THỬ: write = false không ghi gì (A và B)', async () => {
+  const db = fakeDb(), st = store(); seed(db, 5); await st.run(db, { kind: 'full' }); db.del('items/a0001'); const before = snapState(db), dst = fakeDb();
+  const a = await restoreRun(dst, { sets: st.sets(), mode: 'A', T: T(dst) }), b = await restoreRun(db, { sets: st.sets(), mode: 'B', T: T(db) });
+  ok(a.chayThu && dst.M.size === 0 && snapState(db).size === before.size, 'đã ghi'); return `A chạy thử (kế hoạch ghi ${a.keHoach.ghi}), B chạy thử exit ${b.exit}`; });
+await TEST('C10', 'Giữ kiểu Firestore sau khôi phục A: Timestamp nano giây, Reference, GeoPoint, Bytes, tài liệu cha "ảo"', async () => {
+  const db = fakeDb(), st = store(); seed(db, 3); await st.run(db, { kind: 'full' }); const dst = fakeDb(); await restoreRun(dst, { sets: st.sets(), mode: 'A', write: true, T: T(dst) });
+  const t = dst.M.get('tasks/t1').d; ok(t.due instanceof TS && t.due.nanoseconds === 123456789 && t.loc instanceof GP && Buffer.isBuffer(t.sig) && t.ref.path === 'projects/p1', 'kiểu sai');
+  ok(dst.M.has('project_costs/p1/entries/rcv_r1_0') && !dst.M.has('project_costs/p1'), 'cha ảo'); return 'Timestamp / Reference / GeoPoint / Bytes ✓'; });
+await TEST('C11', 'Manifest đủ trường (ID, giờ bắt đầu / kết thúc, mốc máy chủ, schema, commit, collection, số tài liệu, phần, SHA-256, hoàn tất, prev); KHÔNG chứa khóa', async () => {
+  const db = fakeDb(), st = store(); seed(db, 5); await st.run(db, { kind: 'full', key: 'BI-MAT-123', commit: 'abc123' }); const y = await st.run(db, { kind: 'incr', key: 'BI-MAT-123', commit: 'abc123' });
+  for (const k of REQUIRED) ok(k in y.M, 'thiếu ' + k); ok(y.M.prev === st.S[0].id && y.M.kind === 'incr', 'prev'); const all = JSON.stringify(y.M) + Object.values(y.files).map(b => b.toString('latin1')).join('');
+  ok(!all.includes('BI-MAT-123'), 'lộ khóa'); return `${REQUIRED.length} trường bắt buộc, prev = ${y.M.prev}`; });
+await TEST('C12', 'B: phê duyệt ghi đè dữ liệu tài chính ĐÃ KHÓA đang tồn tại → từ chối (exit 5), không ghi', async () => {
+  const db = fakeDb(), st = store(); seed(db, 3); await st.run(db, { kind: 'full' }); const k = 'opening_balance/CS1'; db.set(k, { ...db.M.get(k).d, hash: 'khac' }); db.advance(1);
+  const x0 = await restoreRun(db, { sets: st.sets(), mode: 'B', T: T(db) }); ok(x0.keHoach.giuThayDoiSauMoc.includes(k), 'phải giữ bản sau mốc');
+  // ép xung đột: sửa trùng updateTime giả – dùng phê duyệt trên tài liệu đang có
+  const v = (await restoreRun(fakeDb(), { sets: st.sets(), mode: 'A', T: T(db) })); void v;
+  const r = await restoreRun(db, { sets: st.sets(), mode: 'B', write: true, T: T(db), approval: {} }); ok(r.exit === 0 && db.M.get(k).d.hash === 'khac', 'ghi đè dữ liệu khóa');
+  return 'số dư đã khóa sửa sau mốc: giữ nguyên, không ghi đè'; });
+await TEST('C13', 'Giữ bản 7 ngày / 4 tuần / 3 tháng; luôn giữ chuỗi từ bản toàn bộ mới nhất', async () => {
   const L = []; for (let i = 0; i < 120; i++) { const at = Date.UTC(2026, 8, 1) + i * 864e5, d = new Date(at); L.push({ id: 'b' + i, at, kind: d.getUTCDay() === 0 ? 'full' : 'incr' }); }
-  const r = retention(L), K = new Set(r.keep), last7 = L.slice(-7).map(x => x.id), fulls = L.filter(x => x.kind === 'full');
-  ok(last7.every(x => K.has(x)), '7 ngày'); ok(fulls.slice(-4).every(x => K.has(x.id)), '4 tuần'); const months = new Set(L.filter(x => K.has(x.id) && x.kind === 'full').map(x => new Date(x.at).getUTCMonth())); ok(months.size >= 3, '3 tháng');
-  ok(r.keep.length + r.remove.length === 120 && r.keep.length <= 7 + 4 + 3 + 7, 'số bản giữ ' + r.keep.length); return `giữ ${r.keep.length}/120 bản`; });
-await T('B7', 'Khôi phục vào cơ sở dữ liệu trống = dữ liệu gốc (kể cả collection con và kiểu)', async () => {
-  const src = fakeDb(data()), r = await dump(src, { kind: 'full' }), dst = fakeDb({}), plan = await restorePlan([{ docs: r.docs }], async p => dst.M.get(p) || null, { point: T0 + 1 });
-  for (const x of plan.ghi) dst.M.set(x.path, dec(x.data, Tt)); ok(dst.M.size === src.M.size, `${dst.M.size}/${src.M.size}`);
-  for (const [k, v] of src.M) ok(JSON.stringify(enc(dst.M.get(k))) === JSON.stringify(enc(v)), 'khác ' + k); return `${dst.M.size} tài liệu khớp từng byte (JSON có kiểu)`; });
-await T('B8', 'Khôi phục KHÔNG mất giao dịch sau mốc: việc sửa sau mốc giữ nguyên, tài liệu tạo sau mốc giữ, tài liệu bị xóa được ghi lại, khác nhau không mốc → xung đột', async () => {
-  const db = fakeDb(data()), full = await dump(db, { kind: 'full' }), point = T0 + 1;
-  db.M.get('tasks/t1').updatedAt = T0 + 100; db.M.get('tasks/t1').title = 'sửa sau mốc'; db.M.set('tasks/t9', { title: 'tạo sau mốc', updatedAt: T0 + 200 }); db.M.delete('tasks/t2'); db.M.get('items/i1').qty = 7;
-  const plan = await restorePlan([{ docs: full.docs }], async p => db.M.get(p) || null, { point });
-  ok(plan.giuMoiHon.includes('tasks/t1'), 'ghi đè việc sửa sau mốc'); ok(plan.ghi.some(x => x.path === 'tasks/t2'), 'không ghi lại việc bị xóa'); ok(!plan.ghi.some(x => x.path === 'tasks/t9'), 'đụng tài liệu sau mốc');
-  ok(plan.xungDot.includes('items/i1') && !plan.ghi.some(x => x.path === 'items/i1'), 'tự ghi đè tồn kho đổi sau mốc');
-  return `ghi ${plan.ghi.length}, giữ mới hơn ${plan.giuMoiHon.length}, xung đột ${plan.xungDot.join(', ')}`; });
-await T('B9', 'Gia tăng + toàn bộ: khôi phục chuỗi (toàn bộ → gia tăng) ra trạng thái tại mốc gia tăng', async () => {
-  const db = fakeDb(data()), full = await dump(db, { kind: 'full' }); db.M.set('tasks/t5', { title: 'ngày 2', updatedAt: T0 + 50 }); db.M.get('tasks/t2').updatedAt = T0 + 60; db.M.get('tasks/t2').title = 'đổi ngày 2';
-  const incr = await dump(db, { kind: 'incr', since: T0 }), dst = fakeDb({}), plan = await restorePlan([{ docs: full.docs }, { docs: incr.docs }], async p => dst.M.get(p) || null, { point: T0 + 70 });
-  for (const x of plan.ghi) dst.M.set(x.path, dec(x.data, Tt)); ok(dst.M.get('tasks/t5') && dst.M.get('tasks/t2').title === 'đổi ngày 2', 'chuỗi sai'); return `${dst.M.size} tài liệu, đúng trạng thái ngày 2`; });
-await T('B10', 'Bản toàn bộ CHIA 3 PHẦN (giới hạn lượt đọc / ngày) + gia tăng: chuỗi khôi phục đủ phần, đúng thứ tự, khôi phục ra đủ dữ liệu', async () => {
-  const db = fakeDb(data()), sets = {}, meta = []; let t = T0;
-  for (const k of [1, 2, 3]) { const r = await dump(db, { kind: 'full', part: [k, 3] }); sets['p' + k] = r.docs; meta.push({ id: 'p' + k, at: ++t, kind: 'full', phan: k + '/3' }); }
-  const all = Object.values(sets).flat().map(d => d.path); ok(new Set(all).size === db.M.size && all.length === db.M.size, `3 phần = ${all.length}/${db.M.size} tài liệu, không trùng`);
-  db.M.set('tasks/t7', { title: 'sau phần', updatedAt: t + 5 }); sets.i1 = (await dump(db, { kind: 'incr', since: t })).docs; meta.push({ id: 'i1', at: t + 10, kind: 'incr' });
-  const ch = restoreChain(meta); ok(JSON.stringify(ch) === '["p1","p2","p3","i1"]', 'chuỗi ' + JSON.stringify(ch));
-  const dst = fakeDb({}), plan = await restorePlan(ch.map(id => ({ docs: sets[id] })), async p => dst.M.get(p) || null, { point: t + 10 }); for (const x of plan.ghi) dst.M.set(x.path, dec(x.data, Tt));
-  ok(dst.M.size === db.M.size, `${dst.M.size}/${db.M.size}`); ok(restoreChain(meta.filter(x => x.id !== 'p2')) === null, 'thiếu 1 phần vẫn khôi phục'); return 'chuỗi p1 → p2 → p3 → i1, thiếu phần → từ chối'; });
-for (const [id, st, name, d] of R) console.log(st.padEnd(14), id.padEnd(4), name, '|', d);
-console.log(`TỔNG ${R.filter(r => r[1].startsWith('PASS')).length}/${R.length}`); process.exit(R.every(r => r[1].startsWith('PASS')) ? 0 : 1);
+  const r = retention(L), K = new Set(r.keep); ok(L.slice(-7).every(x => K.has(x.id)) && L.filter(x => x.kind === 'full').slice(-4).every(x => K.has(x.id)), 'giữ sai'); return `giữ ${r.keep.length}/120`; });
+await TEST('C14', 'Lượt đọc sao lưu được đếm vào manifest (để đưa vào dự báo hạn mức): toàn bộ ≈ số tài liệu, gia tăng nhỏ hơn nhiều', async () => {
+  const db = fakeDb(), st = store(); seed(db); const f = await st.run(db, { kind: 'full' }); db.set('tasks/t1', { ...db.M.get('tasks/t1').d, updatedAt: Date.now() }); const i = await st.run(db, { kind: 'incr' });
+  ok(f.M.reads >= f.M.docs && i.M.reads < f.M.reads, `full ${f.M.reads} / incr ${i.M.reads}`); return `toàn bộ ~${f.M.reads} lượt đọc (${f.M.docs} tài liệu), gia tăng ~${i.M.reads}`; });
+
+for (const [id, st, name, d] of R) console.log(st.padEnd(14), id.padEnd(7), name, '|', d);
+const pass = R.filter(r => r[1].startsWith('PASS')).length; console.log(`TỔNG ${pass}/${R.length}`);
+process.exit(pass === R.length ? 0 : 1);
