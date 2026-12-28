@@ -1,3 +1,26 @@
+# Danh mục kiểm thử – GĐ 2.3.4.2 (mới nhất ở đầu)
+
+| Nhóm | Bộ / tệp | Số ca | Kết quả | Môi trường | Lệnh |
+|---|---|---:|---|---|---|
+| P0-04 ghim GIU + dọn dẹp | `staging/scripts/sao-luu-2342-tests.mjs` G01–G15 | 15 | 15/15 | PASS MÔ PHỎNG (CLI dọn dẹp chạy thật, xóa thật trong thư mục thử nghiệm) | `node sao-luu-2342-tests.mjs --nhom G` |
+| P0-05 phạm vi / quét cấu trúc | S01–S06 | 6 | 6/6 | PASS MÔ PHỎNG | `--nhom S` |
+| P0-06 ngân sách bắt kịp | N01–N05 (N02 = 56 tổ hợp ngân sách × thay đổi) | 5 | 5/5 | PASS MÔ PHỎNG | `--nhom N` |
+| Luồng BAT Windows | W01 | 1 | 1/1 | PASS MÔ PHỎNG (firebase-admin giả lập, Linux) | `--nhom W` |
+| Hồi quy sao lưu | `sao-luu-tests.mjs` / `sao-luu-2341-tests.mjs` / `kich-ban-200.mjs` | 28 / 47 / 35 | đạt hết | PASS MÔ PHỎNG | `npm run test:sao-luu`, `bash kb200-gia-lap.sh` |
+| P0-07 đối soát chuyển đổi (`_u` riêng, từng bút toán, âm tính) | `d07-tests.mjs` S1–S16, D1–D11, U1–U9 | 38 | 38/38 | PASS MÔ PHỎNG | `node d07-tests.mjs` |
+| Danh mục | `danh-muc-tests.mjs` | 4 | 4/4 | PASS MÔ PHỎNG | `npm run test:danh-muc` |
+| Bản xem trước 2.3.4.2 | `tests/flows2342.py` P01–P08 (cảnh báo sao lưu, quy mô A–E đúng số, phông hệ thống) | 8 | 8/8 | PASS MÔ PHỎNG (Chrome) | `python3 flows2342.py` |
+| Hồi quy bản xem trước | flows2341 (11), flows234 (9), search231 (12), rules_matrix, t4_flows21, flows233 | – | xem `ket-qua/preview-hoi-quy.txt` | PASS MÔ PHỎNG | |
+| Đo tải 7 vai trò × A–E | `performance/do-tai.py` | 36 lần | 36/36, 0 lỗi JS | TRÌNH DUYỆT GIẢ LẬP | `QUY_MO=A,B,C,D,E python3 do-tai.py` |
+| Chia nhóm Rules | `security/tools/kiem-tra-nhom.mjs` | 1.044 ca / 26 nhóm | đạt (mỗi ca đúng 1 nhóm) | ngoại tuyến | `node tools/kiem-tra-nhom.mjs` |
+| **1.044 ca Rules, M1–M4 ×10, M4 trình duyệt** | `security/tools/run-suites.mjs` | 1.044 | **CHƯA CHẠY LẠI** (Emulator bị chặn tải). Mốc QA 2.3.4.1: 1.044/1.044 | Emulator | `npm ci && node tools/run-suites.mjs` |
+| **Diễn tập R0–R5 + R9** | `drill-r1-r5.mjs` (đã sửa `_u`, chặn R9) | 7 bước | **CHƯA CHẠY** | Emulator | `bash run-drill.sh` / `run-drill.bat` |
+| **kb200 trên Emulator** | `sao-luu-emulator.sh` | 35 | **CHƯA CHẠY** | Emulator | |
+| Windows thật (BAT, DPAPI, Task Scheduler) | `staging/scripts/windows/*.bat` | – | **CHƯA KIỂM THỬ** | – | |
+| macOS | – | – | **CHƯA KIỂM THỬ** | – | |
+
+---
+
 # TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới) – mục GĐ 2.3.4 ở CUỐI tệp
 
 > **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.

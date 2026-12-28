@@ -1,3 +1,22 @@
+# Kế hoạch Staging – bổ sung GĐ 2.3.4.2 (thực hiện TRƯỚC các bước 2.3.4.1 bên dưới)
+
+Chỉ dữ liệu giả. Không bật Blaze. Không đụng production.
+
+1. **Emulator trên máy có mạng:** chạy `security/` → `npm ci && node tools/run-suites.mjs`. Yêu cầu:
+   - 1.044 ca **PASS FUNCTIONAL**;
+   - mọi nhóm **PASS COVERAGE**;
+   - nhóm nặng (N015 / N020 / N030 / N050 / N100) mỗi ca một phiên.
+
+   Nếu có MISSING COVERAGE: kết quả chức năng vẫn còn. Ghi lại, tăng `JAVA_HEAP_NANG`.
+2. `staging/scripts`: `bash run-drill.sh`. Yêu cầu R0–R5 đạt, rồi R9 đạt. Nếu một bước lỗi thì R9 phải ghi "KHÔNG THỰC HIỆN – giữ khóa". Dọn dữ liệu bằng `node don-du-lieu-dien-tap.mjs --project demo-arcotek-drill --xoa`.
+3. `bash sao-luu-emulator.sh` (kb200 trên Emulator).
+4. `node sao-luu.mjs --kieu quet-cau-truc` trên Staging. Xem nhóm ngoài sơ đồ, cập nhật sơ đồ + Rules nếu cần.
+5. Chu kỳ toàn bộ với `--ngan-sach 2000`, chạy nhiều lần cho tới mã 0. Sau đó: gia tăng, `khoi-phuc-thu.mjs --tat-ca`, `don-dep-sao-luu.mjs` (chạy thử).
+6. Khôi phục chế độ A vào project Staging thứ hai **trống**, rồi chạy `doi-soat-sau-khoi-phuc.mjs`.
+7. Ghi số đọc thật trên Console 7 ngày, so với `performance/du-bao-2342.md`.
+
+---
+
 # STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.3)
 
 ## GĐ 2.3.4.1 – THỨ TỰ TRIỂN KHAI BẮT BUỘC (chưa thực hiện; Staging trước, production sau khi anh phê duyệt)

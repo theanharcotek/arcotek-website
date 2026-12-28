@@ -1,3 +1,41 @@
+# Phương án quay lui – GĐ 2.3.4.2
+
+GĐ 2.3.4.2 **không thay đổi production**: không merge, không deploy, không đổi Rules đang chạy, không đổi Apps Script, không migration. Mọi thay đổi nằm trên nhánh `ui-v2`.
+
+## 1. Quay lui mã (nhánh ui-v2)
+
+| Muốn | Lệnh |
+|---|---|
+| Về trạng thái GĐ 2.3.4.1 | `git checkout 1d3e1a6` (hoặc `git revert` các commit trong `DANH-SACH-COMMIT-GD2.3.4.2.txt`) |
+| Chỉ bỏ thư viện sao lưu mới | Khôi phục `staging/scripts/sao-luu-lib.mjs` từ `doi-chung/sao-luu-lib-2.3.4.1.mjs`. **Không khuyến nghị** – bản đó có lỗi P0-04 / 05 / 06 |
+
+## 2. Tương thích bản sao lưu giữa các phiên bản
+
+| Bản sao tạo bởi | Đọc bằng 2.3.4.2 | Đọc bằng 2.3.4.1 |
+|---|---|---|
+| Chu kỳ 2.3.4.1 (`bat-kip.json` 1 tệp) | **Được** (`verifyCycle` / `loadCycle` nhận cả 2 dạng) | Được |
+| Chu kỳ 2.3.4.2 (`bat-kip-NNNN`, nhiều vòng) | Được | **Không** – báo thiếu `bk.file` |
+| Gia tăng | Được | Được |
+| Ảnh chụp đối soát chuyển đổi v3 | **Từ chối** – phải chụp lại bằng v4 (cố ý, vì v3 băm cả `_u`) | – |
+
+Vì vậy, sau khi đã chạy chu kỳ 2.3.4.2 thì **không** quay lui thư viện sao lưu về 2.3.4.1. Nếu buộc phải quay lui, giữ thư mục bản sao 2.3.4.2 riêng và đọc bằng 2.3.4.2.
+
+## 3. Khi triển khai Staging (sau khi anh/chị duyệt)
+
+1. Trước khi đổi gì: chạy chu kỳ toàn bộ, ghim `GIU` với lý do `truoc-nang-cap`, rồi khôi phục thử ngoại tuyến.
+2. Đổi Rules Staging. Nếu lỗi: dán lại Rules cũ (lưu kèm bản sao bằng `--rules`) và chạy lại kiểm thử.
+3. Dữ liệu sai sau thử nghiệm: khôi phục chế độ A vào project **Staging trống**, đối soát, rồi quyết định. Không khôi phục thẳng vào production bằng script.
+4. Chốt sổ / chuyển đổi: nếu R5 không đạt, **không mở lại**. Hệ thống giữ Rules bảo trì; khi đó sửa nguyên nhân rồi chạy lại R4–R5.
+
+## 4. Quay lui production (khi có, ở giai đoạn sau)
+
+Chỉ thực hiện theo kế hoạch được duyệt riêng: bản sao `truoc-nang-cap` đã ghim và khôi phục thử đạt; Rules cũ có trong Git; Apps Script cũ có phiên bản triển khai cũ; tắt cờ bảo trì sau đối soát.
+
+
+---
+
+# PHỤ LỤC – nội dung các giai đoạn trước (giữ nguyên)
+
 # ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
 > **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.

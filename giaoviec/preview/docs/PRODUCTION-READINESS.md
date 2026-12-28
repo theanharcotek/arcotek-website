@@ -1,3 +1,48 @@
+# Sẵn sàng triển khai – GĐ 2.3.4.2
+
+**KẾT LUẬN: NO-GO cho Production · GO cho kiểm thử cục bộ.**
+
+Lý do không lên mức cao hơn:
+
+- Diễn tập R0–R5 + R9, 1.044 ca Rules, M1–M4 ×10, M4 trình duyệt và kb200 **chưa chạy lại trên Emulator** trong GĐ này, vì Emulator không tải được trong môi trường của Claude.
+- Không dùng kết quả mô phỏng thay cho Emulator.
+- Đủ điều kiện "GO Staging dữ liệu giả" khi các bước 1–3 trong `staging/STAGING-PLAN.md` (mục 2.3.4.2) đạt.
+
+| # | Tiêu chí | Kết quả | Bằng chứng | Tệp kiểm thử | Môi trường | Vấn đề còn tồn tại | Điều kiện bước tiếp |
+|---|---|---|---|---|---|---|---|
+| 01 | Toàn bộ 1.044 ca cũ được bảo toàn | ĐẠT (ngoại tuyến) / CHƯA CHẠY LẠI | kiem-tra-nhom: 1.044 ca, 26 nhóm, mỗi ca đúng 1 nhóm; không sửa kỳ vọng ca nào | security/tools/kiem-tra-nhom.mjs | ngoại tuyến | Chưa chạy lại trên Emulator trong GĐ này | Chạy run-suites trên Emulator: 1.044 PASS FUNCTIONAL |
+| 02 | Phép thử mới bổ sung đầy đủ | ĐẠT | 27 ca sao lưu 2.3.4.2 + 9 ca U (D07) + 8 ca bản xem trước | sao-luu-2342-tests.mjs, d07-tests.mjs, tests/flows2342.py | PASS MÔ PHỎNG | Chưa có bản Emulator của các ca mới | Chạy lại trên Emulator / Staging |
+| 03 | P0-01 không tái phát | ĐẠT | A01–A19 (47/47), H01–H03 | sao-luu-2341-tests.mjs, tests/flows2341.py | PASS MÔ PHỎNG | – | Emulator: rules.theodoi.test.mjs |
+| 04 | P0-02 không tái phát | ĐẠT | B01–B15, N01–N05 | sao-luu-2341-tests.mjs, sao-luu-2342-tests.mjs | PASS MÔ PHỎNG | – | Staging chu kỳ thật |
+| 05 | P0-03 và lỗi GIU xử lý triệt để | ĐẠT | R01–R11 + G01–G15; qa-giu nguyên văn qua CLI; đối chứng 2.3.4.1 tái hiện lỗi | sao-luu-2341/2342-tests.mjs | PASS MÔ PHỎNG | Chưa chạy trên Windows thật | Chạy don-dep-thu.bat trên máy công ty (dữ liệu giả) |
+| 06 | Không bỏ sót dữ liệu ngoài sơ đồ mà vẫn báo hoàn tất | ĐẠT có điều kiện | S01–S06: không chứng nhận → COMPLETE_WITH_WARNINGS; chứng nhận mới thấy nhóm lạ → INCOMPLETE | sao-luu-2342-tests.mjs | PASS MÔ PHỎNG | Nhóm con xuất hiện SAU lần quét và trước chứng nhận kế tiếp chỉ phát hiện ở lần quét sau (≤ 30 ngày) | Quét cấu trúc ở mỗi nâng cấp / đổi schema |
+| 07 | Không xóa phụ thuộc của điểm cần giữ | ĐẠT | G01–G03, G12–G15, R08, R09 (tự hủy khi thiếu phụ thuộc) | sao-luu-2342-tests.mjs | PASS MÔ PHỎNG | – | – |
+| 08 | Phục hồi từng điểm cần giữ sau dọn dẹp | ĐẠT | G01, G02, G12–G15: xóa thật rồi khôi phục từng bản còn lại từ đĩa, so nguồn tại mốc | sao-luu-2342-tests.mjs | PASS MÔ PHỎNG | Khôi phục vào Firestore thật chưa làm | Staging bước 6 |
+| 09 | Không vượt ngân sách đọc kiểm soát được | ĐẠT | N01 (QA: 198 → tối đa 25), N02 56 tổ hợp, N03 tối thiểu 2 | sao-luu-2342-tests.mjs | PASS MÔ PHỎNG | Không khẳng định giới hạn đọc phía máy chủ không đo được (Rules) | Đối chiếu Console |
+| 10 | Không mất dữ liệu khi sao lưu gián đoạn | ĐẠT | B11, B12, N04 (ngắt giữa trang bắt kịp, tiếp tục sau 3 ngày) | sao-luu-2341/2342-tests.mjs | PASS MÔ PHỎNG | – | – |
+| 11 | Không nhân đôi dữ liệu khi khôi phục | ĐẠT | A-series, kb200 35/35, B07 trùng phần bị từ chối | kich-ban-200.mjs | PASS MÔ PHỎNG | kb200 Emulator chưa chạy | sao-luu-emulator.sh |
+| 12 | Không ghi đè giao dịch mới hơn trái phép | ĐẠT | C12, chế độ B + xung đột có phê duyệt (kb200) | sao-luu-tests.mjs, kich-ban-200.mjs | PASS MÔ PHỎNG | – | – |
+| 13 | Khôi phục đúng SL và giá trị từng mã vật tư | ĐẠT | kb200 (200 mã), D02, d07 D1–D3 | kich-ban-200.mjs, d07-tests.mjs | PASS MÔ PHỎNG | – | Emulator |
+| 14 | Khôi phục đúng đầu phiếu, dòng, PO, bút toán | ĐẠT | D01/D02 đối soát B-01…B-12, U7/U8 từng bút toán | sao-luu-2341-tests.mjs, d07-tests.mjs | PASS MÔ PHỎNG | – | – |
+| 15 | Diễn tập R0–R5 và R9 đạt trên cùng bộ dữ liệu | CHƯA ĐẠT – CHƯA CHẠY | Đã sửa nguyên nhân (_u, R9 có điều kiện); Emulator không tải được | drill-r1-r5.mjs, run-drill.sh/.bat | – | Chưa có bằng chứng Emulator | Chạy run-drill trên máy có mạng |
+| 16 | R5 thất bại thì không mở lại | ĐẠT về mã / CHƯA CHẠY | drill: R9 chỉ khi R0–R5 đạt, nếu không giữ Rules bảo trì + lockProof | drill-r1-r5.mjs | – | Chưa chạy Emulator | như 15 |
+| 17 | Không lỗi JS ở màn hình được kiểm thử | ĐẠT | 36 lần đo, 0 lỗi JS; flows2342 8/8; hồi quy bản xem trước | do-tai.py, tests/*.py | Chrome + bản xem trước | – | – |
+| 18 | M1–M4 đạt 10 lượt liên tiếp | CHƯA CHẠY LẠI | Mốc QA 2.3.4.1: 10/10 | tools/run-suites.mjs (REPEAT) | Emulator | – | run-suites |
+| 19 | M4 trình duyệt đạt | CHƯA CHẠY LẠI | Mốc QA: đạt | browser/m4-browser.mjs | Emulator + Chrome | – | RUN_BROWSER=1 |
+| 20 | TAP, JSON, độ phủ quản lý độc lập | ĐẠT về mã | execGroup lưu ket-qua-chuc-nang.json + tapSha trước; độ phủ tiến trình riêng; phán quyết tách riêng | security/tools/nhom-lib.mjs, lay-do-phu.mjs | ngoại tuyến | Chưa chạy Emulator | run-suites |
+| 21 | Không mất kết quả khi xuất độ phủ lỗi | ĐẠT về mã / CHƯA CHẠY | Tiến trình độ phủ chết → doPhu MISSING COVERAGE, chức năng giữ nguyên | nhom-lib.mjs | – | Chưa tái hiện 137 thật | run-suites trên chinh-n7 cũ |
+| 22 | Dữ liệu mô phỏng đúng quy mô | ĐẠT | P02–P06: số thêm vào đúng bảng, việc / chứng từ tách, phòng chat trước tin nhắn; quy mô sai → lỗi | tests/flows2342.py, demo/seed.js | Chrome | Phiếu kho / bút toán A–D = ½ số việc (giả định) | – |
+| 23 | Đo đủ 7 vai trò tại các quy mô | ĐẠT | 35 lần đo 7 vai trò × A–E + nền | performance/ket-qua-do-tai-2.3.4.2.json | TRÌNH DUYỆT GIẢ LẬP | Không phải Firebase thật | Staging Console |
+| 24 | Dự báo tài nguyên 14 tình huống | ĐẠT | du-bao-2342.md / .json (T01–T14 + T14 có điều tiết, A–E × 4/7/10/20 người) | performance/du-bao-2342.mjs | DỰ BÁO | Phụ thuộc giả định GD | Đối chiếu Console 7 ngày |
+| 25 | Phương án vận hành miễn phí cho 7 người trong phạm vi xác minh | ĐẠT có giới hạn | A: đạt; B: đạt nếu giữ tiết kiệm + tách ngày; C: ngưỡng hành động; D: cần tối ưu kiến trúc; E: vượt Spark | docs/FREE-TIER-7-USERS.md | DỰ BÁO | E không miễn phí được với kiến trúc hiện tại | Duyệt lịch vận hành |
+| 26 | Hướng dẫn sao lưu / khôi phục Windows | ĐẠT về tài liệu + lệnh | 8 BAT + tạo khóa DPAPI + báo cáo tiếng Việt; W01 chạy các lệnh Node | docs/WINDOWS-BACKUP-GUIDE.md, staging/scripts/windows/ | Linux (giả lập) | BAT chưa chạy trên Windows thật | Thử trên máy Windows công ty, dữ liệu giả |
+| 27 | Phương án quay lui an toàn | ĐẠT | ROLLBACK-PLAN.md (tương thích bản sao 2.3.4.1 ↔ 2.3.4.2) | docs/ROLLBACK-PLAN.md | – | – | – |
+| 28 | Không thay đổi production | ĐẠT | Không merge, không deploy, không đổi Rules / Apps Script / Firebase / Drive; chỉ nhánh ui-v2 | git log | – | – | – |
+| 29 | Không dùng dịch vụ trả phí | ĐẠT | Spark, script tự chạy trên máy công ty; không Cloud Functions / managed backup | – | – | – | – |
+| 30 | Không suy giảm bảo mật / sai lệch nghiệp vụ trong phạm vi kiểm thử | ĐẠT trong phạm vi mô phỏng | Rules không đổi; đối soát nghiệp vụ 0 sai lệch ở các điểm khôi phục | SECURITY-REPORT.md | PASS MÔ PHỎNG | Rules chưa chạy lại trên Emulator | run-suites |
+
+---
+
 # PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai
 
 ## GĐ 2.3.4.1 – Kết luận hiện hành: **NO-GO** (chi tiết: GD2.3.4.1-BAO-CAO.md)

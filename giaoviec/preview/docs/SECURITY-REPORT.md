@@ -1,3 +1,52 @@
+# Báo cáo bảo mật – GĐ 2.3.4.2
+
+## 1. Không thay đổi Rules, không nới lỏng quyền
+
+- `firestore.rules`, `.maint`, `.chotso`, `.q1r` và `firestore.rules.tpl` **không đổi** trong GĐ này. Không có ca kiểm thử nào bị sửa kỳ vọng để đạt.
+- Thay đổi trong `security/` chỉ là hạ tầng chạy kiểm thử:
+  - Phép thử đọc `FIRESTORE_EMULATOR_HOST` qua `lib/emu-host.mjs`, không cố định cổng 8080. SDK, bộ chạy và công cụ độ phủ dùng cùng một biến.
+  - `nhom-lib.mjs`: ca nặng N015 / N020 / N030 / N050 / N100 chạy mỗi ca một phiên riêng. Kết quả chức năng (TAP, SHA-256, mã thoát, JSON) **được lưu trước**. Độ phủ xuất trong **tiến trình riêng** (`tools/lay-do-phu.mjs`).
+  - Báo cáo độ phủ phải trùng **nội dung và SHA-256 Rules** của bộ.
+  - Phán quyết tách riêng: PASS FUNCTIONAL / FAIL FUNCTIONAL / PASS COVERAGE / MISSING COVERAGE / RUNNER ERROR / NOT TESTED.
+- Kiểm ngoại tuyến cách chia nhóm (`tools/kiem-tra-nhom.mjs`): **1.044 ca, 26 nhóm, mỗi ca đúng 1 nhóm**. chinh-n7 cũ (87 ca, bị kill mã 137) nay được tách.
+
+## 2. Kết quả kiểm thử quyền
+
+| Bộ | Kết quả | Môi trường |
+|---|---|---|
+| 1.044 ca Rules (22 nhóm cũ → 26 nhóm mới) | **Chưa chạy lại trong GĐ này** – Emulator không tải được. Mốc hồi quy: QA 2.3.4.1 chạy **1.044/1.044 đạt** (runner ghi 957 vì mất JSON chinh-n7; split7 chạy lại 87 ca đạt) | Emulator (QA) |
+| M1–M4 ×10, M4 trình duyệt | Mốc QA: 10/10, M4 đạt. **Chưa chạy lại** | Emulator (QA) |
+| Mô phỏng Rules trên bản xem trước (rules_matrix, H01–H03 `_u` bắt buộc) | Đạt (xem TEST-CHECKLIST) | PASS MÔ PHỎNG |
+
+Gói `ARCOTEK-GD2.3.4.2-security-tests.zip` chạy được ngay: `npm ci && node tools/run-suites.mjs`. Chế độ mỗi nhóm khởi động 1 Emulator riêng.
+
+## 3. Bảo mật sao lưu, khôi phục, dọn dẹp
+
+| Kiểm soát | Trạng thái |
+|---|---|
+| Không lưu khóa riêng Firebase hoặc mật khẩu mã hóa trong mã nguồn, ZIP, nhật ký | Đúng. BAT đọc khóa từ tệp DPAPI chỉ trong tiến trình. Kiểm tra môi trường báo lỗi nếu tệp khóa tài khoản dịch vụ nằm trong thư mục mã nguồn. Đã quét ZIP (mục 5) |
+| Người dùng thường không khôi phục được CSDL | Đúng. Script chạy trên máy công ty bằng tài khoản dịch vụ. `khoi-phuc.mjs` từ chối project production |
+| Xóa bản sao | Chỉ người có tên trong `cau-hinh-don-dep.json` (`SAO_LUU_NGUOI`), cần mã xác nhận đúng kế hoạch. Chạy thử là mặc định |
+| Dọn dữ liệu diễn tập | Chỉ Emulator và project `demo-*`. Mặc định đếm, không xóa |
+| Chữ ký số dư đầu kỳ | Diễn tập ký qua SDK máy khách: Thủ kho → Kế toán → BGĐ, 3 người, đúng hồ sơ. Không có chữ ký tạo bằng Admin |
+| Mở lại sau chốt sổ (R9) | Chỉ khi R0–R5 đều đạt. Ngược lại giữ khóa và chứng minh khóa |
+| Không tự sửa sai lệch tài chính | Đối soát chỉ đọc, chỉ báo cáo |
+
+## 4. Rủi ro còn lại
+
+- **P1:** Rules cho `meta/setup` và `chats/*/state` chỉ có trên Console, chưa có bản trong Git. Phải chép nguyên văn khi ghép Staging.
+- **P1:** `setLive` (trạng thái đang gõ) ghi không qua lớp `_u`. Đúng là dữ liệu tạm, đã loại khỏi sao lưu có chủ đích, nhưng phải xác nhận Rules thật cho phép như vậy.
+- **P2:** Tệp DPAPI gắn với tài khoản Windows. Nếu mất cả máy lẫn cụm mật khẩu, bản mã hóa không mở được (xem `WINDOWS-BACKUP-GUIDE.md` §5–6).
+
+## 5. Quét bí mật trong gói bàn giao
+
+Lệnh quét (`build2342.sh`) tìm `private_key`, `BEGIN PRIVATE KEY`, `client_secret`, `AIza…`, `ya29.`, cụm `SAO_LUU_KHOA=` có giá trị thật trong 5 ZIP. Kết quả ghi trong `KIEM-TRA-THU-MUC-SACH.txt`. Chỉ có giá trị giả `khoa-thu-gia-lap`, `apiKey:"preview"`, `FIREBASE_API_KEY: 'k'`.
+
+
+---
+
+# PHỤ LỤC – nội dung các giai đoạn trước (giữ nguyên)
+
 # SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.3)
 
 > **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.

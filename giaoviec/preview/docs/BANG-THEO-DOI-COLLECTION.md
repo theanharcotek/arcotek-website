@@ -48,3 +48,9 @@ Chú thích cột "Phạm vi thử": A = sao-luu-2341-tests nhóm A (gia tăng),
 | **Nhóm con tên quen, cha lạ** (vd `x/1/lines`) | ? | ? | ? | bắt qua collectionGroup + cảnh báo | – | `_u` nhóm | A / B | A16 |
 
 **Giới hạn còn lại:** một lệnh ghi bằng quyền quản trị (Console hoặc script tự viết) mà KHÔNG gắn `_u` sẽ không được sao lưu gia tăng nhận ra. Thay đổi đó chỉ được bắt ở **chu kỳ toàn bộ kế tiếp**. Nếu lệnh đó là xóa không có nhật ký ở collection > 200 tài liệu, chu kỳ sẽ ghi chú "xóa không nhật ký". Quy định vận hành: mọi thao tác quản trị dùng script có sẵn, không sửa tay trên Console.
+
+## GĐ 2.3.4.2 – bổ sung
+
+- `chats/{id}/state/live` (trạng thái đang gõ, `app.js` `setLive`): **không sao lưu có chủ đích** – khai báo `SO_DO.boQua` trong `sao-luu-lib.mjs`; trước đây thiếu khỏi sổ đăng ký.
+- Sổ đăng ký duy nhất: `SO_DO` (+ `SO_DO_SHA`) trong `staging/scripts/sao-luu-lib.mjs`, dùng chung cho sao lưu / khôi phục / quét cấu trúc / kiểm thử; S05 đối chiếu tự động với `app.js` + `receipt-core.js`, A19 đối chiếu với Rules.
+- Collection / nhóm con lạ: phát hiện bằng `quetCauTruc` (chứng nhận 30 ngày) – xem BACKUP-RESTORE-REPORT.md §3.

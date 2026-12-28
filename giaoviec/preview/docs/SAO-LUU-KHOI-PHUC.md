@@ -198,3 +198,7 @@ S200-B, S200-A, S200-L (chia 6 tệp + mã hóa), S200-X (đối chứng), S200-
 - Bản gia tăng dựa vào trường thời gian do ứng dụng ghi (`updatedAt`, `at`, `t`…) để **chọn** tài liệu đã đổi (so phiên bản luôn dùng giờ máy chủ). Thay đổi không cập nhật trường đó (vd giao diện cũ Q1) chỉ có ở bản toàn bộ kế tiếp; khoảng lùi 10 phút cho lệch giờ máy.
 - Collection lớn (> 3.000) không có trường mốc: chỉ ở bản toàn bộ (`chiBanToanBo` trong manifest).
 - Chưa chạy trên Emulator / Firestore thật (môi trường Claude bị chặn tải Emulator).
+
+## GĐ 2.3.4.2
+
+Ghim GIU giữ đủ phụ thuộc + kế hoạch bị chặn khi có lỗi; quét cấu trúc + 6 trạng thái chu kỳ; bắt kịp có ngân sách, tiếp tục được; bộ BAT Windows. Chi tiết: `BACKUP-RESTORE-REPORT.md`, `WINDOWS-BACKUP-GUIDE.md`.
