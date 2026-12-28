@@ -3,7 +3,7 @@
   "id": "B0",
   "result": "PASS mô phỏng",
   "name": "Chuyển đổi chuẩn với số dư đầu kỳ đã xác nhận → ĐẠT",
-  "detail": "ĐẠT, 34 chỉ tiêu"
+  "detail": "ĐẠT, 36 chỉ tiêu"
  },
  {
   "id": "D1",
@@ -172,5 +172,59 @@
   "result": "PASS mô phỏng",
   "name": "Chuyển đổi đơn mua SL dạng chữ \"10\" → 10 không bị coi là sửa nội dung",
   "detail": "chuẩn hóa đúng, đối soát ĐẠT (xem B0)"
+ },
+ {
+  "id": "U1",
+  "result": "PASS mô phỏng",
+  "name": "Chuyển đổi KHÔNG đóng dấu _u (lỗi drill / script cũ) → đối soát phát hiện \"nội dung đổi nhưng _u không mới hơn\"",
+  "detail": "Dấu thay đổi _u hợp lệ từng tài liệu (đổi → _u mới hơn, không đổi → giữ _u, mới → có _u)"
+ },
+ {
+  "id": "U2",
+  "result": "PASS mô phỏng",
+  "name": "Chỉ _u đổi, nội dung không đổi (ghi đè vô nghĩa / giả mạo dấu) → phát hiện",
+  "detail": "Dấu thay đổi _u hợp lệ từng tài liệu (đổi → _u mới hơn, không đổi → giữ _u, mới → có _u)"
+ },
+ {
+  "id": "U3",
+  "result": "PASS mô phỏng",
+  "name": "Tài liệu MỚI không có _u (ghi quản trị ngoài lớp dấu) → phát hiện",
+  "detail": "Số tài liệu fin_tx"
+ },
+ {
+  "id": "U4",
+  "result": "PASS mô phỏng",
+  "name": "_u LỒNG BÊN TRONG (form.data._u) và kiểm nghiệp vụ KHÔNG bị bỏ qua: sửa trường lồng _u → \"Nội dung chuẩn hóa\"",
+  "detail": "Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)"
+ },
+ {
+  "id": "U5",
+  "result": "PASS mô phỏng",
+  "name": "Đổi TÊN chứng từ (id tasks/f2 → f2b), cùng tổng tiền → \"Đủ ID cũ tasks\"",
+  "detail": "Đủ ID cũ tasks"
+ },
+ {
+  "id": "U6",
+  "result": "PASS mô phỏng",
+  "name": "Đổi MÃ vật tư (trường code / tên) → \"Nội dung chuẩn hóa\"",
+  "detail": "Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)"
+ },
+ {
+  "id": "U7",
+  "result": "PASS mô phỏng",
+  "name": "THIẾU 1 bút toán chi phí nhưng TỔNG BẰNG (bút toán khác bù số tiền, cùng số lượng) → đối soát TỪNG bút toán phát hiện",
+  "detail": "Đủ ID cũ entries"
+ },
+ {
+  "id": "U8",
+  "result": "PASS mô phỏng",
+  "name": "Sửa SỐ TIỀN 1 bút toán, bù ở bút toán khác (tổng bằng) → phát hiện từng bút toán",
+  "detail": "Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)"
+ },
+ {
+  "id": "U9",
+  "result": "PASS mô phỏng",
+  "name": "Ảnh chụp phiên bản cũ (v3, không tách _u) → từ chối so sánh",
+  "detail": "Cần tạo lại cả hai ảnh chụp bằng cùng bản D07 v4 (GĐ 2.3.4.2 – kiểm _u riêng)."
  }
 ]

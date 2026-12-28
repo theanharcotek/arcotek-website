@@ -6,6 +6,8 @@ import { buildPlan, applyPlan, openingTemplate, checkOpening, loadOpening, obHas
 
 // ---------- Firestore giả lập (đủ cho script: collection/doc/get/where/batch, cập nhật trường lồng "a.b", xóa trường) ----------
 const DEL = { __del: true };
+// GĐ 2.3.4.2: lệnh ghi của script chuyển đổi mang _u = giờ máy chủ (migrate-2.3.mjs truyền dau = FieldValue.serverTimestamp()) – giả lập bằng dấu SRV → TS tăng dần lúc commit
+const SRV = { __srv: true }; let dongHo = 1767000000; const dau = () => SRV;
 class TS { constructor(s, n) { this.seconds = s; this.nanoseconds = n; } toDate() { return new Date(this.seconds * 1000); } }
 class REF { constructor(path) { this.path = path; this.id = path.split('/').pop(); this.firestore = {}; } }
 class GEO { constructor(a, b) { this.latitude = a; this.longitude = b; } }
@@ -19,7 +21,8 @@ function fakeDb(seed) {
       get: async () => { const docs = [...M.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).filter(k => q.w.every(([f, v]) => M.get(k)[f] === v)).map(snap); return { size: docs.length, docs }; } }; return api; },
     doc: p => ({ path: p, get: async () => snap(p) }),
     batch: () => { const ops = []; return { set: (r, d) => ops.push(['s', r.path, d]), update: (r, d) => ops.push(['u', r.path, d]),
-      commit: async () => { for (const [t, p, d] of ops) { if (t === 's') { M.set(p, clone(d)); continue; } const o = clone(M.get(p)); if (!o) throw Error('update thiếu ' + p);
+      commit: async () => { const now = new TS(++dongHo, 0), fix = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === SRV ? now : v]));
+        for (let [t, p, d] of ops) { d = fix(d); if (t === 's') { M.set(p, clone(d)); continue; } const o = clone(M.get(p)); if (!o) throw Error('update thiếu ' + p);
         for (const [k, v] of Object.entries(d)) { const ks = k.split('.'); let x = o; ks.slice(0, -1).forEach(s => x = x[s] = x[s] || {}); if (v === DEL) delete x[ks.at(-1)]; else x[ks.at(-1)] = clone(v); } M.set(p, o); } } }; },
   };
   return db;
@@ -48,7 +51,8 @@ async function signed(db, values = { i1: 480000, i2: 480000, i3: 900000 }, o = {
   return loadOpening(db, 'ob');
 }
 const itemsOf = db => Object.fromEntries([...db.M.keys()].filter(k => /^items\/[^/]+$/.test(k)).map(k => [k.split('/')[1], db.M.get(k)]));
-async function migrate(db, O, onBatch) { const errs = checkOpening(O, itemsOf(db)); const G = await buildPlan(db, { O: errs.length ? null : O, DEL }); return applyPlan(db, G, onBatch); }
+async function migrate(db, O, onBatch) { const errs = checkOpening(O, itemsOf(db)); const G = await buildPlan(db, { O: errs.length ? null : O, DEL }); return applyPlan(db, G, onBatch, undefined, { dau: KHONG_DAU ? null : dau }); }
+let KHONG_DAU = false;
 async function scenario(extra) { const db = fakeDb(base(extra)); const A = await snapshot(db); const O = await signed(db); await migrate(db, O); return { db, A, OB: O }; }
 const blocked = async (name, mut, re) => { const db = fakeDb(base()); const O = await signed(db, undefined, { ...(mut.signs ? { signs: mut.signs } : {}), noCs: !!mut.noCs }); if (mut.after) await mut.after(db, O); const O2 = mut.after ? await loadOpening(db, 'ob') : O; if (mut.evidence) O2.evidence = mut.evidence;
   const errs = checkOpening(O2, itemsOf(db)); if (!errs.some(e => re.test(e))) throw Error('không chặn; lỗi: ' + errs.join(' | ')); const n = await migrate(db, O2); if (db.M.has('item_costs/i1')) throw Error('vẫn tạo giá trị tồn'); return errs.find(e => re.test(e)); };
@@ -105,6 +109,19 @@ await T('D10', 'Kiểu Timestamp / Reference / GeoPoint / Bytes: không lỗi, p
   db.M.get('tasks/f1').sig = new Uint8Array([1, 2, 4]); expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/);
   return 'Timestamp (1 nano giây), Reference, Bytes đều bị phát hiện'; });
 await T('D11', 'Chuyển đổi đơn mua SL dạng chữ "10" → 10 không bị coi là sửa nội dung', async () => { const { db } = await scenario(); ok(db.M.get('tasks/f1').form.data.items[0].sl === 10 && db.M.get('tasks/f1').form.data.items[0].gia === 50000, 'chưa chuẩn hóa'); return 'chuẩn hóa đúng, đối soát ĐẠT (xem B0)'; });
+// ---------- GĐ 2.3.4.2 (P0-07): _u tách riêng + đối soát từng tài liệu / bút toán / chứng từ ----------
+await T('U1', 'Chuyển đổi KHÔNG đóng dấu _u (lỗi drill / script cũ) → đối soát phát hiện "nội dung đổi nhưng _u không mới hơn"', async () => { KHONG_DAU = true; try { const { db, A, OB } = await scenario(); return expectBad(compare(A, await snapshot(db), OB), /Dấu thay đổi _u/); } finally { KHONG_DAU = false; } });
+await T('U2', 'Chỉ _u đổi, nội dung không đổi (ghi đè vô nghĩa / giả mạo dấu) → phát hiện', async () => { const { db, A, OB } = await scenario(); db.M.get('projects/p1')._u = new TS(1999999999, 0); return expectBad(compare(A, await snapshot(db), OB), /Dấu thay đổi _u/); });
+await T('U3', 'Tài liệu MỚI không có _u (ghi quản trị ngoài lớp dấu) → phát hiện', async () => { const { db, A, OB } = await scenario(); db.M.set('fin_tx/moi', { amount: 0 }); const r = compare(A, await snapshot(db), OB); return expectBad(r, /Dấu thay đổi _u|Số tài liệu fin_tx/); });
+await T('U4', '_u LỒNG BÊN TRONG (form.data._u) và kiểm nghiệp vụ KHÔNG bị bỏ qua: sửa trường lồng _u → "Nội dung chuẩn hóa"', async () => { const { db, A, OB } = await scenario(); db.M.get('tasks/f2').form.data._u = 'x'; return expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/); });
+await T('U5', 'Đổi TÊN chứng từ (id tasks/f2 → f2b), cùng tổng tiền → "Đủ ID cũ tasks"', async () => { const { db, A, OB } = await scenario(); db.M.set('tasks/f2b', db.M.get('tasks/f2')); db.M.delete('tasks/f2'); return expectBad(compare(A, await snapshot(db), OB), /Đủ ID cũ tasks/); });
+await T('U6', 'Đổi MÃ vật tư (trường code / tên) → "Nội dung chuẩn hóa"', async () => { const { db, A, OB } = await scenario(); db.M.get('items/i2').name = 'Van (mã mới)'; return expectBad(compare(A, await snapshot(db), OB), /Nội dung chuẩn hóa/); });
+await T('U7', 'THIẾU 1 bút toán chi phí nhưng TỔNG BẰNG (bút toán khác bù số tiền, cùng số lượng) → đối soát TỪNG bút toán phát hiện', async () => { const { db, A, OB } = await scenario({ 'project_costs/p1/entries/e2': { amount: 50 } });
+  const A2 = await snapshot(fakeDb(base({ 'project_costs/p1/entries/e2': { amount: 50 } }))); void A; db.M.delete('project_costs/p1/entries/e1'); db.M.set('project_costs/p1/entries/e3', { amount: 100 }); const r = compare(A2, await snapshot(db), OB);
+  ok(!r.bad.some(b => /Tổng bút toán/.test(b)), 'tổng phải bằng'); return expectBad(r, /Đủ ID cũ entries/); });
+await T('U8', 'Sửa SỐ TIỀN 1 bút toán, bù ở bút toán khác (tổng bằng) → phát hiện từng bút toán', async () => { const { db, A, OB } = await scenario({ 'project_costs/p1/entries/e2': { amount: 50 } }); const A2 = await snapshot(fakeDb(base({ 'project_costs/p1/entries/e2': { amount: 50 } }))); void A;
+  db.M.get('project_costs/p1/entries/e1').amount = 90; db.M.get('project_costs/p1/entries/e2').amount = 60; const r = compare(A2, await snapshot(db), OB); ok(!r.bad.some(b => /Tổng bút toán/.test(b)), 'tổng phải bằng'); return expectBad(r, /Nội dung chuẩn hóa/); });
+await T('U9', 'Ảnh chụp phiên bản cũ (v3, không tách _u) → từ chối so sánh', async () => { const { db, A, OB } = await scenario(); let e = ''; try { compare({ ...A, version: 3 }, await snapshot(db), OB); } catch (x) { e = x.message; } ok(/v4/.test(e), e); return e; });
 for (const [id, st, name, d] of R) console.log(st.padEnd(14), id.padEnd(4), name, '|', d);
 console.log(`TỔNG ${R.filter(r => r[1].startsWith('PASS')).length}/${R.length}`);
 import { writeFileSync } from 'node:fs'; writeFileSync('d07-tests-result.json', JSON.stringify(R.map(([id, result, name, detail]) => ({ id, result, name, detail })), null, 1));

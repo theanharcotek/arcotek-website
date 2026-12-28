@@ -6,7 +6,11 @@
 // Đợt chốt, cờ bảo trì, số dư, 3 chữ ký: qua SDK MÁY KHÁCH với tài khoản đúng vai trò – Rules quyết định. Không có chữ ký nào tạo bằng Admin.
 // Mỗi bước ghi bằng chứng vào drill-ket-qua/<thời điểm>/ (JSON từng bước, nhật ký, kế hoạch ban đầu + từng lượt, CSV đối soát từng mã).
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, updateDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc as setDoc0, updateDoc as updateDoc0, collection, serverTimestamp } from 'firebase/firestore';
+// GĐ 2.3.4.2 (P0-07): mọi lệnh ghi máy khách mang _u = giờ máy chủ NHƯ app.js (Rules bắt buộc stamped()). Trước đây thiếu → Rules từ chối vì THIẾU _u,
+// không phải vì khóa bảo trì → bằng chứng "bị chặn" ở R1/R3/R4/R5 không chứng minh được khóa và R0/R3/R9 thất bại (QA 2.3.4.1, drill.log).
+const setDoc = (r, d, o) => o ? setDoc0(r, { ...d, _u: serverTimestamp() }, o) : setDoc0(r, { ...d, _u: serverTimestamp() });
+const updateDoc = (r, d) => updateDoc0(r, { ...d, _u: serverTimestamp() });
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import vm from 'node:vm';
 import { dirname, join, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -124,13 +128,19 @@ try {
   const r5 = node(['doi-soat-migration.mjs', `snapshot-truoc-${P}.json`, `snapshot-sau-${P}.json`, `so-du-da-ky-${P}.json`]);
   const lock5 = await lockProof('R5');
   step('R5', 'Đối soát D-07 từng mã (SL + giá trị = số dư đã ký), chữ ký, nội dung, tổng; kho vẫn khóa', { dat: r5.ma === 0 && lock5.dat, ma: r5.ma, ra: r5.ra.slice(-4000), csv: `snapshot-sau-${P}.doi-soat.csv`, khoa: lock5 });
-  // ---------- R9: mở lại (Rules chính) – kết thúc đợt, tắt cờ ----------
+  // ---------- R9: mở lại (Rules chính) – CHỈ KHI R0–R5 ĐỀU ĐẠT ----------
+  // GĐ 2.3.4.2 (P0-07): trước đây R9 chạy vô điều kiện sau R5 → mở lại hệ thống dù đối soát lệch. Nay: có bước lỗi → GIỮ Rules bảo trì, chứng minh vẫn khóa, R9 = KHÔNG THỰC HIỆN.
+  const duDieuKien = ['R0', 'R1', 'R2', 'R3', 'R4', 'R5'].every(id => R.buoc.some(b => b.id === id && b.dat !== false)) && !R.loi.length;
+  if (!duDieuKien) { const giu = await lockProof('R9-giu');
+    step('R9', 'KHÔNG THỰC HIỆN mở lại – giữ khóa vì có bước R0–R5 không đạt (' + R.loi.join('; ') + ')', { khongThucHien: true, rulesHienHanh: R.rulesHienHanh, khoa: giu, dat: giu.dat });
+    R.loi.push('R9: không mở lại (giữ khóa) do bước trước không đạt'); throw Object.assign(Error('giu-khoa'), { giuKhoa: true }); }
   await setRules('main');
   const e1 = await tryW('BGĐ kết thúc đợt chốt', () => updateDoc(doc(C('b1'), 'chot_so', DOT), { status: 'dong', closedBy: 'b1', closedTs: serverTimestamp() }));
   const e2 = await tryW('BGĐ tắt cờ bảo trì', () => setDoc(doc(C('b1'), 'system', 'bao_tri'), { active: false, since: Date.now(), by: 'b1', byTs: serverTimestamp(), mode: 'mo-lai' }));
   const e3 = await tryW('Ký thêm sau khi mở lại (Rules chính)', () => sg('k1', 'kho'));
   step('R9', 'Mở lại: kết thúc đợt chốt, tắt cờ; không ký được ở Rules chính', { dat: e1.ketQua === 'cho-phep' && e2.ketQua === 'cho-phep' && e3.ketQua === 'bi-chan', thao: [e1, e2, e3] });
-} catch (e) { R.loi.push('Dừng: ' + e.message); console.error(e); }
+} catch (e) { if (!e.giuKhoa) { R.loi.push('Dừng: ' + e.message); console.error(e); } }
+// Dọn dữ liệu giả là bước RIÊNG (don-du-lieu-dien-tap.mjs), không gắn với mở lại: diễn tập có thể chạy lại liên tục trên cùng dữ liệu để xem bằng chứng.
 R.dat = !R.loi.length; writeFileSync(join(OUT, 'tong-hop.json'), JSON.stringify(R, null, 1));
 await env.cleanup();
 console.log(`DIỄN TẬP R0–R5 (+R9): ${R.dat ? 'ĐẠT' : 'KHÔNG ĐẠT – ' + R.loi.join('; ')} · bằng chứng: ${OUT}`);

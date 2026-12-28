@@ -2,6 +2,8 @@
 // - Băm toàn bộ nội dung lồng nhau, khóa sắp xếp theo từng cấp (v2).
 // - Chuẩn hóa kiểu đặc thù Firestore: Timestamp, DocumentReference, GeoPoint, Bytes, Date (v3) – không làm sập JSON, không mất kiểu.
 // - "Băm chuẩn hóa" (canon): bỏ đúng các trường chuyển đổi ĐƯỢC PHÉP đổi, quy chuẩn số dạng chữ → phát hiện sửa nội dung chứng từ dù tổng tiền không đổi (v3).
+// - v4 (GĐ 2.3.4.2 – P0-07): dấu thay đổi máy chủ _u (GĐ 2.3.4.1) là siêu dữ liệu – canon CHỈ bỏ _u Ở CẤP GỐC tài liệu (không bỏ _u lồng bên trong, không bỏ kiểm nghiệp vụ);
+//   _u được KIỂM RIÊNG: u[c][id] = _u, h0[c][id] = băm toàn bộ nội dung trừ _u cấp gốc. Bút toán chi phí (entries) đối soát TỪNG tài liệu như các collection khác.
 import { createHash } from 'node:crypto';
 export const num = v => typeof v === 'number' ? v : +String(v ?? '').replace(/\./g, '').replace(',', '.') || 0;
 export function norm(v) {
@@ -17,8 +19,11 @@ export function norm(v) {
 }
 export const H = o => createHash('sha256').update(JSON.stringify(norm(o))).digest('hex');
 // Trường được phép thay đổi bởi chuyển đổi 2.3 (ngoài các trường này, nội dung phải GIỮ NGUYÊN)
+export const TRUONG_DAU = '_u';
+const boDau = d => { if (!d || typeof d !== 'object') return d; const { [TRUONG_DAU]: _bo, ...r } = d; return r; };   // CHỈ cấp gốc
+export const H0 = d => H(boDau(d));
 export function canon(col, d) {
-  const x = JSON.parse(JSON.stringify(norm(d)));
+  const x = JSON.parse(JSON.stringify(norm(boDau(d))));
   if (col === 'users') { delete x.profile; delete x.grants; delete x.permAuditId; }
   if (col === 'items') delete x.price;
   if (col === 'stock_moves') { delete x.total; (x.items || []).forEach(i => delete i.price); }
@@ -27,9 +32,10 @@ export function canon(col, d) {
 }
 export const COLS = ['users', 'projects', 'tasks', 'items', 'item_costs', 'stock_moves', 'stock_move_costs', 'receipts', 'fin_tx', 'perm_audit', 'templates'];
 export async function snapshot(db) {
-  const out = { at: new Date().toISOString(), version: 3, inventory: {}, costs: {}, priceFields: 0, missingPrice: [], counts: {}, sums: {}, hash: {}, canon: {} };
-  for (const c of COLS) { const sn = await db.collection(c).get(); out.counts[c] = sn.size; out.hash[c] = {}; out.canon[c] = {};
-    sn.docs.forEach(d => { out.hash[c][d.id] = H(d.data()); out.canon[c][d.id] = canon(c, d.data()); });
+  const out = { at: new Date().toISOString(), version: 4, inventory: {}, costs: {}, priceFields: 0, missingPrice: [], counts: {}, sums: {}, hash: {}, canon: {}, h0: {}, u: {} };
+  const ghi = (c, id, v) => { out.hash[c][id] = H(v); out.canon[c][id] = canon(c, v); out.h0[c][id] = H0(v); out.u[c][id] = v && v[TRUONG_DAU] !== undefined ? JSON.stringify(norm(v[TRUONG_DAU])) : null; };
+  for (const c of COLS) { const sn = await db.collection(c).get(); out.counts[c] = sn.size; out.hash[c] = {}; out.canon[c] = {}; out.h0[c] = {}; out.u[c] = {};
+    sn.docs.forEach(d => ghi(c, d.id, d.data()));
     if (c === 'items') for (const d of sn.docs) { const v = d.data(), priced = Object.hasOwn(v, 'price'); if (priced) out.priceFields++; else out.missingPrice.push(d.id);
       out.inventory[d.id] = { qty: num(v.qty), value: priced ? Math.round(num(v.qty) * num(v.price)) : null }; }
     if (c === 'item_costs') for (const d of sn.docs) out.costs[d.id] = { qty: num(d.data().qty), value: num(d.data().value) };
@@ -40,7 +46,8 @@ export async function snapshot(db) {
     if (c === 'stock_move_costs') out.sums.ledger_value = sn.docs.reduce((s, d) => s + (d.data().lines || []).reduce((a, l) => a + num(l.vIn) + num(l.vOut), 0), 0);
     if (c === 'fin_tx') out.sums.fin_tx = sn.docs.reduce((s, d) => s + num(d.data().amount), 0);
     if (c === 'tasks') out.sums.forms_total = sn.docs.filter(d => d.data().kind === 'form').reduce((s, d) => s + num((d.data().form || {}).total), 0); }
-  const pr = await db.collection('projects').get(); out.counts.entries = 0; out.sums.entries = 0;
-  for (const p of pr.docs) { const e = await db.collection('project_costs/' + p.id + '/entries').get(); out.counts.entries += e.size; out.sums.entries += e.docs.reduce((s, d) => s + num(d.data().amount), 0); }
+  const pr = await db.collection('projects').get(); out.counts.entries = 0; out.sums.entries = 0; for (const k of ['hash', 'canon', 'h0', 'u']) out[k].entries = {};
+  for (const p of pr.docs) { const e = await db.collection('project_costs/' + p.id + '/entries').get(); out.counts.entries += e.size; out.sums.entries += e.docs.reduce((s, d) => s + num(d.data().amount), 0);
+    e.docs.forEach(d => ghi('entries', p.id + '/' + d.id, d.data())); }
   return out;
 }

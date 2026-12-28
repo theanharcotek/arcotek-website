@@ -6,7 +6,7 @@ import { checkOpening } from './migrate-lib.mjs';
 export function compare(A, B, OB) {
   const MAY_GROW = { perm_audit: 1, item_costs: 1, stock_move_costs: 1 };
   const rows = [], bad = [], chk = (name, ok, a, b) => { rows.push([ok ? 'ĐẠT' : 'LỆCH', name, a, b]); if (!ok) bad.push(name); };
-  if (A.version !== 3 || B.version !== 3) throw Error('Cần tạo lại cả hai ảnh chụp bằng cùng bản D07 v3.');
+  if (A.version !== 4 || B.version !== 4) throw Error('Cần tạo lại cả hai ảnh chụp bằng cùng bản D07 v4 (GĐ 2.3.4.2 – kiểm _u riêng).');
   chk('Không còn trường giá cũ', B.priceFields === 0, A.priceFields, B.priceFields);
   // OB = bản xuất số dư ĐÃ KÝ (opening_balance + 3 chữ ký + hồ sơ người ký) do migrate-2.3.mjs ghi sau khi kiểm trên hệ thống
   const errsOB = OB ? checkOpening(OB, Object.fromEntries(Object.entries(A.inventory).map(([id, v]) => [id, { qty: v.qty }]))) : ['Thiếu số dư đầu kỳ đã ký'];
@@ -17,6 +17,13 @@ export function compare(A, B, OB) {
   for (const c of Object.keys(A.counts)) if (c !== 'entries') chk('Số tài liệu ' + c, MAY_GROW[c] ? B.counts[c] >= A.counts[c] : B.counts[c] === A.counts[c], A.counts[c], B.counts[c]);
   let diff = []; for (const c of Object.keys(A.canon)) for (const id in A.canon[c]) if (B.canon[c] && id in B.canon[c] && B.canon[c][id] !== A.canon[c][id]) diff.push(c + '/' + id);
   chk('Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)', diff.length === 0, 0, diff.slice(0, 10).join(', ') + (diff.length > 10 ? ` … (+${diff.length - 10})` : ''));
+  // GĐ 2.3.4.2: KIỂM _u RIÊNG – tài liệu có nội dung đổi phải mang _u MỚI HƠN (do lệnh ghi có dấu máy chủ); tài liệu không đổi giữ nguyên _u; tài liệu mới phải có _u
+  const tsN = s => { if (!s) return null; const o = JSON.parse(s); return o && o.__ts ? BigInt(o.__ts.replace('.', '')) : null; }, uSai = [];
+  for (const c of Object.keys(B.h0 || {})) for (const id in B.h0[c]) { const a = A.h0[c] && A.h0[c][id], ua = tsN(A.u[c] && A.u[c][id]), ub = tsN(B.u[c][id]);
+    if (a === undefined) { if (ub === null) uSai.push(`${c}/${id}: tài liệu mới không có _u`); continue; }
+    if (a !== B.h0[c][id]) { if (ub === null || (ua !== null && ub <= ua)) uSai.push(`${c}/${id}: nội dung đổi nhưng _u không mới hơn`); }
+    else if ((A.u[c][id] || null) !== (B.u[c][id] || null)) uSai.push(`${c}/${id}: _u đổi nhưng nội dung không đổi`); }
+  chk('Dấu thay đổi _u hợp lệ từng tài liệu (đổi → _u mới hơn, không đổi → giữ _u, mới → có _u)', uSai.length === 0, 0, uSai.slice(0, 10).join(', ') + (uSai.length > 10 ? ` … (+${uSai.length - 10})` : ''));
   chk('Tổng SL tồn (items.qty)', Math.abs(A.sums.item_qty - B.sums.item_qty) < 1e-6, A.sums.item_qty, B.sums.item_qty);
   chk('SL nhập / xuất trên phiếu', A.sums.move_qty_in === B.sums.move_qty_in && A.sums.move_qty_out === B.sums.move_qty_out, `${A.sums.move_qty_in}/${A.sums.move_qty_out}`, `${B.sums.move_qty_in}/${B.sums.move_qty_out}`);
   chk('Giá còn trong phiếu kho sau chuyển đổi = 0', B.sums.move_value_legacy === 0, '', B.sums.move_value_legacy);
