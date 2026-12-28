@@ -1,0 +1,2103 @@
+{
+ "at": "2026-12-28T23:58:26",
+ "loai": "SỐ ĐO MÔ PHỎNG (bản xem trước, Firestore giả lập trong trình duyệt)",
+ "ketQua": [
+  {
+   "quyMo": "demo",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 239,
+     "doc": 133,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 26,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 713,
+     "doc": 18,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 740,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 23,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 198,
+   "trangThai": {
+    "tasks": 68,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Quản lý CT",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 931,
+     "doc": 36,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 25,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 705,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 719,
+     "doc": 14,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 21,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 713,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 74,
+   "trangThai": {
+    "tasks": 11,
+    "projects": 3,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 924,
+     "doc": 78,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 22,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 705,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 729,
+     "doc": 35,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 14,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 130,
+   "trangThai": {
+    "tasks": 33,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 831,
+     "doc": 105,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 24,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 704,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 716,
+     "doc": 17,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 23,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 148,
+   "trangThai": {
+    "tasks": 28,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 880,
+     "doc": 71,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 14,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 704,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 706,
+     "doc": 3,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 14,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 91,
+   "trangThai": {
+    "tasks": 7,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 990,
+     "doc": 304,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 26,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 719,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 732,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 450,
+   "trangThai": {
+    "tasks": 133,
+    "projects": 137,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12182
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Quản lý CT",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1224,
+     "doc": 211,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 31,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 723,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 793,
+     "doc": 63,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 71,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 398,
+   "trangThai": {
+    "tasks": 191,
+    "projects": 39,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12182
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 5,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1029,
+     "doc": 226,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 50,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 716,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 727,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 774,
+     "doc": 63,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 712,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 713,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 392,
+   "trangThai": {
+    "tasks": 207,
+    "projects": 51,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12182
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1178,
+     "doc": 293,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 41,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 724,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 740,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 715,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 441,
+   "trangThai": {
+    "tasks": 154,
+    "projects": 137,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12182
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1024,
+     "doc": 289,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 25,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 723,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 740,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 711,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 414,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 137,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12182
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1748,
+     "doc": 706,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 24,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 743,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 766,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 716,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 854,
+   "trangThai": {
+    "tasks": 133,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1691,
+     "doc": 442,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 27,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 740,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 973,
+     "doc": 105,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 652,
+   "trangThai": {
+    "tasks": 264,
+    "projects": 162,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1693,
+     "doc": 673,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 19,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 744,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 801,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 716,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 823,
+   "trangThai": {
+    "tasks": 154,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1637,
+     "doc": 669,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 17,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 714,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 745,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 792,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 717,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 796,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Ban giám đốc",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1535,
+     "doc": 706,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 25,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 741,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 765,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 711,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 715,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 713,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 854,
+   "trangThai": {
+    "tasks": 132,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Quản lý công trình",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1708,
+     "doc": 528,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 24,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 744,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 1063,
+     "doc": 147,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 71,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 715,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 801,
+   "trangThai": {
+    "tasks": 363,
+    "projects": 153,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 5,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1759,
+     "doc": 673,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 20,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 706,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 744,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 807,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 712,
+     "doc": 72,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 718,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 823,
+   "trangThai": {
+    "tasks": 153,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 8,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1608,
+     "doc": 669,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 23,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 752,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 789,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 711,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 720,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 796,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 512,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kỹ sư thiết kế PCCC",
+   "uid": "u4",
+   "hoSoQuyen": "tk",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1662,
+     "doc": 240,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 18,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 741,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 775,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 712,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 366,
+   "trangThai": {
+    "tasks": 112,
+    "projects": 162,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Chỉ huy trưởng",
+   "uid": "u5",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1803,
+     "doc": 436,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 19,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 741,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 968,
+     "doc": 105,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 707,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 646,
+   "trangThai": {
+    "tasks": 265,
+    "projects": 158,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Nhân viên kỹ thuật / thi công",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1681,
+     "doc": 442,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 19,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 739,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 955,
+     "doc": 105,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 715,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 713,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 652,
+   "trangThai": {
+    "tasks": 264,
+    "projects": 162,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809
+   },
+   "loiJS": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "soLoiJS": 2,
+   "dat": false,
+   "lyDoThatBai": [
+    "pageerror: Cannot read properties of undefined (reading '1')",
+    "pageerror: Cannot read properties of undefined (reading '1')"
+   ],
+   "nhom": "7-nhan-su"
+  }
+ ],
+ "tongHop": {
+  "soLanDo": 21,
+  "dat": 5,
+  "tongLoiJS": 74,
+  "lanCoLoiJS": 16
+ }
+}

@@ -13,12 +13,12 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { listTests, patternFor, chunk, execGroup, keyOf, sha } from './nhom-lib.mjs';
+import { listTests, patternFor, chunk, groupsFor, GROUP_OPTS, execGroup, keyOf, sha } from './nhom-lib.mjs';
 const OLD = [   // [tệp, khóa bộ, số phép thử, Rules] – 987 phép thử của GĐ 2.3.3 (852 ca gốc 2.3.2 + 135 ca mới 2.3.3)
   ['rules.test.mjs', 'chinh', 808, 'firestore.rules'], ['rules.q1r.test.mjs', 'q1r', 104, 'firestore.rules.q1r'], ['rules.maint.test.mjs', 'bao-tri', 48, 'firestore.rules.maint'],
   ['rules.concurrency.test.mjs', 'dong-thoi', 10, 'firestore.rules'], ['rules.chotso.test.mjs', 'chot-so', 17, 'firestore.rules.chotso'] ];
 const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 9, 'firestore.rules'], ['rules.danhmuc.test.mjs', 'danh-muc', 9, 'firestore.rules'] ];   // ket-noi: K01–K08 (2.3.4) + K09 kiểm phạm vi (2.3.4.1)
-const NEW2341 = [ ['rules.theodoi.test.mjs', 'theo-doi', 12, 'firestore.rules'] ];   // GĐ 2.3.4.1: dấu thay đổi máy chủ _u (P0-01)
+const NEW2341 = [ ['rules.theodoi.test.mjs', 'theo-doi', 12, 'firestore.rules'], ['rules.trangthai.test.mjs', 'trang-thai', 4, 'firestore.rules'], ['rules.n100.test.mjs', 'n100-phien', 5, 'firestore.rules'] ];   // n100-phien: độ phủ N100 chia 5 phiên (mỗi phiên 1 nhóm)   // GĐ 2.3.4.1: dấu thay đổi máy chủ _u (P0-01)
 const CANARY = process.argv.includes('--canary'), CANARY_COV = process.argv.includes('--canary-cov'), CAN = CANARY || CANARY_COV;
 const SUITES = CAN ? [[process.env.CANARY_FILE || 'canary/canary.test.mjs', 'canary', +(process.env.CANARY_EXPECT || 3), process.env.CANARY_RULES || 'firestore.rules', 'canary']]
   : [...OLD.map(s => [...s, 'cu']), ...NEW234.map(s => [...s, 'moi234']), ...NEW2341.map(s => [...s, 'moi2341'])];
@@ -45,18 +45,18 @@ for (const [file, key, expect, rules, nhom] of SUITES) {
   let names; try { names = listTests(file); } catch (e) { s.error = e.message; fail(2, `${file}: ${e.message}`); save(); continue; }
   s.listed = names.length; if (names.length !== expect) { s.error = `liệt kê ${names.length} phép thử ≠ kỳ vọng ${expect}`; fail(2, `${file}: ${s.error}`); }
   if (new Set(names).size !== names.length) { s.error = 'tên phép thử trùng nhau'; fail(2, `${file}: ${s.error}`); }
-  const groups = chunk(names, CAN ? Math.max(1, +(process.env.GROUP_SIZE || 1000)) : GROUP);
+  const go = GROUP_OPTS[file] || {}, groupsX = CAN ? chunk(names, Math.max(1, +(process.env.GROUP_SIZE || 1000))).map(g => ({ names: g, nang: false })) : groupsFor(names, go.size || GROUP, go), groups = groupsX.map(g => g.names);
   for (const [i, gn] of groups.entries()) {
-    const n = i + 1, project = `demo-arcotek-${key}-n${n}`.slice(0, 30), dir = join(runDir, `${key}-n${n}`);
+    const nang = groupsX[i].nang, n = i + 1, project = `demo-arcotek-${key}-n${n}`.slice(0, 30), dir = join(runDir, `${key}-n${n}${nang ? '-nang' : ''}`);
     const spec = { file, key, n, rules, project, names: gn, pattern: patternFor(gn, names), dir, timeoutMs: TIMEOUT_MS, commit, noCoverage: key === 'canary' && !CANARY_COV };
     let g;
     if (MODE === 'san-co') g = await execGroup(spec, host);
     else { mkdirSync(dir, { recursive: true }); const sp = join(dir, 'spec.json'); writeFileSync(sp, JSON.stringify(spec));
       const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['firebase', 'emulators:exec', '--only', 'firestore', '--project', project, `node tools/chay-nhom.mjs "${sp}"`],
-        { encoding: 'utf8', timeout: TIMEOUT_MS + 5 * 60e3, maxBuffer: 256 * 1024 * 1024, shell: process.platform === 'win32', env: { ...process.env, JAVA_TOOL_OPTIONS: process.env.JAVA_TOOL_OPTIONS || '-Xmx4g' } });
+        { encoding: 'utf8', timeout: TIMEOUT_MS + 5 * 60e3, maxBuffer: 256 * 1024 * 1024, shell: process.platform === 'win32', env: { ...process.env, JAVA_TOOL_OPTIONS: nang ? '-Xmx' + (process.env.JAVA_HEAP_NANG || '6g') : (process.env.JAVA_TOOL_OPTIONS || '-Xmx4g') } });   // nhóm nặng: heap lớn hơn, 1 ca / nhóm
       writeFileSync(join(dir, 'emulator.log'), (r.stdout || '') + (r.stderr || ''));
       g = J(join(dir, 'ket-qua-nhom.json')) || { ...spec, rows: [], loiChay: 'không có ket-qua-nhom.json (Emulator không khởi động / bị ngắt) – mã ' + r.status, maThoat: r.status }; }
-    const rec = { n, project, ca: gn.length, batDau: g.batDau, ketThuc: g.ketThuc, maThoat: g.maThoat, tap: g.tap, tests: g.tests, pass: g.pass, fail: g.fail, skipped: g.skipped, todo: g.todo, cancelled: g.cancelled,
+    const rec = { n, nang, project, ca: gn.length, batDau: g.batDau, ketThuc: g.ketThuc, maThoat: g.maThoat, tap: g.tap, tests: g.tests, pass: g.pass, fail: g.fail, skipped: g.skipped, todo: g.todo, cancelled: g.cancelled,
       sha256Rules: g.sha256Rules, sha256Test: g.sha256Test, commit, doPhu: g.doPhu ? { ok: g.doPhu.ok, loi: g.doPhu.loi, html: g.doPhu.html, json: g.doPhu.json, htmlBytes: g.doPhu.htmlBytes, rulesSha: g.doPhu.rulesSha } : null };
     s.groups.push(rec);
     if (g.loiChay) { s.error = s.error || g.loiChay; fail(2, `${file} nhóm ${n}: ${g.loiChay}`); }
@@ -105,6 +105,13 @@ if (!CAN && !process.env.NO_REPEAT) { const rr = inEmu(['tools/repeat-concurrenc
   if (rr.status !== 0) fail(rr.status === 2 ? 2 : 1, `lặp M1–M4: mã ${rr.status} (xem lap-dong-thoi/tong-hop.json)`); }
 if (!CAN) { if (process.env.RUN_BROWSER === '1') { const rb = inEmu(['browser/m4-browser.mjs']); process.stdout.write(rb.stdout || ''); out.trinhDuyet = { ma: rb.status, ketQua: 'ket-qua-trinh-duyet.json' }; if (rb.status !== 0) fail(1, 'M4 trình duyệt: mã ' + rb.status); }
   else { out.trinhDuyet = 'CHƯA CHẠY – cài browser/ rồi đặt RUN_BROWSER=1'; console.log('M4 trình duyệt: CHƯA CHẠY (đặt RUN_BROWSER=1 sau khi cài browser/)'); } }
+// GĐ 2.3.4.1: TÁCH LOẠI KẾT QUẢ – lỗi xuất độ phủ KHÔNG che kết quả chức năng và ngược lại; mỗi loại báo riêng
+if (!CAN) { const pick = ks => out.suites.filter(x => ks.includes(x.key)), tot = a => ({ dat: a.reduce((t, x) => t + (x.pass || 0), 0), kyVong: a.reduce((t, x) => t + x.expect, 0), bo: a.map(x => x.key) });
+  const G = out.suites.flatMap(x => x.groups.map(g => ({ bo: x.key, n: g.n, nang: !!g.nang, doPhu: g.doPhu })));
+  out.phanLoai = { quyenRules: tot(pick(['chinh', 'q1r', 'bao-tri', 'chot-so', 'xoa', 'danh-muc', 'theo-doi', 'trang-thai'])), chucNangTichHop: tot(pick(['dong-thoi', 'ket-noi', 'n100-phien'])),
+    doPhu: { nhomDu: G.filter(g => g.doPhu && g.doPhu.ok).length, nhomThieu: G.filter(g => g.doPhu && !g.doPhu.ok).map(g => ({ bo: g.bo, nhom: g.n, nang: g.nang, loi: g.doPhu.loi })), ghiChu: 'Nhóm NẶNG (N100 gốc) có thể không xuất được báo cáo do giới hạn bộ nhớ của Emulator – độ phủ thay thế: bộ n100-phien (5 phiên). Không coi là đủ bằng chứng.' },
+    lapDongThoi: out.lapDongThoi || 'CHƯA CHẠY', trinhDuyet: out.trinhDuyet || 'CHƯA CHẠY (đặt RUN_BROWSER=1)' };
+  console.log(`PHÂN LOẠI: quyền / Rules ${out.phanLoai.quyenRules.dat}/${out.phanLoai.quyenRules.kyVong} · chức năng / tích hợp ${out.phanLoai.chucNangTichHop.dat}/${out.phanLoai.chucNangTichHop.kyVong} · độ phủ ĐỦ ${out.phanLoai.doPhu.nhomDu} nhóm, THIẾU ${out.phanLoai.doPhu.nhomThieu.length} nhóm${out.phanLoai.doPhu.nhomThieu.length ? ' (' + out.phanLoai.doPhu.nhomThieu.map(g => g.bo + '-n' + g.nhom + (g.nang ? ' nặng' : '')).join(', ') + ')' : ''} · trình duyệt: ${typeof out.phanLoai.trinhDuyet === 'string' ? out.phanLoai.trinhDuyet : 'mã ' + out.phanLoai.trinhDuyet.ma}`); save(); }
 if (!out.exit && out.evidence !== 'du') { out.exit = 6; console.error('KHÔNG ĐẠT: phép thử đạt nhưng THIẾU / SAI bằng chứng độ phủ (mã 6)'); }
 save();
 console.log(out.exit ? `KẾT LUẬN: KHÔNG ĐẠT (mã ${out.exit}) – xem ${runDir}/ket-qua-tong-hop.json` : 'KẾT LUẬN: TẤT CẢ BỘ KIỂM THỬ ĐẠT, đủ bằng chứng độ phủ');

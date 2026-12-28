@@ -13,7 +13,7 @@ JS = """async (uid) => {
       return `${t.code} (${loaded ? 'đã tải sẵn' : 'CHƯA tải'}) → tìm thấy, tốn ${cost} lượt đọc`; }); }
   await run('Tìm theo đầu tên không dấu ("Viec lon #19")', async () => { const res = await A.serverSearch('Việc lớn #19'); ok(res.length > 0 && res.every(x => (x.titleN || '').startsWith('viec lon #19')), 'sai'); return res.length + ' kết quả'; });
   await run('Mã không tồn tại / ngoài phạm vi', async () => { const res = await A.serverSearch('ZZ99'); ok(!res.length, 'trả kết quả lạ'); return '0 kết quả'; });
-  await run('Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang', async () => { const c = await A.serverCounts(), today = new Date().toISOString().slice(0, 10);
+  await run('Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang', async () => { const c = await A.serverCounts(), today = (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date());   // GĐ 2.3.4.1: ngày ĐỊA PHƯƠNG như ymd() của app (bản cũ dùng UTC → lệch từ 0–7 giờ sáng giờ VN)
     const open = vis.filter(t => t.completedAt === null).length, over = vis.filter(t => t.completedAt === null && t.due && t.due < today).length;
     ok(c.total === vis.length && c.open === open && c.overdue === over, `máy chủ ${c.total}/${c.open}/${c.overdue} ≠ thực ${vis.length}/${open}/${over}`);
     return `tổng ${c.total} (đã tải ${S.tasks.length}), đang làm ${c.open}, quá hạn ${c.overdue} – khớp toàn bộ dữ liệu`; });

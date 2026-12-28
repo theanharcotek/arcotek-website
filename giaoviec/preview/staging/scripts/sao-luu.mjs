@@ -10,7 +10,7 @@
 // Mã hóa: SAO_LUU_KHOA (cụm mật khẩu do chủ doanh nghiệp giữ, KHÔNG lưu cùng bản sao, KHÔNG in ra nhật ký).
 // Mã thoát: 0 xong · 1 tham số sai · 3 chưa có nền / cổng theo dõi chưa bật / trùng ID / đang có tiến trình khác · 4 lỗi đọc ghi · 7 tạm dừng (hết ngân sách) · 8 xác minh chu kỳ thất bại.
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, FieldValue, Timestamp, FieldPath } from 'firebase-admin/firestore';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, renameSync, statSync, unlinkSync } from 'node:fs'; import { join } from 'node:path'; import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, renameSync, statSync, unlinkSync, statfsSync } from 'node:fs'; import { join } from 'node:path'; import { spawnSync } from 'node:child_process';
 import { incrRun, cycleStart, cycleStep, ns, nsIso, PART_DOCS, LO_DOC } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), KIND = arg('--kieu') || 'incr', DIR = arg('--thu-muc') || 'sao-luu', KEY = process.env.SAO_LUU_KHOA || '';
@@ -38,7 +38,13 @@ initializeApp(process.env.FIRESTORE_EMULATOR_HOST ? { projectId: P } : { project
 const db = getFirestore();
 const commit = (() => { const r = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }); return r.status === 0 ? r.stdout.trim() : process.env.GIT_COMMIT || null; })();
 const extraFiles = {}; for (const [k, f] of [['rules', arg('--rules')], ['indexes', arg('--indexes')]]) if (f && existsSync(f)) extraFiles[k + '-' + f.split(/[\\/]/).pop()] = readFileSync(f);
-const trangThaiMay = async o => { try { await db.doc('system/sao_luu').set({ ...o, by: 'script', byTs: FieldValue.serverTimestamp(), _u: FieldValue.serverTimestamp() }, { merge: true }); } catch (e) { console.warn('Không ghi được system/sao_luu: ' + e.message); } };
+const dungLuong = () => { let n = 0; const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f), st = statSync(p); if (st.isDirectory()) walk(p); else n += st.size; } }; try { walk(DIR); } catch {} return n; };
+const oDia = () => { try { const f = statfsSync(DIR); return { free: f.bavail * f.bsize, total: f.blocks * f.bsize }; } catch { return null; } };
+const trangThaiMay = async o => { o = { dungLuong: dungLuong(), oDia: oDia(), maHoa: !!KEY, ...o }; try { await db.doc('system/sao_luu').set({ ...o, by: 'script', byTs: FieldValue.serverTimestamp(), _u: FieldValue.serverTimestamp() }, { merge: true }); } catch (e) { console.warn('Không ghi được system/sao_luu: ' + e.message); } };
+// ghi kết quả DIỄN TẬP KHÔI PHỤC (báo cáo JSON của khoi-phuc.mjs chạy trên Staging / Emulator) để màn "Sao lưu và khôi phục" theo dõi hạn diễn tập
+if (arg('--ghi-dien-tap')) { const rep = JSON.parse(readFileSync(arg('--ghi-dien-tap'), 'utf8'));
+  await trangThaiMay({ lastRestoreTestAt: Date.now(), lastRestoreTest: { exit: rep.exit, moc: rep.moc, che_do: rep.mode, saiLech: (rep.doiSoat || []).length, daGhi: rep.daGhi ?? null } });
+  console.log(`Đã ghi kết quả diễn tập khôi phục: mã ${rep.exit}, mốc ${rep.moc}, ${(rep.doiSoat || []).length} sai lệch.`); process.exit(0); }
 if (KIND === 'incr') {
   let out; try { out = await incrRun(db, { project: P, prevList: sets(), key: KEY, commit, Timestamp, FieldPath, budget: conLai, extraFiles }); }
   catch (e) { console.error('SAO LƯU GIA TĂNG THẤT BẠI: ' + e.message); luuTT({ loiGanNhat: { luc: new Date().toISOString(), viec: 'incr', loi: e.message } });
@@ -47,7 +53,7 @@ if (KIND === 'incr') {
   const tmp = join(DIR, id + '.dang-ghi'); mkdirSync(tmp, { recursive: true }); for (const [n, b] of Object.entries(files)) writeFileSync(join(tmp, n), b);
   writeFileSync(join(tmp, 'SHA256SUMS'), Object.entries(M.sha256).map(([n, h]) => `${h}  ${n}`).join('\n') + '\n'); writeFileSync(join(tmp, 'manifest.json'), JSON.stringify(M, null, 1)); renameSync(tmp, join(DIR, id));
   ghiSo(M.reads, 'incr ' + id); luuTT({ lastIncrAt: M.startedAt, lastIncrId: id, moc: nsIso(ns(M.markStart)), loiGanNhat: null });
-  await trangThaiMay({ lastAt: M.startedAt, lastIncrAt: M.startedAt, id, kind: 'incr', docs: M.docs, reads: M.reads, status: 'ĐẠT', canhBao: M.canhBao.length });
+  await trangThaiMay({ lastAt: M.startedAt, lastIncrAt: M.startedAt, moc: nsIso(ns(M.markStart)), loi: null, id, kind: 'incr', docs: M.docs, reads: M.reads, status: 'ĐẠT', canhBao: M.canhBao.length });
   console.log(`Gia tăng ${id}: ${M.docs} tài liệu, ${M.reads} lượt đọc (tài liệu ${M.docLuot.doc}, truy vấn rỗng ${M.docLuot.rong}, đếm ${M.docLuot.count}, liệt kê ${M.docLuot.list}, mốc ${M.docLuot.moc}), nối tiếp ${M.prev}${M.encrypted ? ', đã mã hóa' : ''}.`);
   for (const c of M.canhBao) console.warn('CẢNH BÁO: ' + c); process.exit(0);
 }
@@ -73,7 +79,7 @@ if (r.trangThai === 'loi-xac-minh') { luuTT({ loiGanNhat: { luc: new Date().toIS
 if (r.trangThai === 'da-xong') { console.log('Chu kỳ đã hoàn tất trước đó.'); process.exit(0); }
 const M = r.M; writeFileSync(join(cdir, 'SHA256SUMS'), Object.entries(M.sha256).map(([n, h]) => `${h}  ${n}`).join('\n') + '\n');
 luuTT({ lastFullAt: M.endedAt, lastFullId: M.id, chuKy: null, loiGanNhat: null });
-await trangThaiMay({ lastAt: M.endedAt, lastFullAt: M.endedAt, id: M.id, kind: 'full', docs: M.docTaiMoc, reads: M.reads, status: 'ĐẠT', chuKy: { id: M.id, trangThai: 'hoàn tất, đã xác minh', phanXong: M.soPhan, phanDuKien: M.soPhanDuKien } });
+await trangThaiMay({ lastAt: M.endedAt, lastFullAt: M.endedAt, moc: nsIso(ns(M.markStart)), loi: null, id: M.id, kind: 'full', docs: M.docTaiMoc, reads: M.reads, status: 'ĐẠT', chuKy: { id: M.id, trangThai: 'hoàn tất, đã xác minh', phanXong: M.soPhan, phanDuKien: M.soPhanDuKien } });
 console.log(`CHU KỲ HOÀN TẤT ${M.id}: ${M.soPhan} phần + bắt kịp, ${M.docTaiMoc} tài liệu tại mốc ${nsIso(ns(M.markStart))}, tổng ${M.reads} lượt đọc, đã xác minh.`);
 for (const c of M.canhBao || []) console.warn('CẢNH BÁO: ' + c);
 process.exit(0);

@@ -20,6 +20,11 @@
   const PROF = { u1: 'bgd', u2: 'bgd', u3: 'tc', u4: 'tk', u5: 'tc', u6: 'hs', u7: 'kt', u8: 'qlct', u9: 'kho', u10: 'sysadmin' };
   const N = uid => USERS.find(u => u[0] === uid)[1], UNIT = uid => USERS.find(u => u[0] === uid)[3];
   const fb = window.__fb = { accounts: {}, n: 100 }, db = window.__db = { docs: {}, ls: [] }, D = db.docs;
+  // GĐ 2.3.4.1 – trạng thái sao lưu MẪU (bản xem trước): như script sao-luu.mjs ghi vào system/sao_luu trên máy công ty
+  D['system/sao_luu'] = { lastAt: Date.now() - 5 * 3600e3, lastIncrAt: Date.now() - 5 * 3600e3, lastFullAt: Date.now() - 3 * 864e5, lastRestoreTestAt: Date.now() - 12 * 864e5, kind: 'incr', docs: 214, reads: 1180,
+    status: 'ĐẠT', moc: new Date(Date.now() - 5 * 3600e3).toISOString(), dungLuong: 38 * 2 ** 20, maHoa: true, oDia: { free: 180 * 2 ** 30, total: 476 * 2 ** 30 },
+    lastRestoreTest: { exit: 0, moc: new Date(Date.now() - 13 * 864e5).toISOString(), che_do: 'A', saiLech: 0 }, chuKy: { id: 'xem-truoc-chu-ky', trangThai: 'tạm dừng – hết ngân sách', phanXong: 12, phanDuKien: 18 }, by: 'script' };
+  window.__pvRestoreSim = () => 'MÔ PHỎNG: chuỗi 1 chu kỳ + 4 gia tăng · 0 xung đột · đối soát nghiệp vụ 0 sai lệch (dữ liệu giả lập – không ghi gì).';
   USERS.forEach(([uid, name, role, unit, u]) => { fb.accounts[u + '@arcotek.vn'] = { uid, pw: '123456' }; D['users/' + uid] = { name, role, unit, email: u + '@arcotek.vn', active: true, profile: PROF[uid], grants: {}, createdAt: day(-200).getTime() }; });
   D['meta/setup'] = { done: true };
   let as = 'u1'; try { as = sessionStorage.getItem('pv-as') || 'u1'; } catch {}
@@ -364,7 +369,8 @@
   { const sc = (() => { try { return sessionStorage.getItem('pv-scale') || ''; } catch { return ''; } })(), F = sc === 'max' ? 1 : sc === 'mid' ? 0.25 : 0;
     if (F) { const N = x => Math.round(x * F), uids = Object.keys(D).filter(k => /^users\/[^/]+$/.test(k)).map(k => k.split('/')[1]), now = Date.now();
       const tk = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind !== 'form')[1], fm = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind === 'form' && v.formType === 'mua'), mv0 = Object.entries(D).find(([k]) => /^stock_moves\/[^/]+$/.test(k));
-      for (let i = 0; i < N(500); i++) D['projects/sp' + i] = { name: 'Công trình mô phỏng ' + i, code: 'CT' + String(i).padStart(4, '0'), team: { pm: uids[i % uids.length], lead: uids[(i + 1) % uids.length] }, memberUids: [uids[i % uids.length], uids[(i + 1) % uids.length], uids[(i + 2) % uids.length]], status: 'dang-thi-cong', createdAt: now - i * 864e5 };
+      for (let i = 0; i < N(500); i++) D['projects/sp' + i] = { name: 'Công trình mô phỏng ' + i, code: 'CT' + String(i).padStart(4, '0'), team: { pm: uids[i % uids.length], lead: uids[(i + 1) % uids.length] }, memberUids: [uids[i % uids.length], uids[(i + 1) % uids.length], uids[(i + 2) % uids.length]], status: ['active', 'active', 'active', 'plan', 'paused', 'done', 'warranty'][i % 7], createdAt: now - i * 864e5 };   // GĐ 2.3.4.1: mã chuẩn theo project-status.js (QA: 'dang-thi-cong' làm hỏng giao diện)
+      D['projects/sp_cu'] = { name: 'Công trình dữ liệu cũ (mã trạng thái lạ)', code: 'CT-CU', team: { pm: uids[0] }, memberUids: [uids[0], uids[1]], status: 'dang-thi-cong', createdAt: now };   // phải hiển thị an toàn + cảnh báo, không lỗi JS
       for (let i = 0; i < N(20000); i++) { const c = JSON.parse(JSON.stringify(tk)); c.title = 'Việc mô phỏng #' + i; c.titleN = 'viec mo phong #' + i; c.code = 'GV' + String(26 - (i % 3)) + String(i).padStart(6, '0'); c.projectId = 'sp' + (i % N(500));
         c.memberUids = [uids[i % uids.length], uids[(i * 7) % uids.length]]; c.assigneeUid = uids[i % uids.length]; c.updatedAt = c.createdAt = now - i * 600e3; c.completedAt = i % 4 ? now - i * 500e3 : null; D['tasks/sv' + i] = c; }
       if (fm) for (let i = 0; i < N(5000); i++) { const c = JSON.parse(JSON.stringify(fm[1])); c.code = 'DT' + String(i).padStart(6, '0'); c.updatedAt = c.createdAt = now - i * 900e3; c.memberUids = [uids[i % uids.length], 'u1']; D['tasks/sf' + i] = c; }
@@ -422,7 +428,7 @@
       case 'projects': {
         if (op === 'list') { const w = ctx.q.w; return capA('proj.view') || (!!w && w.f === 'memberUids' && w.v === uid && !!capv('proj.view')); }
         if (op === 'get') return capR('proj.view', old);
-        if (op === 'delete') return false; if (Object.keys(nd).some(k => ['contracts', 'budget', 'estCost', 'costs'].includes(k))) return false;
+        if (op === 'delete') return false; if (Object.keys(nd).some(k => ['contracts', 'budget', 'estCost', 'costs'].includes(k))) return false; if (nd.status !== undefined && !['plan', 'active', 'paused', 'done', 'warranty', 'cancel'].includes(nd.status) && (!old || old.status !== nd.status)) return false;   // = prjStatusOk() của Rules thật (GĐ 2.3.4.1)
         if (!old) return capA('proj.create') && (capA('proj.view') || (nd.memberUids || []).includes(uid));
         const ch = keysCh(), teamK = ['team', 'memberUids', 'extraUids'];
         if (capR('proj.team', old) && (capR('proj.edit', old) || !ch.some(k => !teamK.includes(k)))) return true;

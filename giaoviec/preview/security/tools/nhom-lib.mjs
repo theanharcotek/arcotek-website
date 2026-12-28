@@ -22,6 +22,14 @@ export function patternFor(names, all) {
   return '^(?:' + parts.join('|') + ')';
 }
 export function chunk(a, n) { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; }
+/** GĐ 2.3.4.1 – CHIA NHÓM THEO BỘ NHỚ: ca NẶNG (khớp `nang`, vd N100 – báo cáo độ phủ quá lớn) tách thành nhóm RIÊNG, mỗi ca 1 nhóm, đặt cuối;
+ *  ca còn lại chia ≤ G. Trả [{ names, nang }]. Dùng chung cho run-suites và kiem-tra-nhom (kiểm ngoại tuyến cách chia). */
+export function groupsFor(names, G, { nang = null } = {}) {
+  const heavy = nang ? names.filter(n => nang.test(n)) : [], normal = names.filter(n => !heavy.includes(n));
+  return [...chunk(normal, G).map(g => ({ names: g, nang: false })), ...heavy.map(n => ({ names: [n], nang: true }))];
+}
+/** Cấu hình chia nhóm theo bộ (dùng chung): ca nặng của bộ chính và cỡ nhóm riêng của bộ chia phiên N100. */
+export const GROUP_OPTS = { 'rules.test.mjs': { nang: /^N100 / }, 'rules.n100.test.mjs': { size: 1 } };
 /** Kiểm báo cáo độ phủ HTML: HTTP 200, tiêu đề "Firestore Rule Coverage Report" (chấp nhận <!DOCTYPE html> không có thẻ <html>), không phải trang lỗi, không rỗng. */
 export function htmlOk(status, t) {
   const loi = [], head = t.slice(0, 4000);

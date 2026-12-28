@@ -13,7 +13,7 @@ export const query = (c,...cs) => ({col:c.col, w:cs.find(x=>x.op), ws:cs.filter(
 const cp = o => JSON.parse(JSON.stringify(o));
 const snapDoc = path => { const d=D.docs[path]; return {id:path.split('/').pop(), exists:()=>!!d, data:()=>d?cp(d):undefined}; };
 const qDocs = q => { const n=q.col.split('/').length+1; let ks=Object.keys(D.docs).filter(k=>k.startsWith(q.col+'/') && k.split('/').length===n)
-  .filter(k=>(q.ws||(q.w?[q.w]:[])).every(w=>{ const x=D.docs[k][w.f]; return w.op==='in' ? w.v.includes(x) : w.op==='array-contains' ? (x||[]).includes(w.v) : w.op==='==' ? x===w.v : w.op==='>=' ? x>=w.v : w.op==='<=' ? x<=w.v : w.op==='<' ? (x!==undefined && x!==null && x<w.v) : w.op==='>' ? (x!==undefined && x!==null && x>w.v) : true; }));
+  .filter(k=>(q.ws||(q.w?[q.w]:[])).every(w=>{ const x=D.docs[k][w.f]; return w.op==='in' ? w.v.includes(x) : w.op==='not-in' ? (x!==undefined && x!==null && !w.v.includes(x)) : w.op==='array-contains' ? (x||[]).includes(w.v) : w.op==='==' ? x===w.v : w.op==='>=' ? x>=w.v : w.op==='<=' ? x<=w.v : w.op==='<' ? (x!==undefined && x!==null && x<w.v) : w.op==='>' ? (x!==undefined && x!==null && x>w.v) : true; }));
   if(q.ob && (q.st||q.en)) ks=ks.filter(k=>{ const x=D.docs[k][q.ob.ob]; if(x===undefined||x===null) return false; return (!q.st||String(x)>=String(q.st.st)) && (!q.en||String(x)<=String(q.en.en)); });
   if(q.ob) ks.sort((a,b)=>((D.docs[a][q.ob.ob]||0)-(D.docs[b][q.ob.ob]||0))*(q.ob.dir==='desc'?-1:1));
   if(q.sa){ const i=ks.findIndex(k=>k.split('/').pop()===q.sa.sa.id); if(i>=0) ks=ks.slice(i+1); }

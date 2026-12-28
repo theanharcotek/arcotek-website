@@ -73,11 +73,13 @@ service cloud.firestore {
     }
 
     // ---------- Công trình (không chứa số tiền) ----------
+    // GĐ 2.3.4.1: trạng thái công trình chỉ nhận mã thuộc danh mục chuẩn (sinh từ giaoviec/project-status.js); tài liệu cũ mang mã lạ vẫn sửa được trường khác
+    function prjStatusOk() { return !('status' in request.resource.data) || request.resource.data.status in /*@@PSTATUS@@*/ || (resource != null && !changed().hasAny(['status'])); }
     function noFinFields() { return !request.resource.data.keys().hasAny(['contracts', 'budget', 'estCost', 'costs']); }
     match /projects/{pid} {
       allow get, list: if capR('proj.view');          // người phạm vi 'assigned' phải truy vấn where('memberUids','array-contains',uid)
-      allow create: if cap('proj.create') && noFinFields() && (capv('proj.view') == 'all' || request.auth.uid in request.resource.data.memberUids);
-      allow update: if noFinFields() && (
+      allow create: if cap('proj.create') && noFinFields() && prjStatusOk() && (capv('proj.view') == 'all' || request.auth.uid in request.resource.data.memberUids);
+      allow update: if noFinFields() && prjStatusOk() && (
           (capR('proj.edit') && !changed().hasAny(['team', 'memberUids', 'extraUids']))
           || capR('proj.team')
           // người giao việc chỉ được THÊM người tham gia (không bớt, không đổi nhân sự)

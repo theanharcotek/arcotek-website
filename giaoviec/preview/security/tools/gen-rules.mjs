@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..');
-const M = await import('../model/perm-model.js');
+const M = await import('../model/perm-model.js'), PS = await import('../model/project-status.js');
 const lit = v => v === true ? 'true' : typeof v === 'string' ? `'${v}'` : Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : `{${Object.entries(v).map(([k, x]) => `'${k}': ${lit(x)}`).join(', ')}}`;
 const caps = Object.fromEntries(Object.entries(M.PROFILE_CAPS).map(([p, c]) => [p, Object.fromEntries(Object.entries(c).filter(([, v]) => v))]));
 // GĐ 2.3: finCaps()/finProfiles() trong Rules = nhóm CHỈ BGĐ ĐƯỢC CẤP (tài chính + kho.op)
@@ -13,7 +13,7 @@ const finProfiles = Object.keys(M.PROFILES).filter(M.isRestrictedProfile);
 const out = readFileSync(join(root, 'firestore.rules.tpl'), 'utf8')
   .replace('/*@@PROFILES@@*/', lit(Object.keys(caps)))
   .replace('/*@@DEFAULTS@@*/', Object.entries(caps).map(([p, data]) => "p == " + lit(p) + " ? " + lit(data) + " : ").join("\n      ") + "{}")
-  .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles));
+  .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles)).replace('/*@@PSTATUS@@*/', lit(PS.PROJECT_STATUS_CODES));
 // --q1r: Rules tương thích cho phương án quay lui Q1 (giao diện bản đang chạy – nhánh main) – GIỮ chặn tài chính
 const Q1R = [
   // GĐ 2.3.1 (quyết định 1): KHÔNG nới quyền đọc đơn từ / công việc khi quay lui. Q1-R giữ phân quyền TƯƠNG ĐƯƠNG bản chính;

@@ -2,6 +2,7 @@ import { CAPDEF, PROFILES as PROF_N, PROFILE_CAPS, FIN_CAPS, isFinProfile, capVa
 import * as CFG from './firebase-config.js';
 import { ic } from './icons.js';
 import { receiptCore, RCV_MSG } from './receipt-core.js';
+import { PROJECT_STATUS, projectStatusInfo } from './project-status.js';
 const { firebaseConfig, LOGIN_DOMAIN } = CFG;
 const UPLOAD_URL = CFG.UPLOAD_URL || '';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -121,7 +122,7 @@ const ICON = {
 
 /* ================= state ================= */
 const S = {
-  me: null, users: {}, tasks: [], templates: [], items: {}, moves: [], chats: {}, reads: {}, loaded: false,
+  me: null, users: {}, tasks: [], templates: [], items: {}, moves: [], chats: {}, reads: {}, loaded: false, saver: true,   // GĐ 2.3.4.1: tiết kiệm mặc định BẬT
   route: 'dash', param: '', f: { st: 'all', q: '', scope: 'mine', user: 'all', prio: 'all', time: 'all', proj: 'all', page: 1 }, lookupQ: '', drawer: null, dirtyNew: false,
   profUnsub: null, dataUnsubs: [], dataRole: null, settingUp: false,
 };
@@ -183,9 +184,17 @@ function maintBanner() { let b = document.getElementById('mtBanner'); if (!(S.ma
   if (!b) { b = document.createElement('div'); b.id = 'mtBanner'; b.style.cssText = 'position:sticky;top:0;z-index:150;background:#FDF0E7;color:#7A2E00;border-bottom:1px solid #E8B48A;padding:6px 12px;font:600 13px "Be Vietnam Pro",system-ui;text-align:center'; document.body.prepend(b); }
   b.textContent = `Hệ thống đang ${S.maint.mode === 'chot-so' ? 'CHỐT SỔ' : 'BẢO TRÌ'} – chỉ đọc. Thao tác ghi (kho, việc, chi phí, tải tệp) tạm khóa.`; }
 function loadMaint() { getDoc(doc(db, 'system', 'bao_tri')).then(x => { S.maint = x.exists() && x.data().active ? x.data() : null; maintBanner(); }).catch(() => {});
-  getDoc(doc(db, 'system', 'tiet_kiem')).then(x => { S.saver = x.exists() && x.data().on === true; }).catch(() => {}); }
+  getDoc(doc(db, 'system', 'tiet_kiem')).then(x => { const v = !(x.exists() && x.data().on === false); if (v !== S.saver) { S.saver = v; if (S.me) startData(); } }).catch(() => {}); }   // GĐ 2.3.4.1: tiết kiệm MẶC ĐỊNH BẬT (chỉ tắt khi system/tiet_kiem.on === false)
+/* GĐ 2.3.4.1 – NHIỀU TAB: chế độ tiết kiệm chỉ để MỘT tab / trình duyệt nghe dữ liệu (tab mở sau nhận quyền, tab cũ tạm dừng đồng bộ, bấm để dùng lại) → không nhân đôi lượt đọc. */
+const TAB_ID = Math.random().toString(36).slice(2); let tabBC = null; try { tabBC = new BroadcastChannel('arcotek-giaoviec-tab'); } catch {}
+function tabTakeover() { if (tabBC && S.me && S.saver) try { tabBC.postMessage({ t: 'takeover', uid: S.me.uid, tab: TAB_ID }); } catch {} }
+function tabPausedBanner(on) { let b = document.getElementById('tabBanner'); if (!on) { b && b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'tabBanner'; b.style.cssText = 'position:sticky;top:0;z-index:160;background:#EEF4FF;color:#1E3A8A;border-bottom:1px solid #BFD3F5;padding:6px 12px;font:600 13px "Be Vietnam Pro",system-ui;text-align:center'; document.body.prepend(b); }
+  b.innerHTML = 'Ứng dụng đang dùng ở tab khác – tab này TẠM DỪNG đồng bộ để tiết kiệm lượt đọc. <button class="btn xs" id="tabUse" type="button">Dùng tab này</button>';
+  b.querySelector('#tabUse').onclick = () => { S.tabPaused = false; tabPausedBanner(false); startData(); }; }
+if (tabBC) tabBC.onmessage = e => { const m = e.data || {}; if (m.t === 'takeover' && m.tab !== TAB_ID && S.me && m.uid === S.me.uid && S.saver && !S.tabPaused) { S.tabPaused = true; stopData(); tabPausedBanner(true); } };
 function startData() {
-  stopData(); S.dataRole = permSig(S.me); loadMaint();
+  stopData(); S.dataRole = permSig(S.me); loadMaint(); tabTakeover();
   let got = 0; const need = 3;   // GĐ 2.3.3: danh mục vật tư + phiếu kho tải THEO PHÂN HỆ (lazyData), không tải lúc đăng nhập
   const ready = () => { if (++got >= need && !S.loaded) { S.loaded = true; METER.loginReads = METER.reads; rerender(true); } };   // GĐ 2.3.4: lượt đọc lúc đăng nhập (đo phiên này) cho ước tính
   const onErr = e => { toast(errMsg(e)); ready(); };
@@ -255,7 +264,7 @@ function startData() {
   // IV. Phân trang: tải theo trang (mới cập nhật trước), "Tải thêm" tăng S.taskLim → listener được tạo lại
   //     (chỉ listener này được tạo lại; các listener khác giữ nguyên → không đọc lại toàn bộ)
   //     Trang đầu: listener (cập nhật trực tiếp). "Tải thêm": đọc MỘT LẦN trang kế tiếp bằng startAfter → chỉ tính phí phần mới.
-  let ownUn = null, ownLast = null; const TL = S.saver ? 30 : 50;    // GĐ 2.3.3: trang 50 (tiết kiệm: 30), con trỏ startAfter, "Tải thêm"
+  let ownUn = null, ownLast = null; const TL = 50;   // GĐ 2.3.4.1: giữ 50 dòng / trang cả khi tiết kiệm (mặc định BẬT) – không bắt người dùng bấm "Tải thêm" nhiều hơn    // GĐ 2.3.3: trang 50 (tiết kiệm: 30), con trỏ startAfter, "Tải thêm"
   const ownQ = (...x) => capAll('task.view') && cap('form.viewAll') ? query(collection(db, 'tasks'), orderBy('updatedAt', 'desc'), ...x) : query(collection(db, 'tasks'), where('memberUids', 'array-contains', S.me.uid), orderBy('updatedAt', 'desc'), ...x);
   ownUn = onSnapshot(ownQ(limit(TL)), snap => {
     own = snap.docs.map(d => ({ ...clone(d.data()), id: d.id })); if (!older.length) { ownLast = snap.docs[snap.docs.length - 1] || null; S.taskMore = snap.docs.length >= TL; } mergeTasks();
@@ -264,7 +273,12 @@ function startData() {
   S._subOwn = async () => { if (!ownLast) return; const sn = await getDocs(ownQ(startAfter(ownLast), limit(TL)));
     older = [...older, ...sn.docs.map(d => ({ ...clone(d.data()), id: d.id, _older: 1 }))]; ownLast = sn.docs[sn.docs.length - 1] || ownLast; S.taskMore = sn.docs.length >= TL; mergeTasks(); rerender(); };
   S.dataUnsubs.push(() => ownUn && ownUn());
-  S.dataUnsubs.push(onSnapshot(PFULL() ? collection(db, 'projects') : query(collection(db, 'projects'), where('memberUids', 'array-contains', S.me.uid)), snap => { S.projects = {}; snap.docs.forEach(d => S.projects[d.id] = { ...d.data(), id: d.id }); finSubs(); ptSync(); rerender(); }, () => { S.projects = {}; }));
+  // GĐ 2.3.4.1 – công trình: chỉ phạm vi được xem; chế độ tiết kiệm (mặc định BẬT) chỉ nghe công trình ĐANG MỞ, công trình đã đóng / hủy tải KHI CẦN (prjClosed).
+  // Mã trạng thái lạ vẫn nằm trong nhóm "đang mở" (not-in) → luôn hiển thị kèm cảnh báo. Tài liệu THIẾU trường status: chạy chuan-hoa-trang-thai.mjs trước khi bật (xem STAGING-PLAN).
+  const pScope = PFULL() ? [] : [where('memberUids', 'array-contains', S.me.uid)], P_CLOSED = ['done', 'cancel'];
+  S.prjQ = { scope: pScope, closed: P_CLOSED };
+  S.dataUnsubs.push(onSnapshot(query(collection(db, 'projects'), ...pScope, ...(S.saver ? [where('status', 'not-in', P_CLOSED)] : [])), snap => { S.projects = {}; snap.docs.forEach(d => S.projects[d.id] = { ...d.data(), id: d.id });
+    if (S.prjClosed) Object.assign(S.projects, S.prjClosed); S.prjOpenOnly = !!S.saver; finSubs(); ptSync(); rerender(); }, () => { S.projects = {}; }));
   S.dataUnsubs.push(finStop);
   S.dataUnsubs.push(onSnapshot(doc(db, 'meta', 'holidays'), snap => { S.holiCfg = snap.exists() ? snap.data() : { skip: true, days: [] }; S.holiSet = new Set((S.holiCfg.days || []).map(x => x.d)); if (S.route === 'settings' || S.route === 'cal') render(); }, () => {}));
   chatSubscribe();
@@ -610,7 +624,7 @@ function drawList(card, base, getBase = scopedF) {
   const redraw = () => { const y = scrollY; drawList(card, getBase(), getBase); scrollTo(0, y); };
   const q = $('#q', card); q.oninput = () => { S.f.q = q.value; S.f.page = 1;
     // GĐ 2.3.3: tìm thêm TRÊN MÁY CHỦ sau 500 ms ngừng gõ (mã / đầu tên, có / không dấu) – tránh mỗi phím một lượt truy vấn; tắt khi tiết kiệm
-    clearTimeout(S._sqT); const qv = q.value.trim(); if (qv.length >= 2 && S.taskMore && !S.saver) S._sqT = setTimeout(() => serverSearch(qv).then(() => { if (S.f.q.trim() === qv) rerender(); }).catch(() => {}), 500); const p = q.selectionStart; redraw(); const n = $('#q', card); n.focus(); n.setSelectionRange(p, p); };
+    clearTimeout(S._sqT); const qv = q.value.trim(); if (qv.length >= (S.saver ? 3 : 2) && S.taskMore) S._sqT = setTimeout(() => serverSearch(qv).then(() => { if (S.f.q.trim() === qv) rerender(); }).catch(() => {}), S.saver ? 900 : 500);   /* GĐ 2.3.4.1: tiết kiệm mặc định BẬT → vẫn tìm máy chủ (≥ 3 ký tự, chờ 0,9 s) */ const p = q.selectionStart; redraw(); const n = $('#q', card); n.focus(); n.setSelectionRange(p, p); };
   $('#fBtn', card).onclick = e => {
     e.stopPropagation(); if ($('#dd.fpanel')) return ddClose();
     const sel = (id, val, opts, label) => `<label class="fl"><span>${label}</span><select class="in sm" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(val) === String(k) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
@@ -1030,7 +1044,10 @@ function tplDialog(tp, from) {
 
 /* ================= QUẢN LÝ CÔNG TRÌNH (Project-based) ================= */
 const SVC = { tkpccc: 'Tư vấn thiết kế PCCC', tkxd: 'Tư vấn thiết kế xây dựng', hspccc: 'Tư vấn hồ sơ PCCC', tcpccc: 'Thi công hệ thống PCCC', tcxd: 'Thi công xây dựng', tb: 'Cung cấp thiết bị', nt: 'Tư vấn nghiệm thu', bt: 'Bảo trì, bảo dưỡng', ct: 'Cải tạo hệ thống', khac: 'Dịch vụ khác' };
-const PST = { plan: ['Chuẩn bị', 'b-gray'], active: ['Đang thực hiện', 'b-doing'], paused: ['Tạm dừng', 'b-soon'], done: ['Hoàn thành', 'b-done'], warranty: ['Đang bảo hành', 'b-wty'], cancel: ['Đã hủy', 'b-gray'] };
+// GĐ 2.3.4.1: trạng thái công trình lấy từ NGUỒN DUY NHẤT project-status.js; mã lạ hiển thị an toàn "Không xác định (mã)" + cảnh báo, KHÔNG tự đổi.
+const PST = Object.fromEntries(Object.entries(PROJECT_STATUS).map(([k, v]) => [k, [v.label, v.cls]]));
+const pstL = p => projectStatusInfo(p && p.status).label, pstC = p => projectStatusInfo(p && p.status).cls;
+const pstWarn = p => projectStatusInfo(p && p.status).known ? '' : `<div class="note warn" role="alert">${ic('triangle-alert', 15)} Trạng thái công trình <b>${esc(String(p.status ?? '(trống)'))}</b> không thuộc danh mục chuẩn – hệ thống KHÔNG tự đổi. Người có quyền sửa công trình chọn lại trạng thái đúng.</div>`;
 const TEAM = [['pm', 'Quản lý công trình', 1], ['lead', 'Phụ trách chính', 1], ['design', 'Thiết kế'], ['docs', 'Hồ sơ'], ['super', 'Giám sát'], ['build', 'Thi công'], ['co', 'Phối hợp']];
 /* ================= PHÂN QUYỀN TÀI CHÍNH (GĐ 2.1) =================
    Quyền tài chính tách khỏi quyền quản trị kỹ thuật (role admin).
@@ -1353,7 +1370,15 @@ function wireFin(box, p, bc) {
 }
 
 const DOCF = ['01. Hợp đồng và báo giá', '02. Hồ sơ pháp lý', '03. Hồ sơ kiến trúc', '04. Hồ sơ thiết kế PCCC', '05. Hồ sơ thẩm duyệt, thẩm định', '06. Hồ sơ thi công', '07. Hồ sơ vật tư, thiết bị', '08. Hồ sơ nghiệm thu', '09. Hồ sơ hoàn công', '10. Hồ sơ thanh toán', '11. Hồ sơ bảo hành', '12. Tài liệu khác'];
-const getP = id => (S.projects || {})[id];
+// GĐ 2.3.4.1: công trình đã đóng chưa tải (chế độ tiết kiệm) → đọc ĐÚNG 1 tài liệu khi cần hiển thị, có bộ nhớ đệm
+const getP = id => { const p = (S.projects || {})[id];
+  if (!p && id && S.prjOpenOnly && !(S._pFetch || (S._pFetch = new Set())).has(id)) { S._pFetch.add(id);
+    getDoc(doc(db, 'projects', id)).then(x => { if (x.exists()) { (S.prjClosed || (S.prjClosed = {}))[id] = { ...x.data(), id }; S.projects[id] = S.prjClosed[id]; rerender(); } }).catch(() => {}); }
+  return p; };
+async function loadClosedProjects(btn) { if (btn) btn.disabled = true;
+  try { const sn = await getDocs(query(collection(db, 'projects'), ...S.prjQ.scope, where('status', 'in', S.prjQ.closed))); S.prjClosed = S.prjClosed || {};
+    sn.docs.forEach(d => { S.prjClosed[d.id] = { ...d.data(), id: d.id }; S.projects[d.id] = S.prjClosed[d.id]; }); S.prjClosedAll = true; toast(`Đã tải ${sn.size} công trình đã đóng / hủy (${Math.max(1, sn.size)} lượt đọc).`); rerender(); }
+  catch (e) { toast(errMsg(e)); if (btn) btn.disabled = false; } }
 const projName = t => { const p = getP(t && (t.projectId || (t.form && t.form.data && t.form.data.projectId))); return p ? p.name : (t && t.project) || ''; };
 const teamUids = p => [...new Set(TEAM.flatMap(([k]) => [].concat((p.team || {})[k] || [])).filter(Boolean))];
 const canSeeP = p => PFULL() || (p.memberUids || teamUids(p)).includes(S.me.uid);
@@ -1413,7 +1438,7 @@ function vPrj(a) {
     </div><div id="plv"></div></div>`;
   const lv = $('#plv'), fin = anyF('contract');
   if (!rows.length) lv.innerHTML = `<div class="empty">${ic('building-2', 30)}<b>${all.length ? 'Không có công trình phù hợp' : 'Chưa có công trình nào'}</b></div>`;
-  else if (f.view === 'cards') lv.innerHTML = `<div class="pcards">${rows.map(p => { const s = st[p.id]; return `<a class="pcard" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span>${pRisk(s)}<span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span></div><b>${esc(p.name)}</b><div class="mut sm">${esc(p.client || '')}${p.area ? ' · ' + esc(p.area) : ''}</div>
+  else if (f.view === 'cards') lv.innerHTML = `<div class="pcards">${rows.map(p => { const s = st[p.id]; return `<a class="pcard" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span>${pRisk(s)}<span class="b2 ${pstC(p)}">${pstL(p)}</span></div><b>${esc(p.name)}</b><div class="mut sm">${esc(p.client || '')}${p.area ? ' · ' + esc(p.area) : ''}</div>
       <div class="svcs">${svcText(p).slice(0, 3).map(x => `<span class="chip2">${esc(x)}</span>`).join('')}${svcText(p).length > 3 ? `<span class="chip2">+${svcText(p).length - 3}</span>` : ''}</div>
       ${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<div class="r sm"><span>${s.done}/${s.total} việc xong</span>${s.late ? `<span class="c-late">· ${s.late} quá hạn</span>` : ''}<span class="sp"></span>${avGroup(teamUids(p))}</div>
       <div class="r sm mut">${ic('calendar-days', 14)} ${fmtD((p.dates || {}).start)} → ${fmtD((p.dates || {}).end)}${s.left !== null && !['done', 'warranty', 'cancel'].includes(p.status) ? ` · <b class="${s.left < 0 ? 'c-late' : s.left <= 14 ? 'c-soon' : ''}">${s.left < 0 ? 'trễ ' + -s.left + ' ngày' : 'còn ' + s.left + ' ngày'}</b>` : ''}</div></a>`; }).join('')}</div>`;
@@ -1433,15 +1458,17 @@ function vPrj(a) {
       pct: `<td>${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<small class="mut">KH ${s.plan}%${s.gap >= 15 && p.status === 'active' ? ` · <b class="c-soon">chậm ${s.gap}%</b>` : ''}</small></td>`,
       start: `<td class="num">${fmtD(d.start)}</td>`,
       due: `<td class="num due2">${fmtD(d.end)}${s.left !== null && ['active', 'plan'].includes(p.status) && (s.left < 0 || s.left <= 14) ? (s.left < 0 ? `<small class="c-late">Trễ ${-s.left} ngày</small>` : `<small class="c-soon">Còn ${s.left} ngày</small>`) : cp ? `<small class="mut">từ ${fmtDs(d.start)}</small>` : ''}</td>`,
-      st: `<td class="stc"><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span>${pRisk(s) ? '<br>' + pRisk(s) : ''}</td>`,
+      st: `<td class="stc"><span class="b2 ${pstC(p)}">${pstL(p)}</span>${pRisk(s) ? '<br>' + pRisk(s) : ''}</td>`,
       val: `<td class="num r">${!canF('contract', p) ? '<span class="mut">—</span>' : contractTotal(p) ? fmtMoney(contractTotal(p)) : '<span class="mut">Chưa có HĐ</span>'}</td>`,
       act: `<td><a class="ib sm" href="#ct-${esc(p.id)}" aria-label="Mở công trình">${ic('chevron-right', 16)}</a></td>` };
       return `<tr data-href="#ct-${esc(p.id)}" tabindex="0" class="${s.st === 'overdue' ? 'rlate' : ''}">${cols.map(c => C[c[0]]).join('')}</tr>`; }).join('')}</tbody></table></div>
-    <div class="mcards">${rows.map(p => { const s = st[p.id]; return `<a class="mc" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span></div><b>${esc(p.name)}</b><div class="r sm">${esc(p.client || '')}</div>${progH({ pct: s.pct, st: 'doing', left: s.st === 'overdue' ? -1 : 9 })}<div class="r sm">${pRisk(s)}<span class="sp"></span>Hạn ${fmtD((p.dates || {}).end)}</div></a>`; }).join('')}</div>
+    <div class="mcards">${rows.map(p => { const s = st[p.id]; return `<a class="mc" href="#ct-${esc(p.id)}"><div class="r"><span class="code2">${esc(p.code)}</span><span class="sp"></span><span class="b2 ${pstC(p)}">${pstL(p)}</span></div><b>${esc(p.name)}</b><div class="r sm">${esc(p.client || '')}</div>${progH({ pct: s.pct, st: 'doing', left: s.st === 'overdue' ? -1 : 9 })}<div class="r sm">${pRisk(s)}<span class="sp"></span>Hạn ${fmtD((p.dates || {}).end)}</div></a>`; }).join('')}</div>
     <div class="tfoot"><span>${rows.length} / ${all.length} công trình</span></div>`;
   }
   $$('tr[data-href]', lv).forEach(r => { r.onclick = e => { if (!e.target.closest('a')) go(r.dataset.href.slice(1)); }; r.onkeydown = e => { if (e.key === 'Enter') go(r.dataset.href.slice(1)); }; });
   $$('[data-open]', lv).forEach(x => x.onclick = () => go('ct-' + x.dataset.open));
+  if (S.prjOpenOnly && !S.prjClosedAll) { lv.insertAdjacentHTML('beforeend', `<div class="hint" style="margin-top:8px">${ic('folder-down', 14)} Chế độ tiết kiệm: đang hiển thị công trình <b>đang mở</b>. Công trình đã hoàn thành / hủy chưa tải. <button class="btn xs ghost" id="pClosed" type="button">Tải công trình đã đóng</button></div>`);
+    $('#pClosed', lv).onclick = e => loadClosedProjects(e.target); }
   const re = () => vPrj(a);
   $$('[data-pk]', a).forEach(b => b.onclick = () => { f.st = f.st === b.dataset.pk ? '' : b.dataset.pk; re(); });
   $('#pq').oninput = e => { f.q = e.target.value; const p = e.target.selectionStart; re(); const n = $('#pq'); n.focus(); n.setSelectionRange(p, p); };
@@ -1502,7 +1529,7 @@ function vPrjForm(a) {
         ${inp('owner', 'Chủ đầu tư', { list: 'dlCli' })}${inp('client', 'Khách hàng ký hợp đồng', { list: 'dlCli', ph: 'Có thể là tổng thầu' })}
         <div class="fg full hint" style="margin-top:-6px">Chủ đầu tư và khách hàng ký hợp đồng có thể khác nhau khi ARCOTEK làm việc qua tổng thầu / nhà thầu khác.</div>
         ${inp('contact', 'Người liên hệ')}${inp('phone', 'Số điện thoại')}${inp('email', 'Email')}
-        <div class="fg"><label class="f">Trạng thái</label><select class="in" id="p_status">${Object.entries(PST).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+        <div class="fg"><label class="f">Trạng thái</label><select class="in" id="p_status">${projectStatusInfo(p.status).known || p.status === undefined ? '' : `<option value="${esc(p.status)}" selected>${esc(pstL(p))} – giữ nguyên</option>`}${Object.entries(PST).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
         ${inp('note', 'Ghi chú', { ta: 1, full: 1 })}</div></div>
       <div class="card"><div class="ch"><h3>2. Loại dịch vụ</h3><span class="hint">Chọn được nhiều loại</span></div><div class="cbody"><div class="msel" id="pSvc">${Object.entries(SVC).map(([k, v]) => `<label class="mchip ${(p.services || []).includes(k) ? 'on' : ''}"><input type="checkbox" value="${k}" ${(p.services || []).includes(k) ? 'checked' : ''}>${esc(v)}</label>`).join('')}</div></div></div>
       <div class="card ${teamRO ? 'ro2' : ''}"><div class="ch"><h3>3. Nhân sự</h3><span class="hint">${teamRO ? ic('lock', 12) + ' Chỉ BGĐ hoặc PM của công trình được thay đổi nhân sự' : 'Lấy từ danh sách tài khoản – không nhập lại'}</span></div><div class="cbody g2f" ${teamRO ? 'inert' : ''}>
@@ -1548,6 +1575,8 @@ function vPrjForm(a) {
     try {
       if (!p0) { p.code = await allocProjCode(); if (!PFULL() && !p.memberUids.includes(S.me.uid)) { p.memberUids.push(S.me.uid); p.extraUids = [...(p.extraUids || []), S.me.uid]; } }
       await setDoc(doc(db, 'projects', id), p);
+      // GĐ 2.3.4.1: công trình đã đóng không nằm trong listener (chế độ tiết kiệm) → cập nhật bộ nhớ đệm tại chỗ để giao diện hiển thị ngay dữ liệu vừa lưu
+      if (S.prjOpenOnly && ['done', 'cancel'].includes(p.status)) { (S.prjClosed || (S.prjClosed = {}))[id] = { ...(p0 || {}), ...p, id }; S.projects[id] = S.prjClosed[id]; } else if (S.prjClosed) delete S.prjClosed[id];
       if (fin) await setDoc(doc(db, 'project_fin', id), { contracts: con, updatedAt: Date.now(), updatedBy: S.me.uid });
       if (p0 && p0.name !== p.name && S.chats['prj_' + id]) await updateDoc(doc(db, 'chats', 'prj_' + id), { name: p.code + ' · ' + p.name }).catch(() => {});
       toast(p0 ? 'Đã lưu công trình.' : `Đã tạo công trình ${p.code}`); go('ct-' + id); }
@@ -1562,7 +1591,7 @@ function vPrjD(a) {
   const s = projStats(p), tabs = PTABS.filter(t => !t[3] || finTab(p));
   S.pdtab = tabs.some(t => t[0] === S.pdtab) ? S.pdtab : 'ov';
   const lead = (p.team || {}).lead || (p.team || {}).pm, team = teamUids(p);
-  a.innerHTML = `<div class="card phd"><div class="phd1"><span class="tci big">${ic('building-2', 24)}</span><div class="phm"><div class="r"><span class="code2">${esc(p.code)}</span><span class="b2 ${PST[p.status][1]}">${PST[p.status][0]}</span>${pRisk(s)}</div><h1>${esc(p.name)}</h1>
+  a.innerHTML = `${pstWarn(p)}<div class="card phd"><div class="phd1"><span class="tci big">${ic('building-2', 24)}</span><div class="phm"><div class="r"><span class="code2">${esc(p.code)}</span><span class="b2 ${pstC(p)}">${pstL(p)}</span>${pRisk(s)}</div><h1>${esc(p.name)}</h1>
       <div class="mut sm">${esc(p.client || '')}${p.address ? ' · ' + esc(p.address) : ''}</div></div>
       <div class="phact">${cap('task.assign', p) ? `<button class="btn" type="button" id="pNewTask">${ic('plus', 16)}Giao việc</button>` : ''}<button class="btn ghost" type="button" id="pChat">${ic('message-square', 16)}Nhắn tin</button>${canEditP(p) ? `<a class="btn ghost" href="#sua-ct-${esc(p.id)}">${ic('pencil', 16)}Chỉnh sửa</a>` : ''}</div></div>
     <div class="phd2"><div><span class="mut">Tiến độ tổng thể</span>${progH({ pct: s.pct, st: p.status === 'done' ? 'done' : 'doing', left: s.st === 'overdue' ? -1 : s.st === 'risk' ? 1 : 9 })}<small class="mut">Kế hoạch ${s.plan}% · ${p.method === 'equal' ? 'bình quân' : 'theo trọng số khối lượng'}</small></div>
@@ -1892,7 +1921,13 @@ const canRes = () => ['bgd', 'sysadmin'].includes(profOf(S.me));
 const QUOTA = { reads: 50000, writes: 20000, deletes: 20000, storeGiB: 1 }, TARGET = { reads: 25000, writes: 10000 };
 // GĐ 2.3.4 – ƯỚC TÍNH theo cùng cấu trúc mô hình performance/du-bao-han-muc.mjs (23 khoản, rút gọn): chi phí đăng nhập lấy từ CHÍNH phiên này (đo phiên),
 // nhân số phiên, tải lại trang, nhiều tab, kết nối lại; cộng đọc do Rules, cập nhật nhận về, tin nhắn, sao lưu gia tăng. Luôn ghi nhãn ƯỚC TÍNH – không phải số thật.
-const RES_G = { phien: 2.6, taiLai: 0.5, tab: 0.2, ketNoiLai: 0.15, ghi: 20, rules: 4, nhan: 2, tinNhan: 20, saoLuu: 160 };
+// GĐ 2.3.4.1: kết nối lại – theo tài liệu Firebase, listener mất kết nối > 30 phút bị tính như truy vấn MỚI (đọc lại toàn bộ kết quả). Chưa có số đo thực tế
+// → GIẢ ĐỊNH THẬN TRỌNG: mỗi người 1 lần / ngày (ketNoiLai = 1.0, KHÔNG dùng 15% mặc định như GĐ 2.3.4). Sửa theo số thật trên Console sau 7–14 ngày thử nội bộ.
+const RES_G = { phien: 2.6, taiLai: 0.5, tab: 0.2, ketNoiLai: 1.0, ghi: 20, rules: 4, nhan: 2, tinNhan: 20, saoLuu: 160, xoa: 3, kbTaiLieu: 1.5 };
+const QUOTA_EGRESS_GIB_THANG = 10;
+/** Thời điểm đặt lại hạn mức kế tiếp = 0 giờ giờ Thái Bình Dương (America/Los_Angeles), hiển thị theo giờ Việt Nam. */
+function quotaReset() { const now = new Date(), pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })), diff = now - pt;
+  const next = new Date(pt); next.setHours(24, 0, 0, 0); const at = new Date(+next + diff); return { at, vn: at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }), conLaiPhut: Math.round((at - now) / 60e3) }; }
 function resEstimate(nUsers, saver) {
   const login = Math.max(METER.loginReads || 0, 80), ses = Math.max(1, RES_G.phien - (saver ? 1 : 0)), perSes = login * (1 + RES_G.taiLai + RES_G.tab + RES_G.ketNoiLai) + (saver ? 40 : 90);
   const writes = nUsers * (RES_G.ghi + RES_G.tinNhan), reads = Math.round(nUsers * ses * perSes + writes * (RES_G.rules + RES_G.nhan) + nUsers * RES_G.tinNhan * 2 + writes + RES_G.saoLuu);
@@ -1919,12 +1954,17 @@ function drawRes(box) {
       <tr><td>Lượt đọc / ngày (dự báo, ${esc(E.note)})</td><td class="num r">${E.reads.toLocaleString('vi-VN')}</td><td>${tag('uoc')}</td><td class="${cl}">${pct(E.reads)}% hạn mức · ${esc(msg)}</td></tr>
       <tr><td>Lượt ghi / ngày (dự báo)</td><td class="num r">${E.writes.toLocaleString('vi-VN')}</td><td>${tag('uoc')}</td><td>${Math.round(E.writes / QUOTA.writes * 100)}% hạn mức</td></tr>
       <tr><td>Lượt đọc của trình duyệt này từ lúc mở (${Math.round(mins)} phút)</td><td class="num r">${METER.reads.toLocaleString('vi-VN')}</td><td>${tag('phien')}</td><td>Chưa gồm đọc do Rules / Apps Script / script quản trị. Nhiều nhất: ${esc(Object.entries(METER.by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => k + ' ' + v).join(', ') || '—')}</td></tr>
+      <tr><td>Lượt xóa / ngày (dự báo)</td><td class="num r">${(users * RES_G.xoa).toLocaleString('vi-VN')}</td><td>${tag('uoc')}</td><td>${Math.round(users * RES_G.xoa / QUOTA.deletes * 100)}% hạn mức 20.000 · không tự xóa lịch sử</td></tr>
+      <tr><td>Dự phòng còn lại (đọc)</td><td class="num r">${Math.max(0, 100 - pct(E.reads))}%</td><td>${tag('uoc')}</td><td>${(QUOTA.reads - E.reads).toLocaleString('vi-VN')} lượt cho sao lưu / đối soát / sự cố</td></tr>
+      <tr><td>Băng thông ra (egress) / tháng</td><td class="num r">~${(E.reads * RES_G.kbTaiLieu * 30 / 2 ** 20).toFixed(2)} GiB</td><td>${tag('uoc')}</td><td>~${RES_G.kbTaiLieu} KiB / lượt đọc · hạn mức ${QUOTA_EGRESS_GIB_THANG} GiB / tháng (${Math.round(E.reads * RES_G.kbTaiLieu * 30 / 2 ** 20 / QUOTA_EGRESS_GIB_THANG * 100)}%)</td></tr>
+      <tr><td>Dung lượng lưu trữ Firestore</td><td class="num r">—</td><td>${tag('chua')}</td><td>Hạn mức 1 GiB – xem Console (Usage → Storage) hoặc bấm "Đếm số tài liệu" để ước tính</td></tr>
+      <tr><td>Đặt lại hạn mức ngày</td><td class="num r">${quotaReset().vn}</td><td>${tag('that')}</td><td>0 giờ giờ Thái Bình Dương (= 14:00 hoặc 15:00 giờ Việt Nam tùy giờ mùa hè Mỹ) · còn ~${Math.floor(quotaReset().conLaiPhut / 60)} giờ ${quotaReset().conLaiPhut % 60} phút</td></tr>
       <tr><td>Lượt đọc / ghi / xóa thực tế trong ngày</td><td class="num r">—</td><td>${tag('chua')}</td><td>Chỉ Firebase Console có số thật (xem hướng dẫn bên dưới)</td></tr>
       <tbody id="resCnt"><tr><td colspan="4"><button class="btn xs" id="resCount">Đếm số tài liệu trên máy chủ</button> <span class="hint">(~1 lượt đọc / 1.000 tài liệu mỗi loại)</span></td></tr></tbody>
       <tbody id="resDrv"><tr><td>Dung lượng Google Drive</td><td class="num r">—</td><td>${tag('chua')}</td><td><button class="btn xs ghost" id="resDrive">Hỏi Apps Script</button></td></tr></tbody>
       <tbody id="resBk"></tbody>
     </tbody></table></div>
-    <div class="mrow" style="margin-top:10px"><span><b>Chế độ tiết kiệm</b>: ${S.saver ? '<span class="b2 b-soon">ĐANG BẬT</span>' : 'tắt'} – trang 30 dòng, số đếm Tổng quan giữ 30 phút, tắt tìm kiếm máy chủ tự động khi gõ, không tải trước. Ưu tiên giữ: đăng nhập, giao việc, báo cáo, duyệt đơn, kho, tài chính, đối soát.</span>
+    <div class="mrow" style="margin-top:10px"><span><b>Chế độ tiết kiệm</b>: ${S.saver ? '<span class="b2 b-soon">ĐANG BẬT</span>' : 'tắt'} – số đếm Tổng quan giữ 30 phút, chỉ nghe công trình đang mở (công trình đã đóng tải khi cần), một tab / trình duyệt đồng bộ, tìm máy chủ khi gõ ≥ 3 ký tự, không tải trước. Ưu tiên giữ: đăng nhập, giao việc, báo cáo, duyệt đơn, kho, tài chính, đối soát.</span>
       <button class="btn xs" id="resSaver">${S.saver ? 'Tắt tiết kiệm' : 'Bật tiết kiệm'}</button></div>
     <div id="resAl" class="hint" style="margin-top:8px"></div>
     <details style="margin-top:10px"><summary><b>Đối chiếu số thật trên Firebase Console</b></summary><ol class="hint">
@@ -1949,6 +1989,46 @@ function drawRes(box) {
     $('#resAl', box).innerHTML = '<b>Lịch sử cảnh báo</b>: ' + (L.length ? L.map(x => `${fmtT(x.at)} – mức ${x.lvl}% (${(+x.reads).toLocaleString('vi-VN')} đọc, ${x.src === 'uoc-tinh' ? 'ước tính' : x.src})`).join(' · ') : 'chưa có');
   });
 }
+/* ===== SAO LƯU VÀ KHÔI PHỤC (GĐ 2.3.4.1) – chỉ BGĐ / quản trị xem. Số liệu do script sao lưu trên MÁY CÔNG TY ghi vào system/sao_luu (máy khách không ghi được).
+   Giao diện KHÔNG có nút khôi phục CSDL thật: khôi phục chỉ bằng script khoi-phuc.mjs vào Staging / Emulator rồi đối soát (người dùng thông thường không thể khôi phục). */
+const BK_CANH_BAO = { incrGio: 24, fullNgay: 7, thuKhoiPhucNgay: 30, diaConPct: 15 };
+function bkWarnings(b, now = Date.now()) { const w = [], h = x => x ? (now - x) / 36e5 : Infinity;
+  if (!b) return [['c-over', 'Chưa có dữ liệu sao lưu – chưa chạy script sao lưu trên máy công ty, hoặc script không ghi được trạng thái']];
+  if (h(b.lastIncrAt || b.lastAt) > BK_CANH_BAO.incrGio) w.push(['c-over', `Quá ${BK_CANH_BAO.incrGio} giờ chưa có bản gia tăng`]);
+  if (h(b.lastFullAt) > BK_CANH_BAO.fullNgay * 24) w.push(['c-over', `Chu kỳ toàn bộ quá hạn (> ${BK_CANH_BAO.fullNgay} ngày)`]);
+  if (/XÁC MINH|LỖI/.test(b.status || '')) w.push(['c-over', `Bản sao lưu lỗi: ${b.status}${b.loi ? ' – ' + b.loi : ''}`]);
+  if (b.chuKy && /lỗi/i.test(b.chuKy.trangThai || '')) w.push(['c-over', 'Chu kỳ toàn bộ thiếu phần / không xác minh được']);
+  if (/thieu-lien-ket|thieu-ban|nen-truoc/.test(b.loi || '')) w.push(['c-over', 'Chuỗi sao lưu bị gãy – cần chu kỳ toàn bộ mới']);
+  if (h(b.lastRestoreTestAt) > BK_CANH_BAO.thuKhoiPhucNgay * 24) w.push(['c-soon', `Quá ${BK_CANH_BAO.thuKhoiPhucNgay} ngày chưa diễn tập khôi phục`]);
+  if (b.oDia && b.oDia.total && b.oDia.free / b.oDia.total * 100 < BK_CANH_BAO.diaConPct) w.push(['c-soon', `Ổ đĩa sao lưu gần đầy (còn ${Math.round(b.oDia.free / b.oDia.total * 100)}%)`]);
+  return w; }
+function drawBackup(box) {
+  box.innerHTML = '<div class="cbody"><div class="hint">Đang đọc trạng thái sao lưu (1 lượt đọc)…</div></div>';
+  getDoc(doc(db, 'system', 'sao_luu')).then(x => { const b = x.exists() ? x.data() : null, W = bkWarnings(b), t = v => v ? fmtT(v) : '—', c = b && b.chuKy;
+    const row = (k, v, src, note = '') => `<tr><td>${k}</td><td class="num r">${v}</td><td>${tag(src)}</td><td>${note}</td></tr>`;
+    box.innerHTML = `<div class="cbody">
+      ${W.length ? `<div class="note warn" role="alert">${ic('triangle-alert', 15)} <b>${W.length} cảnh báo:</b> ${W.map(([cl, m]) => `<span class="${cl}">${esc(m)}</span>`).join(' · ')}</div>` : `<div class="note">${ic('circle-check', 15)} Không có cảnh báo sao lưu.</div>`}
+      <div class="tw"><table class="tbl2 sm0"><thead><tr><th>Chỉ tiêu</th><th class="r">Giá trị</th><th>Nguồn</th><th>Ghi chú</th></tr></thead><tbody>
+      ${row('Sao lưu thành công gần nhất', t(b && b.lastAt), b ? 'that' : 'chua', b ? esc(`${b.kind || ''} · ${(+b.docs || 0).toLocaleString('vi-VN')} tài liệu · ${b.reads || 0} lượt đọc · ${b.status || ''}`) : 'chưa có')}
+      ${row('Chu kỳ toàn bộ hoàn tất (đã xác minh) gần nhất', t(b && b.lastFullAt), b && b.lastFullAt ? 'that' : 'chua')}
+      ${row('Bản gia tăng gần nhất', t(b && b.lastIncrAt), b && b.lastIncrAt ? 'that' : 'chua')}
+      ${row('Diễn tập khôi phục gần nhất', t(b && b.lastRestoreTestAt), b && b.lastRestoreTestAt ? 'that' : 'chua', b && b.lastRestoreTest ? esc(`mã ${b.lastRestoreTest.exit} · mốc ${b.lastRestoreTest.moc || ''} · đối soát ${b.lastRestoreTest.saiLech ?? '?'} sai lệch`) : 'chưa ghi nhận')}
+      ${row('Mốc khôi phục được (điểm mới nhất)', b && b.moc ? esc(b.moc) : '—', b && b.moc ? 'that' : 'chua')}
+      ${row('Chu kỳ đang chạy', c ? esc(c.id || '') : '—', c ? 'that' : 'chua', c ? esc(`${c.trangThai || ''} · phần đã xong ${c.phanXong ?? '?'} / dự kiến ~${c.phanDuKien ?? '?'}`) : '')}
+      ${row('Dung lượng bộ sao lưu', b && b.dungLuong ? (b.dungLuong / 2 ** 20).toFixed(1) + ' MiB' : '—', b && b.dungLuong ? 'that' : 'chua')}
+      ${row('Mã hóa', b ? (b.maHoa ? 'AES-256-GCM' : 'KHÔNG mã hóa') : '—', b ? 'that' : 'chua', 'Khóa do chủ doanh nghiệp giữ, không lưu cùng bản sao')}
+      ${row('Toàn vẹn (SHA-256 + xác minh chu kỳ)', b ? esc(b.status || '—') : '—', b ? 'that' : 'chua')}
+      ${row('Lỗi đang mở', b && b.loi ? esc(b.loi) : 'không', b ? 'that' : 'chua')}
+      </tbody></table></div>
+      <details style="margin-top:10px"><summary><b>Khôi phục dữ liệu</b> (chỉ quản trị, KHÔNG thực hiện trên giao diện)</summary><ol class="hint">
+        <li>Khôi phục chỉ chạy bằng <code>khoi-phuc.mjs</code> trên máy công ty, vào project <b>Staging / Emulator</b> – mặc định chạy thử, script từ chối production.</li>
+        <li>Sau khôi phục: <code>doi-soat-sau-khoi-phuc.mjs</code> so với nguồn độc lập; sai lệch tài chính / kho KHÔNG tự sửa.</li>
+        <li>Diễn tập ≥ 1 lần / tháng; ghi kết quả bằng <code>sao-luu.mjs --ghi-dien-tap &lt;báo cáo&gt;</code>.</li></ol></details>
+      ${window.__pvRestoreSim ? `<div class="mrow" style="margin-top:10px"><span class="b2 b-soon">BẢN XEM TRƯỚC</span><button class="btn xs" id="bkSim" type="button">Mô phỏng khôi phục (dữ liệu giả lập)</button><span class="hint" id="bkSimR"></span></div>` : ''}
+    </div>`;
+    const sim = $('#bkSim', box); if (sim) sim.onclick = () => { $('#bkSimR', box).textContent = window.__pvRestoreSim(); };
+  }).catch(e => { box.innerHTML = `<div class="cbody"><div class="note warn">${esc(errMsg(e))}</div></div>`; });
+}
 function vSettings(a) {
   const SET = cap('sys.settings');
   if (!SET && !canRecon()) { a.innerHTML = '<div class="card empty"><b>Bạn không có quyền vào Cài đặt.</b></div>'; return; }
@@ -1956,7 +2036,7 @@ function vSettings(a) {
   S.stab = S.stab || 'holi';
   const H = S.holiCfg || { skip: true, days: [] };
   a.innerHTML = `<div class="ph"><div><h1>${SET ? 'Cài đặt' : 'Đối soát'}</h1><div class="sub">${SET ? 'Cấu hình dùng chung cho toàn hệ thống' : 'Đối chiếu tồn kho, sổ giá, chứng từ và bút toán'}</div></div></div>
-    <div class="card list-card"><div class="ch tabs-h"><div class="tabs2">${[SET && ['holi', 'Ngày nghỉ lễ'], SET && ['perm', 'Ma trận phân quyền'], cap('kho.config') && ['cost', 'Tính giá xuất kho'], cap('sys.audit') && ['audit', 'Nhật ký phân quyền'], SET && ['migr', 'Dữ liệu cũ chưa gắn công trình'], canRecon() && ['recon', 'Đối soát'], canRes() && ['res', 'Tài nguyên hệ thống']].filter(Boolean).map(([k, l]) => `<button type="button" data-st="${k}" class="${S.stab === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="stb"></div></div>`;
+    <div class="card list-card"><div class="ch tabs-h"><div class="tabs2">${[SET && ['holi', 'Ngày nghỉ lễ'], SET && ['perm', 'Ma trận phân quyền'], cap('kho.config') && ['cost', 'Tính giá xuất kho'], cap('sys.audit') && ['audit', 'Nhật ký phân quyền'], SET && ['migr', 'Dữ liệu cũ chưa gắn công trình'], canRecon() && ['recon', 'Đối soát'], canRes() && ['res', 'Tài nguyên hệ thống'], canRes() && ['bk', 'Sao lưu và khôi phục']].filter(Boolean).map(([k, l]) => `<button type="button" data-st="${k}" class="${S.stab === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="stb"></div></div>`;
   $$('[data-st]', a).forEach(b => b.onclick = () => { S.stab = b.dataset.st; vSettings(a); });
   const box = $('#stb');
   if (S.stab === 'perm') {
@@ -1983,6 +2063,7 @@ function vSettings(a) {
   }
   if (S.stab === 'recon') { drawRecon(box); return; }
   if (S.stab === 'res') { drawRes(box); return; }
+  if (S.stab === 'bk') { drawBackup(box); return; }
   if (S.stab === 'audit') {
     box.innerHTML = '<div class="empty sm">Đang tải…</div>';
     getDocs(query(collection(db, 'perm_audit'), orderBy('at', 'desc'), limit(100))).then(sn => { const L = sn.docs.map(d => d.data()), A = { create: 'Cấp tài khoản', change: 'Đổi quyền', lock: 'Khóa', unlock: 'Mở khóa' };
