@@ -205,20 +205,27 @@ for (const [id, days, soPhan] of [['R01', 28, 7], ['R02', 90, 14], ['R03', 180, 
     const { rp, truth, lan } = await moPhong(days, { soPhan, lanMoiNgay: soPhan === 14 ? 2 : 1 }); const tong = rp.S.length; const { plan, n } = await donDepVaKhoiPhuc(rp, truth);
     ok(lan.length >= Math.floor(days / 30), 'ít chu kỳ hoàn tất: ' + lan.length);
     return `${lan.length} chu kỳ, mỗi chu kỳ ${Math.min(...lan.map(x => x[0]))}–${Math.max(...lan.map(x => x[0]))} lần chạy (${Math.min(...lan.map(x => x[1]))}–${Math.max(...lan.map(x => x[1]))} tệp phần) · ${tong} bản → giữ ${plan.giu.length}, xóa ${plan.xoa.length} (${(plan.giaiPhong / 1024).toFixed(0)} KiB) · ${n}/${plan.diemConLai} điểm khôi phục đúng nguồn`; });
-await TEST('R05', 'THIẾU 1 bản gia tăng giữa chuỗi mới nhất → các bản sau không khôi phục được: KHÔNG xóa (giữ để tra cứu), nền chuỗi vẫn giữ, điểm trước chỗ thiếu khôi phục đúng', async () => {
+// GĐ 2.3.4.2 (yêu cầu P0-04 mục IV.6): phát hiện thiếu bản / bản hỏng / chuỗi gãy → DỪNG XÓA toàn bộ (an_toan = false), không chỉ giữ bản lỗi.
+// R05–R07 đổi kỳ vọng theo yêu cầu mới này; vẫn kiểm điều kiện cũ (bản lỗi không bao giờ nằm trong danh sách xóa, điểm hợp lệ vẫn khôi phục đúng).
+await TEST('R05', 'THIẾU 1 bản gia tăng giữa chuỗi → các bản sau không dựng được chuỗi: KẾ HOẠCH BỊ CHẶN (không xóa gì), bản lỗi không nằm trong danh sách xóa, điểm hợp lệ khôi phục đúng', async () => {
   const { rp, truth } = await moPhong(20); const incrs = rp.S.filter(x => x.M.kind === 'incr'); const gone = incrs[incrs.length - 3]; rp.S.splice(rp.S.indexOf(gone), 1);
-  const { plan } = await donDepVaKhoiPhuc(rp, truth); const after = incrs.slice(-2).map(x => x.id); ok(after.every(id => plan.giu.some(g => g.id === id && g.lyDo.some(l => /khong-khoi-phuc-duoc/.test(l)))), 'xóa bản sau chỗ thiếu');
-  return `${after.length} bản sau chỗ thiếu được giữ (không khôi phục được), ${plan.diemConLai} điểm còn lại khôi phục đúng`; });
-await TEST('R06', 'Tệp HỎNG (sửa 1 byte) trong 1 bản gia tăng → bản đó + bản phụ thuộc không bị xóa; điểm khác khôi phục đúng', async () => {
+  const plan = retentionPlan(entriesOf(rp)), after = incrs.slice(-2).map(x => x.id); ok(!plan.an_toan && plan.chan.some(c => after.some(id => c.startsWith(id))), 'không chặn: ' + JSON.stringify(plan.chan).slice(0, 200));
+  ok(after.every(id => !plan.xoa.some(x => x.id === id)), 'bản sau chỗ thiếu nằm trong danh sách xóa');
+  let n = 0; for (const p of plan.diem) { const { dst, r } = await rp.restoreA(p.id); ok(r.exit === 0 && !diffMaps(truth.get(p.id), snap(dst)).length, 'điểm ' + p.id); n++; }
+  return `chặn xóa: ${plan.chan.length} lý do · ${n} điểm hợp lệ khôi phục đúng`; });
+await TEST('R06', 'Tệp HỎNG (sửa 1 byte) trong 1 bản gia tăng → KẾ HOẠCH BỊ CHẶN, bản hỏng không nằm trong danh sách xóa; điểm khác khôi phục đúng', async () => {
   const { rp, truth } = await moPhong(20); const x = rp.S.filter(y => y.M.kind === 'incr').at(-4); const f = Object.keys(x.files).find(n => /^data-/.test(n)); x.files[f] = Buffer.from(x.files[f]); x.files[f][5] ^= 1;
   const errs = verifyManifest(x.M, x.files); ok(errs.length, 'không phát hiện tệp hỏng'); const E = entriesOf(rp).map(e => e.id === x.id ? { ...e, loi: errs[0] } : e);
-  const plan = retentionPlan(E); ok(plan.an_toan && plan.giu.some(g => g.id === x.id), 'xóa bản hỏng'); const del = new Set(plan.xoa.map(y => y.id)); rp.S.splice(0, rp.S.length, ...rp.S.filter(y => !del.has(y.id) && y.id !== x.id));
-  let n = 0; for (const p of plan.diem) { const { dst, r } = await rp.restoreA(p.id); ok(r.exit === 0 && !diffMaps(truth.get(p.id), snap(dst)).length, 'điểm ' + p.id); n++; } return `bản hỏng giữ (${errs[0]}), ${n} điểm khôi phục đúng`; });
-await TEST('R07', 'CHU KỲ ĐANG CHẠY + chu kỳ CHƯA XÁC MINH → không bị xóa, không tính là điểm khôi phục', async () => {
+  const plan = retentionPlan(E); ok(!plan.an_toan && plan.chan.some(c => c.startsWith(x.id)) && !plan.xoa.some(y => y.id === x.id), 'không chặn / xóa bản hỏng');
+  rp.S.splice(rp.S.indexOf(rp.S.find(y => y.id === x.id)), 1);
+  let n = 0; for (const p of plan.diem) { try { const { dst, r } = await rp.restoreA(p.id); ok(r.exit === 0 && !diffMaps(truth.get(p.id), snap(dst)).length, 'điểm ' + p.id); n++; } catch (e) { if (!/thieu-lien-ket/.test(e.message)) throw e; } }
+  return `chặn xóa (${errs[0]}), ${n} điểm không phụ thuộc bản hỏng khôi phục đúng`; });
+await TEST('R07', 'CHU KỲ ĐANG CHẠY → giữ, KHÔNG chặn kế hoạch; chu kỳ CHƯA XÁC MINH → giữ + CHẶN xóa; cả hai không tính là điểm khôi phục', async () => {
   const { rp, truth, cyc } = await moPhong(8); ok(cyc, 'không có chu kỳ đang chạy'); const done = rp.S.find(x => x.M.chuKy); const fake = { id: 'chu-ky-chua-xm', M: { ...done.M, id: 'chu-ky-chua-xm', xacMinh: { dat: false } }, bytes: 1 };
-  const extra = [{ id: cyc.plan.cycleId, M: null, dangChay: true, bytes: 10 }, fake]; const { plan } = await donDepVaKhoiPhuc(rp, truth, extra);
-  ok(plan.giu.some(g => g.id === cyc.plan.cycleId) && plan.giu.some(g => g.id === 'chu-ky-chua-xm') && !plan.diem.some(d => d.id === 'chu-ky-chua-xm'), 'xóa chu kỳ đang chạy / chưa xác minh');
-  return 'giữ: ' + plan.giu.filter(g => /chu-ky/.test(g.id)).map(g => g.lyDo[0]).join(' · '); });
+  const p1 = retentionPlan(entriesOf(rp, [{ id: cyc.plan.cycleId, M: null, dangChay: true, bytes: 10 }])); ok(p1.an_toan && p1.giu.some(g => g.id === cyc.plan.cycleId), 'chu kỳ đang chạy bị xóa hoặc chặn nhầm: ' + p1.chan);
+  const p2 = retentionPlan(entriesOf(rp, [{ id: cyc.plan.cycleId, M: null, dangChay: true, bytes: 10 }, fake])); ok(!p2.an_toan && p2.giu.some(g => g.id === 'chu-ky-chua-xm') && !p2.diem.some(d => d.id === 'chu-ky-chua-xm'), 'chu kỳ chưa xác minh');
+  const { n } = await donDepVaKhoiPhuc(rp, truth, [{ id: cyc.plan.cycleId, M: null, dangChay: true, bytes: 10 }]);
+  return `đang chạy: giữ, kế hoạch hợp lệ (${n} điểm khôi phục đúng) · chưa xác minh: chặn – ${p2.chan[0]}`; });
 await TEST('R08', 'NHIỀU điểm dùng chung 1 nền (1 chu kỳ + 20 gia tăng) → giữ nền + mọi gia tăng trung gian của điểm được giữ, không xóa phụ thuộc', async () => {
   const db = fakeDb(), rp = repo(db); nen(db); const truth = new Map(); await rp.full(); truth.set(rp.S[0].id, null);
   for (let d = 1; d <= 20; d++) { db.set('tasks/d' + d, { d }); const b = snap(db); const x = await rp.incr(); truth.set(x.id, b); db.advance(DAY); }

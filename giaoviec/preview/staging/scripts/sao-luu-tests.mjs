@@ -205,7 +205,8 @@ await TEST('C13', 'Giữ 7 ngày / 4 tuần / 3 tháng THEO ĐIỂM KHÔI PHỤC
   const E = []; let base = null, prev = null; const mk = (i, kind) => { const at = Date.UTC(2026, 8, 1) + i * 864e5, id = 'b' + String(i).padStart(3, '0');
     const M = { id, version: 'sao-luu-v3', schema: 'x', project: 'p', kind, chuKy: kind === 'full', xacMinh: { dat: true }, startedAt: at, endedAt: at, markStart: { __t: 'ts', s: Math.floor(at / 1000), n: 0 }, markEnd: 0,
       commit: null, collections: [], counts: {}, docs: 0, parts: [], sha256: {}, complete: true, prev: kind === 'incr' ? prev : null }; prev = id; return { id, M, bytes: 1000 }; };
-  for (let i = 0; i < 120; i++) E.push(mk(i, new Date(Date.UTC(2026, 8, 1) + i * 864e5).getUTCDay() === 0 ? 'full' : 'incr'));
+  // GĐ 2.3.4.2: dữ liệu mẫu bắt đầu bằng 1 bản toàn bộ (thực tế incrRun KHÔNG tạo được gia tăng khi chưa có nền; gia tăng mồ côi giờ CHẶN dọn dẹp theo P0-04 – có ca riêng G-series)
+  for (let i = 0; i < 120; i++) E.push(mk(i, i === 0 || new Date(Date.UTC(2026, 8, 1) + i * 864e5).getUTCDay() === 0 ? 'full' : 'incr'));
   const r = retentionPlan(E), K = new Set(r.giu.map(x => x.id)); ok(r.an_toan, r.loi.join('; ')); ok(E.slice(-7).every(x => K.has(x.id)), 'thiếu điểm ngày');
   ok(r.diem.filter(d => d.ly.some(l => l.startsWith('tuan'))).length === 4, 'điểm tuần ' + r.diem.length);
   for (const d of r.diem) ok(restoreChain(E.filter(x => K.has(x.id)), d.id).join() === d.phuThuoc.join(), 'gãy ' + d.id);
