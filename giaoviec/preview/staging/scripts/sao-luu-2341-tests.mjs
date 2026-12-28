@@ -96,6 +96,17 @@ await TEST('A18', 'Bảng đơn vị theo dõi trong manifest: MỌI collection 
   for (const u of planUnits([])) ok(ids.includes(u.id), 'thiếu ' + u.id); ok(x.M.theoDoi.every(t => /_u|chep-du/.test(t.cach)), 'cách lạ');
   return `${ids.length} đơn vị: ${SO_DO.goc.length} gốc + ${Object.keys(SO_DO.nhom).length} nhóm con`; });
 
+await TEST('A19', 'Sơ đồ dữ liệu của bộ sao lưu KHỚP Rules: mọi đường dẫn match trong firestore.rules.tpl có đơn vị theo dõi (gốc / nhóm con) và ngược lại', async () => {
+  const { readFileSync, existsSync } = await import('node:fs'); const f = ['../../security/firestore.rules.tpl', '../security/firestore.rules.tpl'].find(existsSync); ok(f, 'không thấy firestore.rules.tpl');
+  const L = readFileSync(f, 'utf8').split('\n'), st = [], paths = new Set(); let depth = 0;
+  for (const l of L) { const m = l.match(/match \/(.+?) \{/), o = (l.match(/\{/g) || []).length, c = (l.match(/\}/g) || []).length;
+    if (m && !m[1].startsWith('databases')) { st.push({ p: m[1].split('/').map(x => x.startsWith('{') ? '*' : x).join('/'), depth }); paths.add(st.map(x => x.p).join('/')); }
+    depth += o - c; while (st.length && depth <= st[st.length - 1].depth) st.pop(); }
+  const roots = new Set([...paths].map(p => p.split('/')[0])), groups = [...paths].filter(p => p.split('/').length >= 4).map(p => p.split('/').slice(0, -1).join('/'));
+  const thieuGoc = [...roots].filter(r => !SO_DO.goc.includes(r)), thuaGoc = SO_DO.goc.filter(r => !roots.has(r)), mau = Object.values(SO_DO.nhom).flat();
+  const thieuNhom = groups.filter(g => !mau.includes(g)), thuaNhom = mau.filter(g => !groups.includes(g));
+  ok(!thieuGoc.length && !thuaGoc.length && !thieuNhom.length && !thuaNhom.length, JSON.stringify({ thieuGoc, thuaGoc, thieuNhom, thuaNhom }));
+  return `${roots.size} gốc + ${groups.length} mẫu nhóm con khớp Rules`; });
 // ================================== P0-02 ==================================
 await TEST('B01', 'P0-02 NGUYÊN VĂN QA: chu kỳ chạy 2 lần, giữa 2 lần TẠO collection forms → khôi phục có items/i1, tasks/t1, forms/f1 · ĐỐI CHỨNG thư viện 2.3.4 (--phan 1/2, 2/2) mất tasks/t1', async () => {
   const db = fakeDb(), rp = repo(db); db.batRaw(); db.set('items/i1', { n: 1 }); db.set('tasks/t1', { n: 1 });

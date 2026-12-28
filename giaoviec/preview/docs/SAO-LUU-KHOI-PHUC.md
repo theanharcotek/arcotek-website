@@ -1,4 +1,133 @@
-# SAO LƯU – KHÔI PHỤC MIỄN PHÍ (GĐ 2.3.4)
+# SAO LƯU – KHÔI PHỤC MIỄN PHÍ (GĐ 2.3.4.1)
+
+> GĐ 2.3.4.1 sửa 3 lỗi P0 do kiểm thử độc lập GĐ 2.3.4 tìm thấy:
+> - P0-01: bản gia tăng bỏ sót cập nhật đầu phiếu.
+> - P0-02: bản toàn bộ chia phần mất `tasks/t1` khi có collection mới.
+> - P0-03: dọn dẹp giữ phần rời rạc.
+>
+> Phần GĐ 2.3.4 bên dưới giữ làm lịch sử. Nhưng gia tăng theo trường thời gian nghiệp vụ, `--phan k/n` và `retention()` cũ **đã bỏ**.
+> Trạng thái: **PASS MÔ PHỎNG**, gồm:
+> - 46 phép thử P0 + 28 phép thử GĐ 2.3.4, chạy mã thật trên Firestore giả lập. Mỗi lỗi P0 có đối chứng: thư viện 2.3.4 trên cùng kịch bản tái hiện đúng lỗi.
+> - 35/35 bước kịch bản đầu-cuối bằng các lệnh thật trên firebase-admin giả lập.
+>
+> **CHƯA KIỂM THỬ trên Firestore Emulator / Staging**: Claude không tải được Emulator, lỗi 403 storage.googleapis.com.
+
+## A. Lệnh hằng ngày (máy công ty, Windows Task Scheduler / cron)
+
+| Việc | Lệnh | Ghi chú |
+|---|---|---|
+| Bật theo dõi (1 lần khi triển khai) | `node bat-theo-doi.mjs --project <id> --bat --ghi [--xac-nhan-production]` | Sau khi web có `_u` + Rules `stamped()` đã lên. Ngay sau đó chạy chu kỳ toàn bộ mới. |
+| Gia tăng | `node sao-luu.mjs --project <id> --kieu incr --ngan-sach-ngay 8000` | Chọn tài liệu theo `_u` > mốc bản trước − 60 s; collection gốc ≤ 200 tài liệu chép đủ; collection gốc lạ chép đủ + cảnh báo. Từ chối nếu cổng chưa bật, hoặc chuỗi dựa trên bản toàn bộ lập trước khi bật. |
+| Chu kỳ toàn bộ (mỗi tuần) | `node sao-luu.mjs --project <id> --kieu full --ngan-sach 6000 --ngan-sach-ngay 8000` | Lần đầu lập KẾ HOẠCH CỐ ĐỊNH; mỗi lần chạy đọc tiếp tới hết ngân sách. Mã 7 = tạm dừng, chưa hoàn tất. Mất điện / mạng / hết giờ → chạy lại cùng lệnh, tiếp tục từ phần cuối đã xong. |
+| Trạng thái | `node sao-luu.mjs --project <id> --trang-thai` | Không đọc Firestore. |
+| Dọn dẹp (chạy thử) | `node don-dep-sao-luu.mjs --project <id>` | Báo cáo giữ / xóa + lý do, dung lượng, phụ thuộc, điểm còn lại. 0 lượt đọc. |
+| Dọn dẹp (xóa thật) | `SAO_LUU_NGUOI=<tên> node don-dep-sao-luu.mjs --project <id> --xac-nhan-xoa <12 ký tự mã kế hoạch>` | Người có tên trong `cau-hinh-don-dep.json`. Mã sai / kho đã đổi → từ chối. Kế hoạch làm gãy chuỗi → tự hủy (mã 9). |
+| Khôi phục (Staging / Emulator) | `node khoi-phuc.mjs --project <staging> --che-do A --khac-project [--ghi]` | Mặc định chạy thử. Từ chối production. |
+| Đối soát nghiệp vụ | `node doi-soat-sau-khoi-phuc.mjs --dich <staging> --nguon <nguồn độc lập>` | Chỉ đọc. Không tự sửa sai lệch. |
+| Ghi kết quả diễn tập | `node sao-luu.mjs --project <prod> --ghi-dien-tap khoi-phuc-*.json` | Để màn "Sao lưu và khôi phục" theo dõi hạn diễn tập. |
+
+## B. Chu kỳ toàn bộ (P0-02)
+
+1. **Kế hoạch cố định** `ke-hoach.json` gồm:
+   - mã chu kỳ, mốc máy chủ, schema, project;
+   - danh sách đơn vị (collection gốc + nhóm collection con) **sắp xếp 1 lần**;
+   - ước tính số tài liệu, số phần dự kiến;
+   - SHA-256 kế hoạch.
+
+   Kế hoạch bị sửa → dừng (`ke-hoach-bi-sua`).
+2. **Phần**: `phan-NNNN.jsonl[.enc]` cộng tệp mô tả `phan-NNNN.json`.
+   - Tệp mô tả gồm: mã chu kỳ, SHA kế hoạch, chỉ số, đơn vị, con trỏ đầu / cuối, số tài liệu, SHA-256 và dấu "het" ở phần cuối của đơn vị.
+   - Ghi dữ liệu trước, mô tả sau. Phần có dữ liệu mà chưa có mô tả = dở dang → bị bỏ và làm lại.
+3. **Phân trang con trỏ** theo `__name__`: 500 tài liệu / lần truy vấn, 5.000 / phần. Không gọi `listCollections` theo từng tài liệu. Collection 20.000 tài liệu tốn 20.118 lượt đọc (QA 2.3.4: 40.001).
+4. **Ngân sách đọc**: dừng trước khi vượt (mã 7). Sổ `so-luot-doc.json` tính theo **ngày hạn mức** (0 giờ giờ Thái Bình Dương).
+5. **Bắt kịp**: đọc xong mọi phần thì thu mọi tài liệu có `_u` > mốc kế hoạch − 60 s (sửa, tạo, nhật ký xóa), cộng collection gốc mới xuất hiện trong lúc chạy (chép đủ).
+   - Mốc khôi phục của chu kỳ = mốc bắt kịp.
+   - Tài liệu trong phần có nhật ký xóa mới hơn bị loại.
+6. **Xác minh** rồi mới ghi `manifest.json` (dấu hoàn tất). Kiểm:
+   - phần liên tục, không trùng;
+   - cùng chu kỳ / kế hoạch;
+   - con trỏ nối tiếp;
+   - đủ đơn vị;
+   - SHA từng tệp;
+   - giải mã + số tài liệu;
+   - không trùng tài liệu giữa các phần;
+   - bắt kịp xong.
+
+   `lastFullAt` chỉ cập nhật sau bước này.
+7. Gia tăng của chuỗi cũ **vẫn chạy** trong lúc chu kỳ dở dang. Chu kỳ xong thì gia tăng mới nối vào chu kỳ (`prev`).
+
+## C. Dọn dẹp theo điểm khôi phục (P0-03)
+
+- **Điểm khôi phục** = một bản cộng mọi bản nó phụ thuộc:
+  - chu kỳ nền + chuỗi gia tăng;
+  - nhật ký xóa nằm trong các bản đó;
+  - kế hoạch, phần, bắt kịp, manifest, SHA, Rules / indexes kèm theo.
+
+  Chỉ xóa nguyên thư mục bản.
+- **Chính sách**: điểm mới nhất của mỗi ngày (7 ngày), mỗi tuần (4 tuần), mỗi tháng (3 tháng), theo giờ Việt Nam. Giữ toàn bộ phụ thuộc của mọi điểm được chọn.
+- **Không bao giờ xóa**:
+  - điểm mới nhất;
+  - chu kỳ đang chạy;
+  - chu kỳ chưa xác minh / định dạng cũ;
+  - bản hỏng hoặc không xác định được phụ thuộc;
+  - bản không khôi phục được (giữ để tra cứu);
+  - thư mục có tệp `GIU`.
+- **Kiểm an toàn**: sau khi bỏ các bản sẽ xóa, mọi điểm được chọn phải dựng lại được đúng chuỗi. Sai thì tự hủy.
+
+## D. Khung giờ sao lưu (giờ Việt Nam)
+
+- Ngày hạn mức Firestore đặt lại lúc 0 giờ giờ Thái Bình Dương:
+  - 15:00 giờ Việt Nam (mùa đông Mỹ, PST);
+  - 14:00 giờ Việt Nam (mùa hè Mỹ, PDT).
+- Ban đêm **không** có thêm hạn mức. Một ngày hạn mức gồm chiều hôm trước + sáng hôm sau của giờ làm việc.
+- **Đề xuất**: chạy **12:00–13:00** (nghỉ trưa, ngay trước khi đặt lại):
+  - Gia tăng trước (ưu tiên).
+  - Phần chu kỳ chạy sau với ngân sách còn lại của sổ ngày, mặc định ≤ 8.000 / ngày tổng cho sao lưu.
+- Lý do chọn khung này:
+  - Nếu sao lưu làm cạn hạn mức thì chỉ ảnh hưởng ~1–2 giờ trước khi đặt lại, thay vì cả ngày.
+  - Phần lớn mức dùng trong ngày hạn mức đã diễn ra.
+- Không chia bình quân chu kỳ toàn bộ cho 7 ngày. Mỗi ngày có phần chu kỳ là một "ngày sao lưu" riêng trong dự báo (T03, T05, T07).
+
+## E. Máy công ty – kế hoạch vận hành
+
+1. **Lịch** (Task Scheduler):
+   - 12:05 gia tăng;
+   - 12:20 phần chu kỳ (chỉ từ thứ Hai tới khi xong);
+   - Chủ nhật dọn dẹp **chạy thử** + gửi báo cáo cho BGĐ duyệt;
+   - mỗi tháng diễn tập khôi phục vào Emulator / Staging.
+2. **Kiểm toàn vẹn ngay** sau mỗi lần chạy:
+   - gia tăng: SHA-256 + manifest;
+   - chu kỳ: xác minh trước khi hoàn tất.
+
+   `trang-thai.json` và `system/sao_luu` hiện trên màn hình.
+3. **Mã hóa**: `SAO_LUU_KHOA` (AES-256-GCM, scrypt). Cụm mật khẩu do chủ doanh nghiệp giữ:
+   - in giấy, cất két;
+   - **không** lưu cùng bản sao, không gửi qua chat.
+4. **Bản độc lập** (3-2-1):
+   - bản chính trên ổ máy công ty;
+   - bản 2: OneDrive / SharePoint công ty (chỉ tệp đã mã hóa, xem F);
+   - bản 3: 2 ổ USB luân phiên hằng tuần, cất ngoài văn phòng.
+5. **Máy công ty hỏng**:
+   - Máy mới: cài Node 20 LTS, `git clone`, `npm ci`, `gcloud auth application-default login` bằng tài khoản chủ.
+   - Chép thư mục `sao-luu/` từ OneDrive hoặc USB.
+   - Chạy `node khoi-phuc.mjs --che-do A … ` chạy thử để kiểm chuỗi.
+   - Chạy `node sao-luu.mjs --trang-thai`.
+   - Tiếp tục lịch. Chu kỳ dở trên máy hỏng (nếu không chép được) được lập lại từ đầu; gia tăng vẫn nối vào chu kỳ hoàn tất gần nhất.
+
+## F. Đánh giá Microsoft 365 / OneDrive / SharePoint (CHƯA kết nối, chưa ghi dữ liệu thật)
+
+| Tiêu chí | Đánh giá |
+|---|---|
+| Chi phí | Không phát sinh nếu công ty đã có gói Microsoft 365 Business (OneDrive 1 TB / người). Không mua thêm. |
+| Cách dùng | Client đồng bộ OneDrive trên máy công ty đồng bộ thư mục `sao-luu/`. Không cần mã API, không cấp quyền mới cho Firebase. |
+| An toàn | Chỉ đồng bộ tệp đã mã hóa (`*.enc`, manifest không chứa dữ liệu). Thư mục thuộc tài khoản CÔNG TY, không phải cá nhân. Không chia sẻ liên kết. |
+| Phục hồi | Lịch sử phiên bản + "Khôi phục OneDrive" 30 ngày giúp chống mã độc tống tiền / xóa nhầm. |
+| Rủi ro | Đồng bộ nhiều tệp nhỏ chậm; đường dẫn dài (> 400 ký tự); xung đột khi 2 máy cùng ghi (chỉ 1 máy ghi); tài khoản bị khóa / hết hạn gói. |
+| Kết luận | Phù hợp làm **bản thứ 2 ngoài máy**. Không thay USB ngoại tuyến. Bật ở GĐ 2.3.5 sau khi chủ doanh nghiệp xác nhận tài khoản công ty. |
+
+---
+
+# [LỊCH SỬ] SAO LƯU – KHÔI PHỤC MIỄN PHÍ (GĐ 2.3.4)
 
 > Thay bản GĐ 2.3.3. Lỗi P0 của 2.3.3 (kiểm thử độc lập, `backup4.log`): kịch bản 200 vật tư làm `items/a0001` đã xóa **xuất hiện lại** ở cả CSDL cũ và CSDL trống (200 thay vì 199) mà script vẫn báo mã 0. Nguyên nhân: bản gia tăng không theo dõi tài liệu bị xóa; khôi phục so phiên bản bằng trường thời gian do **máy khách** ghi (`updatedAt`), không có mốc máy chủ; kiểm tra sau khôi phục chỉ đếm, không đối soát từng tài liệu; `sao-luu.mjs` dùng biến `PHAN` trước khi khai báo; đường dẫn Rules sai trong `sao-luu-emulator.sh`.
 >

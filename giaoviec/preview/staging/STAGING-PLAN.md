@@ -1,5 +1,27 @@
 # STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.3)
 
+## GĐ 2.3.4.1 – THỨ TỰ TRIỂN KHAI BẮT BUỘC (chưa thực hiện; Staging trước, production sau khi anh phê duyệt)
+
+| # | Bước | Lệnh / việc | Quay lui |
+|---|---|---|---|
+| 1 | Web mới gắn `_u` (app.js + project-status.js) lên **Staging** | Rules cũ (không đòi `_u`) vẫn nhận lệnh có thêm `_u`. Thứ tự này an toàn. | Web cũ |
+| 2 | Chuẩn hóa trạng thái công trình | `node chuan-hoa-trang-thai.mjs --project <id>` (chạy thử) → anh lập `chon.json` → `--ap-dung chon.json --ghi`. **Bắt buộc 0 công trình thiếu trạng thái** trước bước 3, vì chế độ tiết kiệm chỉ nghe công trình đang mở. | Trường `trangThaiCu` |
+| 3 | Chỉ mục | `firebase deploy --only firestore:indexes` với `staging/firestore.indexes.json` (projects memberUids + status; `_u` cho 5 nhóm collection con). | Xóa chỉ mục |
+| 4 | Rules `stamped()` + `prjStatusOk()` | Deploy `security/firestore.rules`. Chạy `npm test` trên Emulator trước: 1.044 phép thử. | **Q1-R** (`firestore.rules.q1r` – không đòi `_u`) |
+| 5 | Bật theo dõi | `node bat-theo-doi.mjs --project <id> --bat --ghi` | `--tat` (gia tăng tự từ chối) |
+| 6 | Chu kỳ toàn bộ đầu tiên | `node sao-luu.mjs --kieu full --ngan-sach 6000 …` tới mã 0 | – |
+| 7 | Gia tăng hằng ngày + diễn tập khôi phục + đối soát | Xem SAO-LUU-KHOI-PHUC §A | – |
+
+**Quay lui Rules về Q1-R:** chạy `bat-theo-doi.mjs --tat`. Web cũ không gắn `_u`, nên sao lưu gia tăng sẽ bỏ sót thay đổi. Cổng tắt làm gia tăng từ chối chạy, nên không ai nhầm là đã sao lưu. Khi lên lại: bật cổng + chu kỳ toàn bộ mới.
+
+### Điều kiện tiên quyết cần anh cung cấp / phê duyệt (Claude không tự làm)
+1. Project Firebase **Staging** riêng, gói Spark (không liên kết thẻ), và tài khoản chủ để chạy ADC trên máy công ty.
+2. Toàn văn Rules đang chạy (chat, setup, state), để ghép trước bước 4.
+3. Cụm mật khẩu mã hóa sao lưu (anh tự giữ) và danh sách người được xóa bản sao lưu (`cau-hinh-don-dep.json`).
+4. Tài khoản Microsoft 365 công ty để đồng bộ bản sao (nếu dùng – SAO-LUU-KHOI-PHUC §F).
+5. Quyết định mã trạng thái cho công trình mang mã lạ / thiếu (tệp `chon.json`).
+
+
 > Chưa tạo môi trường nào. Tài liệu này là kế hoạch + công cụ để anh (hoặc người được giao) dựng Staging.
 > Không gửi mật khẩu, khóa riêng, token qua chat. Mọi bước dùng đăng nhập của chính người thực hiện trên máy của họ.
 

@@ -1,9 +1,9 @@
 {
   "name": "arcotek-staging-scripts",
-  "version": "2.3.4",
+  "version": "2.3.4.1",
   "private": true,
   "type": "module",
-  "description": "Chuyển đổi, đối soát, sao lưu / khôi phục (nhật ký xóa, 2 chế độ), ảnh chụp danh mục – GĐ 2.3.4. CHỈ Emulator / Staging / máy công ty. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
+  "description": "Chuyển đổi, đối soát, sao lưu v3 (dấu thay đổi _u, chu kỳ toàn bộ kế hoạch cố định, dọn dẹp theo điểm khôi phục, đối soát nghiệp vụ) – GĐ 2.3.4.1. CHỈ Emulator / Staging / máy công ty. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
   "engines": {
     "node": ">=18"
   },
@@ -19,8 +19,10 @@
     "test:d07": "node d07-tests.mjs",
     "test:d07-emulator": "bash d07-emulator.sh",
     "drill": "bash run-drill.sh",
-    "test:sao-luu": "node sao-luu-tests.mjs",
+    "test:sao-luu": "node sao-luu-tests.mjs && node sao-luu-2341-tests.mjs",
     "test:danh-muc": "node --import ./gia-lap/dang-ky.mjs danh-muc-tests.mjs",
-    "test:kb200-emulator": "bash sao-luu-emulator.sh"
+    "test:kb200-emulator": "bash sao-luu-emulator.sh",
+    "test:sao-luu-2341": "node sao-luu-2341-tests.mjs --json ket-qua-sao-luu-2341.json",
+    "test:kb200-gia-lap": "bash kb200-gia-lap.sh"
   }
 }
