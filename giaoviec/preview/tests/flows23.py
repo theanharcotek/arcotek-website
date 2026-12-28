@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 
 BASE = 'http://localhost:8765/index.html'
 PRE = """
-const F = await import('./mock/fs.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {};
+const F = await import('./mock/fs-dau.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {};
 const ok = (c, m) => { if (!c) throw new Error(m || 'sai kỳ vọng'); };
 const denied = async p => { try { await p; return false; } catch (e) { return e.code === 'permission-denied'; } };
 const fails = async p => { try { await p; return ''; } catch (e) { return e.message || String(e); } };

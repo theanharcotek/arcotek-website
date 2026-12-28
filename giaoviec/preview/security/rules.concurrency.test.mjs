@@ -7,7 +7,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, collection, getDocs, serverTimestamp, Timestamp, disableNetwork, enableNetwork } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, collection, getDocs, serverTimestamp, Timestamp, disableNetwork, enableNetwork } from './lib/firestore-dau.mjs';   // GĐ 2.3.4.1: ghi kèm dấu thay đổi máy chủ _u như mã web
 import { receiptCore, RCV_DEFAULTS } from './model/receipt-core.js';
 import { capCheck } from './model/perm-model.js';
 let env;

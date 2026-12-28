@@ -18,7 +18,7 @@ async def main():
         rec('Nhập & chốt dự toán ban đầu', n >= 10 and 'by' in B, B)
         rec('Sau khi chốt không còn ô sửa giá trị ban đầu', await pg.evaluate("document.querySelectorAll('[data-base]').length") == 0)
         # base sửa sau chốt bị rules chặn
-        r = await pg.evaluate("import('./mock/fs.js').then(F=>F.setDoc(F.doc(null,'project_budget','p4'),{...window.__db.docs['project_budget/p4'],base:{vt:1}}).then(()=>'ok',e=>e.code))")
+        r = await pg.evaluate("import('./mock/fs-dau.js').then(F=>F.setDoc(F.doc(null,'project_budget','p4'),{...window.__db.docs['project_budget/p4'],base:{vt:1}}).then(()=>'ok',e=>e.code))")
         rec('Rules chặn ghi đè dự toán ban đầu đã chốt', r == 'permission-denied', r)
         # 2. Đề nghị điều chỉnh bởi kế toán
         await pg.click('#bAdj'); await pg.wait_for_timeout(200); await pg.fill('.modal #aA', '5000000'); await pg.fill('.modal #aR', 'Thử điều chỉnh'); await pg.click('.modal [data-ok]'); await pg.wait_for_timeout(500)
@@ -39,7 +39,7 @@ async def main():
         st = await pg3.evaluate("window.__db.docs['project_budget/p1/adjustments/a1'].status")
         cur1 = await pg3.evaluate("document.querySelector('.tbl2.bud tfoot').innerText")
         rec('BGĐ duyệt điều chỉnh → dự toán hiện hành tăng, bản ghi giữ lịch sử', st == 'approved' and cur0 != cur1, st)
-        r = await pg3.evaluate("import('./mock/fs.js').then(F=>F.setDoc(F.doc(null,'project_budget','p1','adjustments','mine'),{lineId:'nc',amount:1,by:'u1',status:'pending',at:1}).then(()=>F.updateDoc(F.doc(null,'project_budget','p1','adjustments','mine'),{status:'approved',dBy:'u1',dAt:1})).then(()=>'ok',e=>e.code))")
+        r = await pg3.evaluate("import('./mock/fs-dau.js').then(F=>F.setDoc(F.doc(null,'project_budget','p1','adjustments','mine'),{lineId:'nc',amount:1,by:'u1',status:'pending',at:1}).then(()=>F.updateDoc(F.doc(null,'project_budget','p1','adjustments','mine'),{status:'approved',dBy:'u1',dAt:1})).then(()=>'ok',e=>e.code))")
         rec('Rules chặn tự duyệt đề nghị của chính mình', r == 'permission-denied', r)
         al = await pg3.evaluate("document.querySelector('.alert2')?.innerText||''")
         rec('Cảnh báo ngưỡng ngân sách hiển thị', 'đã dùng' in al, al[:90].replace('\n',' '))

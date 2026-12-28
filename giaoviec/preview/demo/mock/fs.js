@@ -3,7 +3,7 @@ const DEL = {__del:true};
 export const deleteField = () => DEL;
 const STS = '__SERVER_TS__'; export const serverTimestamp = () => STS;   // thời gian máy chủ (giả lập: số ms lúc ghi)
 const fixTs = o => { if (o === STS) return Date.now(); if (o && typeof o === 'object') for (const k in o) o[k] = fixTs(o[k]); return o; };
-export const increment = n => ({__inc:n}); export const arrayUnion = (...v) => ({__au:v}); export const arrayRemove = (...v) => ({__ar:v});
+export class FieldPath { constructor(...s) { this.s = s; } } export const increment = n => ({__inc:n}); export const arrayUnion = (...v) => ({__au:v}); export const arrayRemove = (...v) => ({__ar:v});
 export const getFirestore = () => ({});
 export const doc = (db,...p) => ({path:p.join('/'), id:p[p.length-1]});
 export const collection = (db,...p) => ({col:p.join('/')});

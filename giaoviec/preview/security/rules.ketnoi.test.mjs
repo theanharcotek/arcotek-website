@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, collection, getDocs, serverTimestamp, disableNetwork, enableNetwork, terminate } from 'firebase/firestore';
+import { query, where, doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, collection, getDocs, serverTimestamp, disableNetwork, enableNetwork } from './lib/firestore-dau.mjs';   // GĐ 2.3.4.1: ghi kèm dấu thay đổi máy chủ _u như mã web
 import { receiptCore, RCV_DEFAULTS } from './model/receipt-core.js';
 import { capCheck } from './model/perm-model.js';
 let env; const TX_MS = 4000, RD_MS = 3000;
@@ -30,7 +30,8 @@ async function recon(rid, want) {
   for (const l of ls) { const d = l.data(), en = await getDoc(doc(db, 'project_costs', 'p0', 'entries', `rcv_${rid}_${l.id}`)); assert.ok(en.exists(), 'thiếu bút toán ' + l.id);
     assert.equal(en.data().amount, d.qty * d.price); assert.equal(d.qty, h.plan.find(p => p.i === +l.id).qty, 'SL dòng'); tot += d.qty * d.price; }
   assert.equal(h.nDone, ls.length, 'D-10 nDone'); assert.equal(h.totDone, tot, 'D-10 totDone'); if (want) assert.equal(h.status, want, 'trạng thái');
-  const all = (await getDocs(collection(db, 'receipts'))).docs.filter(d => d.data().poId === 'po4');
+  // GĐ 2.3.4.1 (K.patch): truy vấn ĐÚNG phạm vi như ứng dụng (mode + projectId + poId) – Rules không cho liệt kê toàn bộ receipts
+  const all = (await getDocs(query(collection(db, 'receipts'), where('mode', '==', 'site'), where('projectId', '==', 'p0'), where('poId', '==', 'po4')))).docs;
   for (const p of h.plan) { let sum = 0; for (const r of all) { const l = await getDoc(doc(db, 'receipts', r.id, 'lines', String(p.i))); if (l.exists()) sum += l.data().qty; }
     const tr = await getDoc(doc(db, 'po_track', 'po4', 'lines', String(p.i))); assert.equal(tr.exists() ? tr.data().rcv : 0, sum, 'D-11 lũy kế dòng ' + p.i); }
   return h;
@@ -40,7 +41,8 @@ after(async () => { await env.cleanup(); });
 
 test('K01 Mất mạng TRƯỚC khi lập phiếu → "mất mạng" trong thời hạn, không có phiếu', async () => { await seed(); const A = DB('k1'); await disableNetwork(A);
   const t0 = Date.now(); await assert.rejects(core('k1', A).create(P4, 'k01', plan, { mode: 'site', pid: 'p0' }), e => e.code === 'mat-mang'); assert.ok(Date.now() - t0 < RD_MS + 1000);
-  await enableNetwork(A); assert.ok(!(await getDoc(doc(DB('b1'), 'receipts', 'k01'))).exists(), 'phiếu tự tạo khi có mạng lại'); });
+  // GĐ 2.3.4.1 (K.patch): kiểm SỰ VẮNG MẶT bằng ngữ cảnh đặc quyền của Emulator (Rules không cho đọc phiếu chưa tồn tại); thao tác nghiệp vụ vẫn bằng SDK người dùng
+  await enableNetwork(A); let exists; await env.withSecurityRulesDisabled(async ctx => { exists = (await getDoc(doc(ctx.firestore(), 'receipts', 'k01'))).exists(); }); assert.equal(exists, false, 'phiếu tự tạo khi có mạng lại'); });
 test('K02 Mất mạng GIỮA phiếu → "mất mạng" NHANH (không treo như M9 cũ), đối soát; có mạng → tiếp tục đủ dòng', async () => { await seed(); const A = DB('k1'), C = core('k1', A);
   const h = await C.create(P4, 'k02', plan, { mode: 'site', pid: 'p0' }); await C.lineSafe(P4, 'k02', h, plan[0]); await C.lineSafe(P4, 'k02', h, plan[1]); await disableNetwork(A);
   const t0 = Date.now(); await assert.rejects(C.run(P4, 'k02', h), e => e.code === 'mat-mang'); assert.ok(Date.now() - t0 < RD_MS + 1000, 'chậm ' + (Date.now() - t0)); await recon('k02', 'dang-ghi');
@@ -65,9 +67,15 @@ test('K06 Duyệt nhận vượt: commit xong nhưng mất phản hồi → xác
   assert.equal(await core('b1', DB('b1'), { runTransaction: rt }).decideOver(ov, true, '', P4, tr), 'ok'); assert.ok(tr.some(x => x.note === 'da-ghi-mat-phan-hoi'), JSON.stringify(tr));
   await assert.rejects(core('b2', DB('b2')).decideOver(ov, true, '', P4), e => e.code === 'da-xu-ly'); assert.equal((await getDoc(doc(DB('b1'), 'po_track', 'po4', 'lines', '1'))).data().extra, 2); });
 test('K07 ĐÓNG TRÌNH DUYỆT giữa phiếu (terminate thực thể) → đăng nhập lại (thực thể mới) tiếp tục, không trùng', async () => { await seed(); const A = DB('k1'), C = core('k1', A);
-  const h = await C.create(P4, 'k07', plan, { mode: 'site', pid: 'p0' }); await C.lineSafe(P4, 'k07', h, plan[0]); const p = C.run(P4, 'k07', h).catch(e => e); await terminate(A); await p;
+  const h = await C.create(P4, 'k07', plan, { mode: 'site', pid: 'p0' }); await C.lineSafe(P4, 'k07', h, plan[0]); const p = C.run(P4, 'k07', h).catch(e => e); await A.terminate(); await p;   // K.patch: terminate của chính thực thể (SDK compat)
   const B = DB('k1'); await core('k1', B).run(P4, 'k07', h); await recon('k07', 'xong'); });
 test('K08 HAI NGƯỜI NHẬN + HAI THIẾT BỊ cùng người lập đồng thời (một thiết bị mất mạng giữa chừng) → không trùng, lũy kế đúng', async () => { await seed(); const A1 = DB('k1'), A2 = DB('k1'), B = DB('k2');
   const h1 = await core('k1', A1).create(P4, 'k08a', plan, { mode: 'site', pid: 'p0' }), h2 = await core('k2', B).create(P4, 'k08b', plan.map(l => ({ ...l, qty: 2 })), { mode: 'site', pid: 'p0' });
   setTimeout(() => disableNetwork(A1), 30); const r = await Promise.allSettled([core('k1', A1).run(P4, 'k08a', h1), core('k1', A2).run(P4, 'k08a', h1), core('k2', B).run(P4, 'k08b', h2)]); await enableNetwork(A1);
   assert.equal(r[1].status, 'fulfilled', 'thiết bị 2'); assert.equal(r[2].status, 'fulfilled', 'người nhận 2'); await recon('k08a', 'xong'); await recon('k08b', 'xong'); });
+test('K09 ĐỐI CHỨNG phạm vi: người dùng KHÔNG thuộc công trình không đọc được phiếu ngoài phạm vi, kể cả truy vấn đúng phạm vi công trình', async () => { await seed();
+  await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'users', 'x9'), { name: 'x9', profile: 'tc', grants: {}, active: true }));
+  const A = DB('k1'), C = core('k1', A), h = await C.create(P4, 'k09', plan, { mode: 'site', pid: 'p0' }); await C.lineSafe(P4, 'k09', h, plan[0]);
+  await assert.rejects(getDoc(doc(DB('x9'), 'receipts', 'k09')), e => e.code === 'permission-denied');
+  await assert.rejects(getDocs(query(collection(DB('x9'), 'receipts'), where('mode', '==', 'site'), where('projectId', '==', 'p0'), where('poId', '==', 'po4'))), e => e.code === 'permission-denied');
+});

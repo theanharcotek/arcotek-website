@@ -47,7 +47,7 @@ async def main():
               const L = D['stock_move_costs/' + r4.id].lines[0], c = D['item_costs/{iid}']; return JSON.stringify({{ q, vOpen: L.vOpen, vOut: L.vOut, round: L.round, qClose: L.qClose, vClose: L.vClose, val: c.value }});""")
             j = json.loads(r)
             rec('K09', 'Xuất hết: giá trị tồn về 0, chênh lệch làm tròn được ghi lại (không để giá trị “treo”)', j['qClose'] == 0 and j['vClose'] == 0 and j['val'] == 0 and j['vOut'] == j['vOpen'], r)
-        r = await ev(k, "const cfg = D['meta/costing']; await (await import('./mock/fs.js')).setDoc((await import('./mock/fs.js')).doc(null,'meta','costing'), { method: 'last' }); return 'saved';")
+        r = await ev(k, "const cfg = D['meta/costing']; await (await import('./mock/fs-dau.js')).setDoc((await import('./mock/fs-dau.js')).doc(null,'meta','costing'), { method: 'last' }); return 'saved';")
         rec('K10', 'Thủ kho không đổi được phương pháp tính giá', r.startswith('EXC permission-denied'), r)
         # ---------- III. Chi phí ----------
         a = await page(b, 'u7')
@@ -97,9 +97,9 @@ async def main():
         r = await s.evaluate("JSON.stringify({ selfDis: [...document.querySelectorAll('.modal [data-g]')].every(x => x.disabled), prof: document.querySelector('.modal #uPf').disabled })")
         rec('P04', 'Không tự sửa quyền của chính mình', '"selfDis":true' in r and '"prof":true' in r, r)
         l = await page(b, 'u1')
-        r = await ev(l, "const F = await import('./mock/fs.js'); const b2 = F.writeBatch(); b2.set(F.doc(null,'perm_audit','lk1'), { target: 'u3', by: 'u1', after: {} }); b2.update(F.doc(null,'users','u3'), { profile: 'tc', grants: {}, active: false, permAuditId: 'lk1' }); await b2.commit(); return 'ok';")
+        r = await ev(l, "const F = await import('./mock/fs-dau.js'); const b2 = F.writeBatch(); b2.set(F.doc(null,'perm_audit','lk1'), { target: 'u3', by: 'u1', after: {} }); b2.update(F.doc(null,'users','u3'), { profile: 'tc', grants: {}, active: false, permAuditId: 'lk1' }); await b2.commit(); return 'ok';")
         lk = await b.new_page(); await lk.goto('http://localhost:8765/index.html'); await lk.evaluate("sessionStorage.setItem('pv-as','u3')"); await lk.reload(); await lk.wait_for_timeout(800)
-        r2 = await lk.evaluate("""async () => { const D = window.__db.docs; D['users/u3'].active = false; const F = await import('./mock/fs.js'); try { await F.getDocs(F.query(F.collection(null,'tasks'), F.where('memberUids','array-contains','u3'))); return 'read-ok'; } catch (e) { return e.code; } }""")
+        r2 = await lk.evaluate("""async () => { const D = window.__db.docs; D['users/u3'].active = false; const F = await import('./mock/fs-dau.js'); try { await F.getDocs(F.query(F.collection(null,'tasks'), F.where('memberUids','array-contains','u3'))); return 'read-ok'; } catch (e) { return e.code; } }""")
         rec('P05', 'Tài khoản bị khóa: Rules từ chối mọi thao tác (kể cả đọc việc của mình)', r2 == 'permission-denied', r2)
         errs = [x for pg in (k, a, g, s, l) for x in pg._e]
         rec('Z01', 'Không có lỗi JavaScript trong toàn bộ kịch bản', not errs, errs[:3])

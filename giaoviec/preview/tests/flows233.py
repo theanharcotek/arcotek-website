@@ -3,7 +3,7 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/index.html'
-PRE = "const F = await import('./mock/fs.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
+PRE = "const F = await import('./mock/fs-dau.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
       "const as = u => { window.__autoUser = { uid: u }; S.me = { ...D['users/' + u], uid: u }; };" \
       "const mkPO = (id, n, sl = 10) => { D['tasks/' + id] = { kind: 'form', formType: 'mua', code: 'DT' + id.toUpperCase(), title: 'Mua ' + id, titleN: 'mua ' + id, memberUids: ['u7', 'u1'], completedAt: Date.now(), updatedAt: Date.now(), createdAt: Date.now(), form: { type: 'mua', total: n * sl * 10, data: { projectId: 'p1', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: n }, (_, i) => ({ ten: 'VT' + i, sl, gia: 10 })) } }, steps: [{ name: 'Duyệt', ownerUid: 'u1', status: 'done' }], log: [] }; return { ...D['tasks/' + id], id }; };" \
       "const lines = rid => Object.keys(D).filter(k => k.startsWith('receipts/' + rid + '/lines/')).length, ents = rid => Object.keys(D).filter(k => k.includes('/entries/rcv_' + rid + '_')).length;"

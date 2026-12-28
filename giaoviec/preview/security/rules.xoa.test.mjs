@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, writeBatch, serverTimestamp, increment, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, writeBatch, serverTimestamp, increment, Timestamp } from './lib/firestore-dau.mjs';   // GĐ 2.3.4.1: ghi kèm dấu thay đổi máy chủ _u như mã web
 const PROFILE = { u1: 'bgd', u10: 'sysadmin', u3: 'tc', u9: 'kho', u7: 'kt', u4: 'tk' };
 let env;
 async function seed() {

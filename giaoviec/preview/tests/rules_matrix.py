@@ -60,7 +60,7 @@ async def main():
             res[u] = {}
             for code, label, js, allowed in CASES:     # mỗi phép thử chạy trên dữ liệu sạch (tải lại trang)
                 pg = await b.new_page(); await pg.goto('http://localhost:8765/index.html'); await pg.evaluate(f"sessionStorage.setItem('pv-as','{u}')"); await pg.reload(); await pg.wait_for_timeout(500)
-                out = await pg.evaluate("""async ([js, me]) => { const F = await import('./mock/fs.js'); const D = window.__db.docs;
+                out = await pg.evaluate("""async ([js, me]) => { const F = await import('./mock/fs-dau.js'); const D = window.__db.docs;
                   D['perm_audit/seed1'] = D['perm_audit/seed1'] || { target: 'u4', by: 'u1', at: 1 };
                   try { await (new Function('F','me','D', 'return (async()=>{' + js + '})()'))(F, me, D); return true; } catch (e) { return e.code === 'permission-denied' ? false : 'ERR ' + e.message; } }""", [js, u])
                 res[u][code] = out; await pg.close()

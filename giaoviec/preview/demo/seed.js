@@ -387,7 +387,10 @@
   try { window.__rulesMode = sessionStorage.getItem('pv-mode') || 'main'; } catch { window.__rulesMode = 'main'; }
   window.__rules = (op, path, ctx, uid) => {
     const u = D['users/' + uid]; if (!u || u.active !== true) return false;                 // khóa tài khoản → từ chối mọi thứ
-    const seg = path.split('/'), c = seg[0], pid = seg[1], rd = op === 'get' || op === 'list', nd = ctx.data || {}, old = ctx.old;
+    const seg = path.split('/'), c = seg[0], pid = seg[1], rd = op === 'get' || op === 'list', nd0 = ctx.data || {}, old = ctx.old;
+    // GĐ 2.3.4.1 – mô phỏng stamped(): mọi tạo / sửa (trừ chế độ Q1-R và chỉ dấu đã đọc reads/*) phải kèm _u = giờ máy chủ; _u không tính vào "trường được đổi"
+    if (!rd && op !== 'delete' && window.__rulesMode !== 'q1r' && c !== 'reads' && nd0._u !== '__SERVER_TS__') return false;
+    const nd = Object.fromEntries(Object.entries(nd0).filter(([k]) => k !== '_u'));
     const prj = id => D['projects/' + id];
     const capv = k => P.capValue(u, k), capA = k => { const v = capv(k); return v === true || v === 'all'; };
     const capP = (k, id) => !!prj(id) && P.capCheck(u, k, prj(id), uid);
@@ -395,7 +398,7 @@
     const touchesFin = d => P.isRestrictedProfile((d || {}).profile || 'tc') || Object.keys((d || {}).grants || {}).some(k => P.RESTRICTED_CAPS.includes(k));
     const fDone = f => !!f && !!f.completedAt && !f.rejected && !f.cancelled;
     const approvingNow = fid => !(D['tasks/' + fid] || {}).completedAt && fDone(after('tasks/' + fid)) && ((after('tasks/' + fid) || {}).memberUids || []).includes(uid);
-    const keysCh = () => Object.keys(nd).filter(k => JSON.stringify(nd[k]) !== JSON.stringify((old || {})[k]));
+    const keysCh = () => Object.keys(nd).filter(k => k !== '_u' && JSON.stringify(nd[k]) !== JSON.stringify((old || {})[k]));
     const form = id => D['tasks/' + id] || {}, srcId = e => e.split('_')[1];
     const pending = window.__pendingWrites || {};                                             // ghi cùng giao dịch (mô phỏng existsAfter)
     const after = p2 => p2 in pending ? pending[p2] : D[p2];

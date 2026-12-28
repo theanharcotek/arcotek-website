@@ -4,7 +4,7 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/index.html'
-PRE = "const F = await import('./mock/fs.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
+PRE = "const F = await import('./mock/fs-dau.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
       "const as = u => { window.__autoUser = { uid: u }; S.me = { ...D['users/' + u], uid: u }; };" \
       "const denied = async p => { try { await p; return false; } catch (e) { return e.code === 'permission-denied'; } };" \
       "const mkPO = (id, n) => { D['tasks/' + id] = { kind: 'form', formType: 'mua', code: 'DT' + id.toUpperCase(), title: 'Mua ' + id, titleN: 'mua ' + id, memberUids: ['u7', 'u1'], completedAt: Date.now(), updatedAt: Date.now(), createdAt: Date.now(), form: { type: 'mua', total: n * 100, data: { projectId: 'p1', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: n }, (_, i) => ({ ten: 'VT' + i, sl: 10, gia: 10 })) } }, steps: [{ name: 'Duyệt', ownerUid: 'u1', status: 'done' }], log: [] }; return { ...D['tasks/' + id], id }; };" \
@@ -75,11 +75,11 @@ async def main():
             await pg.close(); pg = await page_as('u7', keep)
             await pg.evaluate("location.hash = 'hs-g46'"); await pg.wait_for_timeout(1500)
             btn = await pg.query_selector('[data-rres="r46"]')
-            await pg.evaluate("async () => { const F = await import('./mock/fs.js'); await F.disableNetwork(); }")
+            await pg.evaluate("async () => { const F = await import('./mock/fs-dau.js'); await F.disableNetwork(); }")
             t0 = await pg.evaluate("Date.now()"); await btn.click(); await pg.wait_for_function("() => { const b = document.querySelector('[data-rres=\"r46\"]'); return b && !b.disabled; }", timeout=15000)
             dt = await pg.evaluate("Date.now()") - t0; toast = await pg.evaluate("() => document.body.innerText.split('\\n').filter(l => /kết nối|Mất/.test(l)).join(' | ')")
             st1 = await pg.evaluate("() => window.__db.docs['receipts/r46'].status")
-            await pg.evaluate("async () => { const F = await import('./mock/fs.js'); await F.enableNetwork(); }"); btn = await pg.query_selector('[data-rres="r46"]'); await btn.click(); await pg.wait_for_timeout(1500)
+            await pg.evaluate("async () => { const F = await import('./mock/fs-dau.js'); await F.enableNetwork(); }"); btn = await pg.query_selector('[data-rres="r46"]'); await btn.click(); await pg.wait_for_timeout(1500)
             fin = json.loads(await pg.evaluate("() => { const D = window.__db.docs; return JSON.stringify({ st: D['receipts/r46'].status, n: Object.keys(D).filter(k => k.startsWith('receipts/r46/lines/')).length, e: Object.keys(D).filter(k => k.includes('/entries/rcv_r46_')).length }); }"))
             okG = dt < 10000 and 'kết nối' in toast and st1 == 'dang-ghi' and fin['st'] == 'xong' and fin['n'] == 3 and fin['e'] == 3
             out.append({'id': 'G46', 'name': 'GIAO DIỆN: bấm "Tiếp tục ghi" khi mất mạng → thông báo trong vài giây, nút bật lại; có mạng bấm lại → 3/3 dòng, 3 bút toán', 'result': 'PASS mô phỏng' if okG else 'FAIL',

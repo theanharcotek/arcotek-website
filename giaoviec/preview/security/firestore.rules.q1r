@@ -41,7 +41,12 @@ service cloud.firestore {
     function cap(k) { return active() && (capv(k) == true || capv(k) == 'all'); }
     function capP(k, pid) { return active() && projExists(pid) && scopeOk(capv(k), proj(pid)); }
     function capR(k) { return active() && scopeOk(capv(k), resource.data); }            // trên chính document công trình
-    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // GĐ 2.3.4.1 – DẤU THAY ĐỔI MÁY CHỦ: mọi lệnh tạo / sửa của máy khách PHẢI ghi _u = request.time (serverTimestamp) – Rules chèn
+    // stamped() vào MỌI quy tắc create / update / write khi sinh bản chính, bảo trì, chốt sổ (KHÔNG chèn ở Q1-R – giao diện cũ không ghi _u,
+    // khi đó sao lưu gia tăng bị khóa, chỉ sao lưu toàn bộ). _u được loại khỏi mọi phép kiểm "chỉ được đổi các trường…".
+    function stamped() { return request.resource.data._u == request.time; }
+    function dkeys() { return request.resource.data.keys().removeAll(['_u']); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys().difference(['_u'].toSet()); }
     function onlyKeys(ks) { return changed().hasOnly(ks); }
 
     // ---------- Tài khoản & nhật ký phân quyền ----------
@@ -226,7 +231,7 @@ service cloud.firestore {
         allow read: if (rcvHdr(rid).mode == 'site' && capP('fin.actual.view', rcvHdr(rid).projectId)) || (rcvHdr(rid).mode == 'kho' && (cap('kho.op') || cap('kho.price')));
         allow create: if active() && rcvHdr(rid).by == request.auth.uid && rcvHdr(rid).status == 'dang-ghi'
           && i.matches('^[0-9]+$') && request.resource.data.qty is number && request.resource.data.qty != 0
-          && request.resource.data.keys().hasOnly(['qty', 'price', 'at'])
+          && dkeys().hasOnly(['qty', 'price', 'at'])
           && (rcvHdr(rid).mode == 'kho' || (request.resource.data.price is number && request.resource.data.price >= 0
                 && existsAfter(/databases/$(database)/documents/project_costs/$(rcvHdr(rid).projectId)/entries/$('rcv_' + rid + '_' + i))))
           && getAfter(trPath(rcvHdr(rid).poId, i)).data.last == rid + '_' + i
@@ -240,7 +245,7 @@ service cloud.firestore {
     function trOk(po, i, o, nw, q) { return nw.rcv == o.rcv + q && nw.rcv >= 0 && nw.rcv <= nw.ord + nw.extra; }
     match /po_track/{po}/lines/{i} {
       allow read: if active();
-      allow create: if active() && i.matches('^[0-9]+$') && request.resource.data.keys().hasOnly(['ord', 'rcv', 'extra', 'last', 'at'])
+      allow create: if active() && i.matches('^[0-9]+$') && dkeys().hasOnly(['ord', 'rcv', 'extra', 'last', 'at'])
         && formDone(form(po)) && form(po).formType == 'mua' && int(i) < form(po).form.data.items.size()
         && request.resource.data.ord == form(po).form.data.items[int(i)].sl && request.resource.data.ord is number
         && trSrcOk(po, i, {'rcv': 0, 'extra': 0}, request.resource.data);   // dòng tạo lần đầu: lũy kế trước = 0
@@ -305,7 +310,7 @@ service cloud.firestore {
     match /chot_so/{id} {
       allow read: if active();
       allow create: if active() && prof() == 'bgd' && id.matches('^[A-Za-z0-9]{4,40}$')
-        && request.resource.data.keys().hasOnly(['cutoff', 'openFrom', 'openUntil', 'signers', 'maxItems', 'status', 'createdBy', 'createdTs', 'note'])
+        && dkeys().hasOnly(['cutoff', 'openFrom', 'openUntil', 'signers', 'maxItems', 'status', 'createdBy', 'createdTs', 'note'])
         && request.resource.data.status == 'mo' && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdTs == request.time
         && request.resource.data.cutoff is int && request.resource.data.openFrom is int && request.resource.data.openUntil is int
         && request.resource.data.cutoff <= request.resource.data.openFrom && request.resource.data.openFrom < request.resource.data.openUntil
@@ -325,7 +330,7 @@ service cloud.firestore {
       allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
       allow create: if /*CS*/ false && csOpen(ob) && active() && prof() == 'kt' && request.auth.uid == csDoc(ob).signers.ketoan
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdTs == request.time && request.resource.data.status == 'cho-ky'
-        && request.resource.data.keys().hasOnly(['cutoff', 'items', 'hash', 'hashQty', 'status', 'createdBy', 'createdTs', 'at', 'note'])
+        && dkeys().hasOnly(['cutoff', 'items', 'hash', 'hashQty', 'status', 'createdBy', 'createdTs', 'at', 'note'])
         && request.resource.data.hash.matches('^[0-9a-f]{64}$') && request.resource.data.hashQty.matches('^[0-9a-f]{64}$')
         && request.resource.data.cutoff == csDoc(ob).cutoff && request.resource.data.items is map
         && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= csDoc(ob).maxItems;
@@ -333,7 +338,7 @@ service cloud.firestore {
       match /sign/{role} {
         allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
         allow create: if /*CS*/ false && csOpen(ob) && active() && role in ['kho', 'ketoan', 'bgd'] && obDoc(ob).status == 'cho-ky'
-          && request.resource.data.keys().hasOnly(['uid', 'hash', 'at', 'evidenceSha', 'note'])
+          && dkeys().hasOnly(['uid', 'hash', 'at', 'evidenceSha', 'note'])
           && request.resource.data.uid == request.auth.uid && request.auth.uid == csDoc(ob).signers[role]
           && request.resource.data.at == request.time && request.resource.data.evidenceSha.matches('^[0-9a-f]{64}$')
           && ((role == 'kho' && prof() == 'kho' && request.resource.data.hash == obDoc(ob).hashQty
@@ -353,9 +358,9 @@ service cloud.firestore {
     match /system/{k} {
       allow read: if active();
       allow write: if active() && request.resource.data.by == request.auth.uid && request.resource.data.byTs == request.time && (
-          (k == 'bao_tri' && prof() == 'bgd' && request.resource.data.keys().hasOnly(['active', 'since', 'by', 'byTs', 'note', 'mode']) && request.resource.data.active is bool)
-          || (k == 'tiet_kiem' && prof() in ['bgd', 'sysadmin'] && request.resource.data.keys().hasOnly(['on', 'by', 'byTs', 'note']) && request.resource.data.on is bool)
-          || (k == 'canh_bao' && prof() in ['bgd', 'sysadmin'] && request.resource.data.keys().hasOnly(['list', 'by', 'byTs']) && request.resource.data.list is list && request.resource.data.list.size() <= 20));
+          (k == 'bao_tri' && prof() == 'bgd' && dkeys().hasOnly(['active', 'since', 'by', 'byTs', 'note', 'mode']) && request.resource.data.active is bool)
+          || (k == 'tiet_kiem' && prof() in ['bgd', 'sysadmin'] && dkeys().hasOnly(['on', 'by', 'byTs', 'note']) && request.resource.data.on is bool)
+          || (k == 'canh_bao' && prof() in ['bgd', 'sysadmin'] && dkeys().hasOnly(['list', 'by', 'byTs']) && request.resource.data.list is list && request.resource.data.list.size() <= 20));
     }
     // FW-5: liên kết chứng từ cũ (trước GĐ 2.3, tham chiếu gõ tay) với ID đơn – chỉ tạo mới, có người/lý do
     match /doc_links/{fid} {
@@ -468,7 +473,7 @@ service cloud.firestore {
     }
     match /_xoa/{k} {
       allow read: if false;
-      allow create, update: if active() && request.resource.data.keys().hasOnly(['path', 'col', 'by', 'deletedAt', 'ver'])
+      allow create, update: if active() && dkeys().hasOnly(['path', 'col', 'by', 'deletedAt', 'ver'])
         && request.resource.data.by == request.auth.uid && request.resource.data.deletedAt == request.time
         && request.resource.data.path is string && k == request.resource.data.path.replace('/', '~')
         && request.resource.data.col == request.resource.data.path.split('/')[0]

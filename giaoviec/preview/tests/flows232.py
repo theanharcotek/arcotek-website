@@ -4,7 +4,7 @@ import asyncio, json, sys, subprocess, os
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/index.html'
 SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'staging', 'scripts')
-PRE = "const F = await import('./mock/fs.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
+PRE = "const F = await import('./mock/fs-dau.js'); const A = window.__app, S = A.S, D = window.__db.docs, db = {}; const ok = (c, m) => { if (!c) throw new Error(m || 'sai'); };" \
       "const denied = async p => { try { await p; return false; } catch (e) { return e.code === 'permission-denied'; } };"
 out = []
 def rec(i, name, ok, d): out.append({'id': i, 'name': name, 'result': 'PASS mô phỏng' if ok else 'FAIL', 'detail': d})

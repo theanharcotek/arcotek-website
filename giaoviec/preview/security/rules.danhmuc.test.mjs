@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc } from './lib/firestore-dau.mjs';   // GĐ 2.3.4.1: ghi kèm dấu thay đổi máy chủ _u như mã web
 const PROFILE = { u1: 'bgd', u10: 'sysadmin', u3: 'tc', u9: 'kho', u7: 'kt' }; let env;
 async function seed() { await env.clearFirestore(); await env.withSecurityRulesDisabled(async ctx => { const db = ctx.firestore();
   for (const [u, p] of Object.entries(PROFILE)) await setDoc(doc(db, 'users', u), { name: u, profile: p, grants: {}, active: true });

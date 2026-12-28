@@ -11,10 +11,24 @@ import {
   setPersistence, inMemoryPersistence,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
-  getFirestore, doc, getDoc as _getDoc, setDoc, updateDoc, deleteDoc, collection, query, where,
-  onSnapshot as _onSnapshot, getDocs as _getDocs, startAfter, startAt, endAt, getCountFromServer as _getCount, writeBatch, runTransaction, increment, deleteField, orderBy, limit, arrayUnion, arrayRemove,
-  getDocFromServer as _getDocSrv, serverTimestamp,
+  getFirestore, doc, getDoc as _getDoc, setDoc as _setDoc, updateDoc as _updateDoc, deleteDoc, collection, query, where,
+  onSnapshot as _onSnapshot, getDocs as _getDocs, startAfter, startAt, endAt, getCountFromServer as _getCount, writeBatch as _writeBatch, runTransaction as _runTransaction, increment, deleteField, orderBy, limit, arrayUnion, arrayRemove,
+  getDocFromServer as _getDocSrv, serverTimestamp, FieldPath,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ===== GĐ 2.3.4.1 – DẤU THAY ĐỔI MÁY CHỦ (P0-01) =====
+   MỌI lệnh tạo / sửa đi qua các hàm bọc dưới đây và tự ghi _u = serverTimestamp() (giờ máy chủ). Rules bắt buộc _u == request.time,
+   nên không có thay đổi nào "lọt" khỏi sao lưu gia tăng (truy vấn _u > mốc). Lệnh xóa không cần dấu (đã có nhật ký xóa _xoa). */
+const dau = d => (d && typeof d === 'object' && !Array.isArray(d)) ? { ...d, _u: serverTimestamp() } : d;
+const isPath = a => typeof a === 'string' || a instanceof FieldPath;
+const setDoc = (r, d, o) => o === undefined ? _setDoc(r, dau(d)) : _setDoc(r, dau(d), o);
+const updateDoc = (r, a, ...x) => isPath(a) ? _updateDoc(r, a, ...x, '_u', serverTimestamp()) : _updateDoc(r, dau(a));
+const wrapW = w => { const o = {
+  set: (r, d, op) => { op === undefined ? w.set(r, dau(d)) : w.set(r, dau(d), op); return o; },
+  update: (r, a, ...x) => { isPath(a) ? w.update(r, a, ...x, '_u', serverTimestamp()) : w.update(r, dau(a)); return o; },
+  delete: r => { w.delete(r); return o; } }; return o; };
+const writeBatch = d => { const w = _writeBatch(d), o = wrapW(w); o.commit = () => w.commit(); return o; };
+const runTransaction = (d, fn, opt) => _runTransaction(d, tx => { const o = wrapW(tx); o.get = r => tx.get(r); return fn(o); }, opt);
 
 /* ===== GĐ 2.3.3 – ĐO LƯỢT ĐỌC PHÍA MÁY KHÁCH (ước tính, phiên hiện tại) =====
    Đếm tài liệu thực nhận từ máy chủ: listener = số thay đổi (bỏ qua bản từ bộ nhớ đệm), truy vấn = số tài liệu (tối thiểu 1), đếm = 1 / 1.000.

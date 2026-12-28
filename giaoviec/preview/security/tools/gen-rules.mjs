@@ -33,9 +33,13 @@ const MAINT = process.argv.includes('--maint') || CHOTSO;
 const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : CHOTSO ? 'firestore.rules.chotso' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
 let final = out;
 if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
+// GĐ 2.3.4.1 – mọi quy tắc create / update / write (trừ Q1-R) phải có dấu thay đổi máy chủ _u == request.time (P0-01: sao lưu gia tăng không bỏ sót)
+const Q1 = process.argv.includes('--q1r');
+if (!Q1) { const before = final; final = final.replace(/allow (create|update|write)([^:]*): if /g, 'allow $1$2: if stamped() && ');
+  const n = (final.match(/if stamped\(\) && /g) || []).length; if (n < 40) { console.error('stamped(): chỉ chèn được ' + n + ' quy tắc ghi – kiểm tra mẫu'); process.exit(1); } void before; }
 // --maint: chế độ bảo trì – ĐỌC theo đúng Rules chính, MỌI thao tác GHI bị từ chối (dùng khi chuyển đổi / quay lui)
 if (MAINT) final = final.replace(/allow (create|update|delete|write)([^:]*): if /g, 'allow $1$2: if false && ').replace(/allow read, write: if ([^;]*);/g, 'allow read: if $1;\n      allow write: if false;').replace('// BẢN NHÁP GIAI ĐOẠN', '// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ BẢN NHÁP GIAI ĐOẠN');
-if (CHOTSO) { const n = (final.match(/false && \/\*CS\*\/ false && /g) || []).length; if (n !== 2) { console.error('--chotso: cần đúng 2 khối /*CS*/, thấy ' + n); process.exit(1); }
-  final = final.replace(/false && \/\*CS\*\/ false && /g, '/*CS – chỉ mở trong chế độ chốt sổ*/ ').replace('// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ', '// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ'); }
+if (CHOTSO) { const n = (final.match(/false && stamped\(\) && \/\*CS\*\/ false && /g) || []).length; if (n !== 2) { console.error('--chotso: cần đúng 2 khối /*CS*/, thấy ' + n); process.exit(1); }
+  final = final.replace(/false && stamped\(\) && \/\*CS\*\/ false && /g, 'stamped() && /*CS – chỉ mở trong chế độ chốt sổ*/ ').replace('// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ', '// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ'); }
 if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
 else { writeFileSync(target, final); console.log('Đã sinh ' + target.split('/').pop() + ' từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }
