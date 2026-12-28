@@ -25,6 +25,7 @@ async def main():
           // GĐ 2.3.3: BGĐ lập đợt chốt (Rules chính) → chế độ CHỐT SỔ → Kế toán được chỉ định lập số dư
           await window.__switchAs('u1'); const t = Date.now(), cs = await A.csCreate({ cutoff: t - 120000, openFrom: t - 60000, openUntil: t + 3600e3, signers: { kho: 'u9', ketoan: 'u7', bgd: 'u1' } });
           window.__rulesMode = 'chotso'; await window.__switchAs('u7');
+          if (S._ensure) await S._ensure('items');   // GĐ 2.3.4: danh mục vật tư tải theo phân hệ (2.3.3) – tệp số dư phải lập từ danh mục ĐẦY ĐỦ như thao tác thật
           const items = Object.fromEntries(Object.keys(S.items).map((id, k) => [id, { qty: +(S.items[id].qty || 0), value: (+(S.items[id].qty || 0)) * (1000 + k) }]));
           const C = { id: cs, ...D['chot_so/' + cs] }; window.__cs = C;
           const id = await A.obCreate(JSON.stringify({ items }), C, 'G23'); const ob = D['opening_balance/' + id];

@@ -3202,6 +3202,7 @@ function preR3(signers) {
 }
 async function csCreate(o) {
   if (profOf(S.me) !== 'bgd') throw new Error('Chỉ Ban giám đốc lập đợt chốt sổ.');
+  if (S._ensure) await S._ensure('items');   // GĐ 2.3.4: maxItems phải tính trên danh mục ĐẦY ĐỦ (tải theo phân hệ có thể chưa nạp) – lỗi làm Kế toán không lập được số dư
   const P = preR3(o.signers); if (P.errs.length) throw new Error('Chưa đủ điều kiện: ' + P.errs.join('; '));
   if (!(o.cutoff <= o.openFrom && o.openFrom < o.openUntil && o.openUntil - o.openFrom <= 3 * 864e5)) throw new Error('Mốc chốt ≤ giờ bắt đầu ký < giờ kết thúc, khung ký tối đa 3 ngày.');
   const id = 'CS' + ymd().replace(/-/g, '') + rid(4);
