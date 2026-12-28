@@ -97,7 +97,7 @@ await TEST('A18', 'Bảng đơn vị theo dõi trong manifest: MỌI collection 
   return `${ids.length} đơn vị: ${SO_DO.goc.length} gốc + ${Object.keys(SO_DO.nhom).length} nhóm con`; });
 
 await TEST('A19', 'Sơ đồ dữ liệu của bộ sao lưu KHỚP Rules: mọi đường dẫn match trong firestore.rules.tpl có đơn vị theo dõi (gốc / nhóm con) và ngược lại', async () => {
-  const { readFileSync, existsSync } = await import('node:fs'); const f = ['../../security/firestore.rules.tpl', '../security/firestore.rules.tpl'].find(existsSync); ok(f, 'không thấy firestore.rules.tpl');
+  const { readFileSync, existsSync } = await import('node:fs'); const here = new URL('.', import.meta.url).pathname, f = ['../../security/firestore.rules.tpl', '../security/firestore.rules.tpl', '../rules/firestore.rules.tpl'].map(x => here + x).find(existsSync); ok(f, 'không thấy firestore.rules.tpl');
   const L = readFileSync(f, 'utf8').split('\n'), st = [], paths = new Set(); let depth = 0;
   for (const l of L) { const m = l.match(/match \/(.+?) \{/), o = (l.match(/\{/g) || []).length, c = (l.match(/\}/g) || []).length;
     if (m && !m[1].startsWith('databases')) { st.push({ p: m[1].split('/').map(x => x.startsWith('{') ? '*' : x).join('/'), depth }); paths.add(st.map(x => x.p).join('/')); }

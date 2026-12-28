@@ -1,4 +1,29 @@
-# PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai (giai đoạn 2.3)
+# PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai
+
+## GĐ 2.3.4.1 – Kết luận hiện hành: **NO-GO** (chi tiết: GD2.3.4.1-BAO-CAO.md)
+
+| # | Tiêu chí (đề bài XVII) | Trạng thái |
+|---|---|---|
+| 1 | 3 P0 đã sửa, có kiểm soát | **ĐẠT MÔ PHỎNG** (47/47, đối chứng tái hiện lỗi). Emulator: CHƯA |
+| 2 | 1.022 phép thử cũ đạt trên cùng phiên bản | **CHƯA KIỂM THỬ** (Emulator bị chặn) |
+| 3 | Phép thử mới đạt | Mô phỏng / trình duyệt: ĐẠT. Emulator (22 ca): CHƯA |
+| 4 | Kịch bản 200 vật tư 26/26 | Mở rộng thành 35/35 PASS MÔ PHỎNG; Emulator CHƯA |
+| 5 | Không mất việc khi thêm collection | ĐẠT MÔ PHỎNG (B01, A15, KB P0-02) |
+| 6 | Tiền / số dòng phiếu đúng sau khôi phục | ĐẠT MÔ PHỎNG (A01–A06, KB P0-01) |
+| 7 | Không xóa phần thuộc chuỗi | ĐẠT MÔ PHỎNG (R01–R11) |
+| 8 | Mỗi điểm giữ lại khôi phục được + đối soát | ĐẠT MÔ PHỎNG (R01–R04 khôi phục từng điểm) |
+| 9 | 0 lỗi JS | ĐẠT TRÌNH DUYỆT (21/21 lần đo) |
+| 10 | Spark khả thi cho 7 người ở quy mô ban đầu | DỰ BÁO ĐẠT (quy mô A, B); chưa có số Console |
+| 11 | Xác định giới hạn | Có: quy mô C trở lên vượt mục tiêu cao điểm; E vượt hạn mức ngày cao điểm + đối soát |
+| 12 | Kế hoạch sao lưu, khôi phục, quay lui | Có (SAO-LUU-KHOI-PHUC, STAGING-PLAN, ROLLBACK-PLAN) |
+| 13 | Bằng chứng đầy đủ, giới hạn công cụ độ phủ báo riêng | **CHƯA** (thiếu Emulator + độ phủ) |
+| 14 | Không dịch vụ trả phí | ĐẠT |
+
+Điều kiện chuyển GO cho GĐ 2.3.5 (thử nội bộ, không phải production): mục 2, 3, 4 và 13 ĐẠT trên Emulator, chạy trên máy anh bằng `chay-kiem-thu.bat`.
+
+---
+
+# [LỊCH SỬ] PRODUCTION-READINESS (giai đoạn 2.3)
 
 > **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 

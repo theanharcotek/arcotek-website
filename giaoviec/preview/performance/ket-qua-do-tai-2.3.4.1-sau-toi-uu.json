@@ -1,0 +1,1923 @@
+{
+ "at": "2026-12-29T00:29:52",
+ "loai": "SỐ ĐO MÔ PHỎNG (bản xem trước, Firestore giả lập trong trình duyệt)",
+ "ketQua": [
+  {
+   "quyMo": "demo",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 211,
+     "doc": 133,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 21,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 713,
+     "doc": 18,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 739,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 23,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 198,
+   "trangThai": {
+    "tasks": 68,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 308
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Quản lý CT",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 943,
+     "doc": 36,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 18,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 704,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 718,
+     "doc": 14,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 21,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 74,
+   "trangThai": {
+    "tasks": 11,
+    "projects": 3,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 308
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1001,
+     "doc": 78,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 17,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 706,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 704,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 725,
+     "doc": 35,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 14,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 708,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 130,
+   "trangThai": {
+    "tasks": 33,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 308
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 912,
+     "doc": 105,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 16,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 705,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 717,
+     "doc": 16,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 23,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 711,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 147,
+   "trangThai": {
+    "tasks": 28,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 308
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 813,
+     "doc": 71,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 15,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 705,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 704,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 704,
+     "doc": 3,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 14,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 713,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 91,
+   "trangThai": {
+    "tasks": 7,
+    "projects": 12,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 308
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1024,
+     "doc": 287,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 20,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 4,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 763,
+     "doc": 54,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 732,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 422,
+   "trangThai": {
+    "tasks": 132,
+    "projects": 128,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12184
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Quản lý CT",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1169,
+     "doc": 205,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 30,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 760,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 791,
+     "doc": 63,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 57,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 381,
+   "trangThai": {
+    "tasks": 202,
+    "projects": 36,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12184
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1055,
+     "doc": 171,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 27,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 709,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 719,
+     "doc": 50,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 772,
+     "doc": 63,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 712,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 339,
+   "trangThai": {
+    "tasks": 164,
+    "projects": 48,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12184
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 973,
+     "doc": 276,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 26,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 728,
+     "doc": 51,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 740,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 717,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 717,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 408,
+   "trangThai": {
+    "tasks": 153,
+    "projects": 123,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12184
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "mid",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 980,
+     "doc": 272,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 36,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 711,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 728,
+     "doc": 51,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 737,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 710,
+     "doc": 3,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 400,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 123,
+    "items": 530,
+    "moves": 50,
+    "docsTotal": 12184
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "BGĐ",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1588,
+     "doc": 636,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 22,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 4,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 785,
+     "doc": 54,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 763,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 713,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 773,
+   "trangThai": {
+    "tasks": 132,
+    "projects": 450,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1577,
+     "doc": 421,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 24,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 705,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 767,
+     "doc": 52,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 944,
+     "doc": 105,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 712,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 633,
+   "trangThai": {
+    "tasks": 273,
+    "projects": 143,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1704,
+     "doc": 603,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 18,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 771,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 795,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 711,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 713,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 739,
+   "trangThai": {
+    "tasks": 153,
+    "projects": 447,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1570,
+     "doc": 599,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 20,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 766,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 782,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 707,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 731,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 447,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "14"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Ban giám đốc",
+   "uid": "u1",
+   "hoSoQuyen": "bgd",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 2048,
+     "doc": 636,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 23,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 712,
+     "doc": 4,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 781,
+     "doc": 54,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 760,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 710,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 773,
+   "trangThai": {
+    "tasks": 132,
+    "projects": 450,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Quản lý công trình",
+   "uid": "u8",
+   "hoSoQuyen": "qlct",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1937,
+     "doc": 456,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 25,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 706,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 765,
+     "doc": 52,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 976,
+     "doc": 126,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 57,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 715,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 696,
+   "trangThai": {
+    "tasks": 318,
+    "projects": 133,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "hoSoQuyen": "kt",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1463,
+     "doc": 603,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 17,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 768,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 796,
+     "doc": 23,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 710,
+     "doc": 53,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 739,
+   "trangThai": {
+    "tasks": 153,
+    "projects": 447,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Thủ kho",
+   "uid": "u9",
+   "hoSoQuyen": "kho",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1567,
+     "doc": 599,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 18,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 705,
+     "doc": 2,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 767,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 783,
+     "doc": 22,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 711,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 731,
+   "trangThai": {
+    "tasks": 145,
+    "projects": 447,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kỹ sư thiết kế PCCC",
+   "uid": "u4",
+   "hoSoQuyen": "tk",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1462,
+     "doc": 219,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 17,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 706,
+     "doc": 3,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 760,
+     "doc": 52,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 763,
+     "doc": 21,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 712,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 714,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 350,
+   "trangThai": {
+    "tasks": 112,
+    "projects": 146,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Chỉ huy trưởng",
+   "uid": "u5",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 2307,
+     "doc": 365,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 17,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 707,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 775,
+     "doc": 53,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 901,
+     "doc": 84,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 708,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 715,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 557,
+   "trangThai": {
+    "tasks": 222,
+    "projects": 140,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Nhân viên kỹ thuật / thi công",
+   "uid": "u3",
+   "hoSoQuyen": "tc",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1623,
+     "doc": 421,
+     "dat": true
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 21,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 709,
+     "doc": 0,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 766,
+     "doc": 52,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 923,
+     "doc": 105,
+     "manHinh": "list",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 709,
+     "doc": 50,
+     "manHinh": "prjd",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 713,
+     "doc": 5,
+     "manHinh": "kho",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 708,
+     "doc": 0,
+     "manHinh": "dash",
+     "tuChoiQuyen": false,
+     "dat": true
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 712,
+     "doc": 0,
+     "manHinh": "chat",
+     "tuChoiQuyen": false,
+     "dat": true
+    }
+   ],
+   "tongDoc": 633,
+   "trangThai": {
+    "tasks": 273,
+    "projects": 143,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47811
+   },
+   "loiJS": [],
+   "soLoiJS": 0,
+   "dat": true,
+   "lyDoThatBai": [],
+   "nhom": "7-nhan-su"
+  }
+ ],
+ "tongHop": {
+  "soLanDo": 21,
+  "dat": 21,
+  "tongLoiJS": 0,
+  "lanCoLoiJS": 0
+ }
+}

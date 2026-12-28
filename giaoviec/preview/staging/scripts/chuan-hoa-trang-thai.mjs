@@ -5,7 +5,9 @@
 // Bắt buộc chạy (chạy thử = 0 công trình thiếu trạng thái) TRƯỚC khi bật chế độ tiết kiệm chỉ nghe công trình đang mở (STAGING-PLAN).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { readFileSync, writeFileSync } from 'node:fs'; import { userInfo } from 'node:os';
-import { PROJECT_STATUS_CODES, isProjectStatus, LEGACY_STATUS_HINT } from '../../../project-status.js';
+// project-status.js: trong kho mã ở giaoviec/; trong gói bàn giao đặt cạnh script
+const PS = await (async () => { for (const c of ['../../../project-status.js', './project-status.js', '../project-status.js']) { try { return await import(new URL(c, import.meta.url)); } catch {} } throw Error('Không thấy project-status.js'); })();
+const { PROJECT_STATUS_CODES, isProjectStatus, LEGACY_STATUS_HINT } = PS;
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; }, P = arg('--project');
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
 if (!process.env.FIRESTORE_EMULATOR_HOST && !P.startsWith('demo-') && process.argv.includes('--ghi') && !process.argv.includes('--xac-nhan-production')) { console.error('TỪ CHỐI: ghi vào project thật cần --xac-nhan-production'); process.exit(2); }
