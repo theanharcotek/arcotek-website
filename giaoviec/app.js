@@ -2000,6 +2000,12 @@ function bkWarnings(b, now = Date.now()) { const w = [], h = x => x ? (now - x) 
   if (b.chuKy && /lỗi/i.test(b.chuKy.trangThai || '')) w.push(['c-over', 'Chu kỳ toàn bộ thiếu phần / không xác minh được']);
   if (/thieu-lien-ket|thieu-ban|nen-truoc/.test(b.loi || '')) w.push(['c-over', 'Chuỗi sao lưu bị gãy – cần chu kỳ toàn bộ mới']);
   if (h(b.lastRestoreTestAt) > BK_CANH_BAO.thuKhoiPhucNgay * 24) w.push(['c-soon', `Quá ${BK_CANH_BAO.thuKhoiPhucNgay} ngày chưa diễn tập khôi phục`]);
+  // GĐ 2.3.4.2: trạng thái chuẩn của chu kỳ + phạm vi (quét cấu trúc) + chu kỳ không tiến triển
+  if (b.status === 'INCOMPLETE' || (b.chuKy && b.chuKy.trangThai === 'INCOMPLETE')) w.push(['c-over', 'Chu kỳ toàn bộ CHƯA ĐẦY ĐỦ (INCOMPLETE) – có dữ liệu mới ngoài phạm vi, không dùng làm nền khôi phục; chạy chu kỳ mới']);
+  if (b.chuKy && b.chuKy.khongTienTrien) w.push(['c-over', 'Chu kỳ toàn bộ KHÔNG TIẾN TRIỂN – ngân sách mỗi lần chạy quá nhỏ']);
+  if (b.trangThaiChuan === 'COMPLETE_WITH_WARNINGS') w.push(['c-soon', 'Chu kỳ gần nhất hoàn tất CÓ CẢNH BÁO (phạm vi chưa chứng minh / dữ liệu ngoài sơ đồ / thiếu _u) – xem báo cáo trên máy sao lưu']);
+  if (!b.cauTruc || h(b.cauTruc.at) > 30 * 24) w.push(['c-soon', 'Chưa quét cấu trúc dữ liệu trong 30 ngày – phạm vi sao lưu chưa được chứng minh']);
+  else if (b.cauTruc.ngoaiSoDo) w.push(['c-soon', `Quét cấu trúc phát hiện ${b.cauTruc.ngoaiSoDo} nhóm dữ liệu ngoài sơ đồ – cần cập nhật sơ đồ sao lưu + Rules`]);
   if (b.oDia && b.oDia.total && b.oDia.free / b.oDia.total * 100 < BK_CANH_BAO.diaConPct) w.push(['c-soon', `Ổ đĩa sao lưu gần đầy (còn ${Math.round(b.oDia.free / b.oDia.total * 100)}%)`]);
   return w; }
 function drawBackup(box) {

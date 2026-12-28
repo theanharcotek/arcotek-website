@@ -1,0 +1,50 @@
+[
+ {
+  "id": "P01",
+  "ten": "Màn Sao lưu: cảnh báo INCOMPLETE / CÓ CẢNH BÁO / chưa quét cấu trúc / ngoài sơ đồ / không tiến triển; bình thường không cảnh báo",
+  "dat": true,
+  "chiTiet": "{\"ok\": [], \"inc\": [\"Chu kỳ toàn bộ CHƯA ĐẦY ĐỦ (INCOMPLETE) – có dữ liệu mới ngoài phạm vi, không dùng làm nền khôi phục; chạy chu kỳ mới\"], \"warn\": [\"Chu kỳ gần nhất hoàn tất CÓ CẢNH BÁO (phạm vi chưa chứng minh / dữ liệu ngoài sơ đồ / thiếu _u) – xem báo cáo trên máy sao lưu\"], \"nostr\": [\"Chưa quét cấu trúc dữ liệu trong 30 ngày – phạm vi sao lưu chưa được chứng minh\"], \"ngoai\": [\"Quét cấu trúc "
+ },
+ {
+  "id": "P02",
+  "ten": "Quy mô A: số lượng thêm vào ĐÚNG bảng yêu cầu từng collection (việc / chứng từ tách riêng), phòng chat trước tin nhắn, màn Tin nhắn hiện phòng mô phỏng, 0 lỗi JS",
+  "dat": true,
+  "chiTiet": "{\"themVao\": {\"tasks\": 300, \"forms\": 100, \"projects\": 15, \"items\": 200, \"messages\": 750, \"stock\": 150, \"costs\": 150}, \"phong\": 3, \"nen\": 274, \"loiJS\": []}"
+ },
+ {
+  "id": "P03",
+  "ten": "Quy mô B: số lượng thêm vào ĐÚNG bảng yêu cầu từng collection (việc / chứng từ tách riêng), phòng chat trước tin nhắn, màn Tin nhắn hiện phòng mô phỏng, 0 lỗi JS",
+  "dat": true,
+  "chiTiet": "{\"themVao\": {\"tasks\": 2500, \"forms\": 600, \"projects\": 60, \"items\": 600, \"messages\": 6250, \"stock\": 1250, \"costs\": 1250}, \"phong\": 7, \"nen\": 274, \"loiJS\": []}"
+ },
+ {
+  "id": "P04",
+  "ten": "Quy mô C: số lượng thêm vào ĐÚNG bảng yêu cầu từng collection (việc / chứng từ tách riêng), phòng chat trước tin nhắn, màn Tin nhắn hiện phòng mô phỏng, 0 lỗi JS",
+  "dat": true,
+  "chiTiet": "{\"themVao\": {\"tasks\": 5000, \"forms\": 1250, \"projects\": 125, \"items\": 1000, \"messages\": 12500, \"stock\": 2500, \"costs\": 2500}, \"phong\": 14, \"nen\": 274, \"loiJS\": []}"
+ },
+ {
+  "id": "P05",
+  "ten": "Quy mô D: số lượng thêm vào ĐÚNG bảng yêu cầu từng collection (việc / chứng từ tách riêng), phòng chat trước tin nhắn, màn Tin nhắn hiện phòng mô phỏng, 0 lỗi JS",
+  "dat": true,
+  "chiTiet": "{\"themVao\": {\"tasks\": 10000, \"forms\": 2500, \"projects\": 250, \"items\": 1500, \"messages\": 25000, \"stock\": 5000, \"costs\": 5000}, \"phong\": 26, \"nen\": 274, \"loiJS\": []}"
+ },
+ {
+  "id": "P06",
+  "ten": "Quy mô E: số lượng thêm vào ĐÚNG bảng yêu cầu từng collection (việc / chứng từ tách riêng), phòng chat trước tin nhắn, màn Tin nhắn hiện phòng mô phỏng, 0 lỗi JS",
+  "dat": true,
+  "chiTiet": "{\"themVao\": {\"tasks\": 20000, \"forms\": 5000, \"projects\": 500, \"items\": 2000, \"messages\": 50000, \"stock\": 10000, \"costs\": 10000}, \"phong\": 51, \"nen\": 274, \"loiJS\": []}"
+ },
+ {
+  "id": "P07",
+  "ten": "pv-scale không hợp lệ → báo lỗi rõ ràng (không tạo dữ liệu thiếu)",
+  "dat": true,
+  "chiTiet": "pv-scale không hợp lệ: Z (A|B|C|D|E)"
+ },
+ {
+  "id": "P08",
+  "ten": "Không tải Google Fonts; phông dự phòng hệ thống; chữ tiếng Việt hiển thị",
+  "dat": true,
+  "chiTiet": "yêu cầu phông ngoài: 0 · font-family: \"Be Vietnam Pro\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+ }
+]

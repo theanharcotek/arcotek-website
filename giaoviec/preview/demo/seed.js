@@ -21,7 +21,7 @@
   const N = uid => USERS.find(u => u[0] === uid)[1], UNIT = uid => USERS.find(u => u[0] === uid)[3];
   const fb = window.__fb = { accounts: {}, n: 100 }, db = window.__db = { docs: {}, ls: [] }, D = db.docs;
   // GĐ 2.3.4.1 – trạng thái sao lưu MẪU (bản xem trước): như script sao-luu.mjs ghi vào system/sao_luu trên máy công ty
-  D['system/sao_luu'] = { lastAt: Date.now() - 5 * 3600e3, lastIncrAt: Date.now() - 5 * 3600e3, lastFullAt: Date.now() - 3 * 864e5, lastRestoreTestAt: Date.now() - 12 * 864e5, kind: 'incr', docs: 214, reads: 1180,
+  D['system/sao_luu'] = { lastAt: Date.now() - 5 * 3600e3, lastIncrAt: Date.now() - 5 * 3600e3, lastFullAt: Date.now() - 3 * 864e5, lastRestoreTestAt: Date.now() - 12 * 864e5, kind: 'incr', docs: 214, reads: 1180, trangThaiChuan: 'COMPLETE_VERIFIED', cauTruc: { at: Date.now() - 6 * 864e5, ngoaiSoDo: 0, chaKhongTonTai: 0 },
     status: 'ĐẠT', moc: new Date(Date.now() - 5 * 3600e3).toISOString(), dungLuong: 38 * 2 ** 20, maHoa: true, oDia: { free: 180 * 2 ** 30, total: 476 * 2 ** 30 },
     lastRestoreTest: { exit: 0, moc: new Date(Date.now() - 13 * 864e5).toISOString(), che_do: 'A', saiLech: 0 }, chuKy: { id: 'xem-truoc-chu-ky', trangThai: 'tạm dừng – hết ngân sách', phanXong: 12, phanDuKien: 18 }, by: 'script' };
   window.__pvRestoreSim = () => 'MÔ PHỎNG: chuỗi 1 chu kỳ + 4 gia tăng · 0 xung đột · đối soát nghiệp vụ 0 sai lệch (dữ liệu giả lập – không ghi gì).';
@@ -364,23 +364,37 @@
     for (let i = 0; i < 2000; i++) { const [, v] = tk[i % tk.length], c = JSON.parse(JSON.stringify(v)); c.title = 'Việc lớn #' + i; c.titleN = 'viec lon #' + i; c.code = 'GV' + (i >= 1800 ? '23' : i >= 1200 ? '24' : '25') + String(i).padStart(5, '0'); c.projectId = pids[i % pids.length]; c.updatedAt = c.createdAt = Date.now() - (i + 10) * 3600e3; c.start = c.due = (i >= 1800 ? '2023' : i >= 1200 ? '2024' : '2025') + '-06-15'; c.completedAt = i % 3 ? Date.now() - i * 3600e3 : null; c.memberUids = [...new Set([...(c.memberUids || []), 'u3'])]; D['tasks/big' + i] = c; }
     for (let i = 0; i < 3000 && mv.length; i++) { const [k, v] = mv[i % mv.length], c = JSON.parse(JSON.stringify(v)); c.code = 'PX-B' + i; c.createdAt = Date.now() - (i + 100) * 3600e3; delete c.poId; D['stock_moves/bigm' + i] = c; const lc = D['stock_move_costs/' + k.split('/')[1]]; if (lc) D['stock_move_costs/bigm' + i] = JSON.parse(JSON.stringify(lc)); }
   }
-  /* GĐ 2.3.3 – QUY MÔ MÔ PHỎNG (sessionStorage pv-scale = mid | max): max = 20.000 việc, 500 công trình, 5.000 chứng từ, 2.000 mã vật tư,
-     50.000 tin nhắn, 10.000 phiếu kho + 10.000 bút toán chi phí. mid = 1/4. Chỉ trong bộ nhớ trình duyệt – không ghi lên dự án thật. */
-  { const sc = (() => { try { return sessionStorage.getItem('pv-scale') || ''; } catch { return ''; } })(), F = sc === 'max' ? 1 : sc === 'mid' ? 0.25 : 0;
-    if (F) { const N = x => Math.round(x * F), uids = Object.keys(D).filter(k => /^users\/[^/]+$/.test(k)).map(k => k.split('/')[1]), now = Date.now();
-      const tk = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind !== 'form')[1], fm = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind === 'form' && v.formType === 'mua'), mv0 = Object.entries(D).find(([k]) => /^stock_moves\/[^/]+$/.test(k));
-      for (let i = 0; i < N(500); i++) D['projects/sp' + i] = { name: 'Công trình mô phỏng ' + i, code: 'CT' + String(i).padStart(4, '0'), team: { pm: uids[i % uids.length], lead: uids[(i + 1) % uids.length] }, memberUids: [uids[i % uids.length], uids[(i + 1) % uids.length], uids[(i + 2) % uids.length]], status: ['active', 'active', 'active', 'plan', 'paused', 'done', 'warranty'][i % 7], createdAt: now - i * 864e5 };   // GĐ 2.3.4.1: mã chuẩn theo project-status.js (QA: 'dang-thi-cong' làm hỏng giao diện)
+  /* GĐ 2.3.4.2 – QUY MÔ MÔ PHỎNG A–E (sessionStorage pv-scale = A | B | C | D | E; mid = B, max = E giữ tương thích). Chỉ trong bộ nhớ trình duyệt.
+     Số lượng ĐÚNG theo bảng yêu cầu (không nội suy), đếm RIÊNG việc và chứng từ; phòng chat được tạo TRƯỚC tin nhắn (QA 2.3.4.1: max chỉ có 22 tin vì chưa có phòng);
+     thiếu mẫu (việc / chứng từ / phiếu kho) → báo lỗi, không âm thầm tạo thiếu. Phiếu kho + bút toán chi phí: E = 10.000 / 10.000 theo yêu cầu, A–D = ½ số việc (GIẢ ĐỊNH, ghi rõ). */
+  { const sc0 = (() => { try { return sessionStorage.getItem('pv-scale') || ''; } catch { return ''; } })(), sc = { mid: 'B', max: 'E' }[sc0] || sc0;
+    const QM = { A: { tasks: 300, projects: 15, items: 200, forms: 100, messages: 750, stock: 150, costs: 150 }, B: { tasks: 2500, projects: 60, items: 600, forms: 600, messages: 6250, stock: 1250, costs: 1250 },
+      C: { tasks: 5000, projects: 125, items: 1000, forms: 1250, messages: 12500, stock: 2500, costs: 2500 }, D: { tasks: 10000, projects: 250, items: 1500, forms: 2500, messages: 25000, stock: 5000, costs: 5000 },
+      E: { tasks: 20000, projects: 500, items: 2000, forms: 5000, messages: 50000, stock: 10000, costs: 10000 } }, Q = QM[sc];
+    if (Q) { const goc = {}; for (const k of Object.keys(D)) { const c = k.split('/').length === 2 ? k.split('/')[0] : k.split('/')[0] + '/*/' + k.split('/')[2]; goc[c] = (goc[c] || 0) + 1; }
+      const uids = Object.keys(D).filter(k => /^users\/[^/]+$/.test(k)).map(k => k.split('/')[1]), now = Date.now();
+      const tkE = Object.entries(D).find(([k, v]) => /^tasks\/[^/]+$/.test(k) && v.kind !== 'form'), fm = Object.entries(D).find(([k, v]) => /^tasks\/[^/]+$/.test(k) && v.kind === 'form' && v.formType === 'mua'), mv0 = Object.entries(D).find(([k]) => /^stock_moves\/[^/]+$/.test(k));
+      if (!tkE || !fm || !mv0 || uids.length < 3) throw Error('pv-scale ' + sc + ': thiếu dữ liệu mẫu (việc / chứng từ mua / phiếu kho / ≥ 3 tài khoản) – không tạo quy mô thiếu');
+      const tk = tkE[1];
+      for (let i = 0; i < Q.projects; i++) D['projects/sp' + i] = { name: 'Công trình mô phỏng ' + i, code: 'CT' + String(i).padStart(4, '0'), team: { pm: uids[i % uids.length], lead: uids[(i + 1) % uids.length] }, memberUids: [uids[i % uids.length], uids[(i + 1) % uids.length], uids[(i + 2) % uids.length]], status: ['active', 'active', 'active', 'plan', 'paused', 'done', 'warranty'][i % 7], createdAt: now - i * 864e5 };
       D['projects/sp_cu'] = { name: 'Công trình dữ liệu cũ (mã trạng thái lạ)', code: 'CT-CU', team: { pm: uids[0] }, memberUids: [uids[0], uids[1]], status: 'dang-thi-cong', createdAt: now };   // phải hiển thị an toàn + cảnh báo, không lỗi JS
-      for (let i = 0; i < N(20000); i++) { const c = JSON.parse(JSON.stringify(tk)); c.title = 'Việc mô phỏng #' + i; c.titleN = 'viec mo phong #' + i; c.code = 'GV' + String(26 - (i % 3)) + String(i).padStart(6, '0'); c.projectId = 'sp' + (i % N(500));
+      for (let i = 0; i < Q.tasks; i++) { const c = JSON.parse(JSON.stringify(tk)); c.title = 'Việc mô phỏng #' + i; c.titleN = 'viec mo phong #' + i; c.code = 'GV' + String(26 - (i % 3)) + String(i).padStart(6, '0'); c.projectId = 'sp' + (i % Q.projects);
         c.memberUids = [uids[i % uids.length], uids[(i * 7) % uids.length]]; c.assigneeUid = uids[i % uids.length]; c.updatedAt = c.createdAt = now - i * 600e3; c.completedAt = i % 4 ? now - i * 500e3 : null; D['tasks/sv' + i] = c; }
-      if (fm) for (let i = 0; i < N(5000); i++) { const c = JSON.parse(JSON.stringify(fm[1])); c.code = 'DT' + String(i).padStart(6, '0'); c.updatedAt = c.createdAt = now - i * 900e3; c.memberUids = [uids[i % uids.length], 'u1']; D['tasks/sf' + i] = c; }
-      for (let i = 0; i < N(2000); i++) D['items/si' + i] = { name: 'Vật tư mô phỏng ' + i, code: 'VT' + String(i).padStart(5, '0'), unit: 'cái', qty: 10 + (i % 50), spec: 'DN' + (15 + i % 10 * 5) };
-      if (mv0) for (let i = 0; i < N(10000); i++) { const c = JSON.parse(JSON.stringify(mv0[1])); c.code = 'PK' + String(i).padStart(6, '0'); c.createdAt = now - i * 1200e3; c.projectId = 'sp' + (i % N(500)); D['stock_moves/sm' + i] = c;
-        D['project_costs/sp' + (i % N(500)) + '/entries/px_sm' + i] = { kind: 'actual', cat: 'vt', amount: 100000 + i, by: 'u9', confirmed: true, at: c.createdAt }; }
-      const chats = Object.keys(D).filter(k => /^chats\/[^/]+$/.test(k)).map(k => k.split('/')[1]);
-      if (chats.length) for (let i = 0; i < N(50000); i++) D['chats/' + chats[i % chats.length] + '/messages/sm' + i] = { t: now - i * 60e3, by: uids[i % uids.length], text: 'Tin nhắn mô phỏng ' + i };
-      window.__pvScale = { muc: sc, docs: Object.keys(D).length };
-    } }
+      for (let i = 0; i < Q.forms; i++) { const c = JSON.parse(JSON.stringify(fm[1])); c.code = 'DT' + String(i).padStart(6, '0'); c.updatedAt = c.createdAt = now - i * 900e3; c.memberUids = [uids[i % uids.length], 'u1']; c.projectId = 'sp' + (i % Q.projects); D['tasks/sf' + i] = c; }
+      for (let i = 0; i < Q.items; i++) D['items/si' + i] = { name: 'Vật tư mô phỏng ' + i, code: 'VT' + String(i).padStart(5, '0'), unit: 'cái', qty: 10 + (i % 50), spec: 'DN' + (15 + i % 10 * 5) };
+      for (let i = 0; i < Q.stock; i++) { const c = JSON.parse(JSON.stringify(mv0[1])); c.code = 'PK' + String(i).padStart(6, '0'); c.createdAt = now - i * 1200e3; c.projectId = 'sp' + (i % Q.projects); D['stock_moves/sm' + i] = c; }
+      for (let i = 0; i < Q.costs; i++) D['project_costs/sp' + (i % Q.projects) + '/entries/px_sm' + i] = { kind: 'actual', cat: 'vt', amount: 100000 + i, by: 'u9', confirmed: true, at: now - i * 1200e3 };
+      // PHÒNG CHAT TRƯỚC, TIN NHẮN SAU: 1 phòng chung + 1 phòng / 10 công trình mô phỏng (tối đa 50)
+      const rooms = ['sc_all', ...Array.from({ length: Math.min(50, Math.ceil(Q.projects / 10)) }, (_, i) => 'sc_p' + i)];
+      rooms.forEach((r, i) => { D['chats/' + r] = { type: 'group', name: i ? 'Phòng công trình mô phỏng ' + i : 'Toàn công ty (mô phỏng)', members: uids.slice(), memberUids: uids.slice(), createdBy: uids[0], createdAt: now - 30 * 864e5, lastAt: now }; });
+      for (let i = 0; i < Q.messages; i++) D['chats/' + rooms[i % rooms.length] + '/messages/sm' + i] = { t: now - i * 60e3, by: uids[i % uids.length], uid: uids[i % uids.length], text: 'Tin nhắn mô phỏng ' + i };
+      // KIỂM ĐẾM THEO TỪNG COLLECTION (thêm vào) – sai lệch → lỗi
+      const dem = re => Object.keys(D).filter(k => re.test(k)).length, thuc = { tasks: dem(/^tasks\/sv\d+$/), forms: dem(/^tasks\/sf\d+$/), projects: dem(/^projects\/sp\d+$/), items: dem(/^items\/si\d+$/),
+        messages: dem(/^chats\/sc_[a-z0-9]+\/messages\/sm\d+$/), stock: dem(/^stock_moves\/sm\d+$/), costs: dem(/^project_costs\/sp\d+\/entries\/px_sm\d+$/) };
+      const sai = Object.keys(Q).filter(k => thuc[k] !== Q[k]); if (sai.length) throw Error('pv-scale ' + sc + ': số lượng sai ' + sai.map(k => `${k} ${thuc[k]}/${Q[k]}`).join(', '));
+      window.__pvScale = { muc: sc, yeuCau: Q, themVao: thuc, nen: goc, phongChat: rooms.length, docs: Object.keys(D).length, giaDinh: sc === 'E' ? [] : ['stock / costs = ½ số việc (không có trong bảng yêu cầu)'] };
+    } else if (sc0) throw Error('pv-scale không hợp lệ: ' + sc0 + ' (A|B|C|D|E)');
+  }
   /* GĐ 2.3.2 – mô phỏng "tải lại trang" giữ dữ liệu: kiểm thử ghi tạm toàn bộ dữ liệu giả vào sessionStorage('pv-db') rồi tải lại */
   // GĐ 2.3.4 – ảnh chụp danh mục vật tư (giả lập kết quả của script quản trị lam-moi-danh-muc.mjs): chỉ trường hiển thị, KHÔNG giá
   try { if (sessionStorage.getItem('pv-catalog') !== 'off') { const F = ['code', 'name', 'spec', 'unit', 'group', 'qty', 'min', 'updatedAt'], ids = Object.keys(D).filter(k => /^items\/[^/]+$/.test(k)).map(k => k.split('/')[1]).sort(), at = Date.now();

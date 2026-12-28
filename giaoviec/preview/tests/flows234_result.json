@@ -51,6 +51,6 @@
   "id": "G46",
   "name": "GIAO DIỆN: bấm \"Tiếp tục ghi\" khi mất mạng → thông báo trong vài giây, nút bật lại; có mạng bấm lại → 3/3 dòng, 3 bút toán",
   "result": "PASS mô phỏng",
-  "detail": "báo sau 27 ms: 'Mất kết nối – phiếu còn \"đang ghi\", bấm \"Tiếp tục ghi\" khi có mạng'; trạng thái dang-ghi; sau khi có mạng: {'st': 'xong', 'n': 3, 'e': 3}"
+  "detail": "báo sau 72 ms: 'Mất kết nối – phiếu còn \"đang ghi\", bấm \"Tiếp tục ghi\" khi có mạng'; trạng thái dang-ghi; sau khi có mạng: {'st': 'xong', 'n': 3, 'e': 3}"
  }
 ]

@@ -43,18 +43,22 @@ async def run(b, scale, uid, label):
         if not loi and want and c['r'] != want and not c['denied']: loi = f"sai-man-hinh: {c['r']} (kỳ vọng {want})"
         if not loi and c['notFound']: loi = 'thieu-du-lieu / thông báo lỗi trên trang'
         S.append({'buoc': name, 'ms': round((time.perf_counter() - t1) * 1000), 'doc': await pg.evaluate("window.__reads.n") - a, 'manHinh': c['r'], 'tuChoiQuyen': c['denied'], 'dat': not loi, **({'loi': loi} if loi else {})})
+    qm = await pg.evaluate("window.__pvScale || null")
     st = await pg.evaluate("({ tasks: window.__app.S.tasks.length, projects: Object.keys(window.__app.S.projects || {}).length, items: Object.keys(window.__app.S.items || {}).length, moves: (window.__app.S.moves || []).length, docsTotal: Object.keys(window.__db.docs).length })")
     await pg.close()
     thieu = []
     if not me or me['uid'] != uid: thieu.append('thieu-vai-tro: không đăng nhập được ' + uid)
     if scale and st['tasks'] == 0: thieu.append('thieu-du-lieu: không có việc nào ở quy mô ' + scale)
+    if scale and (not qm or any(qm['themVao'].get(k) != v for k, v in qm['yeuCau'].items())): thieu.append('sai-quy-mo: ' + json.dumps(qm and qm.get('themVao'), ensure_ascii=False))
     if scale and st['projects'] == 0: thieu.append('thieu-du-lieu: không có công trình ở quy mô ' + scale)
     fail = [x['loi'] for x in S if not x['dat']] + thieu + errs
-    return {'quyMo': scale or 'demo', 'vaiTro': label, 'uid': uid, 'hoSoQuyen': me and me['profile'], 'buoc': S, 'tongDoc': sum(x['doc'] for x in S), 'trangThai': st,
+    return {'quyMoChiTiet': qm, 'quyMo': scale or 'demo', 'vaiTro': label, 'uid': uid, 'hoSoQuyen': me and me['profile'], 'buoc': S, 'tongDoc': sum(x['doc'] for x in S), 'trangThai': st,
             'loiJS': errs, 'soLoiJS': len(errs), 'dat': not fail, 'lyDoThatBai': fail[:20]}
 async def main():
     out = {'at': time.strftime('%Y-%m-%dT%H:%M:%S'), 'loai': 'SỐ ĐO MÔ PHỎNG (bản xem trước, Firestore giả lập trong trình duyệt)', 'ketQua': []}
-    plan = [(sc, u, ROLES14[u], '14') for sc in ['', 'mid', 'max'] for u in (ROLES14 if sc != 'max' else ['u1', 'u3', 'u7', 'u9'])] + [('max', u, l, '7-nhan-su') for u, l in ROLES7.items()]
+    # GĐ 2.3.4.2: 7 nhân sự × 5 quy mô A–E ĐO THẬT (không nội suy) + 1 lần dữ liệu demo làm nền; chọn quy mô: QUY_MO=A,B,...
+    scales = (os.environ.get('QUY_MO') or 'A,B,C,D,E').split(',')
+    plan = [('', 'u1', 'Ban giám đốc', 'nen-demo')] + [(sc, u, l, '7-nhan-su') for sc in scales for u, l in ROLES7.items()]
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
         for sc, uid, label, nhom in plan:
