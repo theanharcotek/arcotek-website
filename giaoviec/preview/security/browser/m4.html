@@ -6,13 +6,13 @@
 // Kết nối Firestore Emulator với mã thông báo giả lập (mockUserToken) – không cần tài khoản thật.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFirestore, connectFirestoreEmulator, doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { receiptCore } from '../model/receipt-core.js';
+import { receiptCore, RCV_DEFAULTS, isNet } from '../model/receipt-core.js';
 import { capCheck } from '../model/perm-model.js';
 const q = new URLSearchParams(location.search), uid = q.get('uid'), [h, p] = q.get('host').split(':');
 const app = initializeApp({ projectId: q.get('project'), apiKey: 'demo' }), db = getFirestore(app);
 connectFirestoreEmulator(db, h, +p, { mockUserToken: { sub: uid, user_id: uid } });
 const PROJ = { p0: { team: { pm: 'b1' }, memberUids: ['b1'] } };
-const C = receiptCore({ db, doc, getDoc, getDocServer: getDocFromServer, runTransaction, updateDoc, setDoc, serverTimestamp, uid: () => uid, maxRetry: 3,
+const C = receiptCore({ db, doc, getDoc, getDocServer: getDocFromServer, runTransaction, updateDoc, setDoc, serverTimestamp, uid: () => uid, maxRetry: RCV_DEFAULTS.maxRetry,   // GĐ 2.3.4: đồng bộ giới hạn thử lại với web
   ordOf: (po, i) => po.form.data.items[i].sl, nameOf: (po, i) => po.form.data.items[i].ten,
   canRecv: (ud, mode, pid) => capCheck(ud, 'fin.actual.confirm', PROJ[pid], uid) || capCheck(ud, 'fin.actual.edit', PROJ[pid], uid), canApprove: () => false });
 const po = async id => { const s = await getDocFromServer(doc(db, 'tasks', id)); return { id, ...s.data() }; };
@@ -20,8 +20,11 @@ window.T = {
   create: async (rid, poId, plan) => { await C.create(await po(poId), rid, plan, { mode: 'site', pid: 'p0' }); return 'ok'; },
   lines: async (rid, poId, k) => { const P = await po(poId), hd = (await getDocFromServer(doc(db, 'receipts', rid))).data(), r = []; for (const l of hd.plan.slice(0, k)) r.push(await C.lineSafe(P, rid, hd, l)); return r; },
   // "Tiếp tục ghi" như web: đọc đầu phiếu từ máy chủ rồi chạy các dòng còn thiếu
-  resume: async (rid, poId) => { const P = await po(poId), hd = (await getDocFromServer(doc(db, 'receipts', rid))).data(), trace = [];
-    try { await C.run(P, rid, hd, { trace }); return { ok: true, trace: trace.map(x => x.r || x.code || x.verify) }; } catch (e) { return { ok: false, code: e.code || e.message, trace: trace.map(x => x.r || x.code || x.verify) }; } },
+  // "Tiếp tục ghi" như web (GĐ 2.3.4): MỌI lỗi đi qua lõi – đầu phiếu đọc lại từ máy chủ bằng C.fresh (phân loại mất mạng / mất quyền), không để lỗi thô lọt ra
+  resume: async (rid, poId) => { const trace = [];
+    try { const hd = await C.fresh(rid); const P = await po(poId).catch(e => { throw Object.assign(e, { code: isNet(e) ? 'mat-mang' : e.code }); });
+      await C.run(P, rid, hd, { trace }); return { ok: true, trace: trace.map(x => x.r || x.code || x.verify) }; }
+    catch (e) { return { ok: false, code: e.code || e.message, trace: trace.map(x => x.r || x.code || x.verify) }; } },
 };
 document.getElementById('log').textContent = 'sẵn sàng ' + uid; window.READY = true;
 </script></body></html>

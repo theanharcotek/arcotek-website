@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocFromServer, setDoc, updateDoc, runTransaction, collection, getDocs, serverTimestamp, Timestamp, disableNetwork, enableNetwork } from 'firebase/firestore';
-import { receiptCore } from './model/receipt-core.js';
+import { receiptCore, RCV_DEFAULTS } from './model/receipt-core.js';
 import { capCheck } from './model/perm-model.js';
 let env;
 const U = Array.from({ length: 10 }, (_, i) => 'k' + i);          // 10 người có quyền xác nhận thực nhận (hồ sơ Kế toán)
@@ -31,7 +31,8 @@ const DB = u => env.authenticatedContext(u).firestore();
 // Bộ lõi web cho một người dùng (giống app.js: canRecv / canApprove theo perm-model, đọc xác minh từ máy chủ)
 function coreFor(u, o = {}) {
   return receiptCore({ db: o.db || DB(u), doc, getDoc, getDocServer: getDocFromServer, runTransaction, updateDoc, setDoc, serverTimestamp, uid: () => u,
-    ordOf: (po, i) => po.form.data.items[i].sl, nameOf: (po, i) => po.form.data.items[i].ten, maxRetry: o.maxRetry ?? 10,
+    ordOf: (po, i) => po.form.data.items[i].sl, nameOf: (po, i) => po.form.data.items[i].ten, maxRetry: RCV_DEFAULTS.maxRetry,   // GĐ 2.3.4: đồng bộ với web (trước: 10 ≠ web 5)
+    ...(o.txTimeoutMs ? { txTimeoutMs: o.txTimeoutMs, readTimeoutMs: o.readTimeoutMs } : {}), ...(o.runTransaction ? { runTransaction: o.runTransaction } : {}),
     canRecv: (ud, mode, pid) => mode === 'site' ? capCheck(ud, 'fin.actual.confirm', PROJ[pid], u) || capCheck(ud, 'fin.actual.edit', PROJ[pid], u) : capCheck(ud, 'kho.op', null, u),
     canApprove: ud => capCheck(ud, 'fin.estimate.approve', null, u) });
 }
@@ -106,7 +107,10 @@ test('M4 Mất kết nối giữa phiếu 5 dòng → "tải lại trang" (phiê
   const trace = []; await B.run(P5, 'rr', h, { trace }); assert.deepEqual(trace.map(x => x.r), ['skip', 'skip', 'ok', 'ok', 'ok']);
   const db = DB('b1'); await reconRcv(db, 'rr', 'xong');
   for (const i of [0, 1, 2, 3, 4]) assert.equal((await trSnap(db, 'po5', i)).rcv, 4);
-  await assert.rejects(runTransaction(DB('k0'), async tx => { const tr = doc(DB('k0'), 'po_track', 'po5', 'lines', '0'), c = (await tx.get(tr)).data(); tx.update(tr, { rcv: c.rcv + 4, last: 'rr_0', at: 4 }); }), 'phát lại dòng 0 sau khi tải lại vẫn ghi được');
+  // GĐ 2.3.4: MỘT thực thể Firestore cho cả giao dịch và tham chiếu (bản 2.3.3 dùng 2 thực thể → lỗi khác loại vẫn "đạt"); khẳng định ĐÚNG permission-denied
+  const replayDb = DB('k0');
+  await assert.rejects(runTransaction(replayDb, async tx => { const tr = doc(replayDb, 'po_track', 'po5', 'lines', '0'), c = (await tx.get(tr)).data(); tx.update(tr, { rcv: c.rcv + 4, last: 'rr_0', at: 4 }); }),
+    e => e.code === 'permission-denied', 'phát lại dòng 0 phải bị Rules từ chối (permission-denied)');
   t.diagnostic('Phiên 1 ghi dòng 0–1; phiên 2 bỏ qua 0–1, ghi 2–4; phát lại bị chặn');
 });
 // ---------------- GĐ 2.3.3 – ca mới ----------------
