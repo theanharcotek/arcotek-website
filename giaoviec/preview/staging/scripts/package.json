@@ -1,9 +1,9 @@
 {
   "name": "arcotek-staging-scripts",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "private": true,
   "type": "module",
-  "description": "Chuyển đổi + đối soát dữ liệu GĐ 2.3 – CHỈ Emulator / Staging. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
+  "description": "Chuyển đổi, đối soát, sao lưu / khôi phục (nhật ký xóa, 2 chế độ), ảnh chụp danh mục – GĐ 2.3.4. CHỈ Emulator / Staging / máy công ty. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
   "engines": {
     "node": ">=18"
   },
@@ -18,6 +18,9 @@
   "scripts": {
     "test:d07": "node d07-tests.mjs",
     "test:d07-emulator": "bash d07-emulator.sh",
-    "drill": "bash run-drill.sh"
+    "drill": "bash run-drill.sh",
+    "test:sao-luu": "node sao-luu-tests.mjs",
+    "test:danh-muc": "node --import ./gia-lap/dang-ky.mjs danh-muc-tests.mjs",
+    "test:kb200-emulator": "bash sao-luu-emulator.sh"
   }
 }
