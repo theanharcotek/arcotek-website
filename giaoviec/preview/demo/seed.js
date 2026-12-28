@@ -359,8 +359,27 @@
     for (let i = 0; i < 2000; i++) { const [, v] = tk[i % tk.length], c = JSON.parse(JSON.stringify(v)); c.title = 'Việc lớn #' + i; c.titleN = 'viec lon #' + i; c.code = 'GV' + (i >= 1800 ? '23' : i >= 1200 ? '24' : '25') + String(i).padStart(5, '0'); c.projectId = pids[i % pids.length]; c.updatedAt = c.createdAt = Date.now() - (i + 10) * 3600e3; c.start = c.due = (i >= 1800 ? '2023' : i >= 1200 ? '2024' : '2025') + '-06-15'; c.completedAt = i % 3 ? Date.now() - i * 3600e3 : null; c.memberUids = [...new Set([...(c.memberUids || []), 'u3'])]; D['tasks/big' + i] = c; }
     for (let i = 0; i < 3000 && mv.length; i++) { const [k, v] = mv[i % mv.length], c = JSON.parse(JSON.stringify(v)); c.code = 'PX-B' + i; c.createdAt = Date.now() - (i + 100) * 3600e3; delete c.poId; D['stock_moves/bigm' + i] = c; const lc = D['stock_move_costs/' + k.split('/')[1]]; if (lc) D['stock_move_costs/bigm' + i] = JSON.parse(JSON.stringify(lc)); }
   }
+  /* GĐ 2.3.3 – QUY MÔ MÔ PHỎNG (sessionStorage pv-scale = mid | max): max = 20.000 việc, 500 công trình, 5.000 chứng từ, 2.000 mã vật tư,
+     50.000 tin nhắn, 10.000 phiếu kho + 10.000 bút toán chi phí. mid = 1/4. Chỉ trong bộ nhớ trình duyệt – không ghi lên dự án thật. */
+  { const sc = (() => { try { return sessionStorage.getItem('pv-scale') || ''; } catch { return ''; } })(), F = sc === 'max' ? 1 : sc === 'mid' ? 0.25 : 0;
+    if (F) { const N = x => Math.round(x * F), uids = Object.keys(D).filter(k => /^users\/[^/]+$/.test(k)).map(k => k.split('/')[1]), now = Date.now();
+      const tk = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind !== 'form')[1], fm = Object.entries(D).find(([k, v]) => k.startsWith('tasks/') && v.kind === 'form' && v.formType === 'mua'), mv0 = Object.entries(D).find(([k]) => /^stock_moves\/[^/]+$/.test(k));
+      for (let i = 0; i < N(500); i++) D['projects/sp' + i] = { name: 'Công trình mô phỏng ' + i, code: 'CT' + String(i).padStart(4, '0'), team: { pm: uids[i % uids.length], lead: uids[(i + 1) % uids.length] }, memberUids: [uids[i % uids.length], uids[(i + 1) % uids.length], uids[(i + 2) % uids.length]], status: 'dang-thi-cong', createdAt: now - i * 864e5 };
+      for (let i = 0; i < N(20000); i++) { const c = JSON.parse(JSON.stringify(tk)); c.title = 'Việc mô phỏng #' + i; c.titleN = 'viec mo phong #' + i; c.code = 'GV' + String(26 - (i % 3)) + String(i).padStart(6, '0'); c.projectId = 'sp' + (i % N(500));
+        c.memberUids = [uids[i % uids.length], uids[(i * 7) % uids.length]]; c.assigneeUid = uids[i % uids.length]; c.updatedAt = c.createdAt = now - i * 600e3; c.completedAt = i % 4 ? now - i * 500e3 : null; D['tasks/sv' + i] = c; }
+      if (fm) for (let i = 0; i < N(5000); i++) { const c = JSON.parse(JSON.stringify(fm[1])); c.code = 'DT' + String(i).padStart(6, '0'); c.updatedAt = c.createdAt = now - i * 900e3; c.memberUids = [uids[i % uids.length], 'u1']; D['tasks/sf' + i] = c; }
+      for (let i = 0; i < N(2000); i++) D['items/si' + i] = { name: 'Vật tư mô phỏng ' + i, code: 'VT' + String(i).padStart(5, '0'), unit: 'cái', qty: 10 + (i % 50), spec: 'DN' + (15 + i % 10 * 5) };
+      if (mv0) for (let i = 0; i < N(10000); i++) { const c = JSON.parse(JSON.stringify(mv0[1])); c.code = 'PK' + String(i).padStart(6, '0'); c.createdAt = now - i * 1200e3; c.projectId = 'sp' + (i % N(500)); D['stock_moves/sm' + i] = c;
+        D['project_costs/sp' + (i % N(500)) + '/entries/px_sm' + i] = { kind: 'actual', cat: 'vt', amount: 100000 + i, by: 'u9', confirmed: true, at: c.createdAt }; }
+      const chats = Object.keys(D).filter(k => /^chats\/[^/]+$/.test(k)).map(k => k.split('/')[1]);
+      if (chats.length) for (let i = 0; i < N(50000); i++) D['chats/' + chats[i % chats.length] + '/messages/sm' + i] = { t: now - i * 60e3, by: uids[i % uids.length], text: 'Tin nhắn mô phỏng ' + i };
+      window.__pvScale = { muc: sc, docs: Object.keys(D).length };
+    } }
+  /* GĐ 2.3.2 – mô phỏng "tải lại trang" giữ dữ liệu: kiểm thử ghi tạm toàn bộ dữ liệu giả vào sessionStorage('pv-db') rồi tải lại */
+  try { const keep = sessionStorage.getItem('pv-db'); if (keep) { const K = JSON.parse(keep); Object.keys(D).forEach(k => delete D[k]); Object.assign(D, K); sessionStorage.removeItem('pv-db'); window.__pvRestored = true; } } catch {}
   /* ---------- Mô phỏng Firestore Rules (cùng logic với FIRESTORE-RULES-DRAFT) – chặn ĐỌC/GHI ngay tại "backend" giả lập ---------- */
   const P = window.PERM;
+  try { window.__rulesMode = sessionStorage.getItem('pv-mode') || 'main'; } catch { window.__rulesMode = 'main'; }
   window.__rules = (op, path, ctx, uid) => {
     const u = D['users/' + uid]; if (!u || u.active !== true) return false;                 // khóa tài khoản → từ chối mọi thứ
     const seg = path.split('/'), c = seg[0], pid = seg[1], rd = op === 'get' || op === 'list', nd = ctx.data || {}, old = ctx.old;
@@ -375,6 +394,8 @@
     const form = id => D['tasks/' + id] || {}, srcId = e => e.split('_')[1];
     const pending = window.__pendingWrites || {};                                             // ghi cùng giao dịch (mô phỏng existsAfter)
     const after = p2 => pending[p2] || D[p2];
+    // GĐ 2.3.3 – mô phỏng chế độ Rules: 'maint' chỉ đọc; 'chotso' chỉ đọc + lập / ký số dư (sessionStorage pv-mode)
+    if (!rd && (window.__rulesMode === 'maint' || (window.__rulesMode === 'chotso' && c !== 'opening_balance'))) return false;
     switch (c) {
       case 'users': { if (rd) return true; if (op === 'delete') return false;
         const permK = ['profile', 'grants', 'active', 'role', 'permAuditId'], ch = old ? keysCh() : Object.keys(nd), auditOk = () => { const a2 = after('perm_audit/' + nd.permAuditId); return !!a2 && a2.target === pid && a2.by === uid; };
@@ -417,22 +438,33 @@
         if (/^m_[A-Za-z0-9]+$/.test(eid)) return capP('fin.actual.edit', pid) && (nd.confirmed === false || capP('fin.actual.confirm', pid));
         if (/^r_.+/.test(eid)) { const o = D['project_costs/' + pid + '/entries/' + eid.slice(2)]; return capP('fin.actual.confirm', pid) && !!o && nd.amount === -o.amount; }
         return false; }
-      case 'receipts': {
-        if (seg[2] === 'lines') { const h = D['receipts/' + pid] || {};
+      case 'receipts': {   // GĐ 2.3.3: vòng đời phiếu – tiến độ nDone / totDone / lastLine; đóng xong / mot-phan / huy; BGĐ đóng phiếu quá 24 giờ
+        const TS = '__SERVER_TS__';
+        if (seg[2] === 'lines') { const h = D['receipts/' + pid] || {}, ha = after('receipts/' + pid) || {};
           if (rd) return (h.mode === 'site' && capP('fin.actual.view', h.projectId)) || (h.mode === 'kho' && (capA('kho.op') || capA('kho.price')));
           if (old || op === 'delete') return false; const i = seg[3];
           return h.by === uid && h.status === 'dang-ghi' && typeof nd.qty === 'number' && nd.qty !== 0 && Object.keys(nd).every(k => ['qty', 'price', 'at'].includes(k))
             && (h.mode === 'kho' || (typeof nd.price === 'number' && nd.price >= 0 && !!after('project_costs/' + h.projectId + '/entries/rcv_' + pid + '_' + i)))
-            && (after('po_track/' + h.poId + '/lines/' + i) || {}).last === pid + '_' + i; }
+            && (after('po_track/' + h.poId + '/lines/' + i) || {}).last === pid + '_' + i && ha.lastLine === +i && ha.nDone === (h.nDone || 0) + 1; }
         if (op === 'list') { const W = ctx.q.ws || []; const g = f => (W.find(x => x.f === f && x.op === '==') || {}).v;
           return (g('mode') === 'site' && capP('fin.actual.view', g('projectId'))) || (g('mode') === 'kho' && (capA('kho.op') || capA('kho.price'))); }
         if (op === 'get') return !!old && ((old.mode === 'site' && capP('fin.actual.view', old.projectId)) || (old.mode === 'kho' && (capA('kho.op') || capA('kho.price'))));
         if (op === 'delete') return false;
-        if (!old) { const f = form(nd.poId); return nd.by === uid && nd.status === 'dang-ghi' && fDone(f) && f.formType === 'mua'
+        if (!old) { const f = form(nd.poId); return nd.by === uid && nd.status === 'dang-ghi' && fDone(f) && f.formType === 'mua' && nd.nDone === 0 && nd.totDone === 0 && nd.ts === TS
+          && Array.isArray(nd.plan) && nd.plan.length > 0 && nd.plan.length <= 500
           && ((nd.mode === 'site' && f.form.data.nhanhang === 'Giao thẳng công trình' && f.form.data.projectId === nd.projectId && (capP('fin.actual.confirm', nd.projectId) || capP('fin.actual.edit', nd.projectId)))
             || (nd.mode === 'kho' && f.form.data.nhanhang !== 'Giao thẳng công trình' && capA('kho.op'))); }
-        const ch = keysCh(); return old.by === uid && ((old.status === 'dang-ghi' && nd.status === 'xong' && ch.every(k => ['status', 'doneAt', 'nLines'].includes(k)))
-          || (old.mode === 'kho' && old.status === 'xong' && !old.stockMoveId && ch.every(k => k === 'stockMoveId') && (after('stock_moves/' + nd.stockMoveId) || {}).rcvId === pid)); }
+        const ch = keysCh(), only = ks => ch.every(k => ks.includes(k)), nw = { ...old, ...nd };
+        const progress = old.by === uid && old.status === 'dang-ghi' && only(['nDone', 'totDone', 'lastLine', 'lastAt']) && Number.isInteger(nd.lastLine) && nd.nDone === (old.nDone || 0) + 1 && nd.nDone <= old.plan.length
+          && !D['receipts/' + pid + '/lines/' + nd.lastLine] && !!after('receipts/' + pid + '/lines/' + nd.lastLine)
+          && Math.abs(nd.totDone - ((old.totDone || 0) + (old.mode === 'site' ? after('receipts/' + pid + '/lines/' + nd.lastLine).qty * after('receipts/' + pid + '/lines/' + nd.lastLine).price : 0))) < 1e-6;
+        const closeOk = old.status === 'dang-ghi' && nd.closedBy === uid && nd.closeTs === TS && (
+          (nw.status === 'xong' && old.nDone === old.plan.length && only(['status', 'doneAt', 'nLines', 'closedAt', 'closedBy', 'closeTs']))
+          || (['mot-phan', 'huy'].includes(nw.status) && typeof nd.closeReason === 'string' && nd.closeReason.length >= 5 && only(['status', 'closeReason', 'closedAt', 'closedBy', 'closeTs'])
+              && ((nw.status === 'mot-phan' && old.nDone > 0 && old.nDone < old.plan.length) || (nw.status === 'huy' && old.nDone === 0))));
+        const staleOk = capA('fin.estimate.approve') && Date.now() > (+old.ts || 0) + 24 * 3600e3 && closeOk;
+        const link = old.by === uid && old.mode === 'kho' && ['xong', 'mot-phan'].includes(old.status) && !old.stockMoveId && only(['stockMoveId']) && (after('stock_moves/' + nd.stockMoveId) || {}).rcvId === pid;
+        return progress || (old.by === uid && closeOk) || staleOk || link; }
       case 'po_track': { if (rd) return true; if (op === 'delete' || seg[2] !== 'lines') return false; const po = pid, i = seg[3], f = form(po), nw = { ...(old || {}), ...nd }, o = old || { rcv: 0, extra: 0 };
         if (!old && !(fDone(f) && f.formType === 'mua' && +i < (f.form.data.items || []).length && nd.ord === f.form.data.items[+i].sl && typeof nd.ord === 'number')) return false;
         if (old && (!Object.keys(nd).every(k => ['rcv', 'extra', 'last', 'at'].includes(k)) || (nd.ord !== undefined && nd.ord !== old.ord))) return false;
@@ -444,6 +476,28 @@
       case 'po_over': { if (rd) return true; if (op === 'delete') return false;
         if (!old) return nd.by === uid && nd.status === 'pending' && typeof nd.reason === 'string' && nd.reason.length >= 5 && nd.qty > 0 && Number.isInteger(nd.line) && (capA('kho.op') || !!capv('fin.actual.confirm') || !!capv('fin.actual.edit')) && fDone(form(nd.poId)) && nd.line < (form(nd.poId).form.data.items || []).length;
         return capA('fin.estimate.approve') && old.status === 'pending' && old.by !== uid && Object.keys(nd).every(k => ['status', 'aBy', 'aAt', 'aNote'].includes(k)) && ['approved', 'rejected'].includes(nd.status) && nd.aBy === uid; }
+      case 'chot_so': { if (rd) return true; if (op === 'delete') return false; const P0 = (D['users/' + uid] || {}).profile, us = x => D['users/' + x] || {};
+        if (old) return P0 === 'bgd' && old.status === 'mo' && nd.status === 'dong' && nd.closedBy === uid && nd.closedTs === '__SERVER_TS__' && keysCh().every(k => ['status', 'closedBy', 'closedTs'].includes(k));
+        const sg = nd.signers || {}; return P0 === 'bgd' && nd.status === 'mo' && nd.createdBy === uid && nd.createdTs === '__SERVER_TS__' && [nd.cutoff, nd.openFrom, nd.openUntil, nd.maxItems].every(Number.isInteger)
+          && nd.cutoff <= nd.openFrom && nd.openFrom < nd.openUntil && nd.openUntil - nd.openFrom <= 259200000 && nd.maxItems > 0 && nd.maxItems <= 5000
+          && new Set([sg.kho, sg.ketoan, sg.bgd]).size === 3 && us(sg.kho).profile === 'kho' && us(sg.ketoan).profile === 'kt' && us(sg.bgd).profile === 'bgd'
+          && [sg.kho, sg.ketoan, sg.bgd].every(x => us(x).active === true) && !D['opening_balance/' + pid]; }
+      case 'system': { if (rd) return true; const P0 = (D['users/' + uid] || {}).profile; if (nd.by !== uid || nd.byTs !== '__SERVER_TS__') return false;
+        if (pid === 'bao_tri') return P0 === 'bgd' && typeof nd.active === 'boolean';
+        if (pid === 'tiet_kiem') return ['bgd', 'sysadmin'].includes(P0) && typeof nd.on === 'boolean';
+        if (pid === 'canh_bao') return ['bgd', 'sysadmin'].includes(P0) && Array.isArray(nd.list) && nd.list.length <= 20;
+        return false; }
+      case 'opening_balance': { const P0 = (D['users/' + uid] || {}).profile, ob = D['opening_balance/' + pid] || {}, cs = D['chot_so/' + pid], t = Date.now();
+        if (rd) return true; if (old || op === 'delete') return false;
+        if (window.__rulesMode !== 'chotso') return false;                                     // GĐ 2.3.3: chỉ chế độ chốt sổ mới lập / ký
+        const open = !!cs && cs.status === 'mo' && t >= cs.openFrom && t <= cs.openUntil; if (!open) return false;
+        if (seg[2] === 'sign') { const r = seg[3], PR = { kho: 'kho', ketoan: 'kt', bgd: 'bgd' }, g = r2 => D['opening_balance/' + pid + '/sign/' + r2];
+          if (!(PR[r] === P0 && nd.uid === uid && cs.signers[r] === uid && ob.status === 'cho-ky' && nd.at === '__SERVER_TS__' && /^[0-9a-f]{64}$/.test(nd.evidenceSha || '') && nd.hash === (r === 'kho' ? ob.hashQty : ob.hash))) return false;
+          if (r === 'kho') return !g('ketoan') && !g('bgd');
+          if (r === 'ketoan') return !!g('kho') && g('kho').at < t && g('kho').uid !== uid;
+          return !!g('kho') && !!g('ketoan') && g('ketoan').at < t && g('kho').uid !== uid && g('ketoan').uid !== uid; }
+        return P0 === 'kt' && cs.signers.ketoan === uid && nd.createdBy === uid && nd.createdTs === '__SERVER_TS__' && nd.status === 'cho-ky' && /^[0-9a-f]{64}$/.test(nd.hash) && /^[0-9a-f]{64}$/.test(nd.hashQty)
+          && nd.cutoff === cs.cutoff && Object.keys(nd.items || {}).length > 0 && Object.keys(nd.items || {}).length <= cs.maxItems; }
       case 'doc_links': { if (rd) return !!capv('fin.debt.view'); if (old || op === 'delete') return false; const f = form(pid), po = form(nd.refPo);
         return (capA('fin.actual.confirm') || capA('fin.actual.edit')) && nd.by === uid && typeof nd.note === 'string' && nd.note.length >= 5 && fDone(f) && fDone(po) && po.formType === 'mua'; }
       case 'fin_tx': if (op === 'list') { const w = ctx.q.w || {}; return capA('fin.debt.view') || (w.f === 'projectId' && capP('fin.debt.view', w.v)); }

@@ -1,6 +1,6 @@
 # PERMISSION-COMPLIANCE – Đối chiếu ma trận phân quyền (giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1
 Thêm quyền `task.assignInternal` (cờ): BGĐ có mặc định; Quản lý chỉ khi được cấp ngoại lệ; CHT / nhân viên không có. Rules: việc không gắn công trình chỉ tạo được với `cap('task.assignInternal')` (ca X21, G01). Giao diện: không có quyền → bắt buộc chọn công trình và phải có `task.assign` của công trình đó.
@@ -387,3 +387,6 @@ Cột "Quyền thực tế theo mã nguồn" lấy từ chính mô hình mà gia
 | W34 | Dời hạn việc của công trình p5 | ✅ PASS | ⛔ PASS | ⛔ PASS | ⛔ PASS | ⛔ PASS | ⛔ PASS | ⛔ PASS | ⛔ PASS |
 
 > ⚠️ Rules mô phỏng và kỳ vọng do cùng một người viết theo cùng mô hình, nên không thay thế được kiểm thử độc lập trên **Firestore Emulator** (bộ `preview/security/`, 362 phép thử). Trạng thái Emulator: **CHƯA KIỂM THỬ**.
+
+## GĐ 2.3.3 – bổ sung
+Ma trận Emulator thêm X24–X28 (vòng đời phiếu), K01–K09 (đợt chốt, cờ hệ thống) × 8 vai trò; bộ chốt sổ H01–H11; kỳ vọng đổi O01/O03/O05/O06/O09 (Rules chính không cho lập / ký số dư). **Chưa chạy Emulator.**

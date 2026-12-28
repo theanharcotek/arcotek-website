@@ -1,6 +1,6 @@
 # FIRESTORE RULES – BẢN NHÁP (bản 2.3.1)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 > **CHƯA cập nhật lên Firebase.** Rules được **sinh tự động** từ `perm-model.js`:
 > `preview/security/firestore.rules.tpl` + `tools/gen-rules.mjs` → `firestore.rules`.
@@ -439,3 +439,10 @@ service cloud.firestore {
   }
 }
 ```
+
+## GĐ 2.3.3 – bổ sung
+- **Bốn bản sinh từ một mẫu**: `firestore.rules` (chính) · `.q1r` · `.maint` (chỉ đọc) · **`.chotso`** (chỉ đọc + đúng 2 khối `/*CS*/`: lập số dư + ký). `gen-rules --chotso --check` bảo đảm chỉ khác bảo trì ở 2 khối đó.
+- Phiếu nhận: tiến độ `nDone/totDone/lastLine` cùng giao dịch dòng; đóng `xong / mot-phan / huy` khớp `nDone`; BGĐ đóng phiếu quá 24 giờ (`request.time > ts + 24h`).
+- Chốt sổ: `chot_so` (BGĐ, 3 người ký đúng hồ sơ, khác nhau, khung ≤ 3 ngày, không có số dư trước); ký: đúng người được chỉ định, `at == request.time`, Thủ kho → Kế toán → BGĐ.
+- `system/{k}`: `bao_tri` (BGĐ) · `tiet_kiem`, `canh_bao` (BGĐ / quản trị) · còn lại (VD `sao_luu`) máy khách không ghi.
+- **Chưa biên dịch bằng Emulator thật** – xem GD2.3.3-BAO-CAO §7.

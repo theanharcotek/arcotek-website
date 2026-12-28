@@ -1,6 +1,6 @@
 # ROLLBACK-PLAN – Kế hoạch quay lui (bản sửa giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – chính sách quay lui (quyết định 1)
 - **Không chấp nhận quay lui làm mở rộng quyền xem đơn từ tài chính.** Q1-R nay giữ phân quyền **tương đương bản chính** (đã bỏ khối cho QLCT đọc toàn bộ `tasks`); chỉ còn khác ở phần kho của giao diện cũ (phiếu không giá, danh mục `price = 0`).
@@ -66,3 +66,7 @@ Giao diện cũ đọc `role`, `kho`, `ketoan`, `price` trong `items`. Bản Q1-
 | Q3 | 1–3 giờ (bảo trì) | Claude + kế toán đối soát | Anh |
 
 **Trạng thái diễn tập: CHƯA KIỂM THỬ.**
+
+## GĐ 2.3.3 – bổ sung
+- Chưa chọn commit quay lui (theo quyết định). Mức quay lui: (1) Rules bảo trì (chỉ đọc); (2) commit an toàn gần nhất **đã PASS Emulator** – chọn sau R0–R5; (3) khôi phục từ sao lưu vào Staging (`khoi-phuc.mjs`, giữ giao dịch sau mốc) rồi đối soát.
+- Diễn tập: `staging/scripts/drill-r1-r5.mjs` (R0 → R5 → R9 mở lại), `sao-luu-emulator.sh` – **chưa chạy**.

@@ -33,7 +33,7 @@
   "role": "u3",
   "name": "Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang",
   "result": "PASS mô phỏng",
-  "detail": "tổng 2021 (đã tải 222), đang làm 682, quá hạn 669 – khớp toàn bộ dữ liệu"
+  "detail": "tổng 2021 (đã tải 106), đang làm 682, quá hạn 668 – khớp toàn bộ dữ liệu"
  },
  {
   "role": "u1",
@@ -69,6 +69,6 @@
   "role": "u1",
   "name": "Dashboard: số liệu máy chủ = toàn bộ dữ liệu được xem, không phải 1 trang",
   "result": "PASS mô phỏng",
-  "detail": "tổng 2068 (đã tải 131), đang làm 717, quá hạn 679 – khớp toàn bộ dữ liệu"
+  "detail": "tổng 2068 (đã tải 83), đang làm 717, quá hạn 675 – khớp toàn bộ dữ liệu"
  }
 ]

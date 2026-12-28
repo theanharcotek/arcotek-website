@@ -1,6 +1,6 @@
 {
   "name": "arcotek-staging-scripts",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "private": true,
   "type": "module",
   "description": "Chuyển đổi + đối soát dữ liệu GĐ 2.3 – CHỈ Emulator / Staging. Không chứa khóa; xác thực bằng ADC trên máy người chạy.",
@@ -11,10 +11,13 @@
     "firebase-admin": "12.7.0"
   },
   "devDependencies": {
-    "firebase-tools": "13.29.1"
+    "firebase-tools": "13.29.1",
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.2"
   },
   "scripts": {
     "test:d07": "node d07-tests.mjs",
-    "test:d07-emulator": "bash d07-emulator.sh"
+    "test:d07-emulator": "bash d07-emulator.sh",
+    "drill": "bash run-drill.sh"
   }
 }

@@ -11,6 +11,11 @@
  *  6. GĐ 2.3.1: tải file LỚN theo từng phần (phiên tải lên có thể tiếp tục của Drive API, ≤ 2 GB/file, mỗi phần ≤ 8 MB);
  *     gửi email thông báo (MailApp) tới đúng người liên quan, đọc email người nhận bằng token người gửi (Rules quyết định);
  *     kiemTraQuyenDrive(): liệt kê file / thư mục bị chia sẻ công khai hoặc ra ngoài trong thư mục STAGING.
+ *  7. GĐ 2.3.3 – KHÓA KÊNH GHI KHI BẢO TRÌ / CHỐT SỔ: đọc system/bao_tri bằng idToken người dùng; cờ active → từ chối upload / init / chunk /
+ *     finish / notify (chỉ cho list / download). Không đọc được cờ → coi như đang khóa (an toàn), trừ khi tài liệu chưa từng tạo (404).
+ *  8. GĐ 2.3.3 – THƯ MỤC THEO MÃ CÔNG TRÌNH + LOẠI HỒ SƠ: CT-<mã>/<loại> (CAD, PDF, thiết kế, thẩm định, thi công, nghiệm thu, hình ảnh;
+ *     hợp đồng, phụ lục, báo giá, hóa đơn, chứng từ = HỒ SƠ TÀI CHÍNH → cần fin.docs.view / fin.docs.edit). 'quota': dung lượng Drive (BGĐ / quản trị).
+ *     Nhật ký ghi cả tải lên, tải xuống, danh sách, gửi thư, từ chối (kèm tên tệp / mã tệp / kích thước).
  *  5. Nhật ký: mỗi yêu cầu ghi 1 dòng vào sheet LOG_SHEET_ID (nếu đặt) – thời gian, uid, hành động, đối tượng, kết quả.
  *
  * Script Properties cần đặt (Project Settings → Script properties) – KHÔNG ghi vào mã, KHÔNG gửi qua chat:
@@ -40,6 +45,10 @@ function handle_(b) {
   if (!u.ok) return deny_(C, who, b, 'Không đọc được tài khoản');
   var me = u.data; me.uid = who.uid;
   if (me.active !== true) return deny_(C, who, b, 'Tài khoản bị khóa');
+  var act = b.action || 'upload', WRITES = { upload: 1, init: 1, chunk: 1, finish: 1, notify: 1 };
+  if (act === 'quota') { if (['bgd', 'sysadmin'].indexOf(me.profile) < 0) return deny_(C, who, b, 'Chỉ BGĐ / quản trị xem dung lượng');
+    var q = quota_(C); log_(C, who, b, 'OK'); return q; }
+  if (WRITES[act]) { var mt = maint_(C, b.idToken); if (mt.locked) return deny_(C, who, b, mt.why); }
   var target = scope_(C, b, me);
   if (!target.ok) return deny_(C, who, b, target.why);
   var folder = folderFor_(C, target.key), res;
@@ -66,9 +75,19 @@ function verify_(C, idToken) {
   return { uid: j.users[0].localId, email: j.users[0].email || '' };
 }
 
+/** 7. Cờ bảo trì / chốt sổ: active → khóa mọi thao tác ghi tệp và gửi thư */
+function maint_(C, idToken) {
+  var r = UrlFetchApp.fetch(fsBase_(C) + 'system/bao_tri', { headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true }), code = r.getResponseCode();
+  if (code === 404) return { locked: false };
+  if (code !== 200) return { locked: true, why: 'Không kiểm tra được trạng thái bảo trì – tạm khóa tải lên / gửi thư' };
+  var d = decode_(JSON.parse(r.getContentText()).fields || {});
+  return d.active === true ? { locked: true, why: 'Hệ thống đang ' + (d.mode === 'chot-so' ? 'chốt sổ' : 'bảo trì') + ' – tạm khóa tải lên / gửi thư' } : { locked: false };
+}
+/** Địa chỉ Firestore REST (FIRESTORE_REST_BASE chỉ dùng khi diễn tập với Emulator) */
+function fsBase_(C) { return (C.FIRESTORE_REST_BASE || 'https://firestore.googleapis.com/v1/') + 'projects/' + C.FIREBASE_PROJECT_ID + '/databases/(default)/documents/'; }
 /** 2–3. Đọc Firestore BẰNG idToken người dùng → Rules của project quyết định */
 function fsGet_(C, idToken, path) {
-  var r = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + C.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path,
+  var r = UrlFetchApp.fetch(fsBase_(C) + path,
     { headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return { ok: false, code: r.getResponseCode() };
   return { ok: true, data: decode_(JSON.parse(r.getContentText()).fields || {}) };
@@ -88,14 +107,23 @@ function scope_(C, b, me) {
   if (b.projectId) {
     var p = fsGet_(C, b.idToken, 'projects/' + b.projectId); if (!p.ok) return { ok: false, why: 'Không có quyền xem công trình' };
     p.data.id = b.projectId;
-    var need = b.folder === 'fin' ? 'fin.docs.edit' : 'proj.edit';      // ghi hồ sơ công trình / hồ sơ tài chính
-    if ((b.action || 'upload') === 'upload' && !PermModel.capCheck(me, need, p.data, me.uid)) return { ok: false, why: 'Thiếu quyền ' + need };
-    if (b.folder === 'fin' && !PermModel.capCheck(me, 'fin.docs.view', p.data, me.uid)) return { ok: false, why: 'Thiếu quyền fin.docs.view' };
-    return { ok: true, key: 'projects/' + b.projectId + (b.folder === 'fin' ? '/fin' : '') };
+    var cat = b.cat || (b.folder === 'fin' ? 'chungtu' : 'khac'); if (!CATS[cat]) return { ok: false, why: 'Loại hồ sơ không hợp lệ: ' + cat };
+    var fin = FIN_CATS.indexOf(cat) >= 0, act2 = b.action || 'upload', writing = { upload: 1, init: 1, chunk: 1, finish: 1 }[act2];
+    var need = fin ? 'fin.docs.edit' : 'proj.edit';                      // ghi hồ sơ công trình / hồ sơ tài chính
+    if (writing && !PermModel.capCheck(me, need, p.data, me.uid)) return { ok: false, why: 'Thiếu quyền ' + need };
+    if (fin && !PermModel.capCheck(me, 'fin.docs.view', p.data, me.uid)) return { ok: false, why: 'Thiếu quyền fin.docs.view' };
+    return { ok: true, key: 'CT-' + String(p.data.code || b.projectId).replace(/[^A-Za-z0-9_-]/g, '') + '/' + CATS[cat] };
   }
   return { ok: false, why: 'Thiếu taskId / projectId' };
 }
 
+var CATS = { cad: '01-CAD', pdf: '02-PDF', thietke: '03-Thiet-ke', thamdinh: '04-Tham-dinh', thicong: '05-Thi-cong', nghiemthu: '06-Nghiem-thu', hinhanh: '07-Hinh-anh',
+  hopdong: '10-Hop-dong', phuluc: '11-Phu-luc', baogia: '12-Bao-gia', hoadon: '13-Hoa-don', chungtu: '14-Chung-tu', khac: '99-Khac' };
+var FIN_CATS = ['hopdong', 'phuluc', 'baogia', 'hoadon', 'chungtu'];
+/** Dung lượng: tài khoản Drive (đã dùng / hạn mức) + thư mục gốc hệ thống (duyệt tối đa 5.000 tệp để không quá giờ chạy) */
+function quota_(C) { var root = DriveApp.getFolderById(C.DRIVE_ROOT_ID), n = 0, size = 0, stack = [root];
+  while (stack.length && n < 5000) { var f = stack.pop(), it = f.getFiles(); while (it.hasNext() && n < 5000) { size += it.next().getSize(); n++; } var sub = f.getFolders(); while (sub.hasNext()) stack.push(sub.next()); }
+  return { used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit(), root: size, files: n, partial: n >= 5000 }; }
 /** 4. Drive – chỉ trong thư mục STAGING; không chia sẻ công khai */
 function folderFor_(C, key) {
   var f = DriveApp.getFolderById(C.DRIVE_ROOT_ID);
@@ -170,6 +198,6 @@ function kiemTraQuyenDrive() {
 /** 5. Nhật ký */
 function log_(C, who, b, result) {
   if (!C.LOG_SHEET_ID) return;
-  try { SpreadsheetApp.openById(C.LOG_SHEET_ID).getSheets()[0].appendRow([new Date(), who.uid, who.email, b.action || 'upload', b.taskId || b.projectId || '', result]); } catch (e) {}
+  try { SpreadsheetApp.openById(C.LOG_SHEET_ID).getSheets()[0].appendRow([new Date(), who.uid, who.email, b.action || 'upload', b.taskId || b.projectId || '', b.cat || b.folder || '', b.name || b.fileId || '', b.size || '', result]); } catch (e) {}
 }
 function deny_(C, who, b, why) { log_(C, who, b, 'TỪ CHỐI: ' + why); return { error: why }; }

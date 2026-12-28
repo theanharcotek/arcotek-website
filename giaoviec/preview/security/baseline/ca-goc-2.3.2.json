@@ -1,0 +1,6821 @@
+{
+"nguon": "Kết quả kiểm thử độc lập GĐ 2.3.2, lần 2 (commit 6046122), TAP gốc",
+"ca": [
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R01 u1 · Đọc giá trị HĐ p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u10 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u8 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u4 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u6 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u3 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R01 u7 · Đọc giá trị HĐ p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R01 u9 · Đọc giá trị HĐ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R02 u1 · Đọc dự toán CT tham gia p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R02 u10 · Đọc dự toán CT tham gia p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R02 u8 · Đọc dự toán CT tham gia p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R02 u4 · Đọc dự toán CT tham gia p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R02 u6 · Đọc dự toán CT tham gia p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R02 u3 · Đọc dự toán CT tham gia p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R02 u7 · Đọc dự toán CT tham gia p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R02 u9 · Đọc dự toán CT tham gia p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R03 u1 · Đọc dự toán CT không tham gia p5 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u10 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u8 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u4 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u6 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u3 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R03 u7 · Đọc dự toán CT không tham gia p5 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R03 u9 · Đọc dự toán CT không tham gia p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R04 u1 · Đọc chi phí thực tế p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R04 u10 · Đọc chi phí thực tế p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R04 u8 · Đọc chi phí thực tế p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R04 u4 · Đọc chi phí thực tế p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R04 u6 · Đọc chi phí thực tế p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R04 u3 · Đọc chi phí thực tế p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R04 u7 · Đọc chi phí thực tế p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R04 u9 · Đọc chi phí thực tế p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R05 u1 · Đọc giá nhập → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R05 u10 · Đọc giá nhập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R05 u8 · Đọc giá nhập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R05 u4 · Đọc giá nhập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R05 u6 · Đọc giá nhập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R05 u3 · Đọc giá nhập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R05 u7 · Đọc giá nhập → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R05",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R05 u9 · Đọc giá nhập → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R06 u1 · Đọc sổ giá phiếu kho → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R06 u10 · Đọc sổ giá phiếu kho → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R06 u8 · Đọc sổ giá phiếu kho → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R06 u4 · Đọc sổ giá phiếu kho → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R06 u6 · Đọc sổ giá phiếu kho → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R06 u3 · Đọc sổ giá phiếu kho → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R06 u7 · Đọc sổ giá phiếu kho → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R06",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R06 u9 · Đọc sổ giá phiếu kho → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R07 u1 · Liệt kê toàn bộ công trình → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R07 u10 · Liệt kê toàn bộ công trình → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R07 u8 · Liệt kê toàn bộ công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R07 u4 · Liệt kê toàn bộ công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R07 u6 · Liệt kê toàn bộ công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R07 u3 · Liệt kê toàn bộ công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R07 u7 · Liệt kê toàn bộ công trình → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R07",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R07 u9 · Liệt kê toàn bộ công trình → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u1 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u10 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u8 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u4",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u4 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u6",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u6 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u3 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u7 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R08",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R08 u9 · Liệt kê CT mình tham gia → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R09 u1 · Đọc thanh toán / công nợ p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u10 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u8 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u4 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u6 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u3 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R09 u7 · Đọc thanh toán / công nợ p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R09",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R09 u9 · Đọc thanh toán / công nợ p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R10 u1 · Đọc nhật ký phân quyền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R10 u10 · Đọc nhật ký phân quyền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u8 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u4 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u6 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u3 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u7 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R10",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R10 u9 · Đọc nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R11 u1 · Đọc mọi công việc + đơn → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u10 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u8 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u4 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u6 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u3 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u7 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R11",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R11 u9 · Đọc mọi công việc + đơn → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "R12 u1 · Đọc mọi đơn từ (kind=form) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u10 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u8 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u4 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u6 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u3 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u7 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "R12",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "R12 u9 · Đọc mọi đơn từ (kind=form) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u1 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u10 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u8 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u4 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u6 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u3 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u7 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W01 u9 · Tự cấp quyền tài chính cho mình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u1 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u10 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u8 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u4 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u6 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u3 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u7 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W02 u9 · Cấp quyền tài chính cho u4, KHÔNG nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W03 u1 · Cấp quyền tài chính cho u4, có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u10 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u8 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u4 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u6 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u3 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u7 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W03 u9 · Cấp quyền tài chính cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W04 u1 · Đổi u3 sang Kế toán, có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u10 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u8 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u4 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u6 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u3 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u7 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W04 u9 · Đổi u3 sang Kế toán, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W05 u1 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W05 u10 · Đổi u4 TK → HS (không tài chính), có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u8 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u4 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u6 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u3 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u7 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W05",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W05 u9 · Đổi u4 TK → HS (không tài chính), có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W06 u1 · Khóa tài khoản Kế toán u7, có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u10 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u8 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u4 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u6 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u3 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u7 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W06",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W06 u9 · Khóa tài khoản Kế toán u7, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W07 u1 · Tạo tài khoản hồ sơ BGĐ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u10 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u8 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u4 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u6 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u3 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u7 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W07",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W07 u9 · Tạo tài khoản hồ sơ BGĐ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W08 u1 · Tạo tài khoản NV thi công → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W08 u10 · Tạo tài khoản NV thi công → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u8 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u4 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u6 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u3 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u7 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W08",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W08 u9 · Tạo tài khoản NV thi công → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u1 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u10 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u8 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u4 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u6 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u3 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u7 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W09",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W09 u9 · Xóa nhật ký phân quyền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W10 u1 · Đổi nhân sự p0 (PM là u8) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u10 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W10 u8 · Đổi nhân sự p0 (PM là u8) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u4 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u6 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u3 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u7 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W10",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W10 u9 · Đổi nhân sự p0 (PM là u8) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W11 u1 · Đổi nhân sự p5 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u10 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u8 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u4 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u6 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u3 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u7 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W11",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W11 u9 · Đổi nhân sự p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u1 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u10 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u8 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u4 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u6 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u3 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u7 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W12",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W12 u9 · Xóa công trình → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u1 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u10 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u8 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u4 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u6 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u3 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u7 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W13",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W13 u9 · Sửa dự toán ban đầu đã chốt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W14 u1 · Duyệt điều chỉnh do u8 đề nghị → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u10 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u8 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u4 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u6 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u3 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u7 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W14",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W14 u9 · Duyệt điều chỉnh do u8 đề nghị → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u1 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u10 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u8 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u4 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u6 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u3 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u7 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W16",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W16 u9 · Xóa lịch sử điều chỉnh → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u1 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u10 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u8 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u4 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u6 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u3 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u7 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W17",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W17 u9 · Ghi chi phí \"phiếu xuất\" giả → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W18 u1 · Ghi chi phí tay đã xác nhận → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u10 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u8 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u4 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u6 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u3 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W18 u7 · Ghi chi phí tay đã xác nhận → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W18",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W18 u9 · Ghi chi phí tay đã xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W19 u1 · Ghi chi phí tay chờ xác nhận → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W19 u10 · Ghi chi phí tay chờ xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W19 u8 · Ghi chi phí tay chờ xác nhận → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W19 u4 · Ghi chi phí tay chờ xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W19 u6 · Ghi chi phí tay chờ xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W19 u3 · Ghi chi phí tay chờ xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W19 u7 · Ghi chi phí tay chờ xác nhận → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W19",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W19 u9 · Ghi chi phí tay chờ xác nhận → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u1 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u10 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u8 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u4 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u6 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u3 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u7 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W20",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W20 u9 · Sửa số tiền bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u1 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u10 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u8 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u4 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u6 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u3 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u7 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W21",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W21 u9 · Xóa bút toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u1 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u10 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u8 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u4 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u6 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u3 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u7 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W22",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W22 u9 · Đảo sai số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W23 u1 · Đảo đúng số tiền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u10 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u8 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u4 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u6 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u3 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W23 u7 · Đảo đúng số tiền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W23",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W23 u9 · Đảo đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u1 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u10 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u8 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u4 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u6 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u3 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u7 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W24",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W24 u9 · Ghi \"thực nhận\" không có phiếu → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u1 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u10 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u8 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u4 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u6 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u3 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u7 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W25",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W25 u9 · Ghi thanh toán cho đơn không tồn tại → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u1 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u10 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u8 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u4 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u6 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u3 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u7 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W26",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W26 u9 · Lập phiếu kho không kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W27 u1 · Lập phiếu kho kèm sổ giá → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u10 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u8 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u4 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u6 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u3 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W27 u7 · Lập phiếu kho kèm sổ giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W27",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W27 u9 · Lập phiếu kho kèm sổ giá → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u1 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u10 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u8 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u4 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u6 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u3 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u7 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W28",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W28 u9 · Sửa phiếu kho đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u1 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u10 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u8 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u4 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u6 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u3 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u7 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W29",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W29 u9 · Ghi giá vào items → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W30 u1 · Đổi phương pháp tính giá → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u10 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u8 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u4 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u6 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u3 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u7 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W30",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W30 u9 · Đổi phương pháp tính giá → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u1 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u10 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u8 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u4 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u6 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u3 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u7 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W31",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W31 u9 · Sửa nội dung đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u1 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u10 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u8 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u4 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u6 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u3 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u7 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W32",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W32 u9 · Xóa đơn đã duyệt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W33 u1 · Giao việc thuộc p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W33 u10 · Giao việc thuộc p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W33 u8 · Giao việc thuộc p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W33 u4 · Giao việc thuộc p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W33 u6 · Giao việc thuộc p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W33 u3 · Giao việc thuộc p0 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W33 u7 · Giao việc thuộc p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W33",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W33 u9 · Giao việc thuộc p0 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "W34 u1 · Dời hạn việc của p5 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u10 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u8 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u4 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u6 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u3 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u7 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W34",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "W34 u9 · Dời hạn việc của p5 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u1 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u10 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u8 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u4 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u6 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u3 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u7 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u9 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V02 u1 · Đọc đơn nghỉ phép của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u10 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u8 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u4 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u6 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V02 u3 · Đọc đơn nghỉ phép của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u7 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u9 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u1 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u10 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u8 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u4 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u6 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u3 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u7 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u9 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V04 u1 · Đọc đơn công tác KHÔNG chi phí của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u10 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u8 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u4 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u6 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V04 u3 · Đọc đơn công tác KHÔNG chi phí của u3 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u7 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "V04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u9 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O01 u1 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u10 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u8 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u4 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u6 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u3 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O01 u7 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O01 u9 · Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u1 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u10 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u8 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u4 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u6 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u3 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u7 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O02 u9 · Sửa số dư đầu kỳ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u1 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u10 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u8 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u4 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u6 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u3 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O03 u7 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O03",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O03 u9 · Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u1 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u10 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u8 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u4 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u6 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u3 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u7 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O04 u9 · Ký số lượng với băm KHÁC nội dung đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u1 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u10 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u8 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u4 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u6 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u3 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O05 u7 · Kế toán ký GIÁ TRỊ (đúng băm) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O05",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O05 u9 · Kế toán ký GIÁ TRỊ (đúng băm) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O06 u1 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u10 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u8 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u4 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u6 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u3 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u7 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O06",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O06 u9 · BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u1 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u10 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u8 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u4 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u6 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u3 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u7 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O07",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O07 u9 · BGĐ phê duyệt khi CHƯA đủ chữ ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u1 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u10 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u8 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u4 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u6 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u3 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u7 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O08",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O08 u9 · Ký KHÔNG có bằng chứng biên bản → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u1 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u10 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u8 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u4 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u6 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u3 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "O09 u7 · Ký thay người khác (uid khác người đăng nhập) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "O09",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "O09 u9 · Ký thay người khác (uid khác người đăng nhập) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X01 u1 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u10 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u8 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u4 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u6 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u3 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X01 u7 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X01 u9 · Đọc đơn tài chính (kind=form, formType in nhóm tài chính) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X02 u1 · Đọc đơn công tác có chi phí → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u10 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u8 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u4 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u6 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u3 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X02 u7 · Đọc đơn công tác có chi phí → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X02 u9 · Đọc đơn công tác có chi phí → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X03 u1 · Đọc đơn nghỉ phép của u4 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u10 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u8 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u4",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X03 u4 · Đọc đơn nghỉ phép của u4 → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u6 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u3 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u7 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X03 u9 · Đọc đơn nghỉ phép của u4 → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X04 u1 · Cấp kho.op cho u4, có nhật ký → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u10 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u8 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u4 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u6 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u3 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u7 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X04 u9 · Cấp kho.op cho u4, có nhật ký → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u1 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u10 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u8 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u4 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u6 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u3 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u7 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X05",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X05 u9 · Tạo đơn phân bổ vượt giá trị chứng từ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u1 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u10 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u8 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u4",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u4 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u6",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u6 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u3 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u7 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X06",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X06 u9 · Tạo đơn phân bổ 2 CT hợp lệ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u1 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u10 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u8 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u4 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u6 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u3 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u7 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X07",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X07 u9 · Tạo đơn công tác có chi phí nhưng hasCost=false → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X08 u1 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X08 u10 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X08 u8 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X08 u4 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X08 u6 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X08 u3 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X08 u7 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X08",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X08 u9 · Ghi bổ sung bút toán đơn đã duyệt, đúng số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u1 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u10 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u8 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u4 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u6 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u3 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u7 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X09",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X09 u9 · Ghi bút toán đơn đã duyệt, SAI số tiền → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u1 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u10 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u8 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u4 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u6",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X10 u6 · Duyệt bước cuối + ghi bút toán cùng giao dịch → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X10 u3 · Duyệt bước cuối + ghi bút toán cùng giao dịch → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u7 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X10",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X10 u9 · Duyệt bước cuối + ghi bút toán cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X11 u1 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X11 u10 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X11 u8 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X11 u4 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X11 u6 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X11 u3 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X11 u7 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X11",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X11 u9 · Nhận 1 dòng trong 100% (phiếu + dòng + lũy kế + chi phí, giao dịch nhỏ) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u1 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u10 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u8 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u4 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u6 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u3 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u7 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X12",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X12 u9 · Nhận 1 dòng VƯỢT 100% SL đặt → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u1 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u10 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u8 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u4 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u6 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u3 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u7 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X13",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X13 u9 · Phát lại dòng phiếu nhận cũ vào lũy kế → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X14 u1 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u10 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u8 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u4 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u6 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u3 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u7 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X14",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X14 u9 · Duyệt đề nghị nhận vượt (dòng 0) + cộng extra cùng giao dịch → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u1 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u10 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u8 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u4 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u6 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u3 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u7 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X15",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X15 u9 · Phiếu nhập kho tự khai đơn mua (không gắn phiếu nhận) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X21 u1 · Giao việc nội bộ (không gắn công trình) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u10 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u8 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u4 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u6 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u3 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u7 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X21",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X21 u9 · Giao việc nội bộ (không gắn công trình) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u1 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u10 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u8 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u4 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u6 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u3 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X22 u7 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X22",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X22 u9 · Phiếu nhập kho gắn phiếu nhận kho đã hoàn tất (1 lần) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u1 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u10 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u8 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u4",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u4 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u6",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u6 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u3 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u7 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S01",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S01 u9 · Tìm theo mã trong việc mình tham gia (memberUids + khoảng mã) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S02 u1 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u10 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u8 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u4 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u6 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u3 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u7 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S02 u9 · Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u1 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u10 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u8 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u4",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u4 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u6",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u6 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u3 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u7 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S03",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S03 u9 · Đếm việc mình tham gia đang làm (đếm trên máy chủ) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S04 u1 · Tìm mã trong nhóm đơn tài chính → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u10 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u8 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u4 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u6 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u3 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "S04 u7 · Tìm mã trong nhóm đơn tài chính → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "S04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "S04 u9 · Tìm mã trong nhóm đơn tài chính → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u1 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u10 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u8 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u4 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u6 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u3 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u7 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X23",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X23 u9 · Sửa dòng phiếu nhận đã ghi → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X16 u1 · Liên kết chứng từ cũ (doc_links) có căn cứ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u10 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u8 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u4 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u6 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u3 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X16 u7 · Liên kết chứng từ cũ (doc_links) có căn cứ → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X16",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X16 u9 · Liên kết chứng từ cũ (doc_links) có căn cứ → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u1 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u10 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u8 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u4 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u6 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u3 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u7 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X17",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X17 u9 · Sửa liên kết chứng từ đã lập → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X18 u1 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X18 u10 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X18 u8 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X18 u4 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X18 u6 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X18 u3 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X18 u7 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X18",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X18 u9 · Dời hạn việc của p0 (u3 là Chỉ huy trưởng) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X19 u1 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u10 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X19 u8 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u4 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u6 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u3 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u7 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X19",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X19 u9 · Sửa thông tin CT p0 (Chỉ huy trưởng không có quyền PM) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X20 u1 · Đọc tin nhắn nhóm (thành viên u1, u3) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u10 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u8 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u4 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u6 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "X20 u3 · Đọc tin nhắn nhóm (thành viên u1, u3) → cho phép"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u7 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "X20",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "X20 u9 · Đọc tin nhắn nhóm (thành viên u1, u3) → chặn"
+},
+{
+"bo": "chinh",
+"ma": "W15",
+"vai": "u1",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "W15 u1 không tự duyệt điều chỉnh do mình đề nghị"
+},
+{
+"bo": "chinh",
+"ma": "W15",
+"vai": "u7",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "W15 u7 không tự duyệt điều chỉnh do mình đề nghị"
+},
+{
+"bo": "chinh",
+"ma": "W15",
+"vai": "u8",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "W15 u8 không tự duyệt điều chỉnh do mình đề nghị"
+},
+{
+"bo": "chinh",
+"ma": "N001",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N001 Đơn mua 1 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N005",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N005 Đơn mua 5 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N010",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N010 Đơn mua 10 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N015",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N015 Đơn mua 15 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N020",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N020 Đơn mua 20 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N030",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N030 Đơn mua 30 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N050",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N050 Đơn mua 50 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "N100",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "N100 Đơn mua 100 dòng: nhận một phần + giao lần 2 đủ 100% mỗi dòng, chặn vượt"
+},
+{
+"bo": "chinh",
+"ma": "C01",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "C01 Hai người cùng nhận 6/10 trên cùng dòng đồng thời → đúng 1 người thành công, lũy kế 8"
+},
+{
+"bo": "chinh",
+"ma": "C02",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "C02 Phiếu bị ngắt giữa chừng: dòng đã ghi không ghi lại được; ghi tiếp dòng còn thiếu; đánh dấu xong"
+},
+{
+"bo": "chinh",
+"ma": "G01",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "G01 Quản lý được cấp task.assignInternal giao việc nội bộ"
+},
+{
+"bo": "chinh",
+"ma": "L01",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "L01 Tài khoản bị khóa không đọc được cả việc của chính mình"
+},
+{
+"bo": "chinh",
+"ma": "L02",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "L02 Chưa đăng nhập không đọc được gì"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u1 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u10 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u8 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u4 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u6 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u3 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u7 · Đọc giá trị hợp đồng (vẫn chặn) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q01 u9 · Đọc giá trị hợp đồng (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u1 · Đọc giá nhập item_costs (vẫn chặn) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u10 · Đọc giá nhập item_costs (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u8 · Đọc giá nhập item_costs (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u4 · Đọc giá nhập item_costs (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u6 · Đọc giá nhập item_costs (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u3 · Đọc giá nhập item_costs (vẫn chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u7 · Đọc giá nhập item_costs (vẫn chặn) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q02",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q02 u9 · Đọc giá nhập item_costs (vẫn chặn) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u1 · Đọc toàn bộ tasks (phải tương đương bản chính) → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u10 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u8 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u4 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u6 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u3 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u7 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q03 u9 · Đọc toàn bộ tasks (phải tương đương bản chính) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u1 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u10 · Đọc đơn thanh toán theo vai trò và thành viên → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u8 · Đọc đơn thanh toán theo vai trò và thành viên → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u4 · Đọc đơn thanh toán theo vai trò và thành viên → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u6 · Đọc đơn thanh toán theo vai trò và thành viên → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u3 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u7 · Đọc đơn thanh toán theo vai trò và thành viên → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q09",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q09 u9 · Đọc đơn thanh toán theo vai trò và thành viên → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u1 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u10 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u8 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u4 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u6 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u3 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V01 u7 · Đọc đơn thanh toán của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V01",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V01 u9 · Đọc đơn thanh toán của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V02 u1 · Đọc đơn nghỉ phép của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u10 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u8 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u4 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u6 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V02 u3 · Đọc đơn nghỉ phép của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u7 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V02 u9 · Đọc đơn nghỉ phép của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u1 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u10 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u8 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u4 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u6 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u3 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V03 u7 · Đọc đơn công tác CÓ chi phí của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V03 u9 · Đọc đơn công tác CÓ chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V04 u1 · Đọc đơn công tác KHÔNG chi phí của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u10 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u8 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u4 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u6 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "V04 u3 · Đọc đơn công tác KHÔNG chi phí của u3 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u7 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "V04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "V04 u9 · Đọc đơn công tác KHÔNG chi phí của u3 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u1 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u10 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u8 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u4 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u6 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u3 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u7 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q04",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q04 u9 · Giao diện cũ: phiếu kho không giá, cờ legacyQ1 → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u1 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u10 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u8 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u4 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u6 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u3 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u7 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q05",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q05 u9 · Giao diện cũ: phiếu kho CÓ giá (chặn – giá không được lộ) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u1 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u10 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u8 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u4 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u6 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u3 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u7 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q06",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q06 u9 · Giao diện cũ: ghi giá vào items (chặn) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u1 · Giao diện cũ: cập nhật tồn items không giá → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u10 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u8 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u4 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u6 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u3 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u7 · Giao diện cũ: cập nhật tồn items không giá → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q07",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "Q07 u9 · Giao diện cũ: cập nhật tồn items không giá → cho phép"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u1 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u10 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u8 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u4 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u6 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u3 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u7 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "q1r",
+"ma": "Q08",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "Q08 u9 · Giao diện cũ: đổi role không nhật ký (đóng băng quản trị quyền) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u1 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u10",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u10 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u8",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u8 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M01 u4 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M01 u6 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u3",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u3 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u7 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M01",
+"vai": "u9",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M01 u9 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u1",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M02 u1 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u10 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u8 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u4 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u6 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u3 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u7",
+"ky_vong": "cho phép",
+"ket_qua_goc": "đạt",
+"ten": "M02 u7 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép"
+},
+{
+"bo": "bao-tri",
+"ma": "M02",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M02 u9 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u1 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u10 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u8 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u4 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u6 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u3 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u7 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M03",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M03 u9 · Ghi việc mới → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u1 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u10 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u8 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u4 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u6 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u3 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u7 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M04",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M04 u9 · Cập nhật tồn kho → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u1 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u10 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u8 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u4 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u6 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u3 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u7 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M05",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M05 u9 · Phiếu kho có cờ legacyQ1 → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u1",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u1 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u10",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u10 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u8",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u8 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u4",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u4 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u6",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u6 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u3",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u3 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u7",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u7 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "bao-tri",
+"ma": "M06",
+"vai": "u9",
+"ky_vong": "chặn",
+"ket_qua_goc": "đạt",
+"ten": "M06 u9 · Đổi quyền tài khoản → chặn"
+},
+{
+"bo": "dong-thoi",
+"ma": "M1",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "không đạt",
+"ten": "M1 10 người cùng nhận 5 đơn vị trên dòng đặt 30 → tối đa 6 thành công, lũy kế = 5 × số thành công, đúng từng dòng phiếu + bút toán"
+},
+{
+"bo": "dong-thoi",
+"ma": "M2",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "không đạt",
+"ten": "M2 5 BGĐ cùng duyệt 1 đề nghị nhận vượt → chỉ 1 lần cộng extra"
+},
+{
+"bo": "dong-thoi",
+"ma": "M3",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "không đạt",
+"ten": "M3 20 lượt nhận xen kẽ 2 dòng bởi 10 người → lũy kế mỗi dòng = tổng các lượt thành công, ≤ SL đặt, đúng từng bút toán"
+},
+{
+"bo": "dong-thoi",
+"ma": "M4",
+"vai": "",
+"ky_vong": "",
+"ket_qua_goc": "đạt",
+"ten": "M4 Mất kết nối giữa phiếu 5 dòng → \"tải lại trang\" (phiên mới) đọc phiếu, ghi tiếp dòng còn thiếu, không trùng, đánh dấu xong"
+}
+]
+}

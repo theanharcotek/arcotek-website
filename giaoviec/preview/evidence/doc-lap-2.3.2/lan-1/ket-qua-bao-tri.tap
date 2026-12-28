@@ -1,0 +1,362 @@
+TAP version 13
+# Subtest: M01 u1 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 1 - M01 u1 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 2156.877709
+  type: 'test'
+  ...
+# Subtest: M01 u10 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 2 - M01 u10 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 129.006786
+  type: 'test'
+  ...
+# Subtest: M01 u8 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 3 - M01 u8 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 112.390822
+  type: 'test'
+  ...
+# Subtest: M01 u4 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn
+ok 4 - M01 u4 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn
+  ---
+  duration_ms: 129.637311
+  type: 'test'
+  ...
+# Subtest: M01 u6 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn
+ok 5 - M01 u6 · Đọc công trình mình tham gia (đọc giữ như bản chính) → chặn
+  ---
+  duration_ms: 141.880924
+  type: 'test'
+  ...
+# Subtest: M01 u3 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 6 - M01 u3 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 92.237901
+  type: 'test'
+  ...
+# Subtest: M01 u7 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 7 - M01 u7 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 92.274396
+  type: 'test'
+  ...
+# Subtest: M01 u9 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+ok 8 - M01 u9 · Đọc công trình mình tham gia (đọc giữ như bản chính) → cho phép
+  ---
+  duration_ms: 161.801355
+  type: 'test'
+  ...
+# Subtest: M02 u1 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép
+ok 9 - M02 u1 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép
+  ---
+  duration_ms: 113.083423
+  type: 'test'
+  ...
+# Subtest: M02 u10 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 10 - M02 u10 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 77.351154
+  type: 'test'
+  ...
+# Subtest: M02 u8 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 11 - M02 u8 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 129.278203
+  type: 'test'
+  ...
+# Subtest: M02 u4 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 12 - M02 u4 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 111.894545
+  type: 'test'
+  ...
+# Subtest: M02 u6 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 13 - M02 u6 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 112.251548
+  type: 'test'
+  ...
+# Subtest: M02 u3 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 14 - M02 u3 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 148.166199
+  type: 'test'
+  ...
+# Subtest: M02 u7 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép
+ok 15 - M02 u7 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → cho phép
+  ---
+  duration_ms: 80.284608
+  type: 'test'
+  ...
+# Subtest: M02 u9 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+ok 16 - M02 u9 · Đọc giá trị hợp đồng (vẫn chặn như bản chính) → chặn
+  ---
+  duration_ms: 87.922024
+  type: 'test'
+  ...
+# [2026-12-28T01:24:16.979Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u1 · Ghi việc mới → chặn
+ok 17 - M03 u1 · Ghi việc mới → chặn
+  ---
+  duration_ms: 93.25761
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.055Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a3d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u10 · Ghi việc mới → chặn
+ok 18 - M03 u10 · Ghi việc mới → chặn
+  ---
+  duration_ms: 75.266454
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.135Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a3f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u8 · Ghi việc mới → chặn
+ok 19 - M03 u8 · Ghi việc mới → chặn
+  ---
+  duration_ms: 79.615531
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.200Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a41 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u4 · Ghi việc mới → chặn
+ok 20 - M03 u4 · Ghi việc mới → chặn
+  ---
+  duration_ms: 64.803253
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.273Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u6 · Ghi việc mới → chặn
+ok 21 - M03 u6 · Ghi việc mới → chặn
+  ---
+  duration_ms: 72.498338
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.351Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a45 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u3 · Ghi việc mới → chặn
+ok 22 - M03 u3 · Ghi việc mới → chặn
+  ---
+  duration_ms: 78.85455
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.423Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u7 · Ghi việc mới → chặn
+ok 23 - M03 u7 · Ghi việc mới → chặn
+  ---
+  duration_ms: 71.444542
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.521Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a49 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L361, false for 'update' @ L367
+# Subtest: M03 u9 · Ghi việc mới → chặn
+ok 24 - M03 u9 · Ghi việc mới → chặn
+  ---
+  duration_ms: 98.940848
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.621Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a4b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u1 · Cập nhật tồn kho → chặn
+ok 25 - M04 u1 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 98.340895
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.691Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u10 · Cập nhật tồn kho → chặn
+ok 26 - M04 u10 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 70.438209
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.758Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u8 · Cập nhật tồn kho → chặn
+ok 27 - M04 u8 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 66.89812
+  type: 'test'
+  ...
+# [2026-12-28T01:24:17.922Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a51 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u4 · Cập nhật tồn kho → chặn
+ok 28 - M04 u4 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 163.615211
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.076Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a53 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u6 · Cập nhật tồn kho → chặn
+ok 29 - M04 u6 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 154.555735
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.159Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a55 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u3 · Cập nhật tồn kho → chặn
+ok 30 - M04 u3 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 82.475949
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.227Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a57 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u7 · Cập nhật tồn kho → chặn
+ok 31 - M04 u7 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 67.916424
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.331Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a59 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L304
+# Subtest: M04 u9 · Cập nhật tồn kho → chặn
+ok 32 - M04 u9 · Cập nhật tồn kho → chặn
+  ---
+  duration_ms: 103.879205
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.445Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a5b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u1 · Phiếu kho có cờ legacyQ1 → chặn
+ok 33 - M05 u1 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 113.685705
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.564Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a5d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u10 · Phiếu kho có cờ legacyQ1 → chặn
+ok 34 - M05 u10 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 118.583143
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.630Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a5f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u8 · Phiếu kho có cờ legacyQ1 → chặn
+ok 35 - M05 u8 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 66.566247
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.685Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a61 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u4 · Phiếu kho có cờ legacyQ1 → chặn
+ok 36 - M05 u4 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 54.419716
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.745Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a63 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u6 · Phiếu kho có cờ legacyQ1 → chặn
+ok 37 - M05 u6 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 59.653909
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.808Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a65 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u3 · Phiếu kho có cờ legacyQ1 → chặn
+ok 38 - M05 u3 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 62.998262
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.865Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a67 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u7 · Phiếu kho có cờ legacyQ1 → chặn
+ok 39 - M05 u7 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 58.082105
+  type: 'test'
+  ...
+# [2026-12-28T01:24:18.937Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a69 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L309, false for 'update' @ L318
+# Subtest: M05 u9 · Phiếu kho có cờ legacyQ1 → chặn
+ok 40 - M05 u9 · Phiếu kho có cờ legacyQ1 → chặn
+  ---
+  duration_ms: 70.590455
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.002Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a6b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u1 · Đổi quyền tài khoản → chặn
+ok 41 - M06 u1 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 65.329361
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.070Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a6d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u10 · Đổi quyền tài khoản → chặn
+ok 42 - M06 u10 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 67.901757
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.122Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a6f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u8 · Đổi quyền tài khoản → chặn
+ok 43 - M06 u8 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 52.151671
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.207Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a71 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u4 · Đổi quyền tài khoản → chặn
+ok 44 - M06 u4 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 84.929999
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.267Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a73 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u6 · Đổi quyền tài khoản → chặn
+ok 45 - M06 u6 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 59.994087
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.319Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a75 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u3 · Đổi quyền tài khoản → chặn
+ok 46 - M06 u3 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 52.120828
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.384Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a77 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u7 · Đổi quyền tài khoản → chặn
+ok 47 - M06 u7 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 64.651046
+  type: 'test'
+  ...
+# [2026-12-28T01:24:19.467Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x70c91a79 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L66
+# Subtest: M06 u9 · Đổi quyền tài khoản → chặn
+ok 48 - M06 u9 · Đổi quyền tài khoản → chặn
+  ---
+  duration_ms: 82.909354
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6841.557469

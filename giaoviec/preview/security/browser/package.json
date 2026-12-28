@@ -1,0 +1,7 @@
+{
+  "name": "arcotek-m4-trinh-duyet",
+  "private": true,
+  "type": "module",
+  "description": "GĐ 2.3.3 – thử M4 trong trình duyệt thật (mất mạng + tải lại trang) với Firestore Emulator. Tùy chọn, cài riêng.",
+  "devDependencies": { "playwright": "1.49.1" }
+}

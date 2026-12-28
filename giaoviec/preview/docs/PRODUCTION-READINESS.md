@@ -1,6 +1,6 @@
 # PRODUCTION-READINESS – Đánh giá sẵn sàng triển khai (giai đoạn 2.3)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – Kết luận hiện hành: **NO-GO**
 | # | Điều kiện GO | Trạng thái 2.3.1 |
@@ -13,7 +13,7 @@
 | 6 | Apps Script thử nghiệm (file lớn, email, quyền Drive) kiểm trên Google thật | CHƯA KIỂM THỬ (PASS giả lập 14/14) |
 | 7 | Kiểm nhiều người dùng + dữ liệu quy mô lớn trên Staging | Công cụ sẵn sàng; CHƯA chạy |
 | 8 | Lượt đọc đo trên Staging dưới hạn mức | CHƯA đo thật (ước tính 40–45 nghìn / ngày) |
-Chi tiết: GD2.3.2-BAO-CAO.md (lịch sử: GD2.3.1-BAO-CAO.md).
+Chi tiết: GD2.3.3-BAO-CAO.md (lịch sử: GD2.3.2-BAO-CAO.md, GD2.3.1-BAO-CAO.md).
 
 
 ## [LỊCH SỬ 2.3] Kết luận: **NO-GO** – giữ nguyên cho tới khi có bằng chứng Emulator trên đúng phiên bản đã tích hợp và bằng chứng Staging.
@@ -107,3 +107,9 @@ Chi tiết: GD2.3.2-BAO-CAO.md (lịch sử: GD2.3.1-BAO-CAO.md).
 | Q7 | Gói Blaze (sao lưu chuẩn, Cloud Functions ghi sổ phía máy chủ) | Cân nhắc sau staging; đặt ngân sách cảnh báo 5 USD / tháng nếu bật |
 | Q8 | Ai chạy migration và giữ bản sao lưu | Anh (tài khoản chủ sở hữu), lưu thư mục riêng có mã hóa |
 | Q9 | Thời điểm cửa sổ bảo trì | Ngoài giờ làm việc, 2–3 giờ |
+
+## GĐ 2.3.3 – điều kiện phát hành bổ sung
+1. 5 bộ Emulator đạt đúng số ca (808 / 104 / 48 / 10 / 17), 852 ca gốc còn đủ, kỳ vọng đổi đúng danh sách, đủ bằng chứng độ phủ (mã 0, không phải 6).
+2. Lặp M1–M4 × 10 đạt cả 10 lần; M4 trình duyệt đạt.
+3. Diễn tập R0–R5 (+R9) đạt trên Emulator và Staging; sao lưu → khôi phục đạt.
+4. Số đo hạn mức thật trên Staging (Console) ≤ mục tiêu (< 25.000 đọc, < 10.000 ghi / ngày) cho số người dự kiến.

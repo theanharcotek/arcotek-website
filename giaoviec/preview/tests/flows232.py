@@ -13,31 +13,42 @@ async def page_as(b, uid, keep=None):
     await pg.goto(BASE); await pg.evaluate(f"sessionStorage.setItem('pv-as','{uid}')")
     if keep: await pg.evaluate("k => sessionStorage.setItem('pv-db', k)", keep)
     await pg.reload(); await pg.wait_for_timeout(1500); return pg, errs
+SWITCH_JS = "window.__switchAs = async u => { window.__autoUser = { uid: u }; window.__app.S.me = { ...window.__db.docs['users/' + u], uid: u }; };"
 async def switch(pg, uid):   # đổi người dùng mô phỏng trong cùng phiên dữ liệu
     await pg.evaluate("u => { window.__autoUser = { uid: u }; window.__app.S.me = { ...window.__db.docs['users/' + u], uid: u }; }", uid)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         # ---- (1) số dư đầu kỳ ----
-        pg, errs = await page_as(b, 'u7')
+        pg, errs = await page_as(b, 'u7'); await pg.evaluate(SWITCH_JS)
         r = await pg.evaluate("async () => {" + PRE + """
+          // GĐ 2.3.3: BGĐ lập đợt chốt (Rules chính) → chế độ CHỐT SỔ → Kế toán được chỉ định lập số dư
+          await window.__switchAs('u1'); const t = Date.now(), cs = await A.csCreate({ cutoff: t - 120000, openFrom: t - 60000, openUntil: t + 3600e3, signers: { kho: 'u9', ketoan: 'u7', bgd: 'u1' } });
+          window.__rulesMode = 'chotso'; await window.__switchAs('u7');
           const items = Object.fromEntries(Object.keys(S.items).map((id, k) => [id, { qty: +(S.items[id].qty || 0), value: (+(S.items[id].qty || 0)) * (1000 + k) }]));
-          const id = await A.obCreate(JSON.stringify({ items }), Date.now() - 60000, 'G23'); const ob = D['opening_balance/' + id];
+          const C = { id: cs, ...D['chot_so/' + cs] }; window.__cs = C;
+          const id = await A.obCreate(JSON.stringify({ items }), C, 'G23'); const ob = D['opening_balance/' + id];
           const bad = await denied(F.updateDoc(F.doc(db, 'opening_balance', id), { note: 'sửa' }));
           return JSON.stringify({ id, ob: { cutoff: ob.cutoff, items: ob.items, hash: ob.hash, hashQty: ob.hashQty }, bad }); }""")
         r = json.loads(r); ob = r['ob']
         node = subprocess.run(['node', '--input-type=module', '-e', f"import {{ obHashes }} from '{SCRIPTS}/migrate-lib.mjs'; console.log(JSON.stringify(obHashes({json.dumps({'cutoff': ob['cutoff'], 'items': ob['items']})})))"], capture_output=True, text=True)
         H = json.loads(node.stdout or '{}')
         rec('G23', 'Kế toán lập số dư; băm trình duyệt = băm script chuyển đổi; nội dung không sửa được', H.get('hash') == ob['hash'] and H.get('hashQty') == ob['hashQty'] and r['bad'], f"băm {ob['hash'][:12]}… khớp={H.get('hash') == ob['hash']}; sửa bị chặn={r['bad']}")
-        steps = [('u1', 'bgd', 'BGĐ duyệt trước khi đủ chữ ký', False), ('u7', 'kho', 'Kế toán ký thay vai trò Thủ kho', False), ('u9', 'kho', 'Thủ kho ký số lượng', True),
+        steps = [('u1', 'bgd', 'BGĐ duyệt trước khi đủ chữ ký', False), ('u7', 'ketoan', 'Kế toán ký TRƯỚC Thủ kho', False), ('u7', 'kho', 'Kế toán ký thay vai trò Thủ kho', False), ('u9', 'kho', 'Thủ kho ký số lượng', True),
                  ('u3', 'ketoan', 'Nhân viên thi công ký vai trò Kế toán', False), ('u7', 'ketoan', 'Kế toán ký giá trị', True), ('u1', 'bgd', 'BGĐ phê duyệt', True)]
         res = []
         for uid, role, name, want in steps:
             await switch(pg, uid)
             got = await pg.evaluate("async ([id, role]) => {" + PRE + """
               const f = new File([new TextEncoder().encode('bien-ban-' + role + '-' + Date.now())], 'bien-ban.pdf');
-              try { await A.obSign(id, window.__db.docs['opening_balance/' + id], role, f); return true; } catch (e) { return false; } }""", [r['id'], role])
-            res.append(f"{name}: {'được' if got else 'chặn'}"); rec('G24', name + (' → cho phép' if want else ' → chặn'), got == want, 'được' if got else 'chặn')
+              const sg = {}; for (const x of ['kho', 'ketoan', 'bgd']) if (D['opening_balance/' + id + '/sign/' + x]) sg[x] = D['opening_balance/' + id + '/sign/' + x];
+              // gọi THẲNG Firestore (bỏ qua kiểm tra giao diện) để chứng minh Rules mô phỏng cũng chặn
+              const direct = await F.setDoc(F.doc(db, 'opening_balance', id, 'sign', role), { uid: S.me.uid, hash: role === 'kho' ? window.__db.docs['opening_balance/' + id].hashQty : window.__db.docs['opening_balance/' + id].hash, at: F.serverTimestamp(), evidenceSha: 'e'.repeat(64) }).then(() => true, () => false);
+              if (direct) { delete D['opening_balance/' + id + '/sign/' + role]; }
+              let ui = true; try { await A.obSign(id, window.__db.docs['opening_balance/' + id], role, f, window.__cs, sg); } catch (e) { ui = false; } return [direct, ui]; }""", [r['id'], role])
+            got = got[0] and got[1] if want else not (got[0] or got[1])
+            got = got if want else not got
+            res.append(f"{name}: {'được' if got else 'chặn'}"); rec('G24', name + (' → cho phép' if want else ' → chặn') + ' (Rules mô phỏng + giao diện)', got == want, 'được' if got else 'chặn')
         await pg.close()
         # ---- (2) mất kết nối giữa phiếu 20 dòng, tải lại trang, tiếp tục bằng nút trên giao diện ----
         pg, errs = await page_as(b, 'u7')

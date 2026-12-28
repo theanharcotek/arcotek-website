@@ -1,6 +1,6 @@
 # DATA-INTEGRITY – Toàn vẹn dữ liệu và khả năng mở rộng (giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1
 | Mã | Thay đổi |
@@ -78,3 +78,9 @@ D-05 (công nợ theo NCC) và D-06 (tạm ứng theo người) chưa làm ở G
 2. Subcollection cho `projects.docs/maint/repairs`, `tasks.log`.
 3. Màn đối soát D-02, D-03.
 4. Script đối soát và migration có dry-run, hash trước / sau.
+
+## GĐ 2.3.3 – bổ sung
+- Phiếu nhận: đầu phiếu ↔ dòng ↔ bút toán đếm và cộng **phía máy chủ** (Rules); không còn phiếu rỗng "đang ghi" vô hạn (tự hủy khi bị từ chối dòng đầu; quá 24 giờ BGĐ đóng).
+- Đối soát mới D-10 (đầu phiếu ↔ dòng ↔ bút toán, kể cả phiếu bị từ chối / một phần / hủy), D-11 (lũy kế ↔ tổng SL dòng phiếu).
+- Chuyển đổi: kế hoạch ban đầu lưu một lần, mỗi lượt một tệp kế hoạch + nhật ký JSONL (không bị lượt cuối ghi đè); đối soát từng mã xuất CSV.
+- Khôi phục giữ giao dịch sau mốc sao lưu (SAO-LUU-KHOI-PHUC.md).

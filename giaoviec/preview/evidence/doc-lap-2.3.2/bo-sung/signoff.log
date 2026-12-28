@@ -1,0 +1,6 @@
+kho ["Thiếu chữ ký Kế toán (giá trị)","Thiếu chữ ký Ban giám đốc (phê duyệt)"]
+ketoan ["Thiếu chữ ký Ban giám đốc (phê duyệt)"]
+bgd []
+PASS: 3 signers via SDK, then admin read and checkOpening
+Unit only: accounting before warehouse, checkOpening errors: []
+After stock move ["Có 1 phiếu kho sau mốc chốt sổ – chưa khóa ghi, phải kiểm kê lại"]

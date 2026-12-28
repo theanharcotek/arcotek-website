@@ -1,0 +1,10 @@
+firestore.rules.maint
+[2026-12-28T01:23:28.366Z]  @firebase/firestore: Firestore (10.12.2): GrpcConnection RPC 'Write' stream 0x769b8873 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L271, false for 'update' @ L275
+R3 create permission-denied
+firestore.rules
+R3 create OK
+sign ketoan OK
+sign kho OK
+sign bgd OK
+checkOpening []

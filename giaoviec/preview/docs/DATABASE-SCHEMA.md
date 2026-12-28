@@ -1,6 +1,6 @@
 # DATABASE SCHEMA – Firestore (bản 2.2, đề xuất)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – lược đồ hiện hành (thay phần `po_track` mảng của 2.3)
 | Collection / trường | Mô tả |
@@ -187,3 +187,12 @@ Mỗi người có quyền tài chính đăng ký thêm tối đa 4 listener cho
 - Dữ liệu tài chính chi tiết (`project_fin`, `project_budget` + `adjustments`, `project_costs/entries`, `receipts`, `fin_tx`) **chỉ đăng ký đọc khi mở chi tiết công trình** đó, và hủy khi rời đi.
 - `stock_move_costs` chỉ đọc khi xem / in phiếu.
 - Còn tải toàn bộ khi đăng nhập: `users`, `templates`, `items`, `item_costs` (người có giá), `stock_moves` (500 gần nhất), `projects` (theo phạm vi), `tasks` (theo phạm vi – **cần phân trang**, DATA-INTEGRITY mục 4).
+
+## GĐ 2.3.3 – bổ sung
+| Đường dẫn | Trường mới / thay đổi |
+|---|---|
+| `receipts/{rid}` | `nDone`, `totDone`, `lastLine`, `lastAt` (tiến độ – cập nhật cùng giao dịch ghi dòng); `ts` (thời gian máy chủ lúc tạo); đóng: `status` ∈ `dang-ghi / xong / mot-phan / huy`, `closedAt`, `closedBy`, `closeTs`, `closeReason` |
+| `project_costs/{pid}/entries/rcv_{rid}_{i}` | không đổi (số tiền = SL × giá của đúng dòng) |
+| `chot_so/{id}` | đợt chốt: `cutoff`, `openFrom`, `openUntil` (ms), `signers {kho, ketoan, bgd}`, `maxItems`, `status mo/dong`, `createdBy`, `createdTs`, `closedBy`, `closedTs` |
+| `opening_balance/{id}` (id = id đợt) | thêm `createdTs` (thời gian máy chủ); `sign/{kho|ketoan|bgd}.at` = **thời gian máy chủ** (Timestamp, trước đây số ms máy khách) |
+| `system/bao_tri` · `system/tiet_kiem` · `system/canh_bao` · `system/sao_luu` | cờ bảo trì / chốt sổ · chế độ tiết kiệm · lịch sử cảnh báo hạn mức (≤ 20) · trạng thái sao lưu (chỉ script) |

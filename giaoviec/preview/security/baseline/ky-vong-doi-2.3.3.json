@@ -1,0 +1,11 @@
+{
+ "ghi_chu": "Kỳ vọng đổi so với 852 ca gốc GĐ 2.3.2 (theo mã + vai trò). Lý do: quyết định R3 – lập / ký số dư chỉ được trong chế độ CHỐT SỔ (firestore.rules.chotso), Rules chính từ chối; các ca dương tính chuyển sang rules.chotso.test.mjs (H01–H08). Bộ chạy dừng với mã 2 nếu có thay đổi kỳ vọng không nằm trong danh sách này.",
+ "doi": [
+  {"bo": "chinh", "ma": "O01", "vai": "u1", "truoc": "cho phép", "sau": "chặn"},
+  {"bo": "chinh", "ma": "O01", "vai": "u7", "truoc": "cho phép", "sau": "chặn"},
+  {"bo": "chinh", "ma": "O03", "vai": "u9", "truoc": "cho phép", "sau": "chặn"},
+  {"bo": "chinh", "ma": "O05", "vai": "u7", "truoc": "cho phép", "sau": "chặn"},
+  {"bo": "chinh", "ma": "O06", "vai": "u1", "truoc": "cho phép", "sau": "chặn"},
+  {"bo": "chinh", "ma": "O09", "vai": "u7", "truoc": "cho phép", "sau": "chặn"}
+ ]
+}

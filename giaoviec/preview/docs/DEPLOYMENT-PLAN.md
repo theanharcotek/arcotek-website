@@ -1,6 +1,6 @@
 # DEPLOYMENT-PLAN – Kế hoạch triển khai (bản sửa giai đoạn 2.2)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – bổ sung
 - Trước chuyển đổi chính thức: **biên bản số dư đầu kỳ** do thủ kho kiểm đếm và kế toán đối chiếu, 2 người khác nhau ký; tệp `so-du-dau-ky.json` có 2 xác nhận; script từ chối nếu thiếu.
@@ -77,3 +77,6 @@ Nếu một bước không qua → dừng, giữ Rules bảo trì, xử lý ho�
 
 ## 5. Phân trang công việc (trước khi lên 50 người)
 Làm trước khi số việc vượt ~3.000 hoặc người dùng vượt ~20 (FIREBASE-COST-ESTIMATE).
+
+## GĐ 2.3.3 – bổ sung
+Thứ tự dán Rules khi triển khai thật (sau khi Staging đạt): Rules chính hiện hành → BGĐ lập đợt chốt + bật cờ → **bảo trì** → kiểm kê → **chốt sổ** → lập + ký → **bảo trì** → chuyển đổi → đối soát → **Rules 2.3.3 chính** → tắt cờ, kết thúc đợt. Mỗi bước có bằng chứng (drill-ket-qua/). Không tự triển khai.

@@ -1,0 +1,16 @@
+ĐẠT Không có token → Chưa đăng nhập.
+ĐẠT Token giả → Phiên đăng nhập không hợp lệ.
+ĐẠT Tài khoản bị khóa → Tài khoản bị khóa
+ĐẠT Kế toán tải file vào đơn được xem → OK
+ĐẠT Thi công tải file vào đơn KHÔNG được xem → Không có quyền với công việc / đơn này
+ĐẠT CHT (u3) tải hồ sơ công trình p0 – thiếu proj.edit → Thiếu quyền proj.edit
+ĐẠT PM (u8) tải hồ sơ công trình p0 → OK
+ĐẠT PM (u8) tải hồ sơ TÀI CHÍNH p0 – thiếu fin.docs → Thiếu quyền fin.docs.edit
+ĐẠT Kế toán tải hồ sơ tài chính p0 → OK
+ĐẠT File 20 MB gửi 3 phần (8 + 8 + 4 MB), tiếp tục theo vị trí máy chủ trả về
+ĐẠT Dùng phiên tải lên của đối tượng khác → Phiên tải lên không hợp lệ hoặc đã hết hạn.
+ĐẠT File > 2 GB → Kích thước file không hợp lệ (tối đa 2 GB).
+ĐẠT Gửi email: chỉ thành viên còn hoạt động có email → 1 email
+File không chia sẻ công khai: ĐẠT
+ĐẠT Trỏ nhầm project production → Bản STAGING không được trỏ tới project production.
+TỔNG 14/14

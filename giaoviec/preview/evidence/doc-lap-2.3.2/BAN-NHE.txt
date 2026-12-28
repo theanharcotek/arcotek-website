@@ -1,0 +1,1 @@
+Bản nhẹ bỏ các báo cáo độ phủ HTML/JSON. Giữ kết quả TAP, JSON tổng hợp và log. Dùng PROMPT-CLAUDE.txt đã gộp yêu cầu vận hành miễn phí.

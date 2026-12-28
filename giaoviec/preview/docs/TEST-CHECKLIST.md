@@ -1,6 +1,6 @@
 # TEST-CHECKLIST – giai đoạn 2.3 (kèm kết quả 2.2 bên dưới)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – tổng hợp hiện hành
 Bảng kết quả theo loại của bản 2.3.1: **GD2.3.1-BAO-CAO.md §3** (nguồn duy nhất). Bảng "GĐ 2.3 – tổng hợp" bên dưới là **lịch sử của bản 2.3** (SHA 41ca7b9b…) – người rà soát đã chạy Emulator: 522/525 (3 lỗi W15 do mã kiểm thử), không dùng cho bản 2.3.1.
@@ -268,3 +268,34 @@ Xem PERMISSION-COMPLIANCE.md mục 5 (360 phép thử).
 | G24 | BGĐ phê duyệt → cho phép | PASS mô phỏng | được |
 | G25 | Mất kết nối giữa phiếu 20 dòng → tải lại trang → nút "Tiếp tục ghi" → đủ 20 dòng, 20 bút toán, lũy kế đúng, không trùng | PASS mô phỏng | sau ngắt: 7/20 dòng, 'dang-ghi'; nút: có; sau tiếp tục: 20 dòng, 20 bút toán, 'xong' |
 | PASS Staging | Diễn tập R0–R9 (`staging/STAGING-PLAN.md`) | CHƯA | chưa dựng Staging |
+
+## GĐ 2.3.3 – mục kiểm thử mới
+| Mã | Nội dung | Loại / kết quả | Ghi chú |
+|---|---|---|---|
+| M1–M4 (gốc) · M5–M10 | Đồng thời bằng mã web (`receipt-core`): phân loại + xác minh, tự hủy, một phần, hai phiên, thu hồi quyền, mất mạng SDK, chống trùng | CHƯA KIỂM THỬ Emulator | + lặp M1–M4 × 10 |
+| M4-trình duyệt | Mất mạng thật + tải lại trang (Chromium + Emulator) | CHƯA KIỂM THỬ | browser/m4-browser.mjs |
+| X24–X28 · K01–K09 | Vòng đời phiếu · đợt chốt · cờ hệ thống (× 8 vai trò) | CHƯA KIỂM THỬ Emulator | rules.test.mjs |
+| H01–H11 | Chế độ chốt sổ | CHƯA KIỂM THỬ Emulator | rules.chotso.test.mjs |
+| R0–R9 | Diễn tập liên tục | CHƯA KIỂM THỬ | drill-r1-r5.mjs |
+| S11–S16 | checkOpening: thứ tự, khung giờ, người chỉ định, đợt chốt, bằng chứng, người lập | PASS mô phỏng 29/29 | d07-tests.mjs |
+| B1–B10 | Sao lưu / khôi phục | PASS mô phỏng 10/10 | sao-luu-tests.mjs |
+| G30 | Phiếu bị từ chối ngay dòng đầu (người khác vừa nhận hết) → tự HỦY có lý do, giữ lịch sử, không còn phiếu rỗng | PASS mô phỏng | flows233 |
+| G31 | Phiếu nhận MỘT PHẦN: dừng ở dòng vượt, còn "đang ghi"; nút "Đóng phần đã nhận" trên giao diện → "một phần", không xóa dòng | PASS mô phỏng | flows233 |
+| G32 | Nút "Đóng phần đã nhận" (giao diện) → trạng thái "một phần", giữ 2 dòng, có lý do | PASS mô phỏng | flows233 |
+| G33 | Hai phiên cùng người lập "Tiếp tục ghi" một phiếu dở cùng lúc → đủ dòng, không trùng; người khác bị chặn | PASS mô phỏng | flows233 |
+| G34 | Mất mạng giữa phiếu (SDK ngoại tuyến) → "mất mạng", không ghi sai; có mạng → tiếp tục đủ dòng | PASS mô phỏng | flows233 |
+| G35 | Thu hồi quyền giữa chừng → "mất quyền", không ghi thêm; BGĐ chỉ đóng phiếu khi quá 24 giờ, khớp số dòng | PASS mô phỏng | flows233 |
+| G36 | Đối soát D-10 / D-11 trên các phiếu trên (kể cả bị từ chối / một phần / hủy) → không lệch; sửa tay 1 bút toán → D-10 báo lệch | PASS mô phỏng | flows233 |
+| G37 | Chế độ bảo trì: cờ bật → banner "chỉ đọc"; mọi ghi bị Rules chặn với thông báo bảo trì; tắt → ghi lại được | PASS mô phỏng | flows233 |
+| R01 | u1: tab "Tài nguyên hệ thống" hiện | PASS mô phỏng | tai-nguyen233 |
+| R01 | u7: tab "Tài nguyên hệ thống" ẩn | PASS mô phỏng | tai-nguyen233 |
+| R01 | u3: tab "Tài nguyên hệ thống" ẩn | PASS mô phỏng | tai-nguyen233 |
+| R02 | Màn hiển thị đủ 4 loại nguồn: ƯỚC TÍNH, ĐO PHIÊN NÀY, CHƯA XÁC ĐỊNH (+ THẬT sau khi đếm) | PASS mô phỏng | tai-nguyen233 |
+| R03 | Đếm số tài liệu trên máy chủ → nhãn THẬT | PASS mô phỏng | tai-nguyen233 |
+| R04 | Không có Apps Script → dung lượng Drive "CHƯA XÁC ĐỊNH" (không bịa số) | PASS mô phỏng | tai-nguyen233 |
+| R05 | Ngưỡng cảnh báo 60 / 80 / 90% | PASS mô phỏng | tai-nguyen233 |
+| R06 | BGĐ bật chế độ tiết kiệm → lưu system/tiet_kiem, giao diện áp dụng | PASS mô phỏng | tai-nguyen233 |
+| R07 | Nhân viên không tắt / bật được chế độ tiết kiệm (Rules mô phỏng) | PASS mô phỏng | tai-nguyen233 |
+| R08 | Dự báo vượt 60% → ghi lịch sử cảnh báo (≤ 20 mục) và hiển thị | PASS mô phỏng | tai-nguyen233 |
+| R09 | Danh mục vật tư chỉ tải khi vào Kho, hủy listener khi rời | PASS mô phỏng | tai-nguyen233 |
+| R10 | Trang đầu công việc ≤ 50 (+ đơn ≤ 50 / nhóm) thay vì 100 | PASS mô phỏng | tai-nguyen233 |

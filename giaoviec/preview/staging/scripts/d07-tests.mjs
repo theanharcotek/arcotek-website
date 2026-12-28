@@ -43,12 +43,14 @@ async function signed(db, values = { i1: 480000, i2: 480000, i3: 900000 }, o = {
   db.M.set('opening_balance/ob', ob); const ev = 'e'.repeat(64);
   const sg = { kho: { uid: 'k1', hash: ob.hashQty, at: CUT + 10, evidenceSha: ev }, ketoan: { uid: 'k2', hash: ob.hash, at: CUT + 20, evidenceSha: ev }, bgd: { uid: 'b1', hash: ob.hash, at: CUT + 30, evidenceSha: ev }, ...(o.signs || {}) };
   for (const [r, g] of Object.entries(sg)) if (g) db.M.set('opening_balance/ob/sign/' + r, g); else db.M.delete('opening_balance/ob/sign/' + r);
+  // GĐ 2.3.3: đợt chốt sổ cùng id – người ký được chỉ định, khung giờ ký, giới hạn số mã
+  if (!o.noCs) db.M.set('chot_so/ob', { cutoff: CUT, openFrom: CUT + 5, openUntil: CUT + 100000, signers: { kho: 'k1', ketoan: 'k2', bgd: 'b1' }, maxItems: 5000, status: 'mo', createdBy: 'b1' });
   return loadOpening(db, 'ob');
 }
 const itemsOf = db => Object.fromEntries([...db.M.keys()].filter(k => /^items\/[^/]+$/.test(k)).map(k => [k.split('/')[1], db.M.get(k)]));
 async function migrate(db, O, onBatch) { const errs = checkOpening(O, itemsOf(db)); const G = await buildPlan(db, { O: errs.length ? null : O, DEL }); return applyPlan(db, G, onBatch); }
 async function scenario(extra) { const db = fakeDb(base(extra)); const A = await snapshot(db); const O = await signed(db); await migrate(db, O); return { db, A, OB: O }; }
-const blocked = async (name, mut, re) => { const db = fakeDb(base()); const O = await signed(db, undefined, mut.signs ? { signs: mut.signs } : {}); if (mut.after) await mut.after(db, O); const O2 = mut.after ? await loadOpening(db, 'ob') : O;
+const blocked = async (name, mut, re) => { const db = fakeDb(base()); const O = await signed(db, undefined, { ...(mut.signs ? { signs: mut.signs } : {}), noCs: !!mut.noCs }); if (mut.after) await mut.after(db, O); const O2 = mut.after ? await loadOpening(db, 'ob') : O; if (mut.evidence) O2.evidence = mut.evidence;
   const errs = checkOpening(O2, itemsOf(db)); if (!errs.some(e => re.test(e))) throw Error('không chặn; lỗi: ' + errs.join(' | ')); const n = await migrate(db, O2); if (db.M.has('item_costs/i1')) throw Error('vẫn tạo giá trị tồn'); return errs.find(e => re.test(e)); };
 const R = []; const T = async (id, name, fn) => { try { const d = await fn(); R.push([id, 'PASS mô phỏng', name, d]); } catch (e) { R.push([id, 'FAIL', name, e.message]); } };
 const expectBad = (res, re) => { const hit = res.bad.filter(b => re.test(b)); if (!hit.length) throw Error('không phát hiện; lỗi báo: ' + res.bad.join(' | ')); return hit[0]; };
@@ -79,8 +81,15 @@ await T('S4b', 'Sửa giá trị sau khi ký (giữ băm cũ) → chặn', () =>
 await T('S5', 'Thiếu bằng chứng biên bản → chặn', () => blocked('', { signs: { kho: { uid: 'k1', hash: null, at: CUT + 10, evidenceSha: '' } } }, /thiếu bằng chứng/));
 await T('S6', 'Mã người ký rỗng / có khoảng trắng (uid.patch) → chặn', async () => { const a = await blocked('', { after: db => { db.M.get('opening_balance/ob/sign/kho').uid = ' k1 '; } }, /mã người ký không hợp lệ/); await blocked('', { after: db => { db.M.get('opening_balance/ob/sign/ketoan').uid = ''; } }, /mã người ký không hợp lệ/); return a; });
 await T('S7', 'Có phiếu kho sau mốc chốt sổ (chưa khóa ghi) → chặn', () => blocked('', { after: db => { db.M.set('stock_moves/late', { type: 'in', createdAt: CUT + 5, items: [] }); } }, /sau mốc chốt sổ/));
-await T('S8', 'BGĐ phê duyệt trước khi đủ 2 chữ ký → chặn', () => blocked('', { after: db => { db.M.get('opening_balance/ob/sign/bgd').at = CUT + 15; } }, /BGĐ phê duyệt trước/));
+await T('S8', 'BGĐ phê duyệt trước khi đủ 2 chữ ký → chặn', () => blocked('', { after: db => { db.M.get('opening_balance/ob/sign/bgd').at = CUT + 15; } }, /Sai thứ tự ký: Ban giám đốc/));
 await T('S9', 'Tài khoản người ký đã khóa → chặn', () => blocked('', { after: db => { db.M.get('users/k1').active = false; } }, /đã khóa/));
+// ---- GĐ 2.3.3: đợt chốt sổ, thứ tự Thủ kho → Kế toán → BGĐ theo thời gian máy chủ, người được chỉ định, bằng chứng ----
+await T('S11', 'Kế toán ký TRƯỚC Thủ kho (thời gian máy chủ) → chặn', () => blocked('', { signs: { kho: { uid: 'k1', hash: null, at: CUT + 25, evidenceSha: 'e'.repeat(64) } }, after: db => { const ob = db.M.get('opening_balance/ob'); db.M.get('opening_balance/ob/sign/kho').hash = ob.hashQty; } }, /Sai thứ tự ký: Kế toán/));
+await T('S12', 'Ký ngoài khung giờ của đợt chốt → chặn', () => blocked('', { after: db => { db.M.get('chot_so/ob').openUntil = CUT + 15; } }, /ngoài khung giờ/));
+await T('S13', 'Người cùng hồ sơ nhưng KHÔNG được chỉ định ký → chặn', () => blocked('', { after: db => { db.M.set('users/k1b', { profile: 'kho', active: true }); db.M.get('opening_balance/ob/sign/kho').uid = 'k1b'; } }, /không phải người được chỉ định/));
+await T('S14', 'Thiếu đợt chốt sổ (số dư lập ngoài quy trình) → chặn', () => blocked('', { noCs: true }, /Thiếu đợt chốt sổ/));
+await T('S15', 'Bằng chứng biên bản không khớp tệp đã quét (--bang-chung) → chặn', () => blocked('', { evidence: new Set(['f'.repeat(64)]) }, /không tìm thấy tệp biên bản/));
+await T('S16', 'Số dư không do Kế toán được chỉ định lập → chặn', () => blocked('', { after: db => { db.M.get('opening_balance/ob').createdBy = 'b1'; } }, /không do Kế toán được chỉ định/));
 await T('S10', 'Ký trước mốc chốt sổ → chặn', () => blocked('', { after: db => { db.M.get('opening_balance/ob/sign/kho').at = CUT - 1; } }, /trước mốc chốt sổ/));
 await T('D8', 'Chạy lại chuyển đổi nhiều lần: không ghi thêm, kết quả không đổi', async () => { const { db, A, OB } = await scenario(); const s1 = await snapshot(db); const n2 = await migrate(db, OB), n3 = await migrate(db, OB); const s3 = await snapshot(db);
   ok(n2 === 0 && n3 === 0, `lần 2 ghi ${n2}, lần 3 ghi ${n3}`); ok(JSON.stringify(s1.canon) === JSON.stringify(s3.canon), 'dữ liệu đổi sau khi chạy lại'); ok(!compare(A, s3, OB).bad.length, 'đối soát lệch'); return 'lần 2, 3: 0 thao tác'; });

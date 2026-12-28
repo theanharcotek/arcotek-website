@@ -1,0 +1,19 @@
+{
+ "runs": [
+  {
+   "at": "2026-12-28T01:22:09.209Z",
+   "planned": 453
+  },
+  {
+   "at": "2026-12-28T01:22:12.964Z",
+   "planned": 253,
+   "written": 505
+  },
+  {
+   "at": "2026-12-28T01:22:17.785Z",
+   "planned": 0,
+   "written": 0
+  }
+ ],
+ "beforeFile": "snapshot-truoc-demo-arcotek.json"
+}

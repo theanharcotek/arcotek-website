@@ -1,6 +1,8 @@
 const D = window.__db || (window.__db = {docs:{}, ls:[]});
 const DEL = {__del:true};
 export const deleteField = () => DEL;
+const STS = '__SERVER_TS__'; export const serverTimestamp = () => STS;   // thời gian máy chủ (giả lập: số ms lúc ghi)
+const fixTs = o => { if (o === STS) return Date.now(); if (o && typeof o === 'object') for (const k in o) o[k] = fixTs(o[k]); return o; };
 export const arrayUnion = (...v) => ({__au:v}); export const arrayRemove = (...v) => ({__ar:v});
 export const getFirestore = () => ({});
 export const doc = (db,...p) => ({path:p.join('/'), id:p[p.length-1]});
@@ -24,12 +26,14 @@ window.__reads = window.__reads || { n: 0, log: [] }; const CNT = (k, n) => { wi
 export function onSnapshot(ref,next,err){ if(!RL(ref.col?'list':'get',ref)){ setTimeout(()=>err&&err(DENY()),0); return ()=>{}; } const seen={}; const f = ()=> { if (ref.col) { const ds=qDocs(ref); let c=0; ds.forEach(d=>{ const j=JSON.stringify(D.docs[(ref.col)+'/'+d.id]); if(seen[d.id]!==j){ seen[d.id]=j; c++; } }); CNT('L '+ref.col, Math.max(c, Object.keys(seen).length?0:1)); next({docs:ds}); } else { const j=JSON.stringify(D.docs[ref.path]); if(seen._!==j){ seen._=j; CNT('L '+ref.path,1); } next(snapDoc(ref.path)); } }; const l={f}; D.ls.push(l); setTimeout(f,0); return ()=>{D.ls=D.ls.filter(x=>x!==l)}; }
 export async function getDocs(ref){ if(!RL('list',ref)) throw DENY(); const docs=qDocs(ref); CNT('Q '+ref.col, docs.length||1); return {docs, size:docs.length, empty:!docs.length}; }
 export async function getCountFromServer(ref){ if(!RL('list',ref)) throw DENY(); const n=qDocs({...ref,lim:null}).length; CNT('C '+ref.col, Math.max(1,Math.ceil(n/1000))); return { data:()=>({count:n}) }; }
-export async function getDoc(r){ if(!RL('get',r)) throw DENY(); CNT('G '+r.path,1); return snapDoc(r.path); }
-function val(old, v){ if(v===DEL) return undefined; if(v&&v.__au){ const a=(old||[]).slice(); v.__au.forEach(x=>{if(!a.includes(x))a.push(x)}); return a;} if(v&&v.__ar) return (old||[]).filter(x=>!v.__ar.includes(x)); return cp(v); }
+export const getDocFromServer = (...a) => getDoc(...a);
+export const disableNetwork = async () => { window.__offline = true; }; export const enableNetwork = async () => { window.__offline = false; };
+export async function getDoc(r){ if (window.__offline) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' }); if(!RL('get',r)) throw DENY(); CNT('G '+r.path,1); return snapDoc(r.path); }
+function val(old, v){ if(v===DEL) return undefined; if(v===STS) return Date.now(); if(v&&v.__au){ const a=(old||[]).slice(); v.__au.forEach(x=>{if(!a.includes(x))a.push(x)}); return a;} if(v&&v.__ar) return (old||[]).filter(x=>!v.__ar.includes(x)); return cp(v); }
 function apply(path,data,create){ const d=D.docs[path]; if(!d && !create) throw Object.assign(new Error('nf'),{code:'not-found'}); const o=d||{}; for(const k in data){ const ps=k.split('.'); let t=o; for(let i=0;i<ps.length-1;i++){ t[ps[i]]=t[ps[i]]||{}; t=t[ps[i]]; } const l=ps[ps.length-1]; const nv=val(t[l],data[k]); if(nv===undefined) delete t[l]; else t[l]=nv; } D.docs[path]=o; }
-export async function setDoc(r,data,opt){ if(!RL('write',r,data)) throw DENY(); if(opt&&opt.merge) apply(r.path,data,true); else D.docs[r.path]=cp(data); notify(); }
+export async function setDoc(r,data,opt){ if(!RL('write',r,data)) throw DENY(); if(opt&&opt.merge) apply(r.path,data,true); else D.docs[r.path]=fixTs(cp(data)); notify(); }
 export async function updateDoc(r,data){ if(!RL('update',r,data)) throw DENY(); apply(r.path,data); notify(); }
 export async function deleteDoc(r){ if(!RL('delete',r)) throw DENY(); delete D.docs[r.path]; notify(); }
 const PEND = ops => { const P={}; ops.forEach(([t,r,d])=>{ if(t==='s') P[r.path]=cp(d); else { const b=cp(P[r.path]||D.docs[r.path]||{}); for(const k in d){ if(d[k]===DEL) delete b[k]; else b[k]=cp(d[k]); } P[r.path]=b; } }); return P; };
-export function writeBatch(){ const ops=[]; return {set:(r,d)=>ops.push(['s',r,d]), update:(r,d)=>ops.push(['u',r,d]), commit:async()=>{ window.__pendingWrites=PEND(ops); const bad=ops.some(([t,r,d])=>!RL(t==='s'?'write':'update',r,d)); window.__pendingWrites=null; if(bad) throw DENY(); ops.forEach(([t,r,d])=> t==='s'? D.docs[r.path]=cp(d) : apply(r.path,d)); notify();}}; }
-export async function runTransaction(db,fn){ const ops=[]; await fn({get:async r=>snapDoc(r.path), update:(r,d)=>ops.push(['u',r,d]), set:(r,d)=>ops.push(['s',r,d])}); window.__pendingWrites=PEND(ops); const bad=ops.some(([t,r,d])=>!RL(t==='s'?'write':'update',r,d)); window.__pendingWrites=null; if(bad) throw DENY(); ops.forEach(([t,r,d])=> t==='s'? D.docs[r.path]=cp(d) : apply(r.path,d)); notify(); }
+export function writeBatch(){ const ops=[]; return {set:(r,d)=>ops.push(['s',r,d]), update:(r,d)=>ops.push(['u',r,d]), commit:async()=>{ window.__pendingWrites=PEND(ops); const bad=ops.some(([t,r,d])=>!RL(t==='s'?'write':'update',r,d)); window.__pendingWrites=null; if(bad) throw DENY(); ops.forEach(([t,r,d])=> t==='s'? D.docs[r.path]=fixTs(cp(d)) : apply(r.path,d)); notify();}}; }
+export async function runTransaction(db,fn){ if (window.__offline) throw Object.assign(new Error('client is offline'), { code: 'unavailable' }); const ops=[]; await fn({get:async r=>snapDoc(r.path), update:(r,d)=>ops.push(['u',r,d]), set:(r,d)=>ops.push(['s',r,d])}); window.__pendingWrites=PEND(ops); const bad=ops.some(([t,r,d])=>!RL(t==='s'?'write':'update',r,d)); window.__pendingWrites=null; if(bad) throw DENY(); ops.forEach(([t,r,d])=> t==='s'? D.docs[r.path]=fixTs(cp(d)) : apply(r.path,d)); notify(); }

@@ -1,6 +1,6 @@
 # SECURITY-REPORT – Báo cáo bảo mật (giai đoạn 2.3)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – cập nhật
 - Lỗi vượt 1.000 biểu thức ở nhận hàng (15 dòng) → thiết kế lại theo dòng, giữ đủ kiểm soát (RECEIPT-ARCHITECTURE).
@@ -75,3 +75,9 @@
 
 ## 5. Ghi chú về kiểm thử
 Rules mô phỏng trong bản xem trước đọc cùng `perm-model.js`, và kỳ vọng của bộ kiểm thử do cùng người viết. Kết quả 360/360 PASS mô phỏng chứng minh **giao diện và mô hình nhất quán**, nhưng **không chứng minh** Firestore Rules thật đúng cú pháp và đúng ngữ nghĩa. Cần kết quả Emulator, và lý tưởng là một người rà soát độc lập.
+
+## GĐ 2.3.3 – bổ sung
+- Không nới quyền để xử lý M1–M3: lỗi Rules được **xác minh** bằng dữ liệu được phép đọc; không xác minh được → không ghi lại; từ chối không giải thích được → báo lỗi thật.
+- Ký số dư chỉ trong chế độ chốt sổ, đúng người được chỉ định, thời gian máy chủ, thứ tự Thủ kho → Kế toán → BGĐ; tài khoản cũ chưa có hồ sơ không ký được.
+- Kênh Apps Script khóa khi bảo trì / chốt sổ (không đọc được cờ → khóa). Sao lưu dùng ADC trên máy công ty, mã hóa AES-256-GCM tùy chọn, khóa không lưu cùng bản sao, không có khóa ở giao diện.
+- Dữ liệu tài chính chỉ trong bộ nhớ, xóa khi đăng xuất / đổi quyền.

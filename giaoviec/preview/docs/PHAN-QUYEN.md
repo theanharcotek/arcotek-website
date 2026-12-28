@@ -1,6 +1,6 @@
 # PHÂN QUYỀN – Hệ thống giao việc ARCOTEK (bản 2.3.1)
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 > Bản đề xuất, **chưa áp dụng lên hệ thống thật**. Bảng quyền ở mục 3 **sinh tự động** từ `giaoviec/perm-model.js`, là nguồn duy nhất mà giao diện, Rules mô phỏng và Firestore Rules (bản nháp) cùng dùng.
 > Đối chiếu chi tiết từng dòng với mã nguồn: **PERMISSION-COMPLIANCE.md**.
@@ -100,3 +100,12 @@ Kỳ vọng kiểm thử đổi theo quyết định (ghi rõ, không sửa âm 
 - **Mô phỏng:** 360/360 PASS (45 thao tác × 8 vai trò) + 5 kịch bản quyền P01–P05 PASS.
 - **Emulator:** CHƯA KIỂM THỬ (bộ 362 phép thử giao kèm).
 - **Staging:** CHƯA KIỂM THỬ.
+
+## GĐ 2.3.3 – chốt sổ, tài nguyên
+| Thao tác | Ai |
+|---|---|
+| Lập / kết thúc đợt chốt sổ, bật / tắt cờ bảo trì | BGĐ (Rules chính) |
+| Lập số dư đầu kỳ | Kế toán **được chỉ định** trong đợt (chỉ chế độ chốt sổ) |
+| Ký SỐ LƯỢNG → GIÁ TRỊ → PHÊ DUYỆT | Thủ kho → Kế toán → BGĐ **được chỉ định** (chỉ chế độ chốt sổ) |
+| Đóng phiếu nhận "một phần" / "hủy" | người lập; BGĐ khi phiếu "đang ghi" quá 24 giờ |
+| Màn Tài nguyên hệ thống, chế độ tiết kiệm | BGĐ, quản trị kỹ thuật |

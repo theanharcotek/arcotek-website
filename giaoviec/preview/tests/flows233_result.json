@@ -1,0 +1,50 @@
+[
+ {
+  "id": "G30",
+  "name": "Phiếu bị từ chối ngay dòng đầu (người khác vừa nhận hết) → tự HỦY có lý do, giữ lịch sử, không còn phiếu rỗng",
+  "result": "PASS mô phỏng",
+  "detail": "huy · Tự hủy: bị từ chối trước dòng đầu – het-so-luong"
+ },
+ {
+  "id": "G31",
+  "name": "Phiếu nhận MỘT PHẦN: dừng ở dòng vượt, còn \"đang ghi\"; nút \"Đóng phần đã nhận\" trên giao diện → \"một phần\", không xóa dòng",
+  "result": "PASS mô phỏng",
+  "detail": "xj3gjmd9heb7qw"
+ },
+ {
+  "id": "G32",
+  "name": "Nút \"Đóng phần đã nhận\" (giao diện) → trạng thái \"một phần\", giữ 2 dòng, có lý do",
+  "result": "PASS mô phỏng",
+  "detail": "{\"status\": \"mot-phan\", \"nDone\": 2, \"totDone\": 80, \"closeReason\": \"NCC giao thiếu dòng 3\"}"
+ },
+ {
+  "id": "G33",
+  "name": "Hai phiên cùng người lập \"Tiếp tục ghi\" một phiếu dở cùng lúc → đủ dòng, không trùng; người khác bị chặn",
+  "result": "PASS mô phỏng",
+  "detail": "6/6 dòng, 6 bút toán, lũy kế 2/dòng"
+ },
+ {
+  "id": "G34",
+  "name": "Mất mạng giữa phiếu (SDK ngoại tuyến) → \"mất mạng\", không ghi sai; có mạng → tiếp tục đủ dòng",
+  "result": "PASS mô phỏng",
+  "detail": "mat-mang → tiếp tục xong 4/4"
+ },
+ {
+  "id": "G35",
+  "name": "Thu hồi quyền giữa chừng → \"mất quyền\", không ghi thêm; BGĐ chỉ đóng phiếu khi quá 24 giờ, khớp số dòng",
+  "result": "PASS mô phỏng",
+  "detail": "mat-quyen; BGĐ đóng \"một phần\" sau 24 giờ"
+ },
+ {
+  "id": "G36",
+  "name": "Đối soát D-10 / D-11 trên các phiếu trên (kể cả bị từ chối / một phần / hủy) → không lệch; sửa tay 1 bút toán → D-10 báo lệch",
+  "result": "PASS mô phỏng",
+  "detail": "không lệch; phát hiện sửa tay r33"
+ },
+ {
+  "id": "G37",
+  "name": "Chế độ bảo trì: cờ bật → banner \"chỉ đọc\"; mọi ghi bị Rules chặn với thông báo bảo trì; tắt → ghi lại được",
+  "result": "PASS mô phỏng",
+  "detail": "Hệ thống đang BẢO TRÌ – chỉ đọc. Thao tác ghi (kho, việc, chi phí, tải tệp) tạm khóa."
+ }
+]

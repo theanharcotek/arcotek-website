@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, orderBy, startAt, endAt, limit, getCountFromServer } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, orderBy, startAt, endAt, limit, getCountFromServer, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const PROFILE = { u1: 'bgd', u10: 'sysadmin', u8: 'qlct', u4: 'tk', u6: 'hs', u3: 'tc', u7: 'kt', u9: 'kho' };
 const ROLES = Object.keys(PROFILE);
@@ -43,6 +43,8 @@ async function seed() {
     await S('opening_balance/ob1', OBC); await S('opening_balance/ob2', OBC);
     await S('opening_balance/ob2/sign/kho', { uid: 'u9', hash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', at: 2, evidenceSha: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' });
     await S('opening_balance/ob2/sign/ketoan', { uid: 'u7', hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 2, evidenceSha: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' });
+    // GĐ 2.3.3 – đợt chốt sổ đang mở (cs1) để thử sửa / kết thúc
+    await S('chot_so/cs1', { cutoff: 1, openFrom: 2, openUntil: 3, signers: { kho: 'u9', ketoan: 'u7', bgd: 'u1' }, maxItems: 10, status: 'mo', createdBy: 'u1', createdTs: Timestamp.now() });
     await S('tasks/fn1', { kind: 'form', formType: 'nghi', memberUids: ['u4'], form: { total: 0, data: {} } });
     await S('tasks/fct', { kind: 'form', formType: 'congtac', hasCost: true, memberUids: ['u6'], form: { total: 800, data: {} } });
     await S('tasks/f2', { kind: 'form', formType: 'thanhtoan', memberUids: ['u3', 'u7'], completedAt: 1, form: { total: 100, data: { projectId: 'p0', refpo: '', alloc: [{ projectId: 'p0', cat: 'nc', amount: 100, cum: 100 }] } } });
@@ -55,6 +57,11 @@ async function seed() {
     await S('po_over/ov1', { poId: 'fpo', line: 0, qty: 2, reason: 'hao hụt cắt ống', status: 'pending', by: 'u9', at: 1 });
     await S('tasks/fpk', { kind: 'form', formType: 'mua', memberUids: ['u9'], completedAt: 1, form: { total: 100, data: { nhanhang: 'Nhập kho', items: [{ ten: 'van', sl: 5, gia: 20 }] } } });
     await S('receipts/rK', { poId: 'fpk', mode: 'kho', by: 'u9', status: 'xong', plan: [{ i: 0, qty: 3 }], at: 1 });
+    // GĐ 2.3.3 – vòng đời phiếu: rP (u7, 1/2 dòng, mới), rS (u7, 1/3 dòng, quá 24 giờ), rE (u7, 0 dòng, mới)
+    const RP = (n, done, ts) => ({ poId: 'fpo', projectId: 'p0', mode: 'site', by: 'u7', status: 'dang-ghi', plan: Array.from({ length: n }, (_, i) => ({ i, qty: 1, price: 10 })), nDone: done, totDone: done * 10, ts, at: 1 });
+    await S('receipts/rP', RP(2, 1, Timestamp.now())); await S('receipts/rP/lines/0', { qty: 1, price: 10, at: 1 });
+    await S('receipts/rS', RP(3, 1, Timestamp.fromMillis(Date.now() - 25 * 3600e3))); await S('receipts/rS/lines/0', { qty: 1, price: 10, at: 1 });
+    await S('receipts/rE', RP(2, 0, Timestamp.now()));
     await S('users/u8g', { name: 'u8g', profile: 'qlct', grants: { 'task.assignInternal': true }, active: true });
     await S('doc_links/fL', { refPo: 'fpo', note: 'liên kết ban đầu', by: 'u7', at: 1 });
     await S('chats/g1', { type: 'group', memberUids: ['u1', 'u3'], createdBy: 'u1' });
@@ -121,15 +128,15 @@ const CASES = [
   ['V03', 'Đọc đơn công tác CÓ chi phí của u3', db => getDoc(doc(db, 'tasks', 'vc1')), ['u1', 'u3', 'u7']],
   ['V04', 'Đọc đơn công tác KHÔNG chi phí của u3', db => getDoc(doc(db, 'tasks', 'vc0')), ['u1', 'u3']],
   // ---- GĐ 2.3.2: số dư đầu kỳ – Thủ kho ký SL, Kế toán ký giá trị, BGĐ phê duyệt; nội dung bất biến; gắn băm + bằng chứng ----
-  ['O01', 'Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua)', (db, u) => setDoc(doc(db, 'opening_balance', 'on' + u), { cutoff: 1, items: {}, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', hashQty: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', status: 'cho-ky', createdBy: u, at: 2 }), ['u1', 'u7']],
+  ['O01', 'Lập số dư đầu kỳ (băm hợp lệ, mốc chốt đã qua)', (db, u) => setDoc(doc(db, 'opening_balance', 'on' + u), { cutoff: 1, items: {}, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', hashQty: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', status: 'cho-ky', createdBy: u, at: 2 }), []],   // KỲ VỌNG ĐỔI GĐ 2.3.3 (trước: ['u1', 'u7']): Rules chính KHÔNG cho lập / ký số dư – chỉ chế độ chốt sổ (rules.chotso.test.mjs)
   ['O02', 'Sửa số dư đầu kỳ đã lập', db => updateDoc(doc(db, 'opening_balance', 'ob1'), { items: { i1: { qty: 1, value: 99 } } }), []],
-  ['O03', 'Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'kho'), { uid: u, hash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u9']],
+  ['O03', 'Thủ kho ký SỐ LƯỢNG (đúng băm SL, có bằng chứng)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'kho'), { uid: u, hash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],   // KỲ VỌNG ĐỔI GĐ 2.3.3 (trước: ['u9']): Rules chính KHÔNG cho lập / ký số dư – chỉ chế độ chốt sổ (rules.chotso.test.mjs)
   ['O04', 'Ký số lượng với băm KHÁC nội dung đã lập', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'kho'), { uid: u, hash: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],
-  ['O05', 'Kế toán ký GIÁ TRỊ (đúng băm)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u7']],
-  ['O06', 'BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán', (db, u) => setDoc(doc(db, 'opening_balance', 'ob2', 'sign', 'bgd'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u1']],
+  ['O05', 'Kế toán ký GIÁ TRỊ (đúng băm)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],   // KỲ VỌNG ĐỔI GĐ 2.3.3 (trước: ['u7']): Rules chính KHÔNG cho lập / ký số dư – chỉ chế độ chốt sổ (rules.chotso.test.mjs)
+  ['O06', 'BGĐ phê duyệt khi đã đủ chữ ký thủ kho + kế toán', (db, u) => setDoc(doc(db, 'opening_balance', 'ob2', 'sign', 'bgd'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],   // KỲ VỌNG ĐỔI GĐ 2.3.3 (trước: ['u1']): Rules chính KHÔNG cho lập / ký số dư – chỉ chế độ chốt sổ (rules.chotso.test.mjs)
   ['O07', 'BGĐ phê duyệt khi CHƯA đủ chữ ký', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'bgd'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],
   ['O08', 'Ký KHÔNG có bằng chứng biên bản', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: u, hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: '' }), []],
-  ['O09', 'Ký thay người khác (uid khác người đăng nhập)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: 'u7', hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), ['u7']],
+  ['O09', 'Ký thay người khác (uid khác người đăng nhập)', (db, u) => setDoc(doc(db, 'opening_balance', 'ob1', 'sign', 'ketoan'), { uid: 'u7', hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', at: 3, evidenceSha: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' }), []],   // KỲ VỌNG ĐỔI GĐ 2.3.3 (trước: ['u7']): Rules chính KHÔNG cho lập / ký số dư – chỉ chế độ chốt sổ (rules.chotso.test.mjs)
   ['X01', 'Đọc đơn tài chính (kind=form, formType in nhóm tài chính)', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', 'in', ['mua', 'vattu', 'tamung', 'thanhtoan']))), ['u1', 'u7']],
   ['X02', 'Đọc đơn công tác có chi phí', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', '==', 'congtac'), where('hasCost', '==', true))), ['u1', 'u7']],
   ['X03', 'Đọc đơn nghỉ phép của u4', db => getDoc(doc(db, 'tasks', 'fn1')), ['u1', 'u4']],
@@ -153,6 +160,22 @@ const CASES = [
   ['S02', 'Tìm theo mã trên TOÀN BỘ tasks (không điều kiện phạm vi)', db => getDocs(query(collection(db, 'tasks'), orderBy('code'), startAt('GV25'), endAt('GV25\uf8ff'), limit(20))), ['u1']],
   ['S03', 'Đếm việc mình tham gia đang làm (đếm trên máy chủ)', (db, u) => getCountFromServer(query(collection(db, 'tasks'), where('memberUids', 'array-contains', u), where('completedAt', '==', null))), ROLES],
   ['S04', 'Tìm mã trong nhóm đơn tài chính', db => getDocs(query(collection(db, 'tasks'), where('kind', '==', 'form'), where('formType', 'in', ['mua', 'vattu', 'tamung', 'thanhtoan']), orderBy('code'), startAt('DT'), endAt('DT\uf8ff'), limit(20))), ['u1', 'u7']],
+  // ---- GĐ 2.3.3: vòng đời phiếu nhận (đóng một phần / hủy / quá hạn / khai tiến độ) ----
+  ['X24', 'Người lập đóng "một phần" phiếu 1/2 dòng, có lý do', (db, u) => updateDoc(doc(db, 'receipts', 'rP'), { status: 'mot-phan', closedAt: 3, closedBy: u, closeTs: serverTimestamp(), closeReason: 'NCC giao thiếu' }), ['u7']],
+  ['X25', 'Đánh dấu "xong" phiếu mới 1/2 dòng', (db, u) => updateDoc(doc(db, 'receipts', 'rP'), { status: 'xong', closedAt: 3, closedBy: u, closeTs: serverTimestamp(), doneAt: 3, nLines: 2 }), []],
+  ['X26', 'Hủy phiếu chưa có dòng (có lý do)', (db, u) => updateDoc(doc(db, 'receipts', 'rE'), { status: 'huy', closedAt: 3, closedBy: u, closeTs: serverTimestamp(), closeReason: 'lập nhầm phiếu' }), ['u7']],
+  ['X27', 'BGĐ đóng phiếu "đang ghi" quá 24 giờ của người khác', (db, u) => updateDoc(doc(db, 'receipts', 'rS'), { status: 'mot-phan', closedAt: 3, closedBy: u, closeTs: serverTimestamp(), closeReason: 'người lập bỏ dở' }), ['u1', 'u7']],
+  ['X28', 'Khai tiến độ phiếu (nDone + 1) không kèm dòng mới', db => updateDoc(doc(db, 'receipts', 'rP'), { nDone: 2, totDone: 20, lastLine: 1, lastAt: 3 }), []],
+  // ---- GĐ 2.3.3: đợt chốt sổ (lập trước khi khóa ghi, Rules chính) + cờ bảo trì ----
+  ['K01', 'BGĐ lập đợt chốt sổ: 3 người ký đúng hồ sơ, khác nhau, khung giờ ≤ 3 ngày', (db, u) => setDoc(doc(db, 'chot_so', 'csk' + u), { cutoff: Math.floor(Date.now() - 3600e3), openFrom: Math.floor(Date.now() - 60e3), openUntil: Math.floor(Date.now() + 3600e3), signers: { kho: 'u9', ketoan: 'u7', bgd: 'u1' }, maxItems: 100, status: 'mo', createdBy: u, createdTs: serverTimestamp() }), ['u1']],
+  ['K02', 'Lập đợt chốt với người ký sai hồ sơ (Thủ kho = NV thi công)', (db, u) => setDoc(doc(db, 'chot_so', 'csk' + u), { cutoff: Math.floor(Date.now() - 3600e3), openFrom: Math.floor(Date.now() - 60e3), openUntil: Math.floor(Date.now() + 3600e3), signers: { kho: 'u3', ketoan: 'u7', bgd: 'u1' }, maxItems: 100, status: 'mo', createdBy: u, createdTs: serverTimestamp() }), []],
+  ['K03', 'Lập đợt chốt một người giữ hai vai (Kế toán = BGĐ)', (db, u) => setDoc(doc(db, 'chot_so', 'csk' + u), { cutoff: Math.floor(Date.now() - 3600e3), openFrom: Math.floor(Date.now() - 60e3), openUntil: Math.floor(Date.now() + 3600e3), signers: { kho: 'u9', ketoan: 'u1', bgd: 'u1' }, maxItems: 100, status: 'mo', createdBy: u, createdTs: serverTimestamp() }), []],
+  ['K04', 'Sửa người ký của đợt chốt đã lập', db => updateDoc(doc(db, 'chot_so', 'cs1'), { signers: { kho: 'u9', ketoan: 'u7', bgd: 'u10' } }), []],
+  ['K05', 'BGĐ kết thúc đợt chốt (sau chuyển đổi)', (db, u) => updateDoc(doc(db, 'chot_so', 'cs1'), { status: 'dong', closedBy: u, closedTs: serverTimestamp() }), ['u1']],
+  ['K07', 'Bật chế độ tiết kiệm hạn mức', (db, u) => setDoc(doc(db, 'system', 'tiet_kiem'), { on: true, by: u, byTs: serverTimestamp() }), ['u1', 'u10']],
+  ['K08', 'Máy khách tự ghi trạng thái sao lưu', (db, u) => setDoc(doc(db, 'system', 'sao_luu'), { lastAt: 1, by: u, byTs: serverTimestamp() }), []],
+  ['K09', 'Ghi lịch sử cảnh báo hạn mức (≤ 20 mục)', (db, u) => setDoc(doc(db, 'system', 'canh_bao'), { list: [{ at: 1, lvl: 60 }], by: u, byTs: serverTimestamp() }), ['u1', 'u10']],
+  ['K06', 'Bật cờ bảo trì (trước khi dán Rules bảo trì / chốt sổ)', (db, u) => setDoc(doc(db, 'system', 'bao_tri'), { active: true, since: 1, by: u, byTs: serverTimestamp(), mode: 'chot-so' }), ['u1']],
   ['X23', 'Sửa dòng phiếu nhận đã ghi', db => updateDoc(doc(db, 'receipts', 'rOld', 'lines', '0'), { qty: 1 }), []],
   ['X16', 'Liên kết chứng từ cũ (doc_links) có căn cứ', (db, u) => setDoc(doc(db, 'doc_links', 'f2'), { refPo: 'fpo', note: 'khớp số hóa đơn', by: u, at: 1 }), ['u1', 'u7']],
   ['X17', 'Sửa liên kết chứng từ đã lập', (db, u) => setDoc(doc(db, 'doc_links', 'fL'), { refPo: 'fpo', note: 'sửa lại liên kết', by: u, at: 2 }), []],
@@ -163,10 +186,12 @@ const CASES = [
 // ---- dữ liệu / thao tác dùng chung cho các ca GĐ 2.3
 function formDoc(u, total, rows) { let c = 0; return { kind: 'form', formType: 'thanhtoan', memberUids: [u], form: { total, data: { alloc: rows.map(([projectId, cat, amount]) => ({ projectId, cat, amount, cum: (c += amount) })) } } }; }
 // Một dòng nhận = 1 giao dịch nhỏ (phiếu đã có ở bước trước). prev = lũy kế hiện tại của dòng.
-async function rcvHeader(db, u, rid, po, mode, pid) { await setDoc(doc(db, 'receipts', rid), { poId: po, mode, ...(pid ? { projectId: pid } : {}), by: u, status: 'dang-ghi', plan: [], at: 1 }); }
+// GĐ 2.3.3: đầu phiếu có tiến độ do máy chủ kiểm (nDone / totDone / lastLine) và mốc thời gian máy chủ ts
+async function rcvHeader(db, u, rid, po, mode, pid, n = 1) { await setDoc(doc(db, 'receipts', rid), { poId: po, mode, ...(pid ? { projectId: pid } : {}), by: u, status: 'dang-ghi', plan: Array.from({ length: n }, (_, i) => ({ i, qty: 1, ...(mode === 'site' ? { price: 10 } : {}) })), nDone: 0, totDone: 0, ts: serverTimestamp(), at: 1 }); }
 async function rcvLine(db, u, rid, po, mode, i, q, price, prev, makeHeader = true, pid = 'p0') {
   if (makeHeader) await rcvHeader(db, u, rid, po, mode, mode === 'site' ? pid : null);
-  const b = writeBatch(db);
+  const h = (await getDoc(doc(db, 'receipts', rid))).data(), b = writeBatch(db);
+  b.update(doc(db, 'receipts', rid), { nDone: h.nDone + 1, totDone: h.totDone + (mode === 'site' ? q * price : 0), lastLine: i, lastAt: 2 });
   b.set(doc(db, 'receipts', rid, 'lines', String(i)), mode === 'site' ? { qty: q, price, at: 2 } : { qty: q, at: 2 });
   if (prev === null) b.set(doc(db, 'po_track', po, 'lines', String(i)), { ord: 10, rcv: q, extra: 0, last: rid + '_' + i, at: 2 });
   else b.update(doc(db, 'po_track', po, 'lines', String(i)), { rcv: prev + q, last: rid + '_' + i, at: 2 });
@@ -202,9 +227,9 @@ for (const n of [1, 5, 10, 15, 20, 30, 50, 100]) {
     await seed();
     await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'tasks', 'fn' + n), { kind: 'form', formType: 'mua', memberUids: ['u1'], completedAt: 1, form: { total: n * 100, data: { projectId: 'p0', nhanhang: 'Giao thẳng công trình', items: Array.from({ length: n }, (_, i) => ({ ten: 'VT' + i, sl: 10, gia: 10 })) } } }));
     const db = DB('u1');
-    await assertSucceeds(rcvHeader(db, 'u1', 'r1n' + n, 'fn' + n, 'site', 'p0'));
+    await assertSucceeds(rcvHeader(db, 'u1', 'r1n' + n, 'fn' + n, 'site', 'p0', n));
     for (let i = 0; i < n; i++) await assertSucceeds(rcvLine(db, 'u1', 'r1n' + n, 'fn' + n, 'site', i, 4, 10, null, false));
-    await assertSucceeds(rcvHeader(db, 'u1', 'r2n' + n, 'fn' + n, 'site', 'p0'));
+    await assertSucceeds(rcvHeader(db, 'u1', 'r2n' + n, 'fn' + n, 'site', 'p0', n));
     for (let i = 0; i < n; i++) await assertSucceeds(rcvLine(db, 'u1', 'r2n' + n, 'fn' + n, 'site', i, 6, 10, 4, false));
     await assertSucceeds(rcvHeader(db, 'u1', 'r3n' + n, 'fn' + n, 'site', 'p0'));
     await assertFails(rcvLine(db, 'u1', 'r3n' + n, 'fn' + n, 'site', n - 1, 1, 10, 10, false));
@@ -220,12 +245,12 @@ test('C01 Hai người cùng nhận 6/10 trên cùng dòng đồng thời → đ
 });
 test('C02 Phiếu bị ngắt giữa chừng: dòng đã ghi không ghi lại được; ghi tiếp dòng còn thiếu; đánh dấu xong', async () => {
   await seed(); await env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'tasks', 'fi'), { kind: 'form', formType: 'mua', memberUids: ['u1'], completedAt: 1, form: { total: 300, data: { projectId: 'p0', nhanhang: 'Giao thẳng công trình', items: [0, 1, 2].map(i => ({ ten: 'V' + i, sl: 10, gia: 10 })) } } }));
-  const db = DB('u1'); await rcvHeader(db, 'u1', 'ri', 'fi', 'site', 'p0');
+  const db = DB('u1'); await rcvHeader(db, 'u1', 'ri', 'fi', 'site', 'p0', 3);
   await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 0, 5, 10, null, false));
   await assertFails(rcvLine(db, 'u1', 'ri', 'fi', 'site', 0, 5, 10, 5, false));                    // ghi lại dòng 0 (thử lại) → chặn
   await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 1, 5, 10, null, false));
   await assertSucceeds(rcvLine(db, 'u1', 'ri', 'fi', 'site', 2, 5, 10, null, false));
-  await assertSucceeds(updateDoc(doc(db, 'receipts', 'ri'), { status: 'xong', doneAt: 3, nLines: 3 }));
+  await assertSucceeds(updateDoc(doc(db, 'receipts', 'ri'), { status: 'xong', doneAt: 3, nLines: 3, closedAt: 3, closedBy: 'u1', closeTs: serverTimestamp() }));
   await assertFails(rcvLine(db, 'u1', 'ri', 'fi', 'site', 2, 1, 10, 5, false));                    // phiếu đã xong → không ghi thêm
 });
 test('G01 Quản lý được cấp task.assignInternal giao việc nội bộ', async () => { await seed(); await assertSucceeds(setDoc(doc(DB('u8g'), 'tasks', 'tg1'), { title: 'nội bộ', memberUids: ['u8g', 'u4'] })); });

@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "GIẢ ĐỊNH mức dùng / người / ngày – sửa theo thực tế ARCOTEK rồi chạy lại du-bao-han-muc.mjs. Lượt đọc từng thao tác lấy từ ket-qua-do-tai.json (số đo mô phỏng).",
+ "co_cau": { "van_phong": 0.4, "hien_truong": 0.45, "kho": 0.15 },
+ "phien_moi_ngay": { "van_phong": 3, "hien_truong": 2, "kho": 3 },
+ "moi_phien": { "tong_quan": 1, "tai_them": 0.5, "tim_may_chu": 1, "mo_cong_trinh": 1, "mo_kho": { "van_phong": 0.1, "hien_truong": 0, "kho": 1 } },
+ "ghi_moi_nguoi": { "van_phong": 20, "hien_truong": 15, "kho": 30 },
+ "tin_nhan_moi_nguoi": 20, "thanh_vien_moi_nhom_chat": 4,
+ "doc_do_rules_moi_ghi": 4,
+ "nguoi_nhan_cap_nhat_moi_ghi": 2,
+ "ket_noi_lai_moi_phien": 1,
+ "sao_luu": { "gia_tang_doc_ngay": "≈ số ghi trong ngày + collection nhỏ (users, templates, projects ≤ 3.000)", "toan_bo_chia_phan": 7 },
+ "doi_soat_moi_tuan": 2
+}

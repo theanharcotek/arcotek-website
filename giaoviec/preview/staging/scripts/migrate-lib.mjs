@@ -30,8 +30,13 @@ export async function loadOpening(db, obId) {
   const ob = o.data(), signs = {}, users = {};
   for (const r of Object.keys(ROLE_PROFILE)) { const g = await db.doc(`opening_balance/${obId}/sign/${r}`).get(); if (g.exists) { signs[r] = g.data(); const u = typeof signs[r].uid === 'string' && signs[r].uid ? await db.doc('users/' + signs[r].uid).get() : null; if (u && u.exists) users[signs[r].uid] = u.data(); } }
   let movesAfter = 0; for (const d of (await db.collection('stock_moves').get()).docs) if ((d.data().createdAt || 0) > ob.cutoff) movesAfter++;
-  return { id: obId, ob, signs, users, movesAfter };
+  const c = await db.doc('chot_so/' + obId).get();                                  // GĐ 2.3.3: đợt chốt sổ (cùng id)
+  return { id: obId, ob, signs, users, movesAfter, cs: c.exists ? c.data() : null };
 }
+/** Thời điểm (ms) từ số / Timestamp (Admin SDK) / {seconds,nanoseconds} / chuỗi ISO */
+export const tsMs = v => v == null ? NaN : typeof v === 'number' ? v : typeof v.toMillis === 'function' ? v.toMillis() : v.seconds != null ? v.seconds * 1000 + Math.floor((v.nanoseconds || 0) / 1e6) : v._seconds != null ? v._seconds * 1000 + Math.floor((v._nanoseconds || 0) / 1e6) : +new Date(v);
+export const SIGN_ORDER = ['kho', 'ketoan', 'bgd'];
+/** O.evidence (tùy chọn): tập SHA-256 các tệp biên bản đã quét (--bang-chung <thư mục>) để đối chiếu bằng chứng của từng chữ ký */
 export function checkOpening(O, itemsNow) {
   const errs = [];
   if (!O || O.missing || !O.ob) return ['Thiếu số dư đầu kỳ đã lập trên hệ thống (opening_balance)'];
@@ -47,9 +52,21 @@ export function checkOpening(O, itemsNow) {
     else { if (u.active !== true) errs.push(`${ROLE_NAME[r]}: tài khoản ${g.uid} đã khóa`); if (u.profile !== ROLE_PROFILE[r]) errs.push(`${ROLE_NAME[r]}: ${g.uid} có hồ sơ "${u.profile}", không đúng vai trò`); }
     if (seen[g.uid]) errs.push(`${ROLE_NAME[r]} trùng người với ${ROLE_NAME[seen[g.uid]]}`); seen[g.uid] = r;
     if (g.hash !== (r === 'kho' ? H.hashQty : H.hash)) errs.push(`${ROLE_NAME[r]}: chữ ký gắn với nội dung khác (số dư bị sửa sau khi ký)`);
-    if (!(typeof g.at === 'number' && g.at >= ob.cutoff)) errs.push(`${ROLE_NAME[r]}: ký trước mốc chốt sổ`);
-    if (!/^[0-9a-f]{64}$/.test(g.evidenceSha || '')) errs.push(`${ROLE_NAME[r]}: thiếu bằng chứng biên bản (SHA-256)`); }
-  if (signs.bgd && signs.kho && signs.ketoan && !(signs.bgd.at >= signs.kho.at && signs.bgd.at >= signs.ketoan.at)) errs.push('BGĐ phê duyệt trước khi đủ 2 chữ ký');
+    const at = tsMs(g.at);
+    if (!(at >= ob.cutoff)) errs.push(`${ROLE_NAME[r]}: ký trước mốc chốt sổ`);
+    if (!/^[0-9a-f]{64}$/.test(g.evidenceSha || '')) errs.push(`${ROLE_NAME[r]}: thiếu bằng chứng biên bản (SHA-256)`);
+    else if (O.evidence && !O.evidence.has(g.evidenceSha)) errs.push(`${ROLE_NAME[r]}: không tìm thấy tệp biên bản có SHA-256 ${g.evidenceSha.slice(0, 12)}… trong thư mục bằng chứng`);
+    if (O.cs) { if (O.cs.signers && g.uid !== O.cs.signers[r]) errs.push(`${ROLE_NAME[r]}: ${g.uid} không phải người được chỉ định trong đợt chốt (${O.cs.signers[r]})`);
+      if (!(at >= O.cs.openFrom && at <= O.cs.openUntil)) errs.push(`${ROLE_NAME[r]}: ký ngoài khung giờ của đợt chốt`); } }
+  // Thứ tự bắt buộc Thủ kho → Kế toán → BGĐ theo thời điểm máy chủ (tăng NGẶT)
+  for (let k = 1; k < SIGN_ORDER.length; k++) { const a = signs[SIGN_ORDER[k - 1]], b = signs[SIGN_ORDER[k]];
+    if (a && b && !(tsMs(a.at) < tsMs(b.at))) errs.push(`Sai thứ tự ký: ${ROLE_NAME[SIGN_ORDER[k]]} ký trước hoặc cùng lúc ${ROLE_NAME[SIGN_ORDER[k - 1]]}`);
+    if (!a && b) errs.push(`Sai thứ tự ký: có chữ ký ${ROLE_NAME[SIGN_ORDER[k]]} nhưng thiếu ${ROLE_NAME[SIGN_ORDER[k - 1]]}`); }
+  // Đợt chốt sổ: tồn tại, khớp mốc chốt, người lập = Kế toán được chỉ định, giới hạn số mã
+  if (!O.cs) errs.push('Thiếu đợt chốt sổ (chot_so) cùng id với số dư – không xác định được người ký / khung giờ');
+  else { if (O.cs.cutoff !== ob.cutoff) errs.push(`Mốc chốt của số dư (${ob.cutoff}) khác đợt chốt (${O.cs.cutoff})`);
+    if (O.cs.signers && ob.createdBy !== O.cs.signers.ketoan) errs.push('Số dư không do Kế toán được chỉ định lập');
+    if (Object.keys(ob.items || {}).length > (O.cs.maxItems || 0)) errs.push(`Số mã vượt giới hạn đợt chốt (${O.cs.maxItems})`); }
   if (O.movesAfter) errs.push(`Có ${O.movesAfter} phiếu kho sau mốc chốt sổ – chưa khóa ghi, phải kiểm kê lại`);
   for (const [id, it] of Object.entries(itemsNow)) { const e = (ob.items || {})[id];
     if (!e || typeof e.value !== 'number' || e.value < 0) errs.push(`Mã ${id}: chưa có giá trị tồn đã ký`);
@@ -84,9 +101,9 @@ export async function buildPlan(db, { O, DEL }) {
   return G;
 }
 /** Ghi theo lô ≤ 400 thao tác, KHÔNG cắt ngang 1 nhóm. onBatch(i) để giả lập ngắt giữa chừng trong kiểm thử. */
-export async function applyPlan(db, G, onBatch) {
+export async function applyPlan(db, G, onBatch, onWritten) {
   let batch = db.batch(), n = 0, written = 0, k = 0;
-  const flush = async () => { if (!n) return; if (onBatch) onBatch(k); await batch.commit(); k++; written += n; batch = db.batch(); n = 0; };
+  const flush = async () => { if (!n) return; if (onBatch) onBatch(k); await batch.commit(); k++; written += n; onWritten && onWritten(written); batch = db.batch(); n = 0; };
   for (const grp of G) { if (n + grp.ops.length > 400) await flush();
     for (const x of grp.ops) { const r = db.doc(x.col + '/' + x.id); x.kind === 'set' ? batch.set(r, x.data) : batch.update(r, x.data); n++; } }
   await flush(); return written;

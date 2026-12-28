@@ -1,6 +1,6 @@
 # GĐ 2.3 – So sánh với 2.2, danh sách thay đổi, kết quả kiểm thử, rủi ro [LỊCH SỬ GĐ 2.3 – đã được 2.3.1 thay thế ở các mục nhận hàng, Q1-R, kết quả kiểm thử]
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 > Nhánh `ui-v2`, không merge, không triển khai. Trạng thái: **NO-GO**.
 
@@ -53,3 +53,12 @@
 | Trung bình | Q1-R: QLCT thấy đơn có số tiền như hiện trạng | BGĐ chấp nhận hoặc chỉ quay lui trong dòng 2.3 |
 | Thấp | Đơn mua > 15 dòng, phân bổ > 10 dòng | Hướng dẫn tách đơn |
 | Thấp | Mô phỏng do chính Claude viết cả mã lẫn kỳ vọng | Chỉ dùng Emulator / Staging cho quyết định |
+
+## GĐ 2.3.3 – so sánh với 2.3.2
+| Hạng mục | 2.3.2 | 2.3.3 |
+|---|---|---|
+| Ghi dòng phiếu | web và helper thử nghiệm khác nhau; lỗi không xác minh | **một mã** `receipt-core.js`; phân loại + xác minh + thử lại có giới hạn |
+| Phiếu bị từ chối | đầu phiếu "đang ghi" vô hạn | tự hủy / đóng một phần / BGĐ đóng sau 24 giờ; D-10, D-11 |
+| Ký số dư | Rules chính, thứ tự không bắt buộc, thời gian máy khách | chế độ chốt sổ riêng, đợt chốt + người chỉ định, thứ tự bắt buộc, thời gian máy chủ |
+| Bộ chạy | 4 bộ, độ phủ không kiểm nội dung | 5 bộ, so ca gốc theo mã + vai trò, kiểm HTTP + nội dung độ phủ (mã 6), lặp M1–M4 × 10 |
+| Vận hành | — | tải theo phân hệ, trang 50, chat 30, màn Tài nguyên, cảnh báo 60/80/90, tiết kiệm, sao lưu / khôi phục |

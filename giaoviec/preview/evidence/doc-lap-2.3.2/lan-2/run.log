@@ -1,0 +1,45 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> arcotek-giaoviec-rules-test@2.3.2 test
+> npm run check && npm run test:runner-selftest && firebase emulators:exec --only firestore --project demo-arcotek "node tools/run-suites.mjs"
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> arcotek-giaoviec-rules-test@2.3.2 check
+> node tools/gen-rules.mjs --check && node tools/gen-rules.mjs --q1r --check && node tools/gen-rules.mjs --maint --check && node tools/gen-gs.mjs --check
+
+firestore.rules khớp perm-model.js
+firestore.rules khớp perm-model.js
+firestore.rules khớp perm-model.js
+PermModel.gs khớp perm-model.js: /workspace/scratch/011bbf1547af/g232/repeat/tests/staging-apps-script/PermModel.gs
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> arcotek-giaoviec-rules-test@2.3.2 test:runner-selftest
+> node tools/selftest-runner.mjs
+
+ĐẠT Canary (1 lỗi, 1 bỏ qua) → mã 1 (kỳ vọng 1)
+ĐẠT Emulator chưa khởi động → mã 3 (kỳ vọng 3)
+ĐẠT Quá thời gian (canary, giới hạn 1 ms) → mã 4 (kỳ vọng 4)
+ĐẠT Sai số phép thử kỳ vọng → mã 2 (kỳ vọng 2)
+ĐẠT Thiếu tệp kiểm thử → mã 2 (kỳ vọng 2)
+ĐẠT Bộ kiểm thử bị ngắt giữa chừng (thoát sớm, không có tổng hợp) → mã 2 (kỳ vọng 2)
+⚠  emulators: You are not currently authenticated so some features may not work correctly. Please run firebase login to authenticate the CLI.
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-arcotek", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node tools/run-suites.mjs
+ĐẠT  rules.test.mjs: 696/696 đạt, 0 lỗi, 0 bỏ qua, 0 hủy, mã 0 · ca cũ 592/592 · ca mới 104/104
+ĐẠT  rules.q1r.test.mjs: 104/104 đạt, 0 lỗi, 0 bỏ qua, 0 hủy, mã 0 · ca cũ 72/72 · ca mới 32/32
+ĐẠT  rules.maint.test.mjs: 48/48 đạt, 0 lỗi, 0 bỏ qua, 0 hủy, mã 0 · ca cũ 48/48 · ca mới 0/0
+KHÔNG ĐẠT: rules.concurrency.test.mjs: 3 phép thử thất bại
+KHÔNG ĐẠT  rules.concurrency.test.mjs: 1/4 đạt, 3 lỗi, 0 bỏ qua, 0 hủy, mã 1 · ca cũ 0/3 · ca mới 1/1
+TỔNG: 849/852 · ca cũ 2.3.1: 712/715 · ca mới 2.3.2: 137/137 · commit 604612276a4ea94a82e67a68774643b6a9c4bf4a
+KẾT LUẬN: KHÔNG ĐẠT (mã 1) – xem ket-qua-tong-hop.json
+⚠  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "node tools/run-suites.mjs" exited with code 1

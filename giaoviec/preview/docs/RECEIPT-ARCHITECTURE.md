@@ -51,3 +51,6 @@ Giao dịch phía ứng dụng **đọc lũy kế hiện tại rồi ghi** → h
 - Cần: bật Blaze + ngân sách cảnh báo (đề xuất 5 USD / tháng), triển khai 1 hàm `nhanHang` (khu vực asia-southeast1) nhận yêu cầu đã xác thực, chạy giao dịch Admin SDK ghi cả phiếu.
 - Chi phí ước tính ở quy mô 50 người: vài nghìn lượt gọi / tháng (trong hạn miễn phí 2 triệu); Firestore đọc / ghi như phương án A; tổng dự kiến **< 1 USD / tháng**. Rủi ro: có thẻ thanh toán → cần cảnh báo ngân sách và giới hạn số phiên bản hàm.
 - Lợi ích: phiếu nhận nguyên tử dù 100+ dòng; Rules đơn giản (chỉ máy chủ ghi sổ lũy kế).
+
+## GĐ 2.3.3 – vòng đời phiếu + xử lý lỗi
+Xem GD2.3.3-BAO-CAO §3.1–3.2: `receipt-core.js` dùng chung web / kiểm thử; tiến độ đầu phiếu phía máy chủ; phân loại lỗi có xác minh; thử lại có giới hạn với mã thao tác cố định; tự hủy phiếu rỗng; đóng một phần; BGĐ đóng phiếu quá 24 giờ; D-10 / D-11.

@@ -1,0 +1,544 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+⚠  emulators: You are not currently authenticated so some features may not work correctly. Please run firebase login to authenticate the CLI.
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-arcotek", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  firestore: Cloud Firestore Emulator does not support multiple databases yet.
+⚠  firestore: Did not find a Cloud Firestore rules file specified in a firebase.json config file.
+⚠  firestore: The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: bash -c "
+  set -u; R=0; t(){ echo \"== \$1\"; }
+  node d07-emulator-demo.mjs seed || R=1
+  t \"1. Thiếu số dư đầu kỳ → phải từ chối (mã 3)\"; node migrate-2.3.mjs --project demo-arcotek --apply; [ \$? -eq 3 ] || { echo SAI; R=1; }
+  t \"2. Số dư bị sửa sau khi ký → phải từ chối\"; node d07-emulator-demo.mjs tamper; node migrate-2.3.mjs --project demo-arcotek --so-du-id ob1 --apply; [ \$? -eq 3 ] || { echo SAI; R=1; }
+  t \"3. Số dư hợp lệ, ngắt trước lô 1\"; node d07-emulator-demo.mjs sign; MIGRATE_FAIL_AT_BATCH=1 node migrate-2.3.mjs --project demo-arcotek --so-du-id ob1 --apply; [ \$? -ne 0 ] || { echo SAI-KHONG-NGAT; R=1; }
+  t \"4. Chạy tiếp → hoàn tất\"; node migrate-2.3.mjs --project demo-arcotek --so-du-id ob1 --apply || R=1
+  t \"5. Chạy lại → 0 thao tác\"; node migrate-2.3.mjs --project demo-arcotek --so-du-id ob1 --apply | tee lan5.log; grep -q \": 0 thực thể\" lan5.log || { echo SAI; R=1; }
+  t \"6. Đối soát D-07\"; node doi-soat-migration.mjs snapshot-truoc-demo-arcotek.json snapshot-sau-demo-arcotek.json so-du-da-ky-demo-arcotek.json || R=1
+  exit \$R"
+xong seed 457
+== 1. Thiếu số dư đầu kỳ → phải từ chối (mã 3)
+GHI THẬT trên demo-arcotek: 453 thực thể, 455 thao tác
+SỐ DƯ ĐẦU KỲ CHƯA ĐẠT:
+- Thiếu số dư đầu kỳ đã lập trên hệ thống (opening_balance)
+== 2. Số dư bị sửa sau khi ký → phải từ chối
+xong tamper 5
+GHI THẬT trên demo-arcotek: 453 thực thể, 455 thao tác
+SỐ DƯ ĐẦU KỲ CHƯA ĐẠT:
+- Băm lưu trên số dư đầu kỳ không khớp nội dung (nội dung bị sửa hoặc lập sai)
+- Kế toán (giá trị): chữ ký gắn với nội dung khác (số dư bị sửa sau khi ký)
+- Ban giám đốc (phê duyệt): chữ ký gắn với nội dung khác (số dư bị sửa sau khi ký)
+== 3. Số dư hợp lệ, ngắt trước lô 1
+xong sign 4
+GHI THẬT trên demo-arcotek: 453 thực thể, 905 thao tác
+file:///workspace/scratch/011bbf1547af/g232/p/scripts/migrate-2.3.mjs:35
+const n = await applyPlan(db, G, k => { if (k === failAt) throw Error('Giả lập ngắt trước lô ' + k); }); state.runs[state.runs.length - 1].written = n; writeFileSync(stateF, JSON.stringify(state, null, 1));
+                                                                ^
+
+Error: Giả lập ngắt trước lô 1
+    at file:///workspace/scratch/011bbf1547af/g232/p/scripts/migrate-2.3.mjs:35:65
+    at flush (file:///workspace/scratch/011bbf1547af/g232/p/scripts/migrate-lib.mjs:89:60)
+    at applyPlan (file:///workspace/scratch/011bbf1547af/g232/p/scripts/migrate-lib.mjs:90:62)
+    at async file:///workspace/scratch/011bbf1547af/g232/p/scripts/migrate-2.3.mjs:35:11
+
+Node.js v24.24.0
+== 4. Chạy tiếp → hoàn tất
+GHI THẬT trên demo-arcotek: 253 thực thể, 505 thao tác
+Đã ghi 505 thao tác. Đối soát: node doi-soat-migration.mjs snapshot-truoc-demo-arcotek.json snapshot-sau-demo-arcotek.json so-du-da-ky-demo-arcotek.json
+== 5. Chạy lại → 0 thao tác
+GHI THẬT trên demo-arcotek: 0 thực thể, 0 thao tác
+Đã ghi 0 thao tác. Đối soát: node doi-soat-migration.mjs snapshot-truoc-demo-arcotek.json snapshot-sau-demo-arcotek.json so-du-da-ky-demo-arcotek.json
+== 6. Đối soát D-07
+┌─────────┬─────────┬────────────────────────────────────────────────────────────────────────────────────────────────────┬───────────────┬───────────────┐
+│ (index) │ Kết quả │ Chỉ tiêu                                                                                           │ Trước         │ Sau           │
+├─────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────┼───────────────┤
+│ 0       │ 'ĐẠT'   │ 'Không còn trường giá cũ'                                                                          │ 451           │ 0             │
+│ 1       │ 'ĐẠT'   │ 'Số dư đầu kỳ: đủ chữ ký Thủ kho (SL), Kế toán (giá trị), BGĐ (duyệt), đúng vai trò, gắn nội dung' │ ''            │ ''            │
+│ 2       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a0'                                                │ '10 / 480000' │ '10 / 480000' │
+│ 3       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a1'                                                │ '10 / 480001' │ '10 / 480001' │
+│ 4       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a10'                                               │ '10 / 480010' │ '10 / 480010' │
+│ 5       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a100'                                              │ '10 / 480100' │ '10 / 480100' │
+│ 6       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a101'                                              │ '10 / 480101' │ '10 / 480101' │
+│ 7       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a102'                                              │ '10 / 480102' │ '10 / 480102' │
+│ 8       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a103'                                              │ '10 / 480103' │ '10 / 480103' │
+│ 9       │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a104'                                              │ '10 / 480104' │ '10 / 480104' │
+│ 10      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a105'                                              │ '10 / 480105' │ '10 / 480105' │
+│ 11      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a106'                                              │ '10 / 480106' │ '10 / 480106' │
+│ 12      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a107'                                              │ '10 / 480107' │ '10 / 480107' │
+│ 13      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a108'                                              │ '10 / 480108' │ '10 / 480108' │
+│ 14      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a109'                                              │ '10 / 480109' │ '10 / 480109' │
+│ 15      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a11'                                               │ '10 / 480011' │ '10 / 480011' │
+│ 16      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a110'                                              │ '10 / 480110' │ '10 / 480110' │
+│ 17      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a111'                                              │ '10 / 480111' │ '10 / 480111' │
+│ 18      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a112'                                              │ '10 / 480112' │ '10 / 480112' │
+│ 19      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a113'                                              │ '10 / 480113' │ '10 / 480113' │
+│ 20      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a114'                                              │ '10 / 480114' │ '10 / 480114' │
+│ 21      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a115'                                              │ '10 / 480115' │ '10 / 480115' │
+│ 22      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a116'                                              │ '10 / 480116' │ '10 / 480116' │
+│ 23      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a117'                                              │ '10 / 480117' │ '10 / 480117' │
+│ 24      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a118'                                              │ '10 / 480118' │ '10 / 480118' │
+│ 25      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a119'                                              │ '10 / 480119' │ '10 / 480119' │
+│ 26      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a12'                                               │ '10 / 480012' │ '10 / 480012' │
+│ 27      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a120'                                              │ '10 / 480120' │ '10 / 480120' │
+│ 28      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a121'                                              │ '10 / 480121' │ '10 / 480121' │
+│ 29      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a122'                                              │ '10 / 480122' │ '10 / 480122' │
+│ 30      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a123'                                              │ '10 / 480123' │ '10 / 480123' │
+│ 31      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a124'                                              │ '10 / 480124' │ '10 / 480124' │
+│ 32      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a125'                                              │ '10 / 480125' │ '10 / 480125' │
+│ 33      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a126'                                              │ '10 / 480126' │ '10 / 480126' │
+│ 34      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a127'                                              │ '10 / 480127' │ '10 / 480127' │
+│ 35      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a128'                                              │ '10 / 480128' │ '10 / 480128' │
+│ 36      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a129'                                              │ '10 / 480129' │ '10 / 480129' │
+│ 37      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a13'                                               │ '10 / 480013' │ '10 / 480013' │
+│ 38      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a130'                                              │ '10 / 480130' │ '10 / 480130' │
+│ 39      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a131'                                              │ '10 / 480131' │ '10 / 480131' │
+│ 40      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a132'                                              │ '10 / 480132' │ '10 / 480132' │
+│ 41      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a133'                                              │ '10 / 480133' │ '10 / 480133' │
+│ 42      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a134'                                              │ '10 / 480134' │ '10 / 480134' │
+│ 43      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a135'                                              │ '10 / 480135' │ '10 / 480135' │
+│ 44      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a136'                                              │ '10 / 480136' │ '10 / 480136' │
+│ 45      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a137'                                              │ '10 / 480137' │ '10 / 480137' │
+│ 46      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a138'                                              │ '10 / 480138' │ '10 / 480138' │
+│ 47      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a139'                                              │ '10 / 480139' │ '10 / 480139' │
+│ 48      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a14'                                               │ '10 / 480014' │ '10 / 480014' │
+│ 49      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a140'                                              │ '10 / 480140' │ '10 / 480140' │
+│ 50      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a141'                                              │ '10 / 480141' │ '10 / 480141' │
+│ 51      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a142'                                              │ '10 / 480142' │ '10 / 480142' │
+│ 52      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a143'                                              │ '10 / 480143' │ '10 / 480143' │
+│ 53      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a144'                                              │ '10 / 480144' │ '10 / 480144' │
+│ 54      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a145'                                              │ '10 / 480145' │ '10 / 480145' │
+│ 55      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a146'                                              │ '10 / 480146' │ '10 / 480146' │
+│ 56      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a147'                                              │ '10 / 480147' │ '10 / 480147' │
+│ 57      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a148'                                              │ '10 / 480148' │ '10 / 480148' │
+│ 58      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a149'                                              │ '10 / 480149' │ '10 / 480149' │
+│ 59      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a15'                                               │ '10 / 480015' │ '10 / 480015' │
+│ 60      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a150'                                              │ '10 / 480150' │ '10 / 480150' │
+│ 61      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a151'                                              │ '10 / 480151' │ '10 / 480151' │
+│ 62      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a152'                                              │ '10 / 480152' │ '10 / 480152' │
+│ 63      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a153'                                              │ '10 / 480153' │ '10 / 480153' │
+│ 64      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a154'                                              │ '10 / 480154' │ '10 / 480154' │
+│ 65      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a155'                                              │ '10 / 480155' │ '10 / 480155' │
+│ 66      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a156'                                              │ '10 / 480156' │ '10 / 480156' │
+│ 67      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a157'                                              │ '10 / 480157' │ '10 / 480157' │
+│ 68      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a158'                                              │ '10 / 480158' │ '10 / 480158' │
+│ 69      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a159'                                              │ '10 / 480159' │ '10 / 480159' │
+│ 70      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a16'                                               │ '10 / 480016' │ '10 / 480016' │
+│ 71      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a160'                                              │ '10 / 480160' │ '10 / 480160' │
+│ 72      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a161'                                              │ '10 / 480161' │ '10 / 480161' │
+│ 73      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a162'                                              │ '10 / 480162' │ '10 / 480162' │
+│ 74      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a163'                                              │ '10 / 480163' │ '10 / 480163' │
+│ 75      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a164'                                              │ '10 / 480164' │ '10 / 480164' │
+│ 76      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a165'                                              │ '10 / 480165' │ '10 / 480165' │
+│ 77      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a166'                                              │ '10 / 480166' │ '10 / 480166' │
+│ 78      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a167'                                              │ '10 / 480167' │ '10 / 480167' │
+│ 79      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a168'                                              │ '10 / 480168' │ '10 / 480168' │
+│ 80      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a169'                                              │ '10 / 480169' │ '10 / 480169' │
+│ 81      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a17'                                               │ '10 / 480017' │ '10 / 480017' │
+│ 82      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a170'                                              │ '10 / 480170' │ '10 / 480170' │
+│ 83      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a171'                                              │ '10 / 480171' │ '10 / 480171' │
+│ 84      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a172'                                              │ '10 / 480172' │ '10 / 480172' │
+│ 85      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a173'                                              │ '10 / 480173' │ '10 / 480173' │
+│ 86      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a174'                                              │ '10 / 480174' │ '10 / 480174' │
+│ 87      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a175'                                              │ '10 / 480175' │ '10 / 480175' │
+│ 88      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a176'                                              │ '10 / 480176' │ '10 / 480176' │
+│ 89      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a177'                                              │ '10 / 480177' │ '10 / 480177' │
+│ 90      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a178'                                              │ '10 / 480178' │ '10 / 480178' │
+│ 91      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a179'                                              │ '10 / 480179' │ '10 / 480179' │
+│ 92      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a18'                                               │ '10 / 480018' │ '10 / 480018' │
+│ 93      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a180'                                              │ '10 / 480180' │ '10 / 480180' │
+│ 94      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a181'                                              │ '10 / 480181' │ '10 / 480181' │
+│ 95      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a182'                                              │ '10 / 480182' │ '10 / 480182' │
+│ 96      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a183'                                              │ '10 / 480183' │ '10 / 480183' │
+│ 97      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a184'                                              │ '10 / 480184' │ '10 / 480184' │
+│ 98      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a185'                                              │ '10 / 480185' │ '10 / 480185' │
+│ 99      │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a186'                                              │ '10 / 480186' │ '10 / 480186' │
+│ 100     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a187'                                              │ '10 / 480187' │ '10 / 480187' │
+│ 101     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a188'                                              │ '10 / 480188' │ '10 / 480188' │
+│ 102     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a189'                                              │ '10 / 480189' │ '10 / 480189' │
+│ 103     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a19'                                               │ '10 / 480019' │ '10 / 480019' │
+│ 104     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a190'                                              │ '10 / 480190' │ '10 / 480190' │
+│ 105     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a191'                                              │ '10 / 480191' │ '10 / 480191' │
+│ 106     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a192'                                              │ '10 / 480192' │ '10 / 480192' │
+│ 107     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a193'                                              │ '10 / 480193' │ '10 / 480193' │
+│ 108     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a194'                                              │ '10 / 480194' │ '10 / 480194' │
+│ 109     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a195'                                              │ '10 / 480195' │ '10 / 480195' │
+│ 110     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a196'                                              │ '10 / 480196' │ '10 / 480196' │
+│ 111     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a197'                                              │ '10 / 480197' │ '10 / 480197' │
+│ 112     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a198'                                              │ '10 / 480198' │ '10 / 480198' │
+│ 113     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a199'                                              │ '10 / 480199' │ '10 / 480199' │
+│ 114     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a2'                                                │ '10 / 480002' │ '10 / 480002' │
+│ 115     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a20'                                               │ '10 / 480020' │ '10 / 480020' │
+│ 116     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a200'                                              │ '10 / 480200' │ '10 / 480200' │
+│ 117     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a201'                                              │ '10 / 480201' │ '10 / 480201' │
+│ 118     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a202'                                              │ '10 / 480202' │ '10 / 480202' │
+│ 119     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a203'                                              │ '10 / 480203' │ '10 / 480203' │
+│ 120     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a204'                                              │ '10 / 480204' │ '10 / 480204' │
+│ 121     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a205'                                              │ '10 / 480205' │ '10 / 480205' │
+│ 122     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a206'                                              │ '10 / 480206' │ '10 / 480206' │
+│ 123     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a207'                                              │ '10 / 480207' │ '10 / 480207' │
+│ 124     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a208'                                              │ '10 / 480208' │ '10 / 480208' │
+│ 125     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a209'                                              │ '10 / 480209' │ '10 / 480209' │
+│ 126     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a21'                                               │ '10 / 480021' │ '10 / 480021' │
+│ 127     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a210'                                              │ '10 / 480210' │ '10 / 480210' │
+│ 128     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a211'                                              │ '10 / 480211' │ '10 / 480211' │
+│ 129     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a212'                                              │ '10 / 480212' │ '10 / 480212' │
+│ 130     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a213'                                              │ '10 / 480213' │ '10 / 480213' │
+│ 131     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a214'                                              │ '10 / 480214' │ '10 / 480214' │
+│ 132     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a215'                                              │ '10 / 480215' │ '10 / 480215' │
+│ 133     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a216'                                              │ '10 / 480216' │ '10 / 480216' │
+│ 134     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a217'                                              │ '10 / 480217' │ '10 / 480217' │
+│ 135     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a218'                                              │ '10 / 480218' │ '10 / 480218' │
+│ 136     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a219'                                              │ '10 / 480219' │ '10 / 480219' │
+│ 137     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a22'                                               │ '10 / 480022' │ '10 / 480022' │
+│ 138     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a220'                                              │ '10 / 480220' │ '10 / 480220' │
+│ 139     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a221'                                              │ '10 / 480221' │ '10 / 480221' │
+│ 140     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a222'                                              │ '10 / 480222' │ '10 / 480222' │
+│ 141     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a223'                                              │ '10 / 480223' │ '10 / 480223' │
+│ 142     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a224'                                              │ '10 / 480224' │ '10 / 480224' │
+│ 143     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a225'                                              │ '10 / 480225' │ '10 / 480225' │
+│ 144     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a226'                                              │ '10 / 480226' │ '10 / 480226' │
+│ 145     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a227'                                              │ '10 / 480227' │ '10 / 480227' │
+│ 146     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a228'                                              │ '10 / 480228' │ '10 / 480228' │
+│ 147     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a229'                                              │ '10 / 480229' │ '10 / 480229' │
+│ 148     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a23'                                               │ '10 / 480023' │ '10 / 480023' │
+│ 149     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a230'                                              │ '10 / 480230' │ '10 / 480230' │
+│ 150     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a231'                                              │ '10 / 480231' │ '10 / 480231' │
+│ 151     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a232'                                              │ '10 / 480232' │ '10 / 480232' │
+│ 152     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a233'                                              │ '10 / 480233' │ '10 / 480233' │
+│ 153     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a234'                                              │ '10 / 480234' │ '10 / 480234' │
+│ 154     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a235'                                              │ '10 / 480235' │ '10 / 480235' │
+│ 155     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a236'                                              │ '10 / 480236' │ '10 / 480236' │
+│ 156     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a237'                                              │ '10 / 480237' │ '10 / 480237' │
+│ 157     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a238'                                              │ '10 / 480238' │ '10 / 480238' │
+│ 158     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a239'                                              │ '10 / 480239' │ '10 / 480239' │
+│ 159     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a24'                                               │ '10 / 480024' │ '10 / 480024' │
+│ 160     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a240'                                              │ '10 / 480240' │ '10 / 480240' │
+│ 161     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a241'                                              │ '10 / 480241' │ '10 / 480241' │
+│ 162     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a242'                                              │ '10 / 480242' │ '10 / 480242' │
+│ 163     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a243'                                              │ '10 / 480243' │ '10 / 480243' │
+│ 164     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a244'                                              │ '10 / 480244' │ '10 / 480244' │
+│ 165     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a245'                                              │ '10 / 480245' │ '10 / 480245' │
+│ 166     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a246'                                              │ '10 / 480246' │ '10 / 480246' │
+│ 167     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a247'                                              │ '10 / 480247' │ '10 / 480247' │
+│ 168     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a248'                                              │ '10 / 480248' │ '10 / 480248' │
+│ 169     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a249'                                              │ '10 / 480249' │ '10 / 480249' │
+│ 170     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a25'                                               │ '10 / 480025' │ '10 / 480025' │
+│ 171     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a250'                                              │ '10 / 480250' │ '10 / 480250' │
+│ 172     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a251'                                              │ '10 / 480251' │ '10 / 480251' │
+│ 173     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a252'                                              │ '10 / 480252' │ '10 / 480252' │
+│ 174     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a253'                                              │ '10 / 480253' │ '10 / 480253' │
+│ 175     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a254'                                              │ '10 / 480254' │ '10 / 480254' │
+│ 176     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a255'                                              │ '10 / 480255' │ '10 / 480255' │
+│ 177     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a256'                                              │ '10 / 480256' │ '10 / 480256' │
+│ 178     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a257'                                              │ '10 / 480257' │ '10 / 480257' │
+│ 179     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a258'                                              │ '10 / 480258' │ '10 / 480258' │
+│ 180     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a259'                                              │ '10 / 480259' │ '10 / 480259' │
+│ 181     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a26'                                               │ '10 / 480026' │ '10 / 480026' │
+│ 182     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a260'                                              │ '10 / 480260' │ '10 / 480260' │
+│ 183     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a261'                                              │ '10 / 480261' │ '10 / 480261' │
+│ 184     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a262'                                              │ '10 / 480262' │ '10 / 480262' │
+│ 185     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a263'                                              │ '10 / 480263' │ '10 / 480263' │
+│ 186     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a264'                                              │ '10 / 480264' │ '10 / 480264' │
+│ 187     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a265'                                              │ '10 / 480265' │ '10 / 480265' │
+│ 188     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a266'                                              │ '10 / 480266' │ '10 / 480266' │
+│ 189     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a267'                                              │ '10 / 480267' │ '10 / 480267' │
+│ 190     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a268'                                              │ '10 / 480268' │ '10 / 480268' │
+│ 191     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a269'                                              │ '10 / 480269' │ '10 / 480269' │
+│ 192     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a27'                                               │ '10 / 480027' │ '10 / 480027' │
+│ 193     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a270'                                              │ '10 / 480270' │ '10 / 480270' │
+│ 194     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a271'                                              │ '10 / 480271' │ '10 / 480271' │
+│ 195     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a272'                                              │ '10 / 480272' │ '10 / 480272' │
+│ 196     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a273'                                              │ '10 / 480273' │ '10 / 480273' │
+│ 197     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a274'                                              │ '10 / 480274' │ '10 / 480274' │
+│ 198     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a275'                                              │ '10 / 480275' │ '10 / 480275' │
+│ 199     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a276'                                              │ '10 / 480276' │ '10 / 480276' │
+│ 200     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a277'                                              │ '10 / 480277' │ '10 / 480277' │
+│ 201     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a278'                                              │ '10 / 480278' │ '10 / 480278' │
+│ 202     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a279'                                              │ '10 / 480279' │ '10 / 480279' │
+│ 203     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a28'                                               │ '10 / 480028' │ '10 / 480028' │
+│ 204     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a280'                                              │ '10 / 480280' │ '10 / 480280' │
+│ 205     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a281'                                              │ '10 / 480281' │ '10 / 480281' │
+│ 206     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a282'                                              │ '10 / 480282' │ '10 / 480282' │
+│ 207     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a283'                                              │ '10 / 480283' │ '10 / 480283' │
+│ 208     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a284'                                              │ '10 / 480284' │ '10 / 480284' │
+│ 209     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a285'                                              │ '10 / 480285' │ '10 / 480285' │
+│ 210     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a286'                                              │ '10 / 480286' │ '10 / 480286' │
+│ 211     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a287'                                              │ '10 / 480287' │ '10 / 480287' │
+│ 212     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a288'                                              │ '10 / 480288' │ '10 / 480288' │
+│ 213     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a289'                                              │ '10 / 480289' │ '10 / 480289' │
+│ 214     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a29'                                               │ '10 / 480029' │ '10 / 480029' │
+│ 215     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a290'                                              │ '10 / 480290' │ '10 / 480290' │
+│ 216     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a291'                                              │ '10 / 480291' │ '10 / 480291' │
+│ 217     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a292'                                              │ '10 / 480292' │ '10 / 480292' │
+│ 218     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a293'                                              │ '10 / 480293' │ '10 / 480293' │
+│ 219     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a294'                                              │ '10 / 480294' │ '10 / 480294' │
+│ 220     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a295'                                              │ '10 / 480295' │ '10 / 480295' │
+│ 221     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a296'                                              │ '10 / 480296' │ '10 / 480296' │
+│ 222     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a297'                                              │ '10 / 480297' │ '10 / 480297' │
+│ 223     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a298'                                              │ '10 / 480298' │ '10 / 480298' │
+│ 224     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a299'                                              │ '10 / 480299' │ '10 / 480299' │
+│ 225     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a3'                                                │ '10 / 480003' │ '10 / 480003' │
+│ 226     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a30'                                               │ '10 / 480030' │ '10 / 480030' │
+│ 227     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a300'                                              │ '10 / 480300' │ '10 / 480300' │
+│ 228     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a301'                                              │ '10 / 480301' │ '10 / 480301' │
+│ 229     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a302'                                              │ '10 / 480302' │ '10 / 480302' │
+│ 230     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a303'                                              │ '10 / 480303' │ '10 / 480303' │
+│ 231     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a304'                                              │ '10 / 480304' │ '10 / 480304' │
+│ 232     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a305'                                              │ '10 / 480305' │ '10 / 480305' │
+│ 233     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a306'                                              │ '10 / 480306' │ '10 / 480306' │
+│ 234     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a307'                                              │ '10 / 480307' │ '10 / 480307' │
+│ 235     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a308'                                              │ '10 / 480308' │ '10 / 480308' │
+│ 236     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a309'                                              │ '10 / 480309' │ '10 / 480309' │
+│ 237     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a31'                                               │ '10 / 480031' │ '10 / 480031' │
+│ 238     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a310'                                              │ '10 / 480310' │ '10 / 480310' │
+│ 239     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a311'                                              │ '10 / 480311' │ '10 / 480311' │
+│ 240     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a312'                                              │ '10 / 480312' │ '10 / 480312' │
+│ 241     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a313'                                              │ '10 / 480313' │ '10 / 480313' │
+│ 242     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a314'                                              │ '10 / 480314' │ '10 / 480314' │
+│ 243     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a315'                                              │ '10 / 480315' │ '10 / 480315' │
+│ 244     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a316'                                              │ '10 / 480316' │ '10 / 480316' │
+│ 245     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a317'                                              │ '10 / 480317' │ '10 / 480317' │
+│ 246     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a318'                                              │ '10 / 480318' │ '10 / 480318' │
+│ 247     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a319'                                              │ '10 / 480319' │ '10 / 480319' │
+│ 248     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a32'                                               │ '10 / 480032' │ '10 / 480032' │
+│ 249     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a320'                                              │ '10 / 480320' │ '10 / 480320' │
+│ 250     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a321'                                              │ '10 / 480321' │ '10 / 480321' │
+│ 251     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a322'                                              │ '10 / 480322' │ '10 / 480322' │
+│ 252     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a323'                                              │ '10 / 480323' │ '10 / 480323' │
+│ 253     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a324'                                              │ '10 / 480324' │ '10 / 480324' │
+│ 254     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a325'                                              │ '10 / 480325' │ '10 / 480325' │
+│ 255     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a326'                                              │ '10 / 480326' │ '10 / 480326' │
+│ 256     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a327'                                              │ '10 / 480327' │ '10 / 480327' │
+│ 257     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a328'                                              │ '10 / 480328' │ '10 / 480328' │
+│ 258     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a329'                                              │ '10 / 480329' │ '10 / 480329' │
+│ 259     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a33'                                               │ '10 / 480033' │ '10 / 480033' │
+│ 260     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a330'                                              │ '10 / 480330' │ '10 / 480330' │
+│ 261     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a331'                                              │ '10 / 480331' │ '10 / 480331' │
+│ 262     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a332'                                              │ '10 / 480332' │ '10 / 480332' │
+│ 263     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a333'                                              │ '10 / 480333' │ '10 / 480333' │
+│ 264     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a334'                                              │ '10 / 480334' │ '10 / 480334' │
+│ 265     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a335'                                              │ '10 / 480335' │ '10 / 480335' │
+│ 266     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a336'                                              │ '10 / 480336' │ '10 / 480336' │
+│ 267     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a337'                                              │ '10 / 480337' │ '10 / 480337' │
+│ 268     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a338'                                              │ '10 / 480338' │ '10 / 480338' │
+│ 269     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a339'                                              │ '10 / 480339' │ '10 / 480339' │
+│ 270     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a34'                                               │ '10 / 480034' │ '10 / 480034' │
+│ 271     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a340'                                              │ '10 / 480340' │ '10 / 480340' │
+│ 272     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a341'                                              │ '10 / 480341' │ '10 / 480341' │
+│ 273     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a342'                                              │ '10 / 480342' │ '10 / 480342' │
+│ 274     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a343'                                              │ '10 / 480343' │ '10 / 480343' │
+│ 275     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a344'                                              │ '10 / 480344' │ '10 / 480344' │
+│ 276     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a345'                                              │ '10 / 480345' │ '10 / 480345' │
+│ 277     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a346'                                              │ '10 / 480346' │ '10 / 480346' │
+│ 278     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a347'                                              │ '10 / 480347' │ '10 / 480347' │
+│ 279     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a348'                                              │ '10 / 480348' │ '10 / 480348' │
+│ 280     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a349'                                              │ '10 / 480349' │ '10 / 480349' │
+│ 281     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a35'                                               │ '10 / 480035' │ '10 / 480035' │
+│ 282     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a350'                                              │ '10 / 480350' │ '10 / 480350' │
+│ 283     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a351'                                              │ '10 / 480351' │ '10 / 480351' │
+│ 284     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a352'                                              │ '10 / 480352' │ '10 / 480352' │
+│ 285     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a353'                                              │ '10 / 480353' │ '10 / 480353' │
+│ 286     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a354'                                              │ '10 / 480354' │ '10 / 480354' │
+│ 287     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a355'                                              │ '10 / 480355' │ '10 / 480355' │
+│ 288     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a356'                                              │ '10 / 480356' │ '10 / 480356' │
+│ 289     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a357'                                              │ '10 / 480357' │ '10 / 480357' │
+│ 290     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a358'                                              │ '10 / 480358' │ '10 / 480358' │
+│ 291     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a359'                                              │ '10 / 480359' │ '10 / 480359' │
+│ 292     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a36'                                               │ '10 / 480036' │ '10 / 480036' │
+│ 293     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a360'                                              │ '10 / 480360' │ '10 / 480360' │
+│ 294     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a361'                                              │ '10 / 480361' │ '10 / 480361' │
+│ 295     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a362'                                              │ '10 / 480362' │ '10 / 480362' │
+│ 296     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a363'                                              │ '10 / 480363' │ '10 / 480363' │
+│ 297     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a364'                                              │ '10 / 480364' │ '10 / 480364' │
+│ 298     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a365'                                              │ '10 / 480365' │ '10 / 480365' │
+│ 299     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a366'                                              │ '10 / 480366' │ '10 / 480366' │
+│ 300     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a367'                                              │ '10 / 480367' │ '10 / 480367' │
+│ 301     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a368'                                              │ '10 / 480368' │ '10 / 480368' │
+│ 302     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a369'                                              │ '10 / 480369' │ '10 / 480369' │
+│ 303     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a37'                                               │ '10 / 480037' │ '10 / 480037' │
+│ 304     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a370'                                              │ '10 / 480370' │ '10 / 480370' │
+│ 305     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a371'                                              │ '10 / 480371' │ '10 / 480371' │
+│ 306     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a372'                                              │ '10 / 480372' │ '10 / 480372' │
+│ 307     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a373'                                              │ '10 / 480373' │ '10 / 480373' │
+│ 308     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a374'                                              │ '10 / 480374' │ '10 / 480374' │
+│ 309     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a375'                                              │ '10 / 480375' │ '10 / 480375' │
+│ 310     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a376'                                              │ '10 / 480376' │ '10 / 480376' │
+│ 311     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a377'                                              │ '10 / 480377' │ '10 / 480377' │
+│ 312     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a378'                                              │ '10 / 480378' │ '10 / 480378' │
+│ 313     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a379'                                              │ '10 / 480379' │ '10 / 480379' │
+│ 314     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a38'                                               │ '10 / 480038' │ '10 / 480038' │
+│ 315     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a380'                                              │ '10 / 480380' │ '10 / 480380' │
+│ 316     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a381'                                              │ '10 / 480381' │ '10 / 480381' │
+│ 317     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a382'                                              │ '10 / 480382' │ '10 / 480382' │
+│ 318     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a383'                                              │ '10 / 480383' │ '10 / 480383' │
+│ 319     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a384'                                              │ '10 / 480384' │ '10 / 480384' │
+│ 320     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a385'                                              │ '10 / 480385' │ '10 / 480385' │
+│ 321     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a386'                                              │ '10 / 480386' │ '10 / 480386' │
+│ 322     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a387'                                              │ '10 / 480387' │ '10 / 480387' │
+│ 323     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a388'                                              │ '10 / 480388' │ '10 / 480388' │
+│ 324     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a389'                                              │ '10 / 480389' │ '10 / 480389' │
+│ 325     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a39'                                               │ '10 / 480039' │ '10 / 480039' │
+│ 326     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a390'                                              │ '10 / 480390' │ '10 / 480390' │
+│ 327     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a391'                                              │ '10 / 480391' │ '10 / 480391' │
+│ 328     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a392'                                              │ '10 / 480392' │ '10 / 480392' │
+│ 329     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a393'                                              │ '10 / 480393' │ '10 / 480393' │
+│ 330     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a394'                                              │ '10 / 480394' │ '10 / 480394' │
+│ 331     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a395'                                              │ '10 / 480395' │ '10 / 480395' │
+│ 332     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a396'                                              │ '10 / 480396' │ '10 / 480396' │
+│ 333     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a397'                                              │ '10 / 480397' │ '10 / 480397' │
+│ 334     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a398'                                              │ '10 / 480398' │ '10 / 480398' │
+│ 335     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a399'                                              │ '10 / 480399' │ '10 / 480399' │
+│ 336     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a4'                                                │ '10 / 480004' │ '10 / 480004' │
+│ 337     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a40'                                               │ '10 / 480040' │ '10 / 480040' │
+│ 338     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a400'                                              │ '10 / 480400' │ '10 / 480400' │
+│ 339     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a401'                                              │ '10 / 480401' │ '10 / 480401' │
+│ 340     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a402'                                              │ '10 / 480402' │ '10 / 480402' │
+│ 341     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a403'                                              │ '10 / 480403' │ '10 / 480403' │
+│ 342     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a404'                                              │ '10 / 480404' │ '10 / 480404' │
+│ 343     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a405'                                              │ '10 / 480405' │ '10 / 480405' │
+│ 344     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a406'                                              │ '10 / 480406' │ '10 / 480406' │
+│ 345     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a407'                                              │ '10 / 480407' │ '10 / 480407' │
+│ 346     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a408'                                              │ '10 / 480408' │ '10 / 480408' │
+│ 347     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a409'                                              │ '10 / 480409' │ '10 / 480409' │
+│ 348     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a41'                                               │ '10 / 480041' │ '10 / 480041' │
+│ 349     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a410'                                              │ '10 / 480410' │ '10 / 480410' │
+│ 350     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a411'                                              │ '10 / 480411' │ '10 / 480411' │
+│ 351     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a412'                                              │ '10 / 480412' │ '10 / 480412' │
+│ 352     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a413'                                              │ '10 / 480413' │ '10 / 480413' │
+│ 353     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a414'                                              │ '10 / 480414' │ '10 / 480414' │
+│ 354     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a415'                                              │ '10 / 480415' │ '10 / 480415' │
+│ 355     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a416'                                              │ '10 / 480416' │ '10 / 480416' │
+│ 356     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a417'                                              │ '10 / 480417' │ '10 / 480417' │
+│ 357     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a418'                                              │ '10 / 480418' │ '10 / 480418' │
+│ 358     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a419'                                              │ '10 / 480419' │ '10 / 480419' │
+│ 359     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a42'                                               │ '10 / 480042' │ '10 / 480042' │
+│ 360     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a420'                                              │ '10 / 480420' │ '10 / 480420' │
+│ 361     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a421'                                              │ '10 / 480421' │ '10 / 480421' │
+│ 362     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a422'                                              │ '10 / 480422' │ '10 / 480422' │
+│ 363     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a423'                                              │ '10 / 480423' │ '10 / 480423' │
+│ 364     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a424'                                              │ '10 / 480424' │ '10 / 480424' │
+│ 365     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a425'                                              │ '10 / 480425' │ '10 / 480425' │
+│ 366     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a426'                                              │ '10 / 480426' │ '10 / 480426' │
+│ 367     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a427'                                              │ '10 / 480427' │ '10 / 480427' │
+│ 368     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a428'                                              │ '10 / 480428' │ '10 / 480428' │
+│ 369     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a429'                                              │ '10 / 480429' │ '10 / 480429' │
+│ 370     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a43'                                               │ '10 / 480043' │ '10 / 480043' │
+│ 371     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a430'                                              │ '10 / 480430' │ '10 / 480430' │
+│ 372     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a431'                                              │ '10 / 480431' │ '10 / 480431' │
+│ 373     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a432'                                              │ '10 / 480432' │ '10 / 480432' │
+│ 374     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a433'                                              │ '10 / 480433' │ '10 / 480433' │
+│ 375     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a434'                                              │ '10 / 480434' │ '10 / 480434' │
+│ 376     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a435'                                              │ '10 / 480435' │ '10 / 480435' │
+│ 377     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a436'                                              │ '10 / 480436' │ '10 / 480436' │
+│ 378     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a437'                                              │ '10 / 480437' │ '10 / 480437' │
+│ 379     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a438'                                              │ '10 / 480438' │ '10 / 480438' │
+│ 380     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a439'                                              │ '10 / 480439' │ '10 / 480439' │
+│ 381     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a44'                                               │ '10 / 480044' │ '10 / 480044' │
+│ 382     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a440'                                              │ '10 / 480440' │ '10 / 480440' │
+│ 383     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a441'                                              │ '10 / 480441' │ '10 / 480441' │
+│ 384     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a442'                                              │ '10 / 480442' │ '10 / 480442' │
+│ 385     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a443'                                              │ '10 / 480443' │ '10 / 480443' │
+│ 386     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a444'                                              │ '10 / 480444' │ '10 / 480444' │
+│ 387     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a445'                                              │ '10 / 480445' │ '10 / 480445' │
+│ 388     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a446'                                              │ '10 / 480446' │ '10 / 480446' │
+│ 389     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a447'                                              │ '10 / 480447' │ '10 / 480447' │
+│ 390     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a448'                                              │ '10 / 480448' │ '10 / 480448' │
+│ 391     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a449'                                              │ '10 / 480449' │ '10 / 480449' │
+│ 392     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a45'                                               │ '10 / 480045' │ '10 / 480045' │
+│ 393     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a46'                                               │ '10 / 480046' │ '10 / 480046' │
+│ 394     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a47'                                               │ '10 / 480047' │ '10 / 480047' │
+│ 395     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a48'                                               │ '10 / 480048' │ '10 / 480048' │
+│ 396     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a49'                                               │ '10 / 480049' │ '10 / 480049' │
+│ 397     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a5'                                                │ '10 / 480005' │ '10 / 480005' │
+│ 398     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a50'                                               │ '10 / 480050' │ '10 / 480050' │
+│ 399     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a51'                                               │ '10 / 480051' │ '10 / 480051' │
+│ 400     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a52'                                               │ '10 / 480052' │ '10 / 480052' │
+│ 401     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a53'                                               │ '10 / 480053' │ '10 / 480053' │
+│ 402     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a54'                                               │ '10 / 480054' │ '10 / 480054' │
+│ 403     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a55'                                               │ '10 / 480055' │ '10 / 480055' │
+│ 404     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a56'                                               │ '10 / 480056' │ '10 / 480056' │
+│ 405     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a57'                                               │ '10 / 480057' │ '10 / 480057' │
+│ 406     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a58'                                               │ '10 / 480058' │ '10 / 480058' │
+│ 407     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a59'                                               │ '10 / 480059' │ '10 / 480059' │
+│ 408     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a6'                                                │ '10 / 480006' │ '10 / 480006' │
+│ 409     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a60'                                               │ '10 / 480060' │ '10 / 480060' │
+│ 410     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a61'                                               │ '10 / 480061' │ '10 / 480061' │
+│ 411     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a62'                                               │ '10 / 480062' │ '10 / 480062' │
+│ 412     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a63'                                               │ '10 / 480063' │ '10 / 480063' │
+│ 413     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a64'                                               │ '10 / 480064' │ '10 / 480064' │
+│ 414     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a65'                                               │ '10 / 480065' │ '10 / 480065' │
+│ 415     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a66'                                               │ '10 / 480066' │ '10 / 480066' │
+│ 416     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a67'                                               │ '10 / 480067' │ '10 / 480067' │
+│ 417     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a68'                                               │ '10 / 480068' │ '10 / 480068' │
+│ 418     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a69'                                               │ '10 / 480069' │ '10 / 480069' │
+│ 419     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a7'                                                │ '10 / 480007' │ '10 / 480007' │
+│ 420     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a70'                                               │ '10 / 480070' │ '10 / 480070' │
+│ 421     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a71'                                               │ '10 / 480071' │ '10 / 480071' │
+│ 422     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a72'                                               │ '10 / 480072' │ '10 / 480072' │
+│ 423     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a73'                                               │ '10 / 480073' │ '10 / 480073' │
+│ 424     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a74'                                               │ '10 / 480074' │ '10 / 480074' │
+│ 425     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a75'                                               │ '10 / 480075' │ '10 / 480075' │
+│ 426     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a76'                                               │ '10 / 480076' │ '10 / 480076' │
+│ 427     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a77'                                               │ '10 / 480077' │ '10 / 480077' │
+│ 428     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a78'                                               │ '10 / 480078' │ '10 / 480078' │
+│ 429     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a79'                                               │ '10 / 480079' │ '10 / 480079' │
+│ 430     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a8'                                                │ '10 / 480008' │ '10 / 480008' │
+│ 431     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a80'                                               │ '10 / 480080' │ '10 / 480080' │
+│ 432     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a81'                                               │ '10 / 480081' │ '10 / 480081' │
+│ 433     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a82'                                               │ '10 / 480082' │ '10 / 480082' │
+│ 434     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a83'                                               │ '10 / 480083' │ '10 / 480083' │
+│ 435     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a84'                                               │ '10 / 480084' │ '10 / 480084' │
+│ 436     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a85'                                               │ '10 / 480085' │ '10 / 480085' │
+│ 437     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a86'                                               │ '10 / 480086' │ '10 / 480086' │
+│ 438     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a87'                                               │ '10 / 480087' │ '10 / 480087' │
+│ 439     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a88'                                               │ '10 / 480088' │ '10 / 480088' │
+│ 440     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a89'                                               │ '10 / 480089' │ '10 / 480089' │
+│ 441     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a9'                                                │ '10 / 480009' │ '10 / 480009' │
+│ 442     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a90'                                               │ '10 / 480090' │ '10 / 480090' │
+│ 443     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a91'                                               │ '10 / 480091' │ '10 / 480091' │
+│ 444     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a92'                                               │ '10 / 480092' │ '10 / 480092' │
+│ 445     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a93'                                               │ '10 / 480093' │ '10 / 480093' │
+│ 446     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a94'                                               │ '10 / 480094' │ '10 / 480094' │
+│ 447     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a95'                                               │ '10 / 480095' │ '10 / 480095' │
+│ 448     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a96'                                               │ '10 / 480096' │ '10 / 480096' │
+│ 449     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a97'                                               │ '10 / 480097' │ '10 / 480097' │
+│ 450     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a98'                                               │ '10 / 480098' │ '10 / 480098' │
+│ 451     │ 'ĐẠT'   │ 'SL và giá trị tồn sau chuyển đổi = số dư đã ký a99'                                               │ '10 / 480099' │ '10 / 480099' │
+│ 452     │ 'ĐẠT'   │ 'Đủ ID cũ users'                                                                                   │ 4             │ 4             │
+│ 453     │ 'ĐẠT'   │ 'Đủ ID cũ projects'                                                                                │ 1             │ 1             │
+│ 454     │ 'ĐẠT'   │ 'Đủ ID cũ tasks'                                                                                   │ 1             │ 1             │
+│ 455     │ 'ĐẠT'   │ 'Đủ ID cũ items'                                                                                   │ 450           │ 450           │
+│ 456     │ 'ĐẠT'   │ 'Đủ ID cũ item_costs'                                                                              │ 0             │ 450           │
+│ 457     │ 'ĐẠT'   │ 'Đủ ID cũ stock_moves'                                                                             │ 1             │ 1             │
+│ 458     │ 'ĐẠT'   │ 'Đủ ID cũ stock_move_costs'                                                                        │ 0             │ 1             │
+│ 459     │ 'ĐẠT'   │ 'Đủ ID cũ receipts'                                                                                │ 0             │ 0             │
+│ 460     │ 'ĐẠT'   │ 'Đủ ID cũ fin_tx'                                                                                  │ 0             │ 0             │
+│ 461     │ 'ĐẠT'   │ 'Đủ ID cũ perm_audit'                                                                              │ 0             │ 1             │
+│ 462     │ 'ĐẠT'   │ 'Đủ ID cũ templates'                                                                               │ 0             │ 0             │
+│ 463     │ 'ĐẠT'   │ 'Số tài liệu users'                                                                                │ 4             │ 4             │
+│ 464     │ 'ĐẠT'   │ 'Số tài liệu projects'                                                                             │ 1             │ 1             │
+│ 465     │ 'ĐẠT'   │ 'Số tài liệu tasks'                                                                                │ 1             │ 1             │
+│ 466     │ 'ĐẠT'   │ 'Số tài liệu items'                                                                                │ 450           │ 450           │
+│ 467     │ 'ĐẠT'   │ 'Số tài liệu item_costs'                                                                           │ 0             │ 450           │
+│ 468     │ 'ĐẠT'   │ 'Số tài liệu stock_moves'                                                                          │ 1             │ 1             │
+│ 469     │ 'ĐẠT'   │ 'Số tài liệu stock_move_costs'                                                                     │ 0             │ 1             │
+│ 470     │ 'ĐẠT'   │ 'Số tài liệu receipts'                                                                             │ 0             │ 0             │
+│ 471     │ 'ĐẠT'   │ 'Số tài liệu fin_tx'                                                                               │ 0             │ 0             │
+│ 472     │ 'ĐẠT'   │ 'Số tài liệu perm_audit'                                                                           │ 0             │ 1             │
+│ 473     │ 'ĐẠT'   │ 'Số tài liệu templates'                                                                            │ 0             │ 0             │
+│ 474     │ 'ĐẠT'   │ 'Nội dung chuẩn hóa giữ nguyên (ngoài trường được phép đổi)'                                       │ 0             │ ''            │
+│ 475     │ 'ĐẠT'   │ 'Tổng SL tồn (items.qty)'                                                                          │ 4500          │ 4500          │
+│ 476     │ 'ĐẠT'   │ 'SL nhập / xuất trên phiếu'                                                                        │ '10/0'        │ '10/0'        │
+│ 477     │ 'ĐẠT'   │ 'Giá còn trong phiếu kho sau chuyển đổi = 0'                                                       │ ''            │ 0             │
+│ 478     │ 'ĐẠT'   │ 'Tổng giá trị đơn từ'                                                                              │ 500000        │ 500000        │
+│ 479     │ 'ĐẠT'   │ 'Tổng sổ quỹ fin_tx'                                                                               │ 0             │ 0             │
+│ 480     │ 'ĐẠT'   │ 'Tổng bút toán chi phí'                                                                            │ '0 / 0'       │ '0 / 0'       │
+└─────────┴─────────┴────────────────────────────────────────────────────────────────────────────────────────────────────┴───────────────┴───────────────┘
+ĐẠT – đủ điều kiện chuyển sang bước kiểm thử theo vai trò.
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+KẾT QUẢ D-07 EMULATOR: mã 0 (0 = đạt)

@@ -1,0 +1,14 @@
+0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5  s/firestore.rules
+f0b35eb7d93be75b260ac698693772692cf6dc40ef0eef3d232d5f6c83079787  s/firestore.rules.maint
+32a847e0daaaa832d3dfe0d0b51a7e1532de6ea063d2e2d7e9f599c2be123764  s/firestore.rules.q1r
+4cb99e223e5701142eff495669068dc732c415b0034586fccc7d0ce425ca6d73  s/firestore.rules.tpl
+0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5  p/rules/firestore.rules
+f0b35eb7d93be75b260ac698693772692cf6dc40ef0eef3d232d5f6c83079787  p/rules/firestore.rules.maint
+32a847e0daaaa832d3dfe0d0b51a7e1532de6ea063d2e2d7e9f599c2be123764  p/rules/firestore.rules.q1r
+4cb99e223e5701142eff495669068dc732c415b0034586fccc7d0ce425ca6d73  p/rules/firestore.rules.tpl
+6afeb71212e90c6d8a250f6cfd41ccf9d0e005807d4d8d48b6f381c3ab307907  ../upload/ARCOTEK-GD2.3.2-ban-giao.zip
+943980cfa19505a2d8c80d5f0853cc376cf419c24992e6ff4279e54d381a350c  ../upload/ARCOTEK-GD2.3.2-security-tests.zip
+b62e7b12a589daadfcb6d0c7550bbfb028c8a74821e9585aa12347dc2eab2879  ../upload/ARCOTEK-GD2.3.2-staging-plan.zip
+943980cfa19505a2d8c80d5f0853cc376cf419c24992e6ff4279e54d381a350c  h/ARCOTEK-GD2.3.2-security-tests.zip
+b62e7b12a589daadfcb6d0c7550bbfb028c8a74821e9585aa12347dc2eab2879  h/ARCOTEK-GD2.3.2-staging-plan.zip
+9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d  em.jar

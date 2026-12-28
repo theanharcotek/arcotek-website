@@ -72,11 +72,11 @@ TESTS = {
     const po = { ...D['tasks/' + id], id };
     await A.postReceipt(po, [{ i: 0, qty: 6, price: 10 }], 'người A');
     // người B tính lũy kế từ số cũ (0) – mô phỏng ghi chồng không đọc lại
-    await F.setDoc(F.doc(db, 'receipts', 'g20b'), { poId: id, mode: 'site', projectId: 'p1', plan: [{ i: 0, qty: 6, price: 10 }], status: 'dang-ghi', by: 'u7', at: Date.now() });
-    const b = F.writeBatch(db); b.set(F.doc(db, 'receipts', 'g20b', 'lines', '0'), { qty: 6, price: 10, at: 1 }); b.update(F.doc(db, 'po_track', id, 'lines', '0'), { rcv: 6, last: 'g20b_0', at: 1 });
+    await F.setDoc(F.doc(db, 'receipts', 'g20b'), { poId: id, mode: 'site', projectId: 'p1', plan: [{ i: 0, qty: 6, price: 10 }], status: 'dang-ghi', by: 'u7', at: Date.now(), nDone: 0, totDone: 0, ts: F.serverTimestamp() });   // GĐ 2.3.3: đầu phiếu có tiến độ
+    const b = F.writeBatch(db); b.set(F.doc(db, 'receipts', 'g20b', 'lines', '0'), { qty: 6, price: 10, at: 1 }); b.update(F.doc(db, 'po_track', id, 'lines', '0'), { rcv: 6, last: 'g20b_0', at: 1 }); b.update(F.doc(db, 'receipts', 'g20b'), { nDone: 1, totDone: 60, lastLine: 0, lastAt: 1 });
     b.set(F.doc(db, 'project_costs', 'p1', 'entries', 'rcv_g20b_0'), { kind: 'actual', cat: 'vt', amount: 60, by: 'u7', confirmed: true });
     ok(await denied(b.commit()), 'ghi chồng không bị chặn');
-    const e = await fails(A.resumeReceipt(po, { ...D['receipts/g20b'], id: 'g20b' })); ok(/vượt/.test(e), 'đọc lại vẫn cho vượt: ' + e);
+    const e = await fails(A.resumeReceipt(po, { ...D['receipts/g20b'], id: 'g20b' })); ok(/vượt/.test(e) && /tự hủy/.test(e), 'đọc lại vẫn cho vượt / phiếu rỗng không tự hủy: ' + e); ok(D['receipts/g20b'].status === 'huy', 'phiếu rỗng bị từ chối dòng đầu phải ở trạng thái hủy');
     ok(D['po_track/' + id + '/lines/0'].rcv === 6, 'lũy kế sai ' + D['po_track/' + id + '/lines/0'].rcv);
     return 'ghi chồng bị chặn; đọc lại phát hiện vượt (6+6 > 10); lũy kế giữ 6'; """),
   ('G21', 'Mất kết nối giữa phiếu 30 dòng: phiếu "đang ghi", tiếp tục ghi đủ, không trùng', """

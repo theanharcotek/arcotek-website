@@ -1,9 +1,32 @@
-# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.2)
+# STAGING-PLAN – Chuẩn bị môi trường thử nghiệm (GĐ 2.3.3)
 
 > Chưa tạo môi trường nào. Tài liệu này là kế hoạch + công cụ để anh (hoặc người được giao) dựng Staging.
 > Không gửi mật khẩu, khóa riêng, token qua chat. Mọi bước dùng đăng nhập của chính người thực hiện trên máy của họ.
 
-## GĐ 2.3.2 – Kế hoạch diễn tập (chưa chốt ngày, chưa chọn commit quay lui)
+## GĐ 2.3.3 – Diễn tập liên tục R0 → R5 (+ R9) – chưa chốt ngày, chưa chọn commit quay lui
+Chạy trước trên **Emulator** (`scripts/run-drill.sh` / `run-drill.bat`), sau đó lặp lại trên Staging bằng tài khoản người thật.
+Quyền quản trị CHỈ dùng cho: tạo dữ liệu mẫu (`drill-seed.mjs` – bước riêng, không có chữ ký), đổi Rules của Emulator, chạy chuyển đổi / đối soát. **Không có chữ ký nào tạo bằng Admin.**
+
+| # | Rules | Việc (SDK máy khách, đúng vai trò) | Đạt khi | Bằng chứng (drill-ket-qua/<thời điểm>/) |
+|---|---|---|---|---|
+| R0 | chính | BGĐ lập đợt chốt (sai hồ sơ / tài khoản cũ bị chặn), bật cờ bảo trì; `kiem-tra-truoc-R3.mjs` | 3 người ký đã có hồ sơ đúng, khác nhau; cờ bật; không phiếu kho sau mốc | buoc-R0.json |
+| R1 | **bảo trì** | 6 vai trò × 10 loại ghi (kho, danh mục, việc, phiếu nhận, chi phí, tài khoản, chat, cờ, đợt chốt) + Apps Script (Code.gs thật đọc cờ trên Emulator) | 100% bị chặn; Apps Script từ chối tải lên / mở phiên / gửi thư, không phát sinh tệp | buoc-R1.json |
+| R2 | bảo trì | Thủ kho đọc danh mục; xuất mẫu số dư; điền giá trị đã đối chiếu; biên bản + SHA-256 | đọc được, ghi vẫn chặn | buoc-R2.json, so-du-da-dien.json |
+| R3 | **chốt sổ** | Kế toán lập số dư; thử sai: BGĐ lập, Kế toán ký trước, BGĐ ký trước, người không được chỉ định, tự khai thời điểm, ký lại, sửa sau ký; đúng: Thủ kho → Kế toán → BGĐ | sai → chặn; đúng → thời gian máy chủ tăng dần; nghiệp vụ vẫn khóa | buoc-R3.json |
+| R4 | bảo trì | Chuyển đổi: chạy thử → ngắt có chủ đích (lô 1, mã 4) → chạy tiếp → chạy lại (0 thao tác) | kế hoạch ban đầu lưu riêng; mỗi lượt 1 tệp kế hoạch + nhật ký; khóa vẫn giữ | buoc-R4.json, ke-hoach-ban-dau-*.json, ke-hoach-luot-*.json, nhat-ky-chuyen-doi-*.jsonl |
+| R5 | bảo trì | Đối soát D-07 từng mã (SL + giá trị = số dư đã ký), chữ ký, thứ tự, bằng chứng, nội dung, tổng | mã 0; CSV từng mã | buoc-R5.json, snapshot-sau-*.doi-soat.csv |
+| R9 | chính | BGĐ kết thúc đợt, tắt cờ; ký thêm bị chặn | mở lại bình thường | buoc-R9.json |
+
+Ngoài R0–R9 (Staging, môi trường riêng): đo lượt đọc thật (Console, 5–8 người, 1 ngày làm việc) so `performance-tests/du-bao.md`; Drive (`kiemTraQuyenDrive()`, thư mục CT-<mã>/<loại>, tải tệp lớn thật); sao lưu → khôi phục vào project trống; quay lui 3 mức (ROLLBACK-PLAN).
+
+### Cần chủ hệ thống cung cấp hoặc phê duyệt (Claude không tự làm)
+1. Project Firebase Staging riêng (Spark, không thẻ); tài khoản thử 8 vai trò; **chỉ định 3 người ký** (Thủ kho / Kế toán / BGĐ) và gán hồ sơ trước R0.
+2. Rules + mã Apps Script đang chạy để ghép / đối chiếu; tài khoản Google + thư mục Drive thử.
+3. Máy công ty chạy sao lưu (Node 18+, ADC), nơi cất bản sao, người giữ cụm mật khẩu mã hóa.
+4. Danh mục vật tư, số công trình, số người thực tế (để chạy lại dự báo hạn mức) – và quyết định nếu quy mô vượt mục tiêu miễn phí.
+5. Ngày diễn tập (ngoài giờ), thời gian quay lui chấp nhận, ứng viên commit quay lui sau R0–R5, quyết định GO / NO-GO.
+
+## [LỊCH SỬ] GĐ 2.3.2 – Kế hoạch diễn tập (chưa chốt ngày, chưa chọn commit quay lui)
 Giữ nhận hàng theo dòng để thử. Mọi bước chạy trên **project Staging riêng** (VD `arcotek-giaoviec-staging`), dữ liệu giả hoặc bản sao đã ẩn danh. Không đụng `arcotek-giaoviec`.
 
 | # | Diễn tập | Cách làm | Đạt khi | Bằng chứng |

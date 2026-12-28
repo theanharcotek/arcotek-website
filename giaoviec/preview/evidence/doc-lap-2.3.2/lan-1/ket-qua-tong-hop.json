@@ -1,0 +1,153 @@
+{
+ "at": "2026-12-28T01:21:59.225Z",
+ "host": "127.0.0.1:8080",
+ "node": "v24.24.0",
+ "platform": "linux",
+ "commit": "604612276a4ea94a82e67a68774643b6a9c4bf4a",
+ "sha256": {
+  "firestore.rules": "0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5",
+  "firestore.rules.q1r": "32a847e0daaaa832d3dfe0d0b51a7e1532de6ea063d2e2d7e9f599c2be123764",
+  "firestore.rules.maint": "f0b35eb7d93be75b260ac698693772692cf6dc40ef0eef3d232d5f6c83079787",
+  "firestore.rules.tpl": "4cb99e223e5701142eff495669068dc732c415b0034586fccc7d0ce425ca6d73",
+  "model/perm-model.js": "41dce649e2aa45f918a3584944ae9cddad48f1124dba17bb3639153b8fc9155f",
+  "package-lock.json": "c82b52a8ac6048abf58ff61f149a50b61fdd07c0709cc62771c089ed57c08999",
+  "tools/run-suites.mjs": "c2625b39f26c69b8b53a2a1dbda0bf910cac9b883443e0156e953f48894a7cbc",
+  "rules.test.mjs": "dc3a4a0e8eff764d3f6bca1c726c601608d5c7a40f5ce8e3764bca8cee04bdcf",
+  "rules.q1r.test.mjs": "8543f59aafdbe8d03ac73b6211ce3cf3c4f0537c6679dfe0e503a485902c8cf8",
+  "rules.maint.test.mjs": "75eba7f1c8a9d574347125d2f8cf03e5015c0eedd7047bfca111b17810352f7c",
+  "rules.concurrency.test.mjs": "a2cc9d6c2f01f2e681ff02a16a8ef966db734b43bb6b251974075908577c9af7"
+ },
+ "suites": [
+  {
+   "file": "rules.test.mjs",
+   "tap": "ket-qua-kiem-thu.tap",
+   "expect": 696,
+   "rules": "firestore.rules",
+   "project": "demo-arcotek-chinh",
+   "sha256Rules": "0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5",
+   "sha256Test": "dc3a4a0e8eff764d3f6bca1c726c601608d5c7a40f5ce8e3764bca8cee04bdcf",
+   "ok": true,
+   "exitCode": 0,
+   "signal": null,
+   "tests": 696,
+   "pass": 696,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0,
+   "old": {
+    "expect": 592,
+    "ran": 592,
+    "pass": 592
+   },
+   "new": {
+    "expect": 104,
+    "ran": 104,
+    "pass": 104
+   },
+   "coverage": "bang-chung/chinh.rule-coverage.html"
+  },
+  {
+   "file": "rules.q1r.test.mjs",
+   "tap": "ket-qua-q1r.tap",
+   "expect": 104,
+   "rules": "firestore.rules.q1r",
+   "project": "demo-arcotek-q1r",
+   "sha256Rules": "32a847e0daaaa832d3dfe0d0b51a7e1532de6ea063d2e2d7e9f599c2be123764",
+   "sha256Test": "8543f59aafdbe8d03ac73b6211ce3cf3c4f0537c6679dfe0e503a485902c8cf8",
+   "ok": true,
+   "exitCode": 0,
+   "signal": null,
+   "tests": 104,
+   "pass": 104,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0,
+   "old": {
+    "expect": 72,
+    "ran": 72,
+    "pass": 72
+   },
+   "new": {
+    "expect": 32,
+    "ran": 32,
+    "pass": 32
+   },
+   "coverage": "bang-chung/q1r.rule-coverage.html"
+  },
+  {
+   "file": "rules.maint.test.mjs",
+   "tap": "ket-qua-bao-tri.tap",
+   "expect": 48,
+   "rules": "firestore.rules.maint",
+   "project": "demo-arcotek-bao-tri",
+   "sha256Rules": "f0b35eb7d93be75b260ac698693772692cf6dc40ef0eef3d232d5f6c83079787",
+   "sha256Test": "75eba7f1c8a9d574347125d2f8cf03e5015c0eedd7047bfca111b17810352f7c",
+   "ok": true,
+   "exitCode": 0,
+   "signal": null,
+   "tests": 48,
+   "pass": 48,
+   "fail": 0,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0,
+   "old": {
+    "expect": 48,
+    "ran": 48,
+    "pass": 48
+   },
+   "new": {
+    "expect": 0,
+    "ran": 0,
+    "pass": 0
+   },
+   "coverage": "bang-chung/bao-tri.rule-coverage.html"
+  },
+  {
+   "file": "rules.concurrency.test.mjs",
+   "tap": "ket-qua-dong-thoi.tap",
+   "expect": 4,
+   "rules": "firestore.rules",
+   "project": "demo-arcotek-dong-thoi",
+   "sha256Rules": "0fc7fe4504f2f2359da330f98a77350f846ad7cd53e36b135e1c63530c292fc5",
+   "sha256Test": "a2cc9d6c2f01f2e681ff02a16a8ef966db734b43bb6b251974075908577c9af7",
+   "ok": false,
+   "exitCode": 1,
+   "signal": null,
+   "tests": 4,
+   "pass": 1,
+   "fail": 3,
+   "cancelled": 0,
+   "skipped": 0,
+   "todo": 0,
+   "old": {
+    "expect": 3,
+    "ran": 3,
+    "pass": 0
+   },
+   "new": {
+    "expect": 1,
+    "ran": 1,
+    "pass": 1
+   },
+   "coverage": "bang-chung/dong-thoi.rule-coverage.html"
+  }
+ ],
+ "exit": 1,
+ "totals": {
+  "old": {
+   "pass": 712,
+   "expect": 715
+  },
+  "new": {
+   "pass": 137,
+   "expect": 137
+  },
+  "all": {
+   "pass": 849,
+   "expect": 852
+  }
+ }
+}

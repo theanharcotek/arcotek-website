@@ -27,7 +27,11 @@ export function compare(A, B, OB) {
 }
 if (process.argv[1] && process.argv[1].endsWith('doi-soat-migration.mjs')) {
   const [A, B, OB] = process.argv.slice(2).map(f => f ? JSON.parse(readFileSync(f, 'utf8')) : null);
+  if (OB && Array.isArray(OB.evidence)) OB.evidence = new Set(OB.evidence);          // GĐ 2.3.3: bằng chứng biên bản đã quét
   const { rows, bad } = compare(A, B, OB);
+  // GĐ 2.3.3: lưu bảng đối soát TỪNG chỉ tiêu / TỪNG mã (CSV) cạnh tệp "sau"
+  const csv = 'ket_qua,chi_tieu,truoc,sau\n' + rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  try { (await import('node:fs')).writeFileSync(process.argv[3].replace(/\.json$/, '') + '.doi-soat.csv', '\ufeff' + csv); } catch {}
   console.table(rows.map(([kq, ten, a, b]) => ({ 'Kết quả': kq, 'Chỉ tiêu': ten, 'Trước': a, 'Sau': b })));
   console.log(bad.length ? 'KHÔNG ĐẠT – không mở lại hệ thống: ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' …' : '') : 'ĐẠT – đủ điều kiện chuyển sang bước kiểm thử theo vai trò.');
   process.exit(bad.length ? 1 : 0);

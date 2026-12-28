@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: M1 10 người cùng nhận 5 đơn vị trên dòng đặt 30 → tối đa 6 thành công, lũy kế = 5 × số thành công, đúng từng dòng phiếu + bút toán
+not ok 1 - M1 10 người cùng nhận 5 đơn vị trên dòng đặt 30 → tối đa 6 thành công, lũy kế = 5 × số thành công, đúng từng dòng phiếu + bút toán
+  ---
+  duration_ms: 3143.868992
+  type: 'test'
+  location: '/workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:42:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    có giao dịch bị Rules từ chối – client và Rules không khớp
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:53:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Per request: [[0,"ok","",""],[1,"ok","",""],[2,"vuot","","vượt"],[3,"vuot","","vượt"],[4,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L201:26 for 'create' @ L201, false for 'update' @ L207, evaluation error at L218:24 for 'update' @ L218, evaluation error at L153:24 for 'create' @ L153, evaluation error at L172"],[5,"vuot","","vượt"],[6,"ok","",""],[7,"ok","",""],[8,"ok","",""],[9,"ok","",""]]
+# Kết quả từng promise: {"ok":6,"vuot":3,"rules":1}
+# Header count=10 rejected with dang-ghi=4
+# M1 postconditions checked
+# Subtest: M2 5 BGĐ cùng duyệt 1 đề nghị nhận vượt → chỉ 1 lần cộng extra
+not ok 2 - M2 5 BGĐ cùng duyệt 1 đề nghị nhận vượt → chỉ 1 lần cộng extra
+  ---
+  duration_ms: 245.153483
+  type: 'test'
+  location: '/workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    có lần bị Rules từ chối
+    
+    4 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 4
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:64:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Per request: [[0,"ok","",""],[1,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L243:24 for 'update' @ L243, evaluation error at L214:24 for 'create' @ L214, false for 'update' @ L243"],[2,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L243:24 for 'update' @ L243, evaluation error at L214:24 for 'create' @ L214, false for 'update' @ L243"],[3,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L243:24 for 'update' @ L243, evaluation error at L214:24 for 'create' @ L214, false for 'update' @ L243"],[4,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L243:24 for 'update' @ L243, evaluation error at L214:24 for 'create' @ L214, false for 'update' @ L243"]]
+# Kết quả từng promise: {"ok":1,"rules":4}
+# M2 postconditions checked
+# Subtest: M3 20 lượt nhận xen kẽ 2 dòng bởi 10 người → lũy kế mỗi dòng = tổng các lượt thành công, ≤ SL đặt, đúng từng bút toán
+not ok 3 - M3 20 lượt nhận xen kẽ 2 dòng bởi 10 người → lũy kế mỗi dòng = tổng các lượt thành công, ≤ SL đặt, đúng từng bút toán
+  ---
+  duration_ms: 2547.748427
+  type: 'test'
+  location: '/workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    có giao dịch bị Rules từ chối
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/011bbf1547af/g232/s/diagnostic.mjs:78:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Per request: [[0,"ok","",""],[1,"ok","",""],[2,"ok","",""],[3,"ok","",""],[4,"ok","",""],[5,"vuot","","vượt"],[6,"ok","",""],[7,"vuot","","vượt"],[8,"ok","",""],[9,"vuot","","vượt"],[10,"ok","",""],[11,"vuot","","vượt"],[12,"rules","permission-denied","7 PERMISSION_DENIED: \\nevaluation error at L201:26 for 'create' @ L201, false for 'update' @ L207, evaluation error at L218:24 for 'update' @ L218, evaluation error at L153:24 for 'create' @ L153, evaluation error at L172"],[13,"vuot","","vượt"],[14,"ok","",""],[15,"ok","",""],[16,"ok","",""],[17,"ok","",""],[18,"ok","",""],[19,"ok","",""]]
+# Kết quả từng promise: {"ok":14,"vuot":5,"rules":1}
+# Header count=20 rejected with dang-ghi=6
+# M3 postconditions checked
+# Subtest: M4 Mất kết nối giữa phiếu 5 dòng → "tải lại trang" (phiên mới) đọc phiếu, ghi tiếp dòng còn thiếu, không trùng, đánh dấu xong
+ok 4 - M4 Mất kết nối giữa phiếu 5 dòng → "tải lại trang" (phiên mới) đọc phiếu, ghi tiếp dòng còn thiếu, không trùng, đánh dấu xong
+  ---
+  duration_ms: 785.649522
+  type: 'test'
+  ...
+# Phiên 1 ghi dòng 0–1; phiên 2 bỏ qua 0–1, ghi 2–4; phát lại bị chặn
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7154.997829

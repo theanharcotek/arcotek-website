@@ -26,11 +26,16 @@ const Q1R = [
   ["    match /stock_moves/{id} {", "    function q1p(l, i) { return l.size() <= i || l[i].get('price', 0) == 0; }\n    function q1NoPrice(l) { return l.size() <= 20 && q1p(l, 0) && q1p(l, 1) && q1p(l, 2) && q1p(l, 3) && q1p(l, 4) && q1p(l, 5) && q1p(l, 6) && q1p(l, 7) && q1p(l, 8) && q1p(l, 9)\n      && q1p(l, 10) && q1p(l, 11) && q1p(l, 12) && q1p(l, 13) && q1p(l, 14) && q1p(l, 15) && q1p(l, 16) && q1p(l, 17) && q1p(l, 18) && q1p(l, 19); }\n    match /stock_moves/{id} {"],
   ["// BẢN NHÁP GIAI ĐOẠN 2.3", "// BẢN Q1-R (quay lui giao diện, GIỮ bảo vệ tài chính) – GIAI ĐOẠN 2.3"],
 ];
-const MAINT = process.argv.includes('--maint');
-const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
+// --chotso (GĐ 2.3.3): CHẾ ĐỘ CHỐT SỔ = bảo trì chỉ đọc + MỞ ĐÚNG các khối đánh dấu /*CS*/ (lập + ký số dư của đợt chot_so đang mở,
+// trong khung giờ, đúng người được chỉ định, đúng thứ tự). Mọi ghi nghiệp vụ khác (kho, việc, nhận hàng, chi phí, chat…) vẫn bị chặn.
+const CHOTSO = process.argv.includes('--chotso');
+const MAINT = process.argv.includes('--maint') || CHOTSO;
+const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : CHOTSO ? 'firestore.rules.chotso' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
 let final = out;
 if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
 // --maint: chế độ bảo trì – ĐỌC theo đúng Rules chính, MỌI thao tác GHI bị từ chối (dùng khi chuyển đổi / quay lui)
 if (MAINT) final = final.replace(/allow (create|update|delete|write)([^:]*): if /g, 'allow $1$2: if false && ').replace(/allow read, write: if ([^;]*);/g, 'allow read: if $1;\n      allow write: if false;').replace('// BẢN NHÁP GIAI ĐOẠN', '// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ BẢN NHÁP GIAI ĐOẠN');
+if (CHOTSO) { const n = (final.match(/false && \/\*CS\*\/ false && /g) || []).length; if (n !== 2) { console.error('--chotso: cần đúng 2 khối /*CS*/, thấy ' + n); process.exit(1); }
+  final = final.replace(/false && \/\*CS\*\/ false && /g, '/*CS – chỉ mở trong chế độ chốt sổ*/ ').replace('// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ', '// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ'); }
 if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
 else { writeFileSync(target, final); console.log('Đã sinh ' + target.split('/').pop() + ' từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }

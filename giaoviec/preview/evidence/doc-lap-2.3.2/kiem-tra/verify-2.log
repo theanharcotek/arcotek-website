@@ -1,0 +1,10 @@
+604612276a4ea94a82e67a68774643b6a9c4bf4a {'old': {'pass': 712, 'expect': 715}, 'new': {'pass': 137, 'expect': 137}, 'all': {'pass': 849, 'expect': 852}}
+ket-qua-kiem-thu.tap old 592 now 696 missing {} extra 104 duplicate keys []
+coverage bang-chung/chinh.rule-coverage.html ['rules', 'report'] matches rules True
+ket-qua-q1r.tap old 72 now 104 missing {} extra 32 duplicate keys []
+coverage bang-chung/q1r.rule-coverage.html ['rules', 'report'] matches rules True
+ket-qua-bao-tri.tap old 48 now 48 missing {} extra 0 duplicate keys []
+coverage bang-chung/bao-tri.rule-coverage.html ['rules', 'report'] matches rules True
+ket-qua-dong-thoi.tap old 3 now 4 missing {} extra 1 duplicate keys []
+coverage bang-chung/dong-thoi.rule-coverage.html ['rules', 'report'] matches rules True
+D07 matches 450 216101025

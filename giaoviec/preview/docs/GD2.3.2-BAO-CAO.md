@@ -1,4 +1,6 @@
-# GĐ 2.3.2 – Xử lý kết quả kiểm thử độc lập 2.3.1 · Báo cáo hiện hành
+# [LỊCH SỬ] GĐ 2.3.2 – Xử lý kết quả kiểm thử độc lập 2.3.1
+
+> **Đã được thay bằng `GD2.3.3-BAO-CAO.md`.** Kết quả độc lập của bản này: 849/852 (hai lượt, xem báo cáo 2.3.3 §1).
 
 > **Kết luận: NO-GO.** Nhánh `ui-v2`. Không merge, không deploy, không bật Blaze / billing, không chuyển dữ liệu thật, không thay Rules, Drive hay Apps Script đang chạy.
 > Tài liệu này thay `GD2.3.1-BAO-CAO.md` làm **nguồn hiện hành**. Kết quả của bản 2.3.1 **không** được dùng để kết luận cho bản 2.3.2.

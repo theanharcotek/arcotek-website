@@ -1,6 +1,6 @@
 # FIREBASE-COST-ESTIMATE – Ước tính lượt đọc/ghi và chi phí Firestore
 
-> **Trạng thái hiện hành: GĐ 2.3.2 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.2-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.2.
+> **Trạng thái hiện hành: GĐ 2.3.3 – NO-GO.** Kết luận, kết quả kiểm thử và rủi ro hiện hành nằm ở **GD2.3.3-BAO-CAO.md**. Các mục gắn nhãn **[LỊCH SỬ …]** chỉ để đối chiếu, **không còn hiệu lực** nếu mâu thuẫn với bản 2.3.3.
 
 ## GĐ 2.3.1 – phương án A (đã làm) – số ĐO mô phỏng
 Trang công việc 200 → **100**; việc theo công trình 300 → **150** / nhóm; "tải thêm" đọc một lần; **không bật lưu trữ ngoại tuyến** (không để dữ liệu nhạy cảm trên thiết bị); Dashboard đếm phía máy chủ (aggregation, ~1 lượt đọc / 1.000 tài liệu); tìm kiếm phía máy chủ 2–4 lượt / lần.
@@ -97,3 +97,6 @@ Khuyến nghị: làm A ngay (không tốn tiền), quyết định B sau khi c�
    - Nên đặt **ngân sách cảnh báo** (Budget alert), ví dụ 5 USD / tháng.
 4. Apps Script và Gmail có hạn mức riêng (số email gửi / ngày với tài khoản Gmail thường khá thấp). Cần kiểm tra trang hạn mức của Google trước khi tăng số người dùng.
 5. **Đo thật** trên staging: Firebase Console → Firestore → Usage trong 1 tuần dùng thử, rồi cập nhật lại bảng này.
+
+## GĐ 2.3.3 – cập nhật
+Xem **VAN-HANH-MIEN-PHI.md** và `performance-tests/du-bao.md` (số đo mô phỏng + dự báo 5–50 người, 3 quy mô dữ liệu). Các ước tính cũ ở trên là [LỊCH SỬ].

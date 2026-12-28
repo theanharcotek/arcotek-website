@@ -1,18 +1,20 @@
 {
   "name": "arcotek-giaoviec-rules-test",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "private": true,
   "type": "module",
-  "description": "Kiểm thử Firestore Rules GĐ 2.3.2 (chính 696, Q1-R 104, bảo trì 48, đồng thời 4) bằng Firebase Emulator – chỉ project giả demo-arcotek-*",
+  "description": "Kiểm thử Firestore Rules GĐ 2.3.3 (chính 784, Q1-R 104, bảo trì 48, đồng thời 10, chốt sổ 17 + lặp M1–M4 ×10) bằng Firebase Emulator – chỉ project giả demo-arcotek-*",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "gen": "node tools/gen-rules.mjs && node tools/gen-rules.mjs --q1r && node tools/gen-rules.mjs --maint && node tools/gen-gs.mjs",
-    "check": "node tools/gen-rules.mjs --check && node tools/gen-rules.mjs --q1r --check && node tools/gen-rules.mjs --maint --check && node tools/gen-gs.mjs --check",
+    "gen": "node tools/gen-rules.mjs && node tools/gen-rules.mjs --q1r && node tools/gen-rules.mjs --maint && node tools/gen-rules.mjs --chotso && node tools/gen-gs.mjs && node tools/sync-models.mjs",
+    "check": "node tools/gen-rules.mjs --check && node tools/gen-rules.mjs --q1r --check && node tools/gen-rules.mjs --maint --check && node tools/gen-rules.mjs --chotso --check && node tools/gen-gs.mjs --check && node tools/sync-models.mjs --check",
     "test:runner-selftest": "node tools/selftest-runner.mjs",
     "test": "npm run check && npm run test:runner-selftest && firebase emulators:exec --only firestore --project demo-arcotek \"node tools/run-suites.mjs\"",
-    "test:report": "npm run check && npm run test:runner-selftest && firebase emulators:exec --only firestore --project demo-arcotek \"node tools/run-suites.mjs\""
+    "test:report": "npm run check && npm run test:runner-selftest && firebase emulators:exec --only firestore --project demo-arcotek \"node tools/run-suites.mjs\"",
+    "test:repeat": "firebase emulators:exec --only firestore --project demo-arcotek \"node tools/repeat-concurrency.mjs\"",
+    "test:browser": "firebase emulators:exec --only firestore --project demo-arcotek \"node browser/m4-browser.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.4",

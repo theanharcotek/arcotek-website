@@ -1,4 +1,6 @@
-// Dữ liệu mẫu cho diễn tập D-07 trên EMULATOR (từ chối nơi khác). node d07-emulator-demo.mjs seed|sign|tamper
+// Dữ liệu mẫu cho thử RIÊNG script chuyển đổi D-07 trên EMULATOR (từ chối nơi khác). node d07-emulator-demo.mjs seed|sign|tamper
+// LƯU Ý GĐ 2.3.3: bước 'sign' tạo chữ ký bằng QUYỀN QUẢN TRỊ chỉ để thử logic chuyển đổi – KHÔNG thay R3.
+// Diễn tập đúng quy trình (khóa ghi → ký bằng tài khoản người dùng qua Rules → chuyển đổi → đối soát) dùng drill-r1-r5.mjs.
 import { initializeApp } from 'firebase-admin/app'; import { getFirestore } from 'firebase-admin/firestore';
 import { obHashes } from './migrate-lib.mjs';
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw Error('Chỉ chạy trên Emulator');
@@ -14,6 +16,7 @@ if (cmd === 'seed') {
 if (cmd === 'sign' || cmd === 'tamper') {
   const items = {}; for (let i = 0; i < 450; i++) items['a' + i] = { qty: 10, value: 480000 + i };
   const ob = { cutoff: CUT, items, status: 'cho-ky', createdBy: 'k2', at: CUT + 1 }; Object.assign(ob, obHashes(ob)); const ev = 'e'.repeat(64);
+  await put('chot_so/ob1', { cutoff: CUT, openFrom: CUT, openUntil: CUT + 1e9, signers: { kho: 'k1', ketoan: 'k2', bgd: 'b1' }, maxItems: 5000, status: 'mo', createdBy: 'b1' });
   await put('opening_balance/ob1', ob);
   await put('opening_balance/ob1/sign/kho', { uid: 'k1', hash: ob.hashQty, at: CUT + 10, evidenceSha: ev });
   await put('opening_balance/ob1/sign/ketoan', { uid: 'k2', hash: ob.hash, at: CUT + 20, evidenceSha: ev });
