@@ -2,6 +2,7 @@
 // Mọi lệnh tạo / sửa của máy khách phải mang _u == request.time (serverTimestamp); _u KHÔNG tính là "trường được đổi" (changed / dkeys);
 // Rules Q1-R (quay lui về bản đang chạy) KHÔNG đòi _u. Dùng firebase/firestore GỐC (không qua lib/firestore-dau.mjs) để thử cả trường hợp THIẾU dấu.
 // Phép thử MỚI của GĐ 2.3.4.1 – đếm RIÊNG.
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -20,8 +21,8 @@ async function seed(e = env) {
 const DB = (uid, e = env) => e.authenticatedContext(uid).firestore();
 const key = p => p.replace(/\//g, '~');
 before(async () => {
-  env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-theodoi', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
-  envQ = await initializeTestEnvironment({ projectId: (process.env.TEST_PROJECT || 'demo-arcotek-theodoi') + '-q1r', firestore: { rules: readFileSync('firestore.rules.q1r', 'utf8'), host: '127.0.0.1', port: 8080 } });
+  env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-theodoi', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } });
+  envQ = await initializeTestEnvironment({ projectId: (process.env.TEST_PROJECT || 'demo-arcotek-theodoi') + '-q1r', firestore: { rules: readFileSync('firestore.rules.q1r', 'utf8'), ...EMU() } });
 });
 after(async () => { await env.cleanup(); await envQ.cleanup(); });
 test('U01 Tạo việc KHÔNG có _u → chặn (BGĐ có quyền giao việc)', async () => { await seed(); await assertFails(setDoc(doc(DB('u1'), 'tasks', 'n1'), { title: 'x', projectId: 'p0', memberUids: ['u1', 'u3'] })); });

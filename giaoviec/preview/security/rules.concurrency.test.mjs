@@ -3,6 +3,7 @@
 // Mỗi lượt ghi nhận: kết quả, mã Firebase của từng lần thử, kết quả xác minh bằng dữ liệu được phép đọc, trạng thái trước / sau.
 // KHÔNG bỏ kiểm tra permission-denied: từ chối nào không giải thích được bằng dữ liệu ('rules-khong-giai-thich') → ca thất bại.
 // M1–M4 giữ mã và tên ca của bộ gốc (so theo mã); M5–M10 là ca mới GĐ 2.3.3.
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -64,7 +65,7 @@ async function reconRcv(db, rid, wantStatus) {
   if (h.status === 'mot-phan') assert.ok(h.nDone > 0 && h.nDone < h.plan.length);
   return h;
 }
-before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } }); });
 after(async () => { await env.cleanup(); });
 
 test('M1 10 người cùng nhận 5 đơn vị trên dòng đặt 30 → tối đa 6 thành công, lũy kế = 5 × số thành công, đúng từng dòng phiếu + bút toán', async t => {

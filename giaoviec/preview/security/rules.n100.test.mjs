@@ -3,6 +3,7 @@
 // mỗi phiên 1 project Emulator riêng (bộ chạy đặt cỡ nhóm = 1 → mỗi phiên 1 báo cáo độ phủ nhỏ): trạng thái trước phiên được dựng bằng CHÍNH các thao tác của
 // phiên trước nhưng chạy ở ngữ cảnh tắt Rules (không phát sinh đánh giá Rules), phiên hiện tại chạy bằng người dùng thật (Rules đánh giá đầy đủ).
 // Phép thử MỚI của GĐ 2.3.4.1 – đếm RIÊNG.
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -83,7 +84,7 @@ async function rcvLine(db, u, rid, po, mode, i, q, price, prev, makeHeader = tru
   if (mode === 'site') b.set(doc(db, 'project_costs', pid, 'entries', 'rcv_' + rid + '_' + i), { kind: 'actual', cat: 'vt', amount: q * price, by: u, confirmed: true });
   return b.commit();
 }
-before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-n100', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-n100', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } }); });
 after(async () => { await env.cleanup(); });
 const n = 100, PO = 'fn100';
 const P = [   // [mã, mô tả, hàm(db, kiemTra)] – db = người dùng u1 (Rules) hoặc ngữ cảnh tắt Rules (dựng trạng thái); ok/no = assertSucceeds/assertFails hoặc chạy thẳng

@@ -1,6 +1,7 @@
 // GĐ 2.3.4 – KẾT NỐI / MẤT PHẢN HỒI / THU HỒI QUYỀN trên Firestore Emulator thật (project demo-*). Phép thử MỚI – đếm RIÊNG, không gộp 987 phép thử cũ.
 // Chạy ĐÚNG model/receipt-core.js (bản sao byte-đúng của mã web). Thời hạn rút ngắn cho bộ thử (ghi rõ); maxRetry = RCV_DEFAULTS (như web).
 // Sau MỖI kịch bản đối soát: đầu phiếu, số dòng, SL từng dòng, tổng tiền, lũy kế PO, bút toán, trạng thái, D-10, D-11.
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -36,7 +37,7 @@ async function recon(rid, want) {
     const tr = await getDoc(doc(db, 'po_track', 'po4', 'lines', String(p.i))); assert.equal(tr.exists() ? tr.data().rcv : 0, sum, 'D-11 lũy kế dòng ' + p.i); }
   return h;
 }
-before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-ketnoi', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-ketnoi', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } }); });
 after(async () => { await env.cleanup(); });
 
 test('K01 Mất mạng TRƯỚC khi lập phiếu → "mất mạng" trong thời hạn, không có phiếu', async () => { await seed(); const A = DB('k1'); await disableNetwork(A);

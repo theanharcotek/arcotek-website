@@ -3,7 +3,7 @@
 // mỗi nhóm 1 project giả riêng (mặc định 1 Emulator riêng) → báo cáo nhỏ, không cộng dồn bộ nhớ.
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
-import { createHash } from 'node:crypto'; import { join } from 'node:path';
+import { createHash } from 'node:crypto'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
 export const UID = /^(u\d+[a-z]*|ulock|k\d|b\d|ux)$/;
 export const sha = f => existsSync(f) ? createHash('sha256').update(readFileSync(f)).digest('hex') : null;
 export const keyOf = (bo, name) => { const t = name.split(' '), who = t.length > 1 && UID.test(t[1]) ? t[1] : ''; return { k: `${bo}|${t[0]}|${who}`, exp: who && name.includes('→ ') ? name.split('→ ').pop().trim() : '' }; };
@@ -29,7 +29,15 @@ export function groupsFor(names, G, { nang = null } = {}) {
   return [...chunk(normal, G).map(g => ({ names: g, nang: false })), ...heavy.map(n => ({ names: [n], nang: true }))];
 }
 /** Cấu hình chia nhóm theo bộ (dùng chung): ca nặng của bộ chính và cỡ nhóm riêng của bộ chia phiên N100. */
-export const GROUP_OPTS = { 'rules.test.mjs': { nang: /^N100 / }, 'rules.n100.test.mjs': { size: 1 } };
+// GĐ 2.3.4.2: chinh-n7 (87 ca) bị kill mã 137 khi xuất độ phủ (QA 2.3.4.1 split7.sh) → N015 / N020 / N030 / N050 / N100 mỗi ca 1 PHIÊN RIÊNG.
+export const GROUP_OPTS = { 'rules.test.mjs': { nang: /^N(015|020|030|050|100) / }, 'rules.n100.test.mjs': { size: 1 } };
+/** Phán quyết TÁCH RIÊNG chức năng / độ phủ / lỗi bộ chạy (GĐ 2.3.4.2 – mục VIII). */
+export function phanQuyet(g) {
+  if (!g || g.loiChay || g.quaThoiGian || g.loiCapTep || g.tests === null || g.tests === undefined || !g.coKeHoach || g.signal) return { chucNang: 'RUNNER ERROR', doPhu: 'NOT TESTED' };
+  const chucNang = g.fail === 0 && g.tests === g.pass && !g.cancelled && !g.skipped && !g.todo ? 'PASS FUNCTIONAL' : 'FAIL FUNCTIONAL';
+  const doPhu = g.noCoverage ? 'NOT TESTED' : g.doPhu && g.doPhu.ok ? 'PASS COVERAGE' : 'MISSING COVERAGE';
+  return { chucNang, doPhu };
+}
 /** Kiểm báo cáo độ phủ HTML: HTTP 200, tiêu đề "Firestore Rule Coverage Report" (chấp nhận <!DOCTYPE html> không có thẻ <html>), không phải trang lỗi, không rỗng. */
 export function htmlOk(status, t) {
   const loi = [], head = t.slice(0, 4000);
@@ -70,8 +78,17 @@ export async function execGroup(spec, host) {
   g.coKeHoach = /^1\.\.(\d+)$/m.test(r.stdout || ''); g.keHoach = g.coKeHoach ? +(r.stdout.match(/^1\.\.(\d+)$/m)[1]) : null;
   g.loiCapTep = new RegExp('^(not )?ok \\d+ - (\\S*[\\\\/])?' + esc(base2) + '$', 'm').test(r.stdout || '');
   g.rows = [...(r.stdout || '').matchAll(/^(not ok|ok) \d+ - (.*)$/mg)].filter(m => !m[2].endsWith(base2)).map(m => ({ ok: m[1] === 'ok', ten: m[2].replace(/ # (SKIP|TODO).*$/, ''), skip: / # (SKIP|TODO)/.test(m[2]) }));
-  g.ketThuc = new Date().toISOString();
-  if (!spec.noCoverage && !g.quaThoiGian) g.doPhu = await coverage(host, spec.project, spec.rules, spec.dir, spec.key + '-n' + spec.n);
+  g.ketThuc = new Date().toISOString(); g.noCoverage = !!spec.noCoverage;
+  // GĐ 2.3.4.2: LƯU KẾT QUẢ CHỨC NĂNG TRƯỚC (TAP + SHA-256 + mã thoát + JSON) rồi mới xuất độ phủ trong TIẾN TRÌNH RIÊNG:
+  // nếu bước độ phủ bị kill (137 / hết bộ nhớ / HTTP 500) thì kết quả chức năng vẫn còn nguyên, phán quyết = MISSING COVERAGE, không mất 87 ca như chinh-n7 (QA 2.3.4.1).
+  g.tapSha = sha(g.tap); g.phanQuyet = phanQuyet({ ...g, doPhu: null, noCoverage: true }); writeFileSync(join(spec.dir, 'ket-qua-chuc-nang.json'), JSON.stringify({ ...g, rows: g.rows }, null, 1));
+  if (!spec.noCoverage && !g.quaThoiGian) {
+    const c = spawnSync(process.execPath, [fileURLToPath(new URL('./lay-do-phu.mjs', import.meta.url)), host, spec.project, spec.rules, spec.dir, spec.key + '-n' + spec.n],
+      { encoding: 'utf8', timeout: +(process.env.COVERAGE_TIMEOUT_MS || 15 * 60e3), maxBuffer: 16 * 1024 * 1024 });
+    try { g.doPhu = JSON.parse(readFileSync(join(spec.dir, 'do-phu.json'), 'utf8')); } catch { g.doPhu = { ok: false, loi: [`tiến trình xuất độ phủ dừng bất thường (mã ${c.status}, tín hiệu ${c.signal || '-'}) – kết quả chức năng đã lưu trước`] }; }
+    g.doPhu.maTienTrinh = c.status; g.doPhu.tinHieu = c.signal || null;
+    if (g.doPhu.rulesSha && g.doPhu.rulesSha !== g.sha256Rules) { g.doPhu.ok = false; g.doPhu.loi = [...(g.doPhu.loi || []), 'SHA-256 Rules trong báo cáo độ phủ khác Rules của bộ (sai phiên bản)']; } }
+  g.phanQuyet = phanQuyet(g);
   writeFileSync(join(spec.dir, 'ket-qua-nhom.json'), JSON.stringify({ ...g, rows: g.rows }, null, 1));
   return g;
 }

@@ -1,6 +1,7 @@
 // GĐ 2.3.4 – Kiểm thử Rules NHẬT KÝ XÓA (_xoa / tombstone có phiên bản) – Firestore Emulator, project demo-*.
 // Mọi lệnh xóa của máy khách phải kèm _xoa/{đường dẫn '/'→'~'} trong CÙNG lô ghi; tombstone không thể tạo giả để che dữ liệu.
 // Phép thử MỚI của GĐ 2.3.4 – đếm RIÊNG, không gộp vào 987 phép thử cũ.
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -28,7 +29,7 @@ const tombData = (uid, p, o = {}) => ({ path: p, col: p.split('/')[0], by: uid, 
 const delWithTomb = (db, uid, p, o = {}, tk = key(p)) => { const b = writeBatch(db); b.delete(doc(db, ...p.split('/'))); b.set(doc(db, '_xoa', tk), tombData(uid, p, o), { merge: true }); return b.commit(); };
 const exists = async p => { let r; await env.withSecurityRulesDisabled(async ctx => { r = (await getDoc(doc(ctx.firestore(), ...p.split('/')))).exists(); }); return r; };
 const tomb = async p => { let r; await env.withSecurityRulesDisabled(async ctx => { const s = await getDoc(doc(ctx.firestore(), '_xoa', key(p))); r = s.exists() ? s.data() : null; }); return r; };
-before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-xoa', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek-xoa', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } }); });
 after(async () => { await env.cleanup(); });
 
 test('X01 Xóa việc KHÔNG kèm nhật ký xóa → chặn (BGĐ có quyền xóa)', async () => { await seed(); await assertFails(deleteDoc(doc(DB('u1'), 'tasks', 't1'))); });

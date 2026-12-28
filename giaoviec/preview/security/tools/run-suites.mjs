@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { listTests, patternFor, chunk, groupsFor, GROUP_OPTS, execGroup, keyOf, sha } from './nhom-lib.mjs';
+import { listTests, patternFor, chunk, groupsFor, GROUP_OPTS, execGroup, keyOf, sha, phanQuyet } from './nhom-lib.mjs';
 const OLD = [   // [tệp, khóa bộ, số phép thử, Rules] – 987 phép thử của GĐ 2.3.3 (852 ca gốc 2.3.2 + 135 ca mới 2.3.3)
   ['rules.test.mjs', 'chinh', 808, 'firestore.rules'], ['rules.q1r.test.mjs', 'q1r', 104, 'firestore.rules.q1r'], ['rules.maint.test.mjs', 'bao-tri', 48, 'firestore.rules.maint'],
   ['rules.concurrency.test.mjs', 'dong-thoi', 10, 'firestore.rules'], ['rules.chotso.test.mjs', 'chot-so', 17, 'firestore.rules.chotso'] ];
@@ -55,9 +55,9 @@ for (const [file, key, expect, rules, nhom] of SUITES) {
       const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['firebase', 'emulators:exec', '--only', 'firestore', '--project', project, `node tools/chay-nhom.mjs "${sp}"`],
         { encoding: 'utf8', timeout: TIMEOUT_MS + 5 * 60e3, maxBuffer: 256 * 1024 * 1024, shell: process.platform === 'win32', env: { ...process.env, JAVA_TOOL_OPTIONS: nang ? '-Xmx' + (process.env.JAVA_HEAP_NANG || '6g') : (process.env.JAVA_TOOL_OPTIONS || '-Xmx4g') } });   // nhóm nặng: heap lớn hơn, 1 ca / nhóm
       writeFileSync(join(dir, 'emulator.log'), (r.stdout || '') + (r.stderr || ''));
-      g = J(join(dir, 'ket-qua-nhom.json')) || { ...spec, rows: [], loiChay: 'không có ket-qua-nhom.json (Emulator không khởi động / bị ngắt) – mã ' + r.status, maThoat: r.status }; }
+      g = J(join(dir, 'ket-qua-nhom.json')) || (J(join(dir, 'ket-qua-chuc-nang.json')) && { ...J(join(dir, 'ket-qua-chuc-nang.json')), doPhu: { ok: false, loi: ['Emulator / tiến trình độ phủ dừng sau khi đã lưu kết quả chức năng (mã ' + r.status + ')'] } }) || { ...spec, rows: [], loiChay: 'không có ket-qua-nhom.json (Emulator không khởi động / bị ngắt) – mã ' + r.status, maThoat: r.status }; }
     const rec = { n, nang, project, ca: gn.length, batDau: g.batDau, ketThuc: g.ketThuc, maThoat: g.maThoat, tap: g.tap, tests: g.tests, pass: g.pass, fail: g.fail, skipped: g.skipped, todo: g.todo, cancelled: g.cancelled,
-      sha256Rules: g.sha256Rules, sha256Test: g.sha256Test, commit, doPhu: g.doPhu ? { ok: g.doPhu.ok, loi: g.doPhu.loi, html: g.doPhu.html, json: g.doPhu.json, htmlBytes: g.doPhu.htmlBytes, rulesSha: g.doPhu.rulesSha } : null };
+      sha256Rules: g.sha256Rules, sha256Test: g.sha256Test, tapSha: g.tapSha || null, commit, phanQuyet: phanQuyet(g), doPhu: g.doPhu ? { ok: g.doPhu.ok, loi: g.doPhu.loi, html: g.doPhu.html, json: g.doPhu.json, htmlBytes: g.doPhu.htmlBytes, rulesSha: g.doPhu.rulesSha } : null };
     s.groups.push(rec);
     if (g.loiChay) { s.error = s.error || g.loiChay; fail(2, `${file} nhóm ${n}: ${g.loiChay}`); }
     else if (g.quaThoiGian) { s.error = s.error || 'quá thời gian'; fail(4, `${file} nhóm ${n}: quá thời gian`); }
@@ -67,10 +67,11 @@ for (const [file, key, expect, rules, nhom] of SUITES) {
     if (g.cancelled) fail(1, `${file} nhóm ${n}: ${g.cancelled} phép thử bị hủy`);
     if (g.skipped || g.todo) fail(1, `${file} nhóm ${n}: ${g.skipped} bỏ qua, ${g.todo} todo – không được tính là đạt`);
     if (g.maThoat !== 0 && !g.fail && !out.exit) fail(5, `${file} nhóm ${n}: node --test trả mã ${g.maThoat}`);
+    (out.phanQuyet = out.phanQuyet || {})[rec.phanQuyet.chucNang] = (out.phanQuyet[rec.phanQuyet.chucNang] || 0) + gn.length; out.phanQuyet[rec.phanQuyet.doPhu + ' (nhóm)'] = (out.phanQuyet[rec.phanQuyet.doPhu + ' (nhóm)'] || 0) + 1;
     if (rec.doPhu && !rec.doPhu.ok) { out.evidence = 'thieu'; console.error(`THIẾU / SAI BẰNG CHỨNG ${key}-n${n}: ${rec.doPhu.loi.join('; ')}`); }
     for (const row of g.rows || []) { if (!gn.includes(row.ten)) s.thua.push(row.ten); if (seen.has(key + '|' + row.ten)) s.trung.push(row.ten); seen.set(key + '|' + row.ten, row);
       if (!row.ok) s.caLoi.push(row.ten); }
-    console.log(`  ${key} nhóm ${n}/${groups.length} (${project}): ${g.pass ?? '?'}/${gn.length} đạt, ${g.fail ?? '?'} lỗi, mã ${g.maThoat}${rec.doPhu ? ' · độ phủ ' + (rec.doPhu.ok ? 'ĐỦ' : 'THIẾU') : ''}`);
+    console.log(`  ${key} nhóm ${n}/${groups.length} (${project}): ${g.pass ?? '?'}/${gn.length} đạt, ${g.fail ?? '?'} lỗi, mã ${g.maThoat} · ${rec.phanQuyet.chucNang} · ${rec.phanQuyet.doPhu}`);
     save();
   }
   s.mat = names.filter(nm => !seen.has(key + '|' + nm));

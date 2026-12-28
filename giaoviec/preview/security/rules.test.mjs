@@ -1,6 +1,7 @@
 // Kiểm thử Firestore Rules THẬT bằng Firebase Emulator – chỉ project giả "demo-arcotek", dữ liệu giả lập.
 // Không kết nối dự án thật, không cần tài khoản Google, không cần billing.
 // Chạy:  npm install   rồi   npm test     (cần Node 18+ và Java 11+)
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -203,7 +204,7 @@ function rcvBatch(db, u, rid, q) { const b = writeBatch(db);
   b.update(doc(db, 'po_track', 'fpo'), { rcv: [2 + q], lastSrc: 'rc_' + rid, at: 3 });
   b.set(doc(db, 'project_costs', 'p0', 'entries', 'rcv_' + rid), { kind: 'actual', cat: 'vt', amount: q * 10, by: u, confirmed: true });
   return b.commit(); }
-before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
+before(async () => { env = await initializeTestEnvironment({ projectId: process.env.TEST_PROJECT || 'demo-arcotek', firestore: { rules: readFileSync('firestore.rules', 'utf8'), ...EMU() } }); });
 after(async () => { await env.cleanup(); });
 for (const [code, label, fn, allowed] of CASES) for (const uid of ROLES) {
   test(`${code} ${uid} · ${label} → ${allowed.includes(uid) ? 'cho phép' : 'chặn'}`, async () => {

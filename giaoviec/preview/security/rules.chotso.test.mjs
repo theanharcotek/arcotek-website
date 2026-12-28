@@ -2,6 +2,7 @@
 // Chế độ chốt sổ = bảo trì CHỈ ĐỌC + đúng 2 khối được mở: lập số dư (Kế toán được chỉ định) và ký (Thủ kho → Kế toán → BGĐ),
 // trong khung giờ của đợt chot_so đang mở, thời điểm ký = thời gian máy chủ. Mọi ghi nghiệp vụ khác bị chặn.
 // Mọi thao tác ký đi qua SDK máy khách với tài khoản giả lập đúng vai trò (không dùng quyền quản trị để tạo chữ ký).
+import { EMU } from './lib/emu-host.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,8 +36,8 @@ const ob = (cutoff, o = {}) => ({ cutoff, items: { i1: { qty: 1, value: 10 }, i2
 const sign = (u, id, role, o = {}) => setDoc(doc(DB(u), 'opening_balance', id, 'sign', role), { uid: u, hash: role === 'kho' ? HQ : H, at: serverTimestamp(), evidenceSha: EV, ...o });
 before(async () => {
   const P = process.env.TEST_PROJECT || 'demo-arcotek';
-  env = await initializeTestEnvironment({ projectId: P, firestore: { rules: readFileSync('firestore.rules.chotso', 'utf8'), host: '127.0.0.1', port: 8080 } });
-  envMaint = await initializeTestEnvironment({ projectId: P + '-bt', firestore: { rules: readFileSync('firestore.rules.maint', 'utf8'), host: '127.0.0.1', port: 8080 } });
+  env = await initializeTestEnvironment({ projectId: P, firestore: { rules: readFileSync('firestore.rules.chotso', 'utf8'), ...EMU() } });
+  envMaint = await initializeTestEnvironment({ projectId: P + '-bt', firestore: { rules: readFileSync('firestore.rules.maint', 'utf8'), ...EMU() } });
 });
 after(async () => { await env.cleanup(); await envMaint.cleanup(); });
 
