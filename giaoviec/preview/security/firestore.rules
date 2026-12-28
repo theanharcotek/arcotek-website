@@ -396,6 +396,11 @@ service cloud.firestore {
       allow update: if cap('kho.op') && cap('kho.price') && onlyKeys(['returned']);       // chỉ cập nhật SL đã hoàn trả
       allow delete: if false;
     }
+    // GĐ 2.3.4 – ẢNH CHỤP DANH MỤC VẬT TƯ (chỉ trường hiển thị, KHÔNG giá) – CHỈ script quản trị (Admin) ghi; mọi người đang hoạt động được đọc
+    match /catalog/{id} {
+      allow read: if active();
+      allow write: if false;
+    }
     match /meta/costing {
       allow read: if cap('kho.price');
       allow create, update: if cap('kho.config');

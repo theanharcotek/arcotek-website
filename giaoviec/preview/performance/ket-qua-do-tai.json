@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T09:26:22",
+ "at": "2026-12-28T17:00:45",
  "loai": "SỐ ĐO MÔ PHỎNG (bản xem trước, Firestore giả lập trong trình duyệt)",
  "ketQua": [
   {
@@ -9,22 +9,22 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 202,
+     "ms": 190,
      "doc": 133
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 22,
+     "ms": 19,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 707,
+     "ms": 706,
      "doc": 0
     },
     {
      "buoc": "Tải thêm 1 trang",
-     "ms": 713,
+     "ms": 710,
      "doc": 18
     },
     {
@@ -34,13 +34,13 @@
     },
     {
      "buoc": "Mở công trình",
-     "ms": 707,
+     "ms": 708,
      "doc": 14
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 709,
-     "doc": 30
+     "ms": 710,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
@@ -49,17 +49,17 @@
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 709,
+     "ms": 704,
      "doc": 0
     }
    ],
-   "tongDoc": 216,
+   "tongDoc": 189,
    "trangThai": {
     "tasks": 68,
     "items": 30,
     "moves": 14,
-    "docsTotal": 305,
-    "bytes": 219927
+    "docsTotal": 307,
+    "bytes": 224519
    },
    "loiTrang": []
   },
@@ -70,12 +70,134 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 824,
+     "ms": 972,
      "doc": 36
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 17,
+     "ms": 18,
+     "doc": 0
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 710,
+     "doc": 0
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 703,
+     "doc": 0
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 716,
+     "doc": 14
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 706,
+     "doc": 14
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 708,
+     "doc": 3
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 707,
+     "doc": 0
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0
+    }
+   ],
+   "tongDoc": 67,
+   "trangThai": {
+    "tasks": 11,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307,
+    "bytes": 224519
+   },
+   "loiTrang": []
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "NV thi công / CHT",
+   "uid": "u3",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 873,
+     "doc": 78
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 13,
+     "doc": 0
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 706,
+     "doc": 0
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 702,
+     "doc": 0
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 723,
+     "doc": 35
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 706,
+     "doc": 14
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 711,
+     "doc": 3
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 705,
+     "doc": 0
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 705,
+     "doc": 0
+    }
+   ],
+   "tongDoc": 130,
+   "trangThai": {
+    "tasks": 33,
+    "items": 30,
+    "moves": 14,
+    "docsTotal": 307,
+    "bytes": 224519
+   },
+   "loiTrang": []
+  },
+  {
+   "quyMo": "demo",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1510,
+     "doc": 105
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 15,
      "doc": 0
     },
     {
@@ -90,129 +212,7 @@
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 717,
-     "doc": 14
-    },
-    {
-     "buoc": "Mở công trình",
-     "ms": 709,
-     "doc": 14
-    },
-    {
-     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 710,
-     "doc": 30
-    },
-    {
-     "buoc": "Rời Kho (hủy listener)",
-     "ms": 710,
-     "doc": 0
-    },
-    {
-     "buoc": "Mở tin nhắn",
-     "ms": 707,
-     "doc": 0
-    }
-   ],
-   "tongDoc": 94,
-   "trangThai": {
-    "tasks": 11,
-    "items": 30,
-    "moves": 14,
-    "docsTotal": 305,
-    "bytes": 219927
-   },
-   "loiTrang": []
-  },
-  {
-   "quyMo": "demo",
-   "vaiTro": "NV thi công / CHT",
-   "uid": "u3",
-   "buoc": [
-    {
-     "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 855,
-     "doc": 78
-    },
-    {
-     "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 20,
-     "doc": 0
-    },
-    {
-     "buoc": "Danh sách việc (trang 50)",
-     "ms": 709,
-     "doc": 0
-    },
-    {
-     "buoc": "Tải thêm 1 trang",
-     "ms": 703,
-     "doc": 0
-    },
-    {
-     "buoc": "Tìm máy chủ (mã)",
-     "ms": 733,
-     "doc": 35
-    },
-    {
-     "buoc": "Mở công trình",
-     "ms": 709,
-     "doc": 14
-    },
-    {
-     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 706,
-     "doc": 30
-    },
-    {
-     "buoc": "Rời Kho (hủy listener)",
-     "ms": 706,
-     "doc": 0
-    },
-    {
-     "buoc": "Mở tin nhắn",
-     "ms": 706,
-     "doc": 0
-    }
-   ],
-   "tongDoc": 157,
-   "trangThai": {
-    "tasks": 33,
-    "items": 30,
-    "moves": 14,
-    "docsTotal": 305,
-    "bytes": 219927
-   },
-   "loiTrang": []
-  },
-  {
-   "quyMo": "demo",
-   "vaiTro": "Kế toán",
-   "uid": "u7",
-   "buoc": [
-    {
-     "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 786,
-     "doc": 105
-    },
-    {
-     "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 13,
-     "doc": 0
-    },
-    {
-     "buoc": "Danh sách việc (trang 50)",
-     "ms": 709,
-     "doc": 0
-    },
-    {
-     "buoc": "Tải thêm 1 trang",
-     "ms": 703,
-     "doc": 0
-    },
-    {
-     "buoc": "Tìm máy chủ (mã)",
-     "ms": 719,
+     "ms": 714,
      "doc": 17
     },
     {
@@ -222,12 +222,12 @@
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 708,
-     "doc": 30
+     "ms": 707,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 711,
+     "ms": 707,
      "doc": 0
     },
     {
@@ -236,13 +236,13 @@
      "doc": 0
     }
    ],
-   "tongDoc": 166,
+   "tongDoc": 139,
    "trangThai": {
     "tasks": 28,
     "items": 30,
     "moves": 14,
-    "docsTotal": 305,
-    "bytes": 219927
+    "docsTotal": 307,
+    "bytes": 224519
    },
    "loiTrang": []
   },
@@ -253,17 +253,17 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 860,
+     "ms": 933,
      "doc": 71
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 9,
+     "ms": 7,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 703,
+     "ms": 712,
      "doc": 0
     },
     {
@@ -283,27 +283,27 @@
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 710,
-     "doc": 30
+     "ms": 706,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 708,
+     "ms": 707,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 709,
+     "ms": 705,
      "doc": 0
     }
    ],
-   "tongDoc": 118,
+   "tongDoc": 91,
    "trangThai": {
     "tasks": 7,
     "items": 30,
     "moves": 14,
-    "docsTotal": 305,
-    "bytes": 219927
+    "docsTotal": 307,
+    "bytes": 224519
    },
    "loiTrang": []
   },
@@ -314,38 +314,38 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1094,
+     "ms": 966,
      "doc": 304
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 29,
+     "ms": 23,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 708,
+     "ms": 705,
      "doc": 0
     },
     {
      "buoc": "Tải thêm 1 trang",
-     "ms": 717,
+     "ms": 715,
      "doc": 50
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 730,
+     "ms": 727,
      "doc": 21
     },
     {
      "buoc": "Mở công trình",
-     "ms": 707,
+     "ms": 709,
      "doc": 72
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 708,
-     "doc": 530
+     "ms": 707,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
@@ -354,17 +354,17 @@
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 708,
+     "ms": 709,
      "doc": 0
     }
    ],
-   "tongDoc": 977,
+   "tongDoc": 450,
    "trangThai": {
     "tasks": 132,
     "items": 530,
     "moves": 50,
-    "docsTotal": 12180,
-    "bytes": 15162212
+    "docsTotal": 12182,
+    "bytes": 15225585
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -384,17 +384,17 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 976,
+     "ms": 338,
      "doc": 211
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 29,
+     "ms": 20,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 706,
+     "ms": 708,
      "doc": 0
     },
     {
@@ -404,7 +404,7 @@
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 784,
+     "ms": 787,
      "doc": 63
     },
     {
@@ -415,26 +415,26 @@
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
      "ms": 705,
-     "doc": 530
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 707,
+     "ms": 706,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 706,
+     "ms": 709,
      "doc": 0
     }
    ],
-   "tongDoc": 904,
+   "tongDoc": 377,
    "trangThai": {
     "tasks": 191,
     "items": 530,
     "moves": 50,
-    "docsTotal": 12180,
-    "bytes": 15162212
+    "docsTotal": 12182,
+    "bytes": 15225585
    },
    "loiTrang": []
   },
@@ -445,57 +445,57 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 889,
+     "ms": 938,
      "doc": 226
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 34,
+     "ms": 24,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 705,
+     "ms": 706,
      "doc": 0
     },
     {
      "buoc": "Tải thêm 1 trang",
-     "ms": 720,
+     "ms": 721,
      "doc": 50
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 771,
+     "ms": 768,
      "doc": 63
     },
     {
      "buoc": "Mở công trình",
-     "ms": 707,
+     "ms": 706,
      "doc": 50
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 711,
-     "doc": 530
+     "ms": 706,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 705,
+     "ms": 706,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 710,
+     "ms": 706,
      "doc": 0
     }
    ],
-   "tongDoc": 919,
+   "tongDoc": 392,
    "trangThai": {
     "tasks": 207,
     "items": 530,
     "moves": 50,
-    "docsTotal": 12180,
-    "bytes": 15162212
+    "docsTotal": 12182,
+    "bytes": 15225585
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -509,22 +509,22 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 963,
+     "ms": 1021,
      "doc": 293
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 15,
+     "ms": 29,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 709,
+     "ms": 705,
      "doc": 0
     },
     {
      "buoc": "Tải thêm 1 trang",
-     "ms": 722,
+     "ms": 716,
      "doc": 50
     },
     {
@@ -540,26 +540,26 @@
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
      "ms": 707,
-     "doc": 530
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 706,
+     "ms": 707,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 708,
+     "ms": 706,
      "doc": 0
     }
    ],
-   "tongDoc": 968,
+   "tongDoc": 441,
    "trangThai": {
     "tasks": 153,
     "items": 530,
     "moves": 50,
-    "docsTotal": 12180,
-    "bytes": 15162212
+    "docsTotal": 12182,
+    "bytes": 15225585
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -579,17 +579,17 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1042,
+     "ms": 984,
      "doc": 289
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 18,
+     "ms": 24,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 705,
+     "ms": 716,
      "doc": 0
     },
     {
@@ -599,18 +599,18 @@
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 736,
+     "ms": 734,
      "doc": 22
     },
     {
      "buoc": "Mở công trình",
-     "ms": 707,
+     "ms": 706,
      "doc": 50
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 708,
-     "doc": 530
+     "ms": 706,
+     "doc": 3
     },
     {
      "buoc": "Rời Kho (hủy listener)",
@@ -619,17 +619,17 @@
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 712,
+     "ms": 706,
      "doc": 0
     }
    ],
-   "tongDoc": 941,
+   "tongDoc": 414,
    "trangThai": {
     "tasks": 145,
     "items": 530,
     "moves": 50,
-    "docsTotal": 12180,
-    "bytes": 15162212
+    "docsTotal": 12182,
+    "bytes": 15225585
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -643,7 +643,7 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1447,
+     "ms": 1432,
      "doc": 706
     },
     {
@@ -663,37 +663,37 @@
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 758,
+     "ms": 757,
      "doc": 21
     },
     {
      "buoc": "Mở công trình",
-     "ms": 709,
+     "ms": 711,
      "doc": 72
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
      "ms": 706,
-     "doc": 2030
+     "doc": 5
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 707,
+     "ms": 709,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 710,
+     "ms": 707,
      "doc": 0
     }
    ],
-   "tongDoc": 2879,
+   "tongDoc": 854,
    "trangThai": {
     "tasks": 132,
     "items": 2030,
     "moves": 50,
-    "docsTotal": 47805,
-    "bytes": 60068777
+    "docsTotal": 47809,
+    "bytes": 60311249
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -713,12 +713,76 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1630,
+     "ms": 1567,
      "doc": 442
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 19,
+     "ms": 20,
+     "doc": 0
+    },
+    {
+     "buoc": "Danh sách việc (trang 50)",
+     "ms": 708,
+     "doc": 0
+    },
+    {
+     "buoc": "Tải thêm 1 trang",
+     "ms": 736,
+     "doc": 50
+    },
+    {
+     "buoc": "Tìm máy chủ (mã)",
+     "ms": 942,
+     "doc": 105
+    },
+    {
+     "buoc": "Mở công trình",
+     "ms": 706,
+     "doc": 50
+    },
+    {
+     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
+     "ms": 706,
+     "doc": 5
+    },
+    {
+     "buoc": "Rời Kho (hủy listener)",
+     "ms": 707,
+     "doc": 0
+    },
+    {
+     "buoc": "Mở tin nhắn",
+     "ms": 708,
+     "doc": 0
+    }
+   ],
+   "tongDoc": 652,
+   "trangThai": {
+    "tasks": 264,
+    "items": 2030,
+    "moves": 50,
+    "docsTotal": 47809,
+    "bytes": 60311249
+   },
+   "loiTrang": [
+    "Cannot read properties of undefined (reading '1')",
+    "Cannot read properties of undefined (reading '1')"
+   ]
+  },
+  {
+   "quyMo": "max",
+   "vaiTro": "Kế toán",
+   "uid": "u7",
+   "buoc": [
+    {
+     "buoc": "Đăng nhập → sẵn sàng",
+     "ms": 1461,
+     "doc": 673
+    },
+    {
+     "buoc": "Tổng quan (đếm máy chủ)",
+     "ms": 14,
      "doc": 0
     },
     {
@@ -733,101 +797,37 @@
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 941,
-     "doc": 105
-    },
-    {
-     "buoc": "Mở công trình",
-     "ms": 710,
-     "doc": 50
-    },
-    {
-     "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 709,
-     "doc": 2030
-    },
-    {
-     "buoc": "Rời Kho (hủy listener)",
-     "ms": 709,
-     "doc": 0
-    },
-    {
-     "buoc": "Mở tin nhắn",
-     "ms": 705,
-     "doc": 0
-    }
-   ],
-   "tongDoc": 2677,
-   "trangThai": {
-    "tasks": 265,
-    "items": 2030,
-    "moves": 50,
-    "docsTotal": 47805,
-    "bytes": 60068777
-   },
-   "loiTrang": [
-    "Cannot read properties of undefined (reading '1')",
-    "Cannot read properties of undefined (reading '1')"
-   ]
-  },
-  {
-   "quyMo": "max",
-   "vaiTro": "Kế toán",
-   "uid": "u7",
-   "buoc": [
-    {
-     "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1840,
-     "doc": 673
-    },
-    {
-     "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 14,
-     "doc": 0
-    },
-    {
-     "buoc": "Danh sách việc (trang 50)",
-     "ms": 704,
-     "doc": 0
-    },
-    {
-     "buoc": "Tải thêm 1 trang",
-     "ms": 736,
-     "doc": 50
-    },
-    {
-     "buoc": "Tìm máy chủ (mã)",
-     "ms": 797,
+     "ms": 786,
      "doc": 23
     },
     {
      "buoc": "Mở công trình",
-     "ms": 706,
+     "ms": 710,
      "doc": 72
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 708,
-     "doc": 2030
+     "ms": 707,
+     "doc": 5
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 717,
+     "ms": 707,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 707,
+     "ms": 706,
      "doc": 0
     }
    ],
-   "tongDoc": 2848,
+   "tongDoc": 823,
    "trangThai": {
     "tasks": 153,
     "items": 2030,
     "moves": 50,
-    "docsTotal": 47805,
-    "bytes": 60068777
+    "docsTotal": 47809,
+    "bytes": 60311249
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",
@@ -847,57 +847,57 @@
    "buoc": [
     {
      "buoc": "Đăng nhập → sẵn sàng",
-     "ms": 1519,
+     "ms": 1466,
      "doc": 669
     },
     {
      "buoc": "Tổng quan (đếm máy chủ)",
-     "ms": 13,
+     "ms": 18,
      "doc": 0
     },
     {
      "buoc": "Danh sách việc (trang 50)",
-     "ms": 710,
+     "ms": 704,
      "doc": 0
     },
     {
      "buoc": "Tải thêm 1 trang",
-     "ms": 737,
+     "ms": 738,
      "doc": 50
     },
     {
      "buoc": "Tìm máy chủ (mã)",
-     "ms": 786,
+     "ms": 779,
      "doc": 22
     },
     {
      "buoc": "Mở công trình",
-     "ms": 708,
+     "ms": 706,
      "doc": 50
     },
     {
      "buoc": "Mở Kho (tải danh mục + phiếu theo phân hệ)",
-     "ms": 707,
-     "doc": 2030
+     "ms": 706,
+     "doc": 5
     },
     {
      "buoc": "Rời Kho (hủy listener)",
-     "ms": 710,
+     "ms": 706,
      "doc": 0
     },
     {
      "buoc": "Mở tin nhắn",
-     "ms": 706,
+     "ms": 715,
      "doc": 0
     }
    ],
-   "tongDoc": 2821,
+   "tongDoc": 796,
    "trangThai": {
     "tasks": 145,
     "items": 2030,
     "moves": 50,
-    "docsTotal": 47805,
-    "bytes": 60068777
+    "docsTotal": 47809,
+    "bytes": 60311249
    },
    "loiTrang": [
     "Cannot read properties of undefined (reading '1')",

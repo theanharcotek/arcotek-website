@@ -17,7 +17,7 @@ import { listTests, patternFor, chunk, execGroup, keyOf, sha } from './nhom-lib.
 const OLD = [   // [tệp, khóa bộ, số phép thử, Rules] – 987 phép thử của GĐ 2.3.3 (852 ca gốc 2.3.2 + 135 ca mới 2.3.3)
   ['rules.test.mjs', 'chinh', 808, 'firestore.rules'], ['rules.q1r.test.mjs', 'q1r', 104, 'firestore.rules.q1r'], ['rules.maint.test.mjs', 'bao-tri', 48, 'firestore.rules.maint'],
   ['rules.concurrency.test.mjs', 'dong-thoi', 10, 'firestore.rules'], ['rules.chotso.test.mjs', 'chot-so', 17, 'firestore.rules.chotso'] ];
-const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 8, 'firestore.rules'] ];
+const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 8, 'firestore.rules'], ['rules.danhmuc.test.mjs', 'danh-muc', 9, 'firestore.rules'] ];
 const CANARY = process.argv.includes('--canary'), CANARY_COV = process.argv.includes('--canary-cov'), CAN = CANARY || CANARY_COV;
 const SUITES = CAN ? [[process.env.CANARY_FILE || 'canary/canary.test.mjs', 'canary', +(process.env.CANARY_EXPECT || 3), process.env.CANARY_RULES || 'firestore.rules', 'canary']]
   : [...OLD.map(s => [...s, 'cu']), ...NEW234.map(s => [...s, 'moi234'])];

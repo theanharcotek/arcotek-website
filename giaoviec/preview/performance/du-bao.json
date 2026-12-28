@@ -1,0 +1,818 @@
+{
+ "at": "2026-12-28T10:04:59.595Z",
+ "doTai": "2026-12-28T17:00:45",
+ "mucTieu": 25000,
+ "hanMuc": {
+  "r": 50000,
+  "w": 20000,
+  "d": 20000
+ },
+ "bang": [
+  {
+   "scale": "demo",
+   "n": 5,
+   "saver": false,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 4642,
+    "cao-diem": 7994,
+    "sao-luu": 4979,
+    "doi-soat": 4749,
+    "ket-noi-lai": 5443
+   },
+   "xauNhat": 7994,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.16
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 5,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 3506,
+    "cao-diem": 6087,
+    "sao-luu": 3843,
+    "doi-soat": 3613,
+    "ket-noi-lai": 4307
+   },
+   "xauNhat": 6087,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.12
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 7,
+   "saver": false,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 6400,
+    "cao-diem": 11061,
+    "sao-luu": 6737,
+    "doi-soat": 6507,
+    "ket-noi-lai": 7521
+   },
+   "xauNhat": 11061,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.23
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 7,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 4810,
+    "cao-diem": 8396,
+    "sao-luu": 5147,
+    "doi-soat": 4917,
+    "ket-noi-lai": 5931
+   },
+   "xauNhat": 8396,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.17
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 10,
+   "saver": false,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 9041,
+    "cao-diem": 15674,
+    "sao-luu": 9378,
+    "doi-soat": 9148,
+    "ket-noi-lai": 10642
+   },
+   "xauNhat": 15674,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.32
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 10,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 6769,
+    "cao-diem": 11862,
+    "sao-luu": 7106,
+    "doi-soat": 6876,
+    "ket-noi-lai": 8370
+   },
+   "xauNhat": 11862,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.24
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 20,
+   "saver": false,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 17835,
+    "cao-diem": 31037,
+    "sao-luu": 18172,
+    "doi-soat": 17942,
+    "ket-noi-lai": 21037
+   },
+   "xauNhat": 31037,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.63
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 20,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 13293,
+    "cao-diem": 23409,
+    "sao-luu": 13630,
+    "doi-soat": 13400,
+    "ket-noi-lai": 16495
+   },
+   "xauNhat": 23409,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.47
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 30,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 26634,
+    "cao-diem": 46400,
+    "sao-luu": 26682,
+    "doi-soat": 26741,
+    "ket-noi-lai": 31437
+   },
+   "xauNhat": 46400,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.94
+   },
+   "ketLuan": "SÁT hạn mức"
+  },
+  {
+   "scale": "demo",
+   "n": 30,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 19821,
+    "cao-diem": 34961,
+    "sao-luu": 20158,
+    "doi-soat": 19928,
+    "ket-noi-lai": 24624
+   },
+   "xauNhat": 34961,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 0.7
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "demo",
+   "n": 50,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 44228,
+    "cao-diem": 77124,
+    "sao-luu": 44276,
+    "doi-soat": 44335,
+    "ket-noi-lai": 52233
+   },
+   "xauNhat": 77124,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 1.56
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "demo",
+   "n": 50,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 32875,
+    "cao-diem": 58061,
+    "sao-luu": 32923,
+    "doi-soat": 32982,
+    "ket-noi-lai": 40880
+   },
+   "xauNhat": 58061,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0,
+    "truyenThang": 1.16
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "mid",
+   "n": 5,
+   "saver": false,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 10025,
+    "cao-diem": 16460,
+    "sao-luu": 22737,
+    "doi-soat": 14289,
+    "ket-noi-lai": 12624
+   },
+   "xauNhat": 22737,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.35
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 5,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 6637,
+    "cao-diem": 10887,
+    "sao-luu": 19349,
+    "doi-soat": 10901,
+    "ket-noi-lai": 9236
+   },
+   "xauNhat": 19349,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.23
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 7,
+   "saver": false,
+   "chiaPhanSaoLuu": 2,
+   "ngay": {
+    "thuong": 13935,
+    "cao-diem": 22917,
+    "sao-luu": 20291,
+    "doi-soat": 18199,
+    "ket-noi-lai": 17574
+   },
+   "xauNhat": 22917,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.49
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 7,
+   "saver": true,
+   "chiaPhanSaoLuu": 1,
+   "ngay": {
+    "thuong": 9191,
+    "cao-diem": 15114,
+    "sao-luu": 21903,
+    "doi-soat": 13455,
+    "ket-noi-lai": 12830
+   },
+   "xauNhat": 21903,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.32
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 10,
+   "saver": false,
+   "chiaPhanSaoLuu": 3,
+   "ngay": {
+    "thuong": 19804,
+    "cao-diem": 32608,
+    "sao-luu": 24042,
+    "doi-soat": 24068,
+    "ket-noi-lai": 25002
+   },
+   "xauNhat": 32608,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.7
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 10,
+   "saver": true,
+   "chiaPhanSaoLuu": 2,
+   "ngay": {
+    "thuong": 13028,
+    "cao-diem": 21458,
+    "sao-luu": 19384,
+    "doi-soat": 17292,
+    "ket-noi-lai": 18226
+   },
+   "xauNhat": 21458,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.46
+   },
+   "ketLuan": "ĐẠT mục tiêu"
+  },
+  {
+   "scale": "mid",
+   "n": 20,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 39360,
+    "cao-diem": 64906,
+    "sao-luu": 41176,
+    "doi-soat": 43624,
+    "ket-noi-lai": 49756
+   },
+   "xauNhat": 64906,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 1.39
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "mid",
+   "n": 20,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 25814,
+    "cao-diem": 42604,
+    "sao-luu": 27630,
+    "doi-soat": 30078,
+    "ket-noi-lai": 36210
+   },
+   "xauNhat": 42604,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 0.91
+   },
+   "ketLuan": "SÁT hạn mức"
+  },
+  {
+   "scale": "mid",
+   "n": 30,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 58923,
+    "cao-diem": 97200,
+    "sao-luu": 60739,
+    "doi-soat": 63187,
+    "ket-noi-lai": 74517
+   },
+   "xauNhat": 97200,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 2.07
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "mid",
+   "n": 30,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 38598,
+    "cao-diem": 63754,
+    "sao-luu": 40414,
+    "doi-soat": 42862,
+    "ket-noi-lai": 54192
+   },
+   "xauNhat": 63754,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 1.36
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "mid",
+   "n": 50,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 98041,
+    "cao-diem": 161795,
+    "sao-luu": 99857,
+    "doi-soat": 102305,
+    "ket-noi-lai": 124031
+   },
+   "xauNhat": 161795,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 3.45
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "mid",
+   "n": 50,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 64173,
+    "cao-diem": 106046,
+    "sao-luu": 65989,
+    "doi-soat": 68437,
+    "ket-noi-lai": 90163
+   },
+   "xauNhat": 106046,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0.014,
+    "truyenThang": 2.26
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 5,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 18185,
+    "cao-diem": 28990,
+    "sao-luu": 25305,
+    "doi-soat": 34918,
+    "ket-noi-lai": 24002
+   },
+   "xauNhat": 34918,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 0.64
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "max",
+   "n": 5,
+   "saver": true,
+   "chiaPhanSaoLuu": 4,
+   "ngay": {
+    "thuong": 11681,
+    "cao-diem": 18519,
+    "sao-luu": 24141,
+    "doi-soat": 28414,
+    "ket-noi-lai": 17498
+   },
+   "xauNhat": 28414,
+   "ghi": 396,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 0.41
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "max",
+   "n": 7,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 25361,
+    "cao-diem": 40452,
+    "sao-luu": 32481,
+    "doi-soat": 42094,
+    "ket-noi-lai": 33504
+   },
+   "xauNhat": 42094,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 0.89
+   },
+   "ketLuan": "SÁT hạn mức"
+  },
+  {
+   "scale": "max",
+   "n": 7,
+   "saver": true,
+   "chiaPhanSaoLuu": 7,
+   "ngay": {
+    "thuong": 16252,
+    "cao-diem": 25799,
+    "sao-luu": 23372,
+    "doi-soat": 32985,
+    "ket-noi-lai": 24395
+   },
+   "xauNhat": 32985,
+   "ghi": 554,
+   "xoa": 2,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 0.57
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "max",
+   "n": 10,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 36127,
+    "cao-diem": 57661,
+    "sao-luu": 43247,
+    "doi-soat": 52860,
+    "ket-noi-lai": 47760
+   },
+   "xauNhat": 57661,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 1.27
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 10,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 23112,
+    "cao-diem": 36727,
+    "sao-luu": 30232,
+    "doi-soat": 39845,
+    "ket-noi-lai": 34745
+   },
+   "xauNhat": 39845,
+   "ghi": 790,
+   "xoa": 3,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 0.81
+   },
+   "ketLuan": "Trong hạn mức, VƯỢT mục tiêu"
+  },
+  {
+   "scale": "max",
+   "n": 20,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 72007,
+    "cao-diem": 115009,
+    "sao-luu": 79127,
+    "doi-soat": 88740,
+    "ket-noi-lai": 95273
+   },
+   "xauNhat": 115009,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 2.53
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 20,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 45980,
+    "cao-diem": 73140,
+    "sao-luu": 53100,
+    "doi-soat": 62713,
+    "ket-noi-lai": 69246
+   },
+   "xauNhat": 73140,
+   "ghi": 1578,
+   "xoa": 6,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 1.62
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 30,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 107892,
+    "cao-diem": 172357,
+    "sao-luu": 115012,
+    "doi-soat": 124625,
+    "ket-noi-lai": 142791
+   },
+   "xauNhat": 172357,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 3.8
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 30,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 68851,
+    "cao-diem": 109555,
+    "sao-luu": 75971,
+    "doi-soat": 85584,
+    "ket-noi-lai": 103750
+   },
+   "xauNhat": 109555,
+   "ghi": 2366,
+   "xoa": 9,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 2.42
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 50,
+   "saver": false,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 179659,
+    "cao-diem": 287056,
+    "sao-luu": 186779,
+    "doi-soat": 196392,
+    "ket-noi-lai": 237824
+   },
+   "xauNhat": 287056,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 6.32
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  },
+  {
+   "scale": "max",
+   "n": 50,
+   "saver": true,
+   "chiaPhanSaoLuu": null,
+   "ngay": {
+    "thuong": 114591,
+    "cao-diem": 182386,
+    "sao-luu": 121711,
+    "doi-soat": 131324,
+    "ket-noi-lai": 172756
+   },
+   "xauNhat": 182386,
+   "ghi": 3942,
+   "xoa": 15,
+   "gb": {
+    "luuTru": 0.056,
+    "truyenThang": 4.03
+   },
+   "ketLuan": "VƯỢT hạn mức miễn phí"
+  }
+ ],
+ "doNhay": [
+  {
+   "gia_dinh": "Số phiên / người / ngày",
+   "khoa": "phien_moi_ngay",
+   "giam50": -11443,
+   "tang50": 16205
+  },
+  {
+   "gia_dinh": "Tải lại trang / phiên",
+   "khoa": "tai_lai_trang_moi_phien",
+   "giam50": -2705,
+   "tang50": 2706
+  },
+  {
+   "gia_dinh": "Tab thêm / phiên",
+   "khoa": "tab_them_moi_phien",
+   "giam50": -1082,
+   "tang50": 1082
+  },
+  {
+   "gia_dinh": "Tỷ lệ kết nối lại đọc lại toàn bộ",
+   "khoa": "ty_le_ket_noi_lai_doc_lai_toan_bo",
+   "giam50": -812,
+   "tang50": 811
+  },
+  {
+   "gia_dinh": "Tin nhắn / người / ngày",
+   "khoa": "tin_nhan_moi_nguoi",
+   "giam50": -633,
+   "tang50": 634
+  },
+  {
+   "gia_dinh": "Đọc do Rules / lượt ghi",
+   "khoa": "doc_do_rules_moi_ghi",
+   "giam50": -549,
+   "tang50": 550
+  },
+  {
+   "gia_dinh": "Lượt ghi / người / ngày",
+   "khoa": "ghi_moi_nguoi",
+   "giam50": -471,
+   "tang50": 471
+  },
+  {
+   "gia_dinh": "Người nhận cập nhật / lượt ghi",
+   "khoa": "nguoi_nhan_cap_nhat_moi_ghi",
+   "giam50": -275,
+   "tang50": 274
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "G40",
+  "name": "Xóa việc qua hàm app → tài liệu + nhật ký xóa _xoa cùng lô (by, path, ver=1, giờ máy chủ); xóa thẳng không nhật ký → Rules chặn",
+  "result": "PASS mô phỏng",
+  "detail": "tasks/t0 → _xoa ver 1"
+ },
+ {
+  "id": "G41",
+  "name": "Xóa mẫu quy trình và nhóm chat qua hàm app → có nhật ký xóa; nhân viên không có quyền xóa → chặn cả lô",
+  "result": "PASS mô phỏng",
+  "detail": "mẫu + nhóm chat có nhật ký; NV bị chặn"
+ },
+ {
+  "id": "G45",
+  "name": "Lỗi tìm thấy GĐ 2.3.4: BGĐ lập đợt chốt khi danh mục vật tư CHƯA nạp (tải theo phân hệ) → maxItems vẫn = toàn bộ danh mục",
+  "result": "PASS mô phỏng",
+  "detail": "maxItems = 30"
+ },
+ {
+  "id": "G44",
+  "name": "\"Tiếp tục ghi\" khi TÀI KHOẢN BỊ KHÓA → báo \"mất quyền\" (không nhầm thành mất mạng), không ghi thêm",
+  "result": "PASS mô phỏng",
+  "detail": "Tài khoản đã bị khóa hoặc không còn quyền"
+ },
+ {
+  "id": "G42",
+  "name": "Giao dịch TREO (mạng chập chờn) khi \"Tiếp tục ghi\" → sau thời hạn web (20 s) báo \"chưa xác định\", KHÔNG tự ghi lại; bấm lại ngay → \"đang chờ máy chủ\"; giao dịch cũ chạy tiếp → không ghi; bấm lại → đủ dòng",
+  "result": "PASS mô phỏng",
+  "detail": "lần 1 sau 20 s: chưa xác định · lần 2: đang chờ · sau khi giao dịch cũ dừng: xong 4/4, không trùng"
+ },
+ {
+  "id": "G43",
+  "name": "Máy chủ ĐÃ GHI nhưng MẤT PHẢN HỒI → sau thời hạn xác minh \"đã ghi\" → không ghi lại, phiếu hoàn tất, không trùng bút toán",
+  "result": "PASS mô phỏng",
+  "detail": "hoàn tất sau 20 s (1 dòng mất phản hồi được xác minh), 3/3 dòng, 3 bút toán"
+ },
+ {
+  "id": "G47",
+  "name": "Màn Tài nguyên: mức ƯỚC TÍNH ≥ 90% → thao tác nặng (đối soát toàn bộ) bị HOÃN với nhân viên không phải BGĐ; < 80% → chạy bình thường; không đổi ghi chép chi phí",
+  "result": "PASS mô phỏng",
+  "detail": "mức ≥ 90%: hoãn · mức thấp: cho chạy"
+ },
+ {
+  "id": "G48",
+  "name": "Kho đọc ẢNH CHỤP danh mục (1 + k tài liệu) + mã đổi sau ảnh chụp; đủ mã, không có giá; máy khách không ghi được ảnh chụp",
+  "result": "PASS mô phỏng",
+  "detail": "30 mã, 3 lượt đọc (thay vì 30)"
+ },
+ {
+  "id": "G46",
+  "name": "GIAO DIỆN: bấm \"Tiếp tục ghi\" khi mất mạng → thông báo trong vài giây, nút bật lại; có mạng bấm lại → 3/3 dòng, 3 bút toán",
+  "result": "PASS mô phỏng",
+  "detail": "báo sau 27 ms: 'Mất kết nối – phiếu còn \"đang ghi\", bấm \"Tiếp tục ghi\" khi có mạng'; trạng thái dang-ghi; sau khi có mạng: {'st': 'xong', 'n': 3, 'e': 3}"
+ }
+]

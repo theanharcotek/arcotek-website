@@ -1,0 +1,8 @@
+node_modules/
+sao-luu*/
+!sao-luu-*.mjs
+!sao-luu-emulator.*
+khoi-phuc-*.json
+xung-dot-*
+gia-lap-firestore.json*
+drill-ket-qua/

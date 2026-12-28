@@ -173,7 +173,7 @@ function loadMaint() { getDoc(doc(db, 'system', 'bao_tri')).then(x => { S.maint 
 function startData() {
   stopData(); S.dataRole = permSig(S.me); loadMaint();
   let got = 0; const need = 3;   // GĐ 2.3.3: danh mục vật tư + phiếu kho tải THEO PHÂN HỆ (lazyData), không tải lúc đăng nhập
-  const ready = () => { if (++got >= need && !S.loaded) { S.loaded = true; rerender(true); } };
+  const ready = () => { if (++got >= need && !S.loaded) { S.loaded = true; METER.loginReads = METER.reads; rerender(true); } };   // GĐ 2.3.4: lượt đọc lúc đăng nhập (đo phiên này) cho ước tính
   const onErr = e => { toast(errMsg(e)); ready(); };
   let f1 = false, f2 = false, f3 = false, f4 = false, f5 = false;
   S.dataUnsubs.push(onSnapshot(collection(db, 'users'), snap => {
@@ -190,11 +190,29 @@ function startData() {
   const LZ = S._lazy = { items: { un: null, ok: false, w: [] }, moves: { un: null, ok: false, w: [] } }; let mvLast = null, mvOld = []; const ML = 50;
   const lzDone = k => { const z = LZ[k]; if (!z.ok) { z.ok = true; z.w.splice(0).forEach(f => f()); } rerender(); };
   S._ensure = k => new Promise(res => { const z = LZ[k]; if (z.ok) return res(); z.w.push(res); if (z.un) return;
-    if (k === 'items') z.un = onSnapshot(collection(db, 'items'), snap => { S.items = {}; snap.docs.forEach(d => S.items[d.id] = { ...d.data(), uid: d.id }); lzDone('items'); }, e => { onErr(e); lzDone('items'); });
+    if (k === 'items') { z.un = 'dang-tai'; itemsLoad(z); }
     else z.un = onSnapshot(query(collection(db, 'stock_moves'), orderBy('createdAt', 'desc'), limit(ML)), snap => {
       const top = snap.docs.map(d => ({ ...d.data(), id: d.id })); if (!mvOld.length) { mvLast = snap.docs[snap.docs.length - 1] || null; S.moveMore = snap.docs.length >= ML; }
       const ids = new Set(top.map(x => x.id)); S.moves = [...top, ...mvOld.filter(x => !ids.has(x.id))]; lzDone('moves'); }, e => { onErr(e); lzDone('moves'); }); });
-  S._release = k => { const z = LZ[k]; if (z.un) { z.un(); z.un = null; z.ok = false; } };
+  // GĐ 2.3.4 – DANH MỤC VẬT TƯ QUA ẢNH CHỤP: catalog/vattu (+ vattu-1..k) do script quản trị (lam-moi-danh-muc.mjs, chạy trên máy công ty) dựng từ items,
+  // CHỈ các trường hiển thị (mã, tên, quy cách, ĐVT, nhóm, tồn, tồn tối thiểu) – KHÔNG có giá; máy khách không ghi được (Rules). Mở Kho: đọc 1 + k tài liệu
+  // ảnh chụp + listener CHỈ các mã đổi sau ảnh chụp (updatedAt > at) thay vì đọc cả 2.000 mã. Ảnh chụp thiếu / cũ quá 48 giờ → quay về listener toàn bộ (đúng nhưng tốn).
+  const CAT_MAX_AGE = 48 * 3600e3, CAT_SKEW = 10 * 60e3;
+  async function itemsLoad(z) {
+    let meta = null; try { const ms = await getDoc(doc(db, 'catalog', 'vattu')); meta = ms.exists() ? ms.data() : null; } catch { meta = null; }
+    if (z.un !== 'dang-tai') return;                                     // đã rời trang trong lúc tải
+    const fresh = meta && typeof meta.at === 'number' && Date.now() - meta.at < CAT_MAX_AGE && meta.parts > 0 && meta.parts <= 10;
+    if (!fresh) { S.catalogMode = meta ? 'cu' : 'khong-co'; z.un = onSnapshot(collection(db, 'items'), snap => { S.items = {}; snap.docs.forEach(d => S.items[d.id] = { ...d.data(), uid: d.id }); lzDone('items'); }, e => { onErr(e); lzDone('items'); }); return; }
+    let base = {};
+    try { const ps = await Promise.all(Array.from({ length: meta.parts }, (_, i) => getDoc(doc(db, 'catalog', 'vattu-' + (i + 1))))); ps.forEach(x => { if (x.exists()) Object.assign(base, x.data().items || {}); }); }
+    catch (e) { S.catalogMode = 'loi'; z.un = onSnapshot(collection(db, 'items'), snap => { S.items = {}; snap.docs.forEach(d => S.items[d.id] = { ...d.data(), uid: d.id }); lzDone('items'); }, e2 => { onErr(e2); lzDone('items'); }); return; }
+    if (z.un !== 'dang-tai') return;
+    if (Object.keys(base).length !== meta.n) S.catalogWarn = `Ảnh chụp danh mục có ${Object.keys(base).length}/${meta.n} mã`;
+    S.catalogMode = 'anh-chup'; S.catalogAt = meta.at;
+    z.un = onSnapshot(query(collection(db, 'items'), where('updatedAt', '>', meta.at - CAT_SKEW)), snap => {
+      const m = {}; for (const [id, v] of Object.entries(base)) m[id] = { ...v, uid: id }; snap.docs.forEach(d => m[d.id] = { ...d.data(), uid: d.id }); S.items = m; lzDone('items'); }, e => { onErr(e); lzDone('items'); });
+  }
+  S._release = k => { const z = LZ[k]; if (z.un) { if (typeof z.un === 'function') z.un(); z.un = null; z.ok = false; } };
   S._subMoves = async () => { if (!mvLast) return; const sn = await getDocs(query(collection(db, 'stock_moves'), orderBy('createdAt', 'desc'), startAfter(mvLast), limit(ML)));
     mvOld = [...mvOld, ...sn.docs.map(d => ({ ...d.data(), id: d.id }))]; mvLast = sn.docs[sn.docs.length - 1] || mvLast; S.moveMore = sn.docs.length >= ML; const ids = new Set(); S.moves = [...S.moves, ...mvOld].filter(x => !ids.has(x.id) && ids.add(x.id)); rerender(); };
   S.dataUnsubs.push(() => { S._release('items'); S._release('moves'); mvOld = []; mvLast = null; });
@@ -1858,13 +1876,21 @@ const canRes = () => ['bgd', 'sysadmin'].includes(profOf(S.me));
    Hạn mức Spark (Firestore, mỗi ngày): 50.000 lượt đọc · 20.000 lượt ghi · 20.000 lượt xóa · 1 GiB lưu trữ. Mục tiêu nội bộ: < 25.000 đọc, < 10.000 ghi / ngày
    (dự phòng ≥ 30% hạn mức). KHÔNG tự nâng gói; vượt hạn mức trong ngày → Firestore từ chối đến 0 giờ (giờ Thái Bình Dương). */
 const QUOTA = { reads: 50000, writes: 20000, deletes: 20000, storeGiB: 1 }, TARGET = { reads: 25000, writes: 10000 };
-// Hồ sơ sử dụng / người / ngày (ước tính từ đo trên bản xem trước, xem performance-tests/du-bao-han-muc.mjs); tách người văn phòng / hiện trường
-const PER_USER = { login: 3 + 50 + 30, dash: 3, listPage: 50, chatRoom: 30, chatMsgsIn: 60, writes: 25 };
+// GĐ 2.3.4 – ƯỚC TÍNH theo cùng cấu trúc mô hình performance/du-bao-han-muc.mjs (23 khoản, rút gọn): chi phí đăng nhập lấy từ CHÍNH phiên này (đo phiên),
+// nhân số phiên, tải lại trang, nhiều tab, kết nối lại; cộng đọc do Rules, cập nhật nhận về, tin nhắn, sao lưu gia tăng. Luôn ghi nhãn ƯỚC TÍNH – không phải số thật.
+const RES_G = { phien: 2.6, taiLai: 0.5, tab: 0.2, ketNoiLai: 0.15, ghi: 20, rules: 4, nhan: 2, tinNhan: 20, saoLuu: 160 };
 function resEstimate(nUsers, saver) {
-  const sessions = saver ? 2 : 3, base = nUsers * sessions * (PER_USER.login + PER_USER.dash) + nUsers * (PER_USER.listPage * 2 + PER_USER.chatRoom * 2 + PER_USER.chatMsgsIn * (nUsers > 1 ? 1 : 0))
-    + nUsers * (Object.keys(S.users || {}).length || nUsers) * sessions;   // listener tài khoản: mỗi phiên đọc toàn bộ danh sách người dùng
-  const rules = Math.round(PER_USER.writes * nUsers * 4);                  // Rules get()/exists() ~4 lượt đọc / thao tác ghi
-  return { reads: base + rules, writes: PER_USER.writes * nUsers, note: `${nUsers} người, ${sessions} phiên/ngày${saver ? ' (tiết kiệm)' : ''}` };
+  const login = Math.max(METER.loginReads || 0, 80), ses = Math.max(1, RES_G.phien - (saver ? 1 : 0)), perSes = login * (1 + RES_G.taiLai + RES_G.tab + RES_G.ketNoiLai) + (saver ? 40 : 90);
+  const writes = nUsers * (RES_G.ghi + RES_G.tinNhan), reads = Math.round(nUsers * ses * perSes + writes * (RES_G.rules + RES_G.nhan) + nUsers * RES_G.tinNhan * 2 + writes + RES_G.saoLuu);
+  return { reads, writes, note: `${nUsers} người, ~${ses} phiên/ngày, đăng nhập ≈ ${login} đọc (đo phiên này)${saver ? ', tiết kiệm' : ''}` };
+}
+/** GĐ 2.3.4 – CỔNG THAO TÁC NẶNG (đối soát toàn bộ, đếm tài liệu…): mức ƯỚC TÍNH ≥ 80% → hỏi xác nhận kèm số lượt đọc ước tính; ≥ 90% → chỉ BGĐ / quản trị được chạy.
+ *  KHÔNG bao giờ bỏ ghi chi phí, nhật ký, kiểm quyền hay kiểm toàn vẹn – chỉ hoãn thao tác không thiết yếu. */
+async function heavyGate(estReads, label) {
+  const users = Object.values(S.users || {}).filter(u => u.active !== false).length || 1, p = Math.round((resEstimate(users, S.saver).reads + estReads) / QUOTA.reads * 100);
+  if (p >= 90 && !canRes()) { toast(`Hệ thống đang ở mức ƯỚC TÍNH ${p}% hạn mức đọc – "${label}" tạm hoãn, liên hệ Ban giám đốc.`); return false; }
+  if (p >= 80) return confirmBox('Thao tác tốn hạn mức', `"${label}" ước tính ~${estReads.toLocaleString('vi-VN')} lượt đọc. Mức ƯỚC TÍNH sau thao tác: ${p}% hạn mức đọc / ngày${p >= 90 ? ' (NGUY CƠ GIÁN ĐOẠN)' : ''}. Tiếp tục?`, 'Tiếp tục', p >= 90);
+  return true;
 }
 const LBL = { that: ['THẬT', 'b-done'], uoc: ['ƯỚC TÍNH', 'b-soon'], phien: ['ĐO PHIÊN NÀY', 'b-gray'], chua: ['CHƯA XÁC ĐỊNH', 'b-over'] };
 const tag = k => `<span class="b2 ${LBL[k][1]}" style="font-size:11px">${LBL[k][0]}</span>`;
@@ -1893,7 +1919,7 @@ function drawRes(box) {
       <li>Thẻ <b>Usage</b> → <b>Storage</b>: dung lượng lưu trữ (≤ 1 GiB miễn phí).</li>
       <li>Google Drive của tài khoản lưu tệp → Bộ nhớ: dung lượng đã dùng / hạn mức.</li>
       <li>Ghi số liệu vào nhật ký vận hành hằng tuần (ngày, đọc, ghi, xóa, dung lượng).</li></ol></details></div>`;
-  $('#resCount', box).onclick = async e => { e.target.disabled = true; const C = ['users', 'projects', 'tasks', 'items', 'stock_moves', 'receipts', 'chats', 'po_over', 'perm_audit'], rows = [];
+  $('#resCount', box).onclick = async e => { if (!await heavyGate(60, 'Đếm số tài liệu trên máy chủ')) return; e.target.disabled = true; const C = ['users', 'projects', 'tasks', 'items', 'stock_moves', 'receipts', 'chats', 'po_over', 'perm_audit'], rows = [];
     for (const c of C) { try { rows.push([c, (await getCountFromServer(collection(db, c))).data().count]); } catch { rows.push([c, null]); } }
     $('#resCnt', box).innerHTML = rows.map(([c, n]) => `<tr><td>Số tài liệu ${esc(c)}</td><td class="num r">${n == null ? '—' : n.toLocaleString('vi-VN')}</td><td>${n == null ? tag('chua') : tag('that')}</td><td>${n == null ? 'không có quyền đếm' : 'đếm trên máy chủ lúc ' + new Date().toLocaleTimeString('vi-VN')}</td></tr>`).join(''); };
   $('#resDrive', box).onclick = async e => { e.target.disabled = true; try { if (!UPLOAD_URL) throw new Error('Chưa cấu hình Apps Script lưu tệp'); const j = await callScript({ action: 'quota' });
@@ -3272,7 +3298,7 @@ function drawRecon(box) {
   box.innerHTML = `<div class="cbody"><p class="hint" style="margin-top:0">Đối soát chạy khi bấm nút, chỉ trên dữ liệu bạn được xem. Mỗi lần chạy đọc toàn bộ phiếu kho, sổ giá và bút toán của các công trình trong phạm vi (xem FIREBASE-COST-ESTIMATE). D-07 (trước / sau chuyển đổi): tải "Ảnh chụp số liệu" trước và sau, so bằng <code>tools/doi-soat-migration.mjs</code>.</p>
     <div id="obBox"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rcRun">${ic('list-checks', 15)} Chạy đối soát</button><button class="btn ghost sm" id="rcSnap">Tải ảnh chụp số liệu (D-07)</button></div><div id="rcOut" style="margin-top:12px"></div></div>`;
   let X = null; drawOpening($('#obBox', box));
-  $('#rcRun', box).onclick = async e => { e.target.disabled = true; $('#rcOut', box).innerHTML = '<div class="hint">Đang tải dữ liệu…</div>';
+  $('#rcRun', box).onclick = async e => { const est = Math.max(500, (Object.keys(S.items || {}).length || 0) + (S.moves || []).length * 20); if (!await heavyGate(est, 'Chạy đối soát toàn bộ')) return; e.target.disabled = true; $('#rcOut', box).innerHTML = '<div class="hint">Đang tải dữ liệu…</div>';
     try { X = await reconLoad(); const r = reconRun(X); S.doclinks = X.links;
       $('#rcOut', box).innerHTML = `<p class="hint">Đã đọc ${X.reads} tài liệu · ${fmtT(Date.now())}</p>` + T.map(([k, l]) => { const rows = r[k] || [];
         return `<div class="card" style="margin-bottom:10px"><div class="ch"><h3 style="font-size:14px">${l}</h3><span class="sp"></span><span class="b2 ${rows.length ? 'b-over' : 'b-done'}">${rows.length ? rows.length + ' chênh lệch' : 'Khớp'}</span></div>
