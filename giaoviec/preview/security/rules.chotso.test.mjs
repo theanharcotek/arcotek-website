@@ -26,8 +26,10 @@ async function seed(e = env, mod) {
     await S('items/i1', { name: 'x', qty: 1 }); await S('tasks/t1', { title: 'việc', memberUids: ['u3'] }); await S('projects/p0', { name: 'CT', team: { pm: 'u8' }, memberUids: ['u8', 'u3'] });
     if (mod) await mod(db, S, T);
   });
-  return (await e.withSecurityRulesDisabled(async ctx => (await getDoc(doc(ctx.firestore(), 'chot_so', 'CS1'))).data())).cutoff;
+  return adminGet(e, async db => (await getDoc(doc(db, 'chot_so', 'CS1'))).data().cutoff);
 }
+// withSecurityRulesDisabled() trả về Promise<void> (không trả kết quả callback) – lấy kết quả qua biến ngoài.
+async function adminGet(e, f) { let kq; await e.withSecurityRulesDisabled(async ctx => { kq = await f(ctx.firestore()); }); return kq; }
 const DB = (u, e = env) => e.authenticatedContext(u).firestore();
 const ob = (cutoff, o = {}) => ({ cutoff, items: { i1: { qty: 1, value: 10 }, i2: { qty: 2, value: 30 } }, hash: H, hashQty: HQ, status: 'cho-ky', createdBy: 'u7', createdTs: serverTimestamp(), ...o });
 const sign = (u, id, role, o = {}) => setDoc(doc(DB(u), 'opening_balance', id, 'sign', role), { uid: u, hash: role === 'kho' ? HQ : H, at: serverTimestamp(), evidenceSha: EV, ...o });

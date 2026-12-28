@@ -69,7 +69,7 @@ const node = (args, extraEnv = {}) => { const r = spawnSync(process.execPath, [j
 try {
   // ---------- R0: điều kiện + đợt chốt + cờ bảo trì (Rules chính, SDK máy khách) ----------
   await setRules('main');
-  const seedOk = (await env.withSecurityRulesDisabled(async ctx => (await getDocs(collection(ctx.firestore(), 'items'))).size));
+  let seedOk = 0; await env.withSecurityRulesDisabled(async ctx => { seedOk = (await getDocs(collection(ctx.firestore(), 'items'))).size; });   // withSecurityRulesDisabled() trả về Promise<void> (không trả kết quả callback) – lấy kết quả qua biến ngoài.
   if (!seedOk) throw Error('Chưa có dữ liệu mẫu – chạy drill-seed.mjs trước');
   const T = Date.now(), DOT = 'CSDRILL' + T.toString(36).toUpperCase(), cutoff = T;
   const csBad = await tryW('Đợt chốt có người ký sai hồ sơ (Thủ kho = NV thi công)', () => setDoc(doc(C('b1'), 'chot_so', DOT + 'X'), { cutoff, openFrom: T, openUntil: T + 3 * 3600e3, signers: { kho: 'u3', ketoan: 'k2', bgd: 'b1' }, maxItems: 5000, status: 'mo', createdBy: 'b1', createdTs: serverTimestamp() }));

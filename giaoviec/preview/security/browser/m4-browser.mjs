@@ -30,7 +30,7 @@ ok(JSON.stringify(await page.evaluate(() => window.T.lines('rb', 'pob', 2))) ===
 await ctxB.setOffline(true);
 const off = await page.evaluate(() => window.T.resume('rb', 'pob'));
 ok(!off.ok && off.code === 'mat-mang', 'Mất mạng thật: "Tiếp tục ghi" báo mất mạng, không ghi sai → ' + JSON.stringify(off));
-const admin = async f => env.withSecurityRulesDisabled(async c => f(c.firestore()));
+const admin = async f => { let kq; await env.withSecurityRulesDisabled(async c => { kq = await f(c.firestore()); }); return kq; };   // withSecurityRulesDisabled() trả về Promise<void> (không trả kết quả callback) – lấy kết quả qua biến ngoài.
 const h1 = await admin(async db => (await getDoc(doc(db, 'receipts', 'rb'))).data());
 ok(h1.status === 'dang-ghi' && h1.nDone === 2, `Máy chủ: phiếu "đang ghi", ${h1.nDone}/6 dòng`);
 await ctxB.setOffline(false); await page.reload(); await page.waitForFunction(() => window.READY === true);     // TẢI LẠI TRANG
