@@ -2,8 +2,8 @@
 # HỒI QUY ĐẦY ĐỦ GĐ 2.3.5 (không cần Emulator) – mọi kết quả là PASS MÔ PHỎNG (Firestore / Auth / Drive giả lập).
 #   bash chay-hoi-quy-235.sh [thư mục kết quả]     (trong staging/scripts; yêu cầu npm ci ở staging/scripts và security/)
 set -u; cd "$(dirname "$0")"; OUT="$(realpath -m "${1:-./ket-qua-hoi-quy-235}")"; mkdir -p "$OUT"; SEC=../../security; TT="$OUT/TOM-TAT.txt"
-echo "HỒI QUY GĐ 2.3.5 – $(date -u +%FT%TZ) – Node $(node -v) – commit $(git rev-parse --short HEAD 2>/dev/null || cat ../../../COMMIT.txt 2>/dev/null)" > "$TT"
-chay() { local ten="$1"; shift; local t0=$(date +%s); "$@" > "$OUT/$ten.txt" 2>&1; local rc=$?; local tong=$(grep -E "TỔNG|ĐẠT / |TỔNG:" "$OUT/$ten.txt" | tail -1 | cut -c1-160); echo "$ten | mã $rc | $(( $(date +%s)-t0 ))s | $tong" | tee -a "$TT"; }
+echo "HỒI QUY GĐ 2.3.5 – $(date -u +%FT%TZ) – Node $(node -v) – commit $(git rev-parse --short HEAD 2>/dev/null || cat ../../../../COMMIT.txt 2>/dev/null)" > "$TT"
+chay() { local ten="$1"; shift; local t0=$(date +%s); "$@" > "$OUT/$ten.txt" 2>&1; local rc=$?; local tong=$(grep -E "TỔNG|ĐẠT / |TỔNG:|KỊCH BẢN" "$OUT/$ten.txt" | tail -1 | cut -c1-160); echo "$ten | mã $rc | $(( $(date +%s)-t0 ))s | $tong" | tee -a "$TT"; }
 # ---- mới GĐ 2.3.5 ----
 chay duong-dan        node duong-dan-tests.mjs --json "$OUT/duong-dan.json"
 chay drive            node drive/drive-tests.mjs --json "$OUT/drive.json"
