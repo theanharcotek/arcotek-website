@@ -2,8 +2,8 @@
  {
   "id": "P01",
   "ten": "Màn Sao lưu: cảnh báo INCOMPLETE / CÓ CẢNH BÁO / chưa quét cấu trúc / ngoài sơ đồ / không tiến triển; bình thường không cảnh báo",
-  "dat": false,
-  "chiTiet": "{\"ok\": [\"Chưa có điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – chạy 09-QUET-CAU-TRUC sau chu kỳ toàn bộ\"], \"inc\": [\"Chu kỳ toàn bộ CHƯA ĐẦY ĐỦ (INCOMPLETE) – có dữ liệu mới ngoài phạm vi, không dùng làm nền khôi phục; chạy chu kỳ mới\", \"Chưa có điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – chạy 09-QUET-CAU-TRUC sau chu kỳ toàn bộ\"], \"warn\": [\"Chu kỳ gần "
+  "dat": true,
+  "chiTiet": "{\"ok\": [], \"inc\": [\"Chu kỳ toàn bộ CHƯA ĐẦY ĐỦ (INCOMPLETE) – có dữ liệu mới ngoài phạm vi, không dùng làm nền khôi phục; chạy chu kỳ mới\"], \"warn\": [\"Chu kỳ gần nhất hoàn tất CÓ CẢNH BÁO (phạm vi chưa chứng minh / dữ liệu ngoài sơ đồ / thiếu _u) – xem báo cáo trên máy sao lưu\"], \"nostr\": [\"Chưa quét cấu trúc dữ liệu trong 30 ngày – phạm vi sao lưu chưa được chứng minh\"], \"ngoai\": [\"Quét cấu trúc "
  },
  {
   "id": "P02",
