@@ -579,7 +579,7 @@ const monthKey = ms => new Date(ms + VN_MS).toISOString().slice(0, 7);
  *  Phát hiện bất kỳ bản hỏng / thiếu manifest / sai SHA / chuỗi gãy / không xác định được phụ thuộc / ghim không khôi phục được → CHẶN XÓA toàn bộ (an_toan = false).
  *  entries: [{ id, M | null, bytes, loi?, dangChay?, giu?, giuLyDo? }]. opts.vanTay: dấu vân tay trạng thái kho (CLI tính) – đưa vào mã kế hoạch.
  *  Trả { giu:[{id, lyDo[]}], xoa:[{id, lyDo, bytes}], diem:[…], diemBatBuoc:[id], chan:[], loi:[], an_toan, planSha, … }. */
-export function retentionPlan(entries, { daily = 7, weekly = 4, monthly = 3, vanTay = null, _thuBoPhuThuoc = false } = {}) {   // _thuBoPhuThuoc: CHỈ bộ thử – cố ý bỏ 1 phụ thuộc để chứng minh kiểm an toàn tự hủy
+export function retentionPlan(entries, { daily = 7, weekly = 4, monthly = 3, yearly = 0, yeuCauXacMinh = false, vanTay = null, _thuBoPhuThuoc = false } = {}) {   // GĐ 2.3.5: lệnh dọn dẹp truyền 7 / 4 / 6 / 1 + yeuCauXacMinh   // _thuBoPhuThuoc: CHỈ bộ thử – cố ý bỏ 1 phụ thuộc để chứng minh kiểm an toàn tự hủy
   const why = new Map(), mark = (id, r) => (why.get(id) || why.set(id, new Set()).get(id)).add(r), chan = [];
   const ok = entries.filter(e => e.M && e.M.complete === true && !e.loi && verifyManifestQuick(e.M));
   for (const e of entries) {
@@ -597,18 +597,21 @@ export function retentionPlan(entries, { daily = 7, weekly = 4, monthly = 3, van
   if (points[0]) pick(points[0], 'diem-khoi-phuc-moi-nhat');
   // sửa lỗi QA 2.3.4.2: điểm mới nhất có thể CHƯA xác minh phạm vi tại mốc → luôn giữ thêm điểm ĐÃ XÁC MINH mới nhất (e.xacMinh = 'VERIFIED' từ xac-minh-pham-vi.json)
   { const tot = points.find(p => (entries.find(e => e.id === p.id) || {}).xacMinh === 'VERIFIED'); if (tot) pick(tot, 'diem-da-xac-minh-pham-vi-moi-nhat'); }
+  { const nh = points.find(p => (entries.find(e => e.id === p.id) || {}).xacMinh === 'VERIFIED_NHOM'); if (nh) pick(nh, 'diem-xac-minh-theo-nhom-moi-nhat'); }   // GĐ 2.3.5
   for (const e of entries.filter(e => e.giu)) { const p = pmap.get(e.id); if (p) pick(p, 'giu-thu-cong' + (e.giuLyDo ? ': ' + e.giuLyDo : '')); else if (!e.dangChay) chan.push(`${e.id}: bản ghim GIU không khôi phục được – không thể bảo vệ phụ thuộc`); }
-  for (const [n, key, tag] of [[daily, dayKey, 'ngay'], [weekly, weekKey, 'tuan'], [monthly, monthKey, 'thang']]) { const seen = new Set();
+  for (const [n, key, tag] of [[daily, dayKey, 'ngay'], [weekly, weekKey, 'tuan'], [monthly, monthKey, 'thang'], [yearly, ms => new Date(ms + VN_MS).toISOString().slice(0, 4), 'nam']]) { const seen = new Set();
     for (const p of points) { const k = key(p.at); if (seen.has(k)) continue; if (seen.size >= n) break; seen.add(k); pick(p, `${tag} ${k}`); } }
   const sel = points.filter(p => chosen.has(p.id));
   for (const p of sel) for (const d of p.deps) mark(d, d === p.id ? 'diem: ' + [...chosen.get(p.id)].join(', ') : 'phu-thuoc-cua ' + p.id);
   if (_thuBoPhuThuoc) { const p = sel.find(x => x.deps.length > 1); if (p) why.delete(p.deps[0]); }
-  const giuIds = new Set(why.keys()), xoa = entries.filter(e => !giuIds.has(e.id)).map(e => ({ id: e.id, lyDo: 'ngoai-chinh-sach 7 ngày / 4 tuần / 3 tháng, không là phụ thuộc của điểm cần giữ nào', bytes: e.bytes || 0 }));
+  const giuIds = new Set(why.keys()), xoa = entries.filter(e => !giuIds.has(e.id)).map(e => ({ id: e.id, lyDo: `ngoai-chinh-sach ${daily} ngày / ${weekly} tuần / ${monthly} tháng / ${yearly} năm, không là phụ thuộc của điểm cần giữ nào`, bytes: e.bytes || 0 }));
   // KIỂM AN TOÀN: sau khi xóa, MỌI điểm cần giữ (kể cả ghim) phải dựng lại được ĐÚNG chuỗi phụ thuộc; điểm mới nhất phải còn.
   const remain = list.filter(x => giuIds.has(x.id)), loi = [];
   for (const p of sel) { try { const d2 = restoreChain(remain, p.id); if (d2.join() !== p.deps.join()) loi.push(`${p.id}: chuỗi đổi sau dọn dẹp`); } catch (err) { loi.push(`${p.id}: ${err.message}`); } }
   if (points[0] && !giuIds.has(points[0].id)) loi.push('mất điểm khôi phục mới nhất');
   if (!points.length && xoa.length) loi.push('không có điểm khôi phục hợp lệ nào – không xóa');
+  // GĐ 2.3.5: KHÔNG tự xóa khi chưa có chuỗi thay thế ĐÃ XÁC MINH (đầy đủ hoặc theo nhóm) trong số điểm được giữ
+  if (yeuCauXacMinh && xoa.length && !sel.some(p => ['VERIFIED', 'VERIFIED_NHOM'].includes((entries.find(e => e.id === p.id) || {}).xacMinh))) loi.push('chưa có điểm khôi phục ĐÃ XÁC MINH nào được giữ – không xóa (chạy xác minh trước)');
   const giu = entries.filter(e => giuIds.has(e.id)).map(e => ({ id: e.id, lyDo: [...why.get(e.id)] }));
   const body = { xoa: xoa.map(x => x.id).sort(), giu: giu.map(x => x.id).sort(), vanTay };
   return { giu, xoa, diem: sel.map(p => ({ id: p.id, thoiDiem: new Date(p.at).toISOString(), ly: [...chosen.get(p.id)], phuThuoc: p.deps })), diemBatBuoc: sel.map(p => p.id),

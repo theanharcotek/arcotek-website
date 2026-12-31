@@ -82,7 +82,7 @@ function xacMinhCacDiem(ctMoi) {
     if (v.trangThai === 'VERIFIED' && (!totCuoi || ns(x.M.markStart) > ns(totCuoi.M.markStart))) totCuoi = x;
     if ((v.trangThai === 'VERIFIED' || v.trangThai === 'VERIFIED_NHOM') && (!totNhom || ns(x.M.markStart) > ns(totNhom.M.markStart))) totNhom = x; }
   const tuoi = x => x ? +((Date.now() - Number(ns(x.M.markStart) / 1000000n)) / 3600e3).toFixed(1) : null;
-  luuTT({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoi: totCuoi ? nsIso(ns(totCuoi.M.markStart)) : null, treGio: tuoi(totCuoi), totNhom: totNhom ? totNhom.id : null, treGioNhom: tuoi(totNhom), phienBan: KIEM_KE_PHIEN_BAN } });
+  luuTT({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoi: totCuoi ? nsIso(ns(totCuoi.M.markStart)) : null, treGio: tuoi(totCuoi), totNhom: totNhom ? totNhom.id : null, treGioNhom: tuoi(totNhom), mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, mocTotNhomMs: totNhom ? Number(ns(totNhom.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN } });
   console.log(`XÁC MINH PHẠM VI TẠI MỐC: ${kq.VERIFIED} đã xác minh, ${kq.INCOMPLETE} THIẾU phạm vi, ${kq.UNVERIFIED} chưa xác minh, ${kq.VERIFIED_NHOM} xác minh theo nhóm (GĐ 2.3.5: đầy đủ = kiểm kê cây gồm cha ảo; theo nhóm = mọi collection ID đã biết).`);
   console.log(`Điểm tốt cuối ĐẦY ĐỦ: ${totCuoi ? totCuoi.id + ' (cách ' + tuoi(totCuoi) + ' giờ)' : 'KHÔNG CÓ'} · theo nhóm trở lên: ${totNhom ? totNhom.id + ' (cách ' + tuoi(totNhom) + ' giờ)' : 'KHÔNG CÓ'}.`);
   return { kq, totCuoi, totNhom, ds }; }

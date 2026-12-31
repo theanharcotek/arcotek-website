@@ -1,0 +1,17 @@
+{
+ "_ghiChu": "Cấu hình ARCOTEK Backup Manager (GĐ 2.3.5). Đặt NGOÀI thư mục kho (mặc định %LOCALAPPDATA%\\ARCOTEK\\quan-ly.json). KHÔNG ghi khóa, mật khẩu, token vào tệp này.",
+ "project": "arcotek-giaoviec-staging",
+ "kho": "D:\\ARCOTEK SAO LUU",
+ "duPhong": ["E:\\ARCOTEK DU PHONG"],
+ "nganSachNgay": 20000,
+ "nganSachLan": 8000,
+ "duPhongDoc": 3000,
+ "minGB": 5,
+ "minPct": 10,
+ "gioiHanPhut": { "mac": 180, "full": 600, "quet-cau-truc": 600, "kiem-nhom": 240, "drive": 360 },
+ "choKhoaPhut": 90,
+ "drive": { "goc": "", "nguon": "google" },
+ "auth": false,
+ "tuDongDonDep": false,
+ "chinhSach": { "ngay": 7, "tuan": 4, "thang": 6, "nam": 1 }
+}

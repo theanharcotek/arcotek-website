@@ -1,5 +1,5 @@
 // DỌN DẸP BẢN SAO LƯU THEO ĐIỂM KHÔI PHỤC HOÀN CHỈNH (GĐ 2.3.4.2 – sửa P0-03 / P0-04). KHÔNG đọc Firestore (0 lượt đọc). MẶC ĐỊNH CHẠY THỬ.
-//   node don-dep-sao-luu.mjs --project <id> [--thu-muc sao-luu] [--ngay 7 --tuan 4 --thang 3]                       → báo cáo kế hoạch (không xóa gì)
+//   node don-dep-sao-luu.mjs --project <id> [--thu-muc sao-luu] [--ngay 7 --tuan 4 --thang 3 --nam 0] [--tu-dong]   (cấu hình GĐ 2.3.5: --thang 6 --nam 1)                       → báo cáo kế hoạch (không xóa gì)
 //   node don-dep-sao-luu.mjs --project <id> --xac-nhan-xoa <12 ký tự đầu mã kế hoạch>                              → xóa đúng kế hoạch vừa xem
 // Ghim: tạo tệp GIU trong thư mục bản (nội dung = lý do, vd "truoc-migration", "truoc-nang-cap"). Bản ghim + TOÀN BỘ phụ thuộc được bảo vệ.
 // Quyền: người chạy (SAO_LUU_NGUOI) phải có tên trong <thu-muc>/cau-hinh-don-dep.json { "nguoiDuocXoa": ["..."] }.
@@ -18,9 +18,11 @@ const LOCK = join(DIR, '.khoa-don-dep'), LOCKB = join(DIR, '.khoa-sao-luu');
 if (XN) { if (existsSync(LOCKB) && Date.now() - statSync(LOCKB).mtimeMs < 6 * 3600e3) { console.error('Đang có tiến trình SAO LƯU – không dọn dẹp lúc này.'); process.exit(10); }
   try { writeFileSync(LOCK, `pid ${process.pid} ${new Date().toISOString()}`, { flag: 'wx' }); } catch { console.error('Đang có tiến trình DỌN DẸP khác (' + LOCK + ').'); process.exit(10); }
   process.on('exit', () => { try { unlinkSync(LOCK); } catch {} }); }
+// GĐ 2.3.5: thư mục KHÔNG phải bản sao Firestore trong cùng kho (Drive, tài khoản, Backup Manager, nhật ký, cấu trúc 99-BACKUP-HE-THONG) – không bao giờ xét dọn dẹp
+const THU_MUC_KHAC = new Set(['DRIVE', 'AUTH', 'QUAN-LY', 'nhat-ky', 'FIRESTORE', 'CONFIG', 'MANIFEST', 'LOGS', 'RESTORE-TEST', 'REPORTS']);
 function quet() {
   const entries = [], dangGhi = readdirSync(DIR).filter(f => f.endsWith('.dang-ghi') || f === '_lap-ke-hoach'), van = [];
-  for (const f of readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && f !== 'quet-cau-truc').sort()) { const d = join(DIR, f); if (!statSync(d).isDirectory()) continue; const st = dirStore(d);
+  for (const f of readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && f !== 'quet-cau-truc' && !THU_MUC_KHAC.has(f)).sort()) { const d = join(DIR, f); if (!statSync(d).isDirectory()) continue; const st = dirStore(d);
     const e = { id: f, bytes: st.bytes(), giu: st.has('GIU') }; if (e.giu) e.giuLyDo = st.read('GIU').toString('utf8').trim().slice(0, 80); if (st.has('xac-minh-pham-vi.json')) { try { const o = JSON.parse(st.read('xac-minh-pham-vi.json').toString('utf8')); e.xacMinh = o.phienBan === 3 ? o.trangThai : 'UNVERIFIED'; } catch {}   /* GĐ 2.3.4.3: kết quả xác minh kiểu cũ (chỉ theo mẫu) không được coi là đã xác minh */ }
     van.push(f + ':' + st.list().map(n => n + '=' + sha256(st.read(n))).join(','));
     if (st.has('manifest.json')) { try { e.M = JSON.parse(st.read('manifest.json')); if (e.M.project !== P) continue; const files = st.files(), errs = verifyManifest(e.M, files); if (e.M.chuKy && !errs.length) errs.push(...verifyCycle(files).errs); if (errs.length) e.loi = errs[0]; } catch (x) { e.loi = 'manifest hỏng: ' + x.message; } }
@@ -28,7 +30,8 @@ function quet() {
     entries.push(e); }
   return { entries, dangGhi, vanTay: sha256(van.join('\n')) };
 }
-const Q = quet(), opt = { daily: +(arg('--ngay') || 7), weekly: +(arg('--tuan') || 4), monthly: +(arg('--thang') || 3) };
+// GĐ 2.3.5: --tu-dong (Backup Manager / lịch) → BẮT BUỘC có điểm ĐÃ XÁC MINH được giữ, nếu không thì không xóa gì. Chính sách 7/4/6/1 truyền từ cấu hình (--thang 6 --nam 1).
+const Q = quet(), opt = { daily: +(arg('--ngay') || 7), weekly: +(arg('--tuan') || 4), monthly: +(arg('--thang') || 3), yearly: +(arg('--nam') || 0), yeuCauXacMinh: process.argv.includes('--tu-dong') };
 const plan = retentionPlan(Q.entries, { ...opt, vanTay: Q.vanTay });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-'), base = join(DIR, `don-dep-${stamp}`);
 writeFileSync(base + '.json', JSON.stringify({ project: P, thuMuc: DIR, chayThu: !XN, banDangGhi: Q.dangGhi, ...plan }, null, 1));
