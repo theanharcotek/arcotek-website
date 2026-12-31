@@ -21,7 +21,7 @@ if (XN) { if (existsSync(LOCKB) && Date.now() - statSync(LOCKB).mtimeMs < 6 * 36
 function quet() {
   const entries = [], dangGhi = readdirSync(DIR).filter(f => f.endsWith('.dang-ghi') || f === '_lap-ke-hoach'), van = [];
   for (const f of readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && f !== 'quet-cau-truc').sort()) { const d = join(DIR, f); if (!statSync(d).isDirectory()) continue; const st = dirStore(d);
-    const e = { id: f, bytes: st.bytes(), giu: st.has('GIU') }; if (e.giu) e.giuLyDo = st.read('GIU').toString('utf8').trim().slice(0, 80);
+    const e = { id: f, bytes: st.bytes(), giu: st.has('GIU') }; if (e.giu) e.giuLyDo = st.read('GIU').toString('utf8').trim().slice(0, 80); if (st.has('xac-minh-pham-vi.json')) { try { e.xacMinh = JSON.parse(st.read('xac-minh-pham-vi.json').toString('utf8')).trangThai; } catch {} }
     van.push(f + ':' + st.list().map(n => n + '=' + sha256(st.read(n))).join(','));
     if (st.has('manifest.json')) { try { e.M = JSON.parse(st.read('manifest.json')); if (e.M.project !== P) continue; const files = st.files(), errs = verifyManifest(e.M, files); if (e.M.chuKy && !errs.length) errs.push(...verifyCycle(files).errs); if (errs.length) e.loi = errs[0]; } catch (x) { e.loi = 'manifest hỏng: ' + x.message; } }
     else if (st.has('ke-hoach.json')) { try { const pl = JSON.parse(st.read('ke-hoach.json')); if (pl.project !== P) continue; e.dangChay = true; } catch { e.loi = 'kế hoạch hỏng'; } } else e.loi = 'không có manifest / kế hoạch';
