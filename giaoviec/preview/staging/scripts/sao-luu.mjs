@@ -14,12 +14,12 @@
 //   --so-ngan-sach <tệp>: dùng chung 1 sổ ngày cho nhiều thư mục / tiến trình (đặt chỗ, không tiêu trùng).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, FieldValue, Timestamp, FieldPath } from 'firebase-admin/firestore';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, renameSync, statSync, unlinkSync, statfsSync } from 'node:fs'; import { join, resolve } from 'node:path'; import { spawnSync } from 'node:child_process';
-import { incrRun, cycleStart, cycleStep, quetCauTruc, danhGiaCauTruc, xacMinhPhamVi, xacMinhDiem, napKiemKe, loadSet, buildState, restoreChain, ns, nsIso, PART_DOCS, LO_DOC, datDemLuotTho, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs';
+import { incrRun, cycleStart, cycleStep, quetCauTruc, kiemNhom, napKiemNhom, chonChungNhan, danhGiaCauTruc, xacMinhPhamVi, xacMinhDiem, napKiemKe, loadSet, buildState, restoreChain, ns, nsIso, PART_DOCS, LO_DOC, datDemLuotTho, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs';
 import { taoNganSach, tinhTrang } from './ngan-sach.mjs';
 import { batDemLuot, CHUA_DO_DUOC, ghiLuotTho } from './dem-luot-doc.mjs'; import { dirStore } from './kho-tep.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), KIND = arg('--kieu') || 'incr', DIR = resolve(arg('--thu-muc') || 'sao-luu'), KEY = process.env.SAO_LUU_KHOA || '';
-if (!P) { console.error('Thiếu --project'); process.exit(1); } if (!['full', 'incr', 'quet-cau-truc'].includes(KIND)) { console.error('--kieu full | incr'); process.exit(1); }
+if (!P) { console.error('Thiếu --project'); process.exit(1); } if (!['full', 'incr', 'quet-cau-truc', 'kiem-nhom'].includes(KIND)) { console.error('--kieu full | incr | quet-cau-truc | kiem-nhom'); process.exit(1); }
 if (arg('--phan')) { console.error('--phan đã bỏ (lỗi P0-02 GĐ 2.3.4). Dùng --kieu full với --ngan-sach: chu kỳ tự chia theo ngân sách và tiếp tục ở lần chạy sau.'); process.exit(1); }
 mkdirSync(DIR, { recursive: true });
 const sets = () => readdirSync(DIR).filter(f => !f.includes('.') && existsSync(join(DIR, f, 'manifest.json'))).map(f => ({ id: f, M: JSON.parse(readFileSync(join(DIR, f, 'manifest.json'), 'utf8')) }))
@@ -63,6 +63,29 @@ const trangThaiMay = async o => { let nsg = null; try { const t = tinhTrang(SO);
 if (arg('--ghi-dien-tap')) { const rep = JSON.parse(readFileSync(arg('--ghi-dien-tap'), 'utf8'));
   await trangThaiMay({ lastRestoreTestAt: Date.now(), lastRestoreTest: { exit: rep.exit, moc: rep.moc, che_do: rep.mode, saiLech: (rep.doiSoat || []).length, daGhi: rep.daGhi ?? null } });
   console.log(`Đã ghi kết quả diễn tập khôi phục: mã ${rep.exit}, mốc ${rep.moc}, ${(rep.doiSoat || []).length} sai lệch.`); process.exit(process.exitCode || 0); }
+// ---- XÁC MINH TỪNG ĐIỂM KHÔI PHỤC (0 lượt đọc Firestore) – dùng chung cho kiểm kê cây (đầy đủ) và kiểm theo nhóm (hằng ngày) ----
+// Mỗi điểm dùng chứng nhận bắt đầu SAU mốc của nó: ưu tiên kiểm kê cây (VERIFIED đầy đủ), không có thì kiểm theo nhóm (VERIFIED_NHOM). Kết luận mạnh hơn không bị mức yếu hơn ghi đè.
+function xacMinhCacDiem(ctMoi) {
+  const ds = sets(), kq = { VERIFIED: 0, VERIFIED_NHOM: 0, INCOMPLETE: 0, UNVERIFIED: 0 }; let totCuoi = null, totNhom = null; const day = napKiemKe(dirStore(QDIR)), nhom = napKiemNhom(dirStore(QDIR));
+  const napSet = id => { const x = ds.find(y => y.id === id), files = {}; for (const n of [...x.M.parts.map(p => p.name), ...Object.keys(x.M.sha256)]) { const f = join(DIR, id, n); if (existsSync(f)) files[n] = readFileSync(f); } return loadSet(x.M, files, KEY); };
+  const hang = { INCOMPLETE: 4, VERIFIED: 3, VERIFIED_NHOM: 2, UNVERIFIED: 1 };
+  for (const x of ds) { const cu = join(DIR, x.id, 'xac-minh-pham-vi.json'); let o = null; try { o = existsSync(cu) ? JSON.parse(readFileSync(cu, 'utf8')) : null; } catch {}
+    if (o && o.phienBan !== KIEM_KE_PHIEN_BAN) o = null;
+    let v = o && (o.trangThai === 'VERIFIED' || o.trangThai === 'INCOMPLETE') ? o : null;   // kết luận đã chốt bằng kiểm kê cây sau mốc: giữ
+    if (!v) { const P = ns(x.M.markStart), cert = chonChungNhan(P, day, nhom);
+      try { const ids = restoreChain(ds, x.id), ch = ids.map(id => ds.find(y => y.id === id).M); let B = null, loiNap = null; try { B = buildState(ids.map(napSet)); } catch (e) { loiNap = e.message; }
+        v = xacMinhDiem(ch, cert, B); if (loiNap && v.trangThai === 'UNVERIFIED') v.lyDo += ' (' + loiNap + ')'; }
+      catch (e) { v = { trangThai: 'UNVERIFIED', thieu: [], lyDo: 'không dựng được chuỗi: ' + e.message, phienBan: KIEM_KE_PHIEN_BAN }; }
+      if (o && hang[o.trangThai] > hang[v.trangThai] && v.trangThai === 'UNVERIFIED') v = o;   // không hạ VERIFIED_NHOM xuống UNVERIFIED
+      else writeFileSync(cu, JSON.stringify({ ...v, quet: cert ? { mark: cert.mark, at: cert.at, ketThuc: cert.ketThuc, phienBan: cert.phienBan, cachKiem: cert.cachKiem || 'cay' } : null, luc: new Date().toISOString() }, null, 1)); }
+    kq[v.trangThai] = (kq[v.trangThai] || 0) + 1;
+    if (v.trangThai === 'VERIFIED' && (!totCuoi || ns(x.M.markStart) > ns(totCuoi.M.markStart))) totCuoi = x;
+    if ((v.trangThai === 'VERIFIED' || v.trangThai === 'VERIFIED_NHOM') && (!totNhom || ns(x.M.markStart) > ns(totNhom.M.markStart))) totNhom = x; }
+  const tuoi = x => x ? +((Date.now() - Number(ns(x.M.markStart) / 1000000n)) / 3600e3).toFixed(1) : null;
+  luuTT({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoi: totCuoi ? nsIso(ns(totCuoi.M.markStart)) : null, treGio: tuoi(totCuoi), totNhom: totNhom ? totNhom.id : null, treGioNhom: tuoi(totNhom), phienBan: KIEM_KE_PHIEN_BAN } });
+  console.log(`XÁC MINH PHẠM VI TẠI MỐC: ${kq.VERIFIED} đã xác minh, ${kq.INCOMPLETE} THIẾU phạm vi, ${kq.UNVERIFIED} chưa xác minh, ${kq.VERIFIED_NHOM} xác minh theo nhóm (GĐ 2.3.5: đầy đủ = kiểm kê cây gồm cha ảo; theo nhóm = mọi collection ID đã biết).`);
+  console.log(`Điểm tốt cuối ĐẦY ĐỦ: ${totCuoi ? totCuoi.id + ' (cách ' + tuoi(totCuoi) + ' giờ)' : 'KHÔNG CÓ'} · theo nhóm trở lên: ${totNhom ? totNhom.id + ' (cách ' + tuoi(totNhom) + ' giờ)' : 'KHÔNG CÓ'}.`);
+  return { kq, totCuoi, totNhom, ds }; }
 if (KIND === 'quet-cau-truc') { mkdirSync(QDIR, { recursive: true });
   // GĐ 2.3.4.3: KIỂM KÊ CÂY ĐỘC LẬP (cha ảo, mọi cấp, phân trang theo ngân sách). Chứng nhận cũ giữ nguyên cho tới khi kiểm kê mới HOÀN TẤT (ghi nguyên tử).
   let r; try { r = await quetCauTruc(db, { store: dirStore(QDIR), budget: NS, FieldPath }); } catch (e) { console.error('KIỂM KÊ GIÁN ĐOẠN: ' + e.message + ' – chạy lại để tiếp tục.'); thoatLoi(4, 'quet-cau-truc gian-doan'); }
@@ -73,25 +96,24 @@ if (KIND === 'quet-cau-truc') { mkdirSync(QDIR, { recursive: true });
   const ct = r.chungNhan, ngoai = Object.entries(ct.nhomNgoai).map(([t, m]) => t + ' (' + m.join(', ') + ')');
   luuTT({ cauTruc: { ketThuc: ct.ketThuc, nhomNgoai: ct.nhomNgoai, gocNgoai: ct.gocNgoai, soChaKhongTonTai: ct.soChaKhongTonTai, soTaiLieu: ct.soTaiLieu, luot: ct.luot, phienBan: ct.phienBan }, kiemKe: { trangThai: 'COMPLETE', luc: new Date().toISOString() } });
   await trangThaiMay({ cauTruc: { at: ct.ketThuc, ngoaiSoDo: ngoai.length + ct.gocNgoai.length, chaKhongTonTai: ct.soChaKhongTonTai, soTaiLieu: ct.soTaiLieu, phienBan: ct.phienBan } });
-  // XÁC MINH LẠI TỪNG ĐIỂM KHÔI PHỤC (0 lượt đọc Firestore): phạm vi mẫu + KIỂM THEO ĐƯỜNG DẪN (nạp bản sao, cần SAO_LUU_KHOA nếu mã hóa).
-  const ds = sets(), kq = { VERIFIED: 0, INCOMPLETE: 0, UNVERIFIED: 0 }; let totCuoi = null; const ctDD = napKiemKe(dirStore(QDIR));
-  const napSet = id => { const x = ds.find(y => y.id === id), files = {}; for (const n of [...x.M.parts.map(p => p.name), ...Object.keys(x.M.sha256)]) { const f = join(DIR, id, n); if (existsSync(f)) files[n] = readFileSync(f); } return loadSet(x.M, files, KEY); };
-  for (const x of ds) { const cu = join(DIR, x.id, 'xac-minh-pham-vi.json'); let o = null; try { o = existsSync(cu) ? JSON.parse(readFileSync(cu, 'utf8')) : null; } catch {}
-    if (o && o.phienBan === KIEM_KE_PHIEN_BAN && (o.trangThai === 'VERIFIED' || o.trangThai === 'INCOMPLETE')) { kq[o.trangThai]++; if (o.trangThai === 'VERIFIED' && (!totCuoi || ns(x.M.markStart) > ns(totCuoi.M.markStart))) totCuoi = x; continue; }   // đã kết luận bằng kiểm kê sau mốc: giữ
-    let v; try { const ids = restoreChain(ds, x.id), ch = ids.map(id => ds.find(y => y.id === id).M); let B = null, loiNap = null; try { B = buildState(ids.map(napSet)); } catch (e) { loiNap = e.message; }
-      v = xacMinhDiem(ch, ctDD, B); if (loiNap && v.trangThai === 'UNVERIFIED') v.lyDo += ' (' + loiNap + ')'; }
-    catch (e) { v = { trangThai: 'UNVERIFIED', thieu: [], lyDo: 'không dựng được chuỗi: ' + e.message, phienBan: KIEM_KE_PHIEN_BAN }; }
-    writeFileSync(cu, JSON.stringify({ ...v, quet: { mark: ct.mark, at: ct.at, ketThuc: ct.ketThuc, phienBan: ct.phienBan }, luc: new Date().toISOString() }, null, 1)); kq[v.trangThai]++;
-    if (v.trangThai === 'VERIFIED' && (!totCuoi || ns(x.M.markStart) > ns(totCuoi.M.markStart))) totCuoi = x; }
-  const treMs = totCuoi ? Date.now() - Number(ns(totCuoi.M.markStart) / 1000000n) : null;
-  luuTT({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoi: totCuoi ? nsIso(ns(totCuoi.M.markStart)) : null, treGio: treMs == null ? null : +(treMs / 3600e3).toFixed(1), phienBan: KIEM_KE_PHIEN_BAN } });
+  const { kq, totCuoi, ds } = xacMinhCacDiem(ct);
   { const moiNhat = [...ds].sort((a, b) => ns(b.M.markStart) > ns(a.M.markStart) ? 1 : -1)[0], vm = moiNhat ? (() => { try { return JSON.parse(readFileSync(join(DIR, moiNhat.id, 'xac-minh-pham-vi.json'), 'utf8')); } catch { return null; } })() : null;
     await trangThaiMay({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() },
       chuaBaoVe: vm && vm.trangThai === 'INCOMPLETE' ? ((vm.theoDuongDan && vm.theoDuongDan.thieu) || (vm.thieu || []).length || 1) : 0, soBan: ds.length }); }
-  console.log(`XÁC MINH PHẠM VI TẠI MỐC: ${kq.VERIFIED} đã xác minh, ${kq.INCOMPLETE} THIẾU phạm vi, ${kq.UNVERIFIED} chưa xác minh (GĐ 2.3.4.3: theo ĐƯỜNG DẪN từ kiểm kê cây gồm cha ảo; INCOMPLETE = thiếu dữ liệu, không dùng). Bản tốt cuối đã xác minh: ${totCuoi ? totCuoi.id + ' (trễ ' + (treMs / 3600e3).toFixed(1) + ' giờ)' : 'KHÔNG CÓ'}.`);
   console.log(`KIỂM KÊ XONG: ${ct.soTaiLieu} tài liệu, ${ct.soCollection} collection, ${Object.keys(ct.mau).length} mẫu, cha ảo ${ct.soChaKhongTonTai}, ${ct.luot} lượt đọc (${ct.lanTamDung} lần tạm dừng). Ngoài sơ đồ: ${[...ct.gocNgoai.map(x => 'gốc ' + x), ...ngoai].join('; ') || 'không có'}.`);
   for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);
   process.exit(process.exitCode || (kq.INCOMPLETE ? 9 : ngoai.length || ct.gocNgoai.length ? 6 : 0)); }
+if (KIND === 'kiem-nhom') { mkdirSync(QDIR, { recursive: true });
+  // GĐ 2.3.5 – XÁC MINH HẰNG NGÀY theo nhóm (≈ 1 lượt / tài liệu); kiểm kê cây đầy đủ vẫn chạy hằng tuần (--kieu quet-cau-truc)
+  let r; try { r = await kiemNhom(db, { store: dirStore(QDIR), budget: NS, FieldPath, certDayDu: napKiemKe(dirStore(QDIR)) }); } catch (e) { console.error('KIỂM THEO NHÓM GIÁN ĐOẠN: ' + e.message + ' – chạy lại để tiếp tục.'); thoatLoi(4, 'kiem-nhom gian-doan'); }
+  ghiSo(r.reads, 'kiem-nhom ' + r.trangThai);
+  if (r.trangThai === 'tam-dung') { if (r.khongTienTrien) { console.error(`PAUSED – KHÔNG TIẾN TRIỂN: ngân sách còn lại (${NS}) nhỏ hơn thao tác tối thiểu. ${r.huongDan}`); process.exit(process.exitCode || 11); }
+    console.log(`TẠM DỪNG (PAUSED) kiểm theo nhóm (${r.lyDo}): ${r.reads} lượt lần này. ${r.huongDan}`); process.exit(process.exitCode || 7); }
+  const ct = r.chungNhan; luuTT({ kiemNhom: { ketThuc: ct.ketThuc, soTaiLieu: ct.soTaiLieu, soNhom: ct.nhom.length, gocMoi: ct.gocNgoai, luot: ct.luot } });
+  const { kq, totNhom, ds } = xacMinhCacDiem(ct);
+  await trangThaiMay({ kiemNhom: { at: ct.ketThuc, soTaiLieu: ct.soTaiLieu, soNhom: ct.nhom.length }, xacMinhDiem: { ...kq, totNhom: totNhom ? totNhom.id : null, mocTotNhomMs: totNhom ? Number(ns(totNhom.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() }, soBan: ds.length });
+  console.log(`KIỂM THEO NHÓM XONG: ${ct.soTaiLieu} tài liệu, ${ct.nhom.length} collection ID, ${ct.luot} lượt đọc.`); for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);
+  process.exit(process.exitCode || (kq.INCOMPLETE ? 9 : ct.gocNgoai.length ? 6 : 0)); }
 if (KIND === 'incr') {
   let out; try { out = await incrRun(db, { project: P, prevList: sets(), key: KEY, commit, Timestamp, FieldPath, budget: NS, extraFiles, cauTruc: cauTruc() }); }
   catch (e) { console.error('SAO LƯU GIA TĂNG THẤT BẠI: ' + e.message); luuTT({ loiGanNhat: { luc: new Date().toISOString(), viec: 'incr', loi: e.message } });

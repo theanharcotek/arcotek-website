@@ -15,7 +15,7 @@
 //   --go-khoa : tiếp quản khóa đích của tiến trình đã chết (chỉ khi chắc chắn không còn tiến trình nào ghi vào đích).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint, FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
-import { loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
+import { loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, napKiemNhom, chonChungNhan, ns, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
@@ -33,7 +33,9 @@ const approval = arg('--phe-duyet') ? JSON.parse(readFileSync(arg('--phe-duyet')
 // GĐ 2.3.4.3: phạm vi tại mốc LUÔN tính lại từ KIỂM KÊ CÂY mới nhất (quet-cau-truc/: chứng nhận + danh sách đường dẫn, kiểm SHA) – restoreRun kiểm THEO ĐƯỜNG DẪN
 // trước khi chạm vào đích (cha ảo, mọi cấp) và LỚP 3 sau khi ghi (đích ↔ kiểm kê nguồn). Tệp xac-minh-pham-vi.json chỉ để hiển thị; kết quả kiểu cũ (≤ 2.3.4.2) bị bỏ qua.
 const diem = sets[sets.length - 1].id, tepXM = join(DIR, diem, 'xac-minh-pham-vi.json'), QD = join(DIR, 'quet-cau-truc');
-const kiemKe = existsSync(join(QD, 'chung-nhan-cau-truc.json')) ? napKiemKe(dirStore(QD)) : null;
+// GĐ 2.3.5: chọn chứng nhận bắt đầu SAU mốc của điểm – kiểm kê cây (đầy đủ) trước, không có thì kiểm theo nhóm (VERIFIED_NHOM, ghi rõ mức)
+const kkDay = existsSync(join(QD, 'chung-nhan-cau-truc.json')) ? napKiemKe(dirStore(QD)) : null, kkNhom = existsSync(join(QD, 'chung-nhan-nhom.json')) ? napKiemNhom(dirStore(QD)) : null;
+const kiemKe = chonChungNhan(ns(sets[sets.length - 1].M.markStart), kkDay, kkNhom);
 let phamVi = kiemKe ? xacMinhPhamVi(sets.map(x => all.find(y => y.id === x.id).M), kiemKe) : null;
 if (!phamVi) { const o = existsSync(tepXM) ? JSON.parse(readFileSync(tepXM, 'utf8')) : null; phamVi = o && o.phienBan === KIEM_KE_PHIEN_BAN && o.trangThai === 'INCOMPLETE' ? o : { trangThai: 'UNVERIFIED', thieu: [], lyDo: 'chưa có kiểm kê cây (quet-cau-truc/) đi kèm thư mục sao lưu – chạy 09-QUET-CAU-TRUC sau mốc, hoặc chép cả thư mục quet-cau-truc khi chuyển máy' }; }
 if (kiemKe && kiemKe.loiKiemKe) console.log('CẢNH BÁO kiểm kê: ' + kiemKe.loiKiemKe);

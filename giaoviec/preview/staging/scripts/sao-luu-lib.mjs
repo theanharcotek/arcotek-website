@@ -223,6 +223,50 @@ export async function quetCauTruc(db, { store, budget = Infinity, FieldPath, now
   Object.defineProperty(ct, 'duongDan', { value: duongDan, enumerable: false });
   return { trangThai: 'xong', trangThaiChuan: 'COMPLETE', chungNhan: ct, reads: C.total };
 }
+// ================= KIỂM THEO NHÓM HẰNG NGÀY (GĐ 2.3.5 – phương án D) =================
+// Đối chiếu ĐỘC LẬP mọi tài liệu thuộc MỌI collection ID đã biết (từ kiểm kê cây đầy đủ gần nhất + sơ đồ + collection gốc hiện có), đọc bằng collectionGroup(id)
+// theo __name__ (KHÔNG lọc _u → bắt cả dữ liệu ghi ngoài ứng dụng thiếu dấu theo dõi), phân trang ≤ ngân sách. ≈ 1 lượt / tài liệu (kiểm kê cây ≈ 2).
+// collectionGroup trả cả tài liệu dưới CHA ẢO → không cần duyệt cây cho các nhóm đã biết. GIỚI HẠN (ghi rõ): collection ID MỚI xuất hiện dưới tài liệu con sau lần
+// kiểm kê cây gần nhất (chỉ Admin SDK / Apps Script / chuyển đổi có thể tạo – Rules chặn người dùng) không được thấy → mức này là VERIFIED_NHOM, KHÔNG phải VERIFIED đầy đủ.
+// Collection GỐC mới được phát hiện (ListCollectionIds gốc, 1 lượt) và đưa vào kiểm luôn.
+export async function kiemNhom(db, { store, budget = Infinity, FieldPath, now = Date.now, lo = LO_KIEM_KE, nganSach = null, certDayDu = null } = {}) {
+  const TD = 'nhom-tien-do.json', C = newCounter(), left = () => Math.min(budget - C.total, nganSach ? nganSach.conLai() : Infinity);
+  const tieu = (k, n) => { C[k] += n; if (nganSach) nganSach.dung(n, 'kiem-nhom'); };
+  let st = store.has(TD) ? JSON.parse(store.read(TD).toString('utf8')) : null; const save = () => store.write(TD, Buffer.from(JSON.stringify(st)));
+  const pause = lyDo => { if (st) { st.luot += C.total; save(); } return { trangThai: 'tam-dung', trangThaiChuan: 'PAUSED', lyDo, reads: C.total, khongTienTrien: C.total === 0, huongDan: 'Chạy lại cùng lệnh để tiếp tục.' }; };
+  if (!st) { if (left() < 2) return pause('ngan-sach-qua-nho');
+    const ids = new Set([...SO_DO.goc, ...Object.values(SO_DO.nhom).flat().map(m => m.split('/').pop())]);
+    if (certDayDu && certDayDu.phienBan === KIEM_KE_PHIEN_BAN) for (const m of [...Object.keys(certDayDu.mau || {}), ...(certDayDu.goc || [])]) ids.add(m.split('/').pop());
+    const mark = await serverMark(db); tieu('moc', 1); const g = []; let t = null;
+    do { const r = await lietKeConTrang(db, '', { pageSize: lo, pageToken: t }); tieu('list', 1); g.push(...r.ids); t = r.next; } while (t && left() >= 1);
+    const gocMoi = g.filter(x => !ids.has(x) && x !== KHOA_KP); for (const x of g) if (x !== KHOA_KP) ids.add(x);
+    st = { phienBan: KIEM_KE_PHIEN_BAN, batDau: now(), mark, soDoSha: SO_DO_SHA, ids: [...ids].sort(), i: 0, sau: null, trang: 0, luot: 0, gocMoi, coSo: certDayDu ? { at: certDayDu.at, ketThuc: certDayDu.ketThuc } : null }; save(); }
+  for (const n of store.list()) { const m = n.match(/^kn-(\d+)\.json$/); if (m && +m[1] > st.trang) store.remove(n); }
+  while (st.i < st.ids.length) { const size = Math.min(lo, left()); if (size < 1) return pause('ngan-sach');
+    let q = db.collectionGroup(st.ids[st.i]).orderBy(FieldPath.documentId()); if (typeof q.select === 'function') q = q.select(); if (st.sau) q = q.startAfter(st.sau.path ? db.doc(st.sau.path) : st.sau); q = q.limit(size);
+    const snap = await q.get(); tieu('doc', Math.max(1, snap.docs.length)); const items = snap.docs.map(d => [d.ref.path, 1, ns(d.createTime).toString(), ns(d.updateTime).toString()]);
+    st.trang++; store.write(`kn-${String(st.trang).padStart(6, '0')}.json`, Buffer.from(JSON.stringify(items)));
+    if (snap.docs.length < size) { st.i++; st.sau = null; } else st.sau = { path: snap.docs[snap.docs.length - 1].ref.path }; save(); }
+  const seen = new Map(); for (const n of store.list().filter(n => /^kn-\d+\.json$/.test(n)).sort()) for (const x of JSON.parse(store.read(n).toString('utf8'))) seen.set(x[0], x);   // root + nhóm cùng tên: khử trùng
+  const duongDan = [...seen.values()], mau = {}, minTao = {};
+  for (const [p, , c] of duongDan) { const pm = patternOf(p); mau[pm] = (mau[pm] || 0) + 1; if (!minTao[pm] || BigInt(c) < BigInt(minTao[pm])) minTao[pm] = c; }
+  const ddBuf = Buffer.from(JSON.stringify(duongDan));
+  const ct = { phienBan: KIEM_KE_PHIEN_BAN, cachKiem: 'nhom', het: true, at: st.batDau, ketThuc: now(), mark: st.mark, soDoSha: st.soDoSha, mau, nhomNgoai: {}, gocNgoai: st.gocMoi, goc: [...new Set(duongDan.map(x => x[0].split('/')[0]))],
+    minTao, chaKhongTonTai: [], soChaKhongTonTai: 0, soTaiLieu: duongDan.length, nhom: st.ids, coSo: st.coSo, luot: st.luot + C.total,
+    canhBao: [...(st.gocMoi.length ? [`collection gốc MỚI so với kiểm kê cây gần nhất: ${st.gocMoi.join(', ')} – đã kiểm theo nhóm; chạy kiểm kê cây đầy đủ để kiểm cha ảo / nhóm con mới`] : []),
+      ...(st.coSo ? [] : ['chưa có kiểm kê cây đầy đủ làm cơ sở – danh sách nhóm chỉ từ sơ đồ'])],
+    gioiHan: 'collection ID mới dưới tài liệu con sau kiểm kê cây gần nhất không được thấy (chỉ Admin SDK / Apps Script / chuyển đổi tạo được) → mức VERIFIED_NHOM', tepDuongDan: 'kiem-nhom-duong-dan.json', shaDuongDan: sha256(ddBuf) };
+  store.write('kiem-nhom-duong-dan.json', ddBuf); store.write('chung-nhan-nhom.json', Buffer.from(JSON.stringify(ct, null, 1)));
+  for (const n of store.list()) if (/^kn-\d+\.json$/.test(n)) store.remove(n); store.remove(TD);
+  Object.defineProperty(ct, 'duongDan', { value: duongDan, enumerable: false }); return { trangThai: 'xong', trangThaiChuan: 'COMPLETE', chungNhan: ct, reads: C.total }; }
+export function napKiemNhom(store) { if (!store.has('chung-nhan-nhom.json')) return null; const ct = JSON.parse(store.read('chung-nhan-nhom.json').toString('utf8'));
+  if (!store.has(ct.tepDuongDan)) return Object.assign(ct, { loiKiemKe: 'thiếu tệp ' + ct.tepDuongDan }); const b = store.read(ct.tepDuongDan);
+  if (sha256(b) !== ct.shaDuongDan) return Object.assign(ct, { loiKiemKe: 'tệp đường dẫn kiểm theo nhóm sai SHA-256' }); Object.defineProperty(ct, 'duongDan', { value: JSON.parse(b.toString('utf8')), enumerable: false }); return ct; }
+/** Chọn chứng nhận dùng để xác minh điểm có mốc P: ưu tiên kiểm kê cây đầy đủ bắt đầu sau P; không có thì kiểm theo nhóm bắt đầu sau P. */
+export function chonChungNhan(P, day, nhom) { const sau = c => c && !c.loiKiemKe && c.het && BigInt(ns(c.mark)) >= BigInt(P); return sau(day) ? day : sau(nhom) ? nhom : day || nhom || null; }
+export const MUC_XAC_MINH = { VERIFIED: 'ĐÃ XÁC MINH ĐẦY ĐỦ (kiểm kê cây độc lập, gồm cha ảo / nhóm mới)', VERIFIED_NHOM: 'ĐÃ XÁC MINH THEO NHÓM (mọi collection ID đã biết – chưa phủ nhóm con mới tạo ngoài ứng dụng)',
+  UNVERIFIED: 'CHƯA XÁC MINH (toàn vẹn tệp đạt, chưa đối chiếu nguồn sau mốc)', INCOMPLETE: 'THIẾU DỮ LIỆU – không dùng' };
+
 /** Nạp chứng nhận kiểm kê từ kho (CLI): gắn duongDan (kiểm SHA). Chứng nhận kiểu cũ / thiếu tệp / sai SHA → trả kèm loi (không dùng để xác minh). */
 export function napKiemKe(store) {
   if (!store.has('chung-nhan-cau-truc.json')) return null; const ct = JSON.parse(store.read('chung-nhan-cau-truc.json').toString('utf8'));
@@ -254,7 +298,8 @@ export function xacMinhDiem(chainMs, cert, B) {
   const k = kiemTheoDuongDan(B, cert.duongDan), tom = { kiem: k.kiem, thieu: k.thieu.length, khac: k.khac.length, taoSauMoc: k.taoSauMoc };
   if (k.thieu.length || k.khac.length) return { ...base, trangThai: 'INCOMPLETE', theoDuongDan: tom, thieuDuongDan: k.thieu.slice(0, 50), khacDuongDan: k.khac.slice(0, 50),
     lyDo: `kiểm kê độc lập sau mốc: ${k.thieu.length} tài liệu có tại mốc nhưng THIẾU trong bản sao${k.thieu.length ? ' (vd ' + k.thieu.slice(0, 3).join(', ') + ')' : ''}, ${k.khac.length} khác phiên bản` };
-  return { ...base, theoDuongDan: tom, lyDo: `quét bắt đầu sau mốc; ${k.kiem} tài liệu tồn tại tại mốc đều có trong bản sao, đúng phiên bản (kiểm kê cây gồm cha ảo)` };
+  if (cert.cachKiem === 'nhom') return { ...base, trangThai: 'VERIFIED_NHOM', mucXacMinh: 'NHOM', theoDuongDan: tom, lyDo: `kiểm theo nhóm sau mốc (${(cert.nhom || []).length} collection ID): ${k.kiem} tài liệu tồn tại tại mốc đều có trong bản sao, đúng phiên bản – ${cert.gioiHan}` };
+  return { ...base, mucXacMinh: 'DAY_DU', theoDuongDan: tom, lyDo: `quét bắt đầu sau mốc; ${k.kiem} tài liệu tồn tại tại mốc đều có trong bản sao, đúng phiên bản (kiểm kê cây gồm cha ảo)` };
 }
 const unitQ = (db, u) => u.loai === 'goc' ? db.collection(u.ten) : db.collectionGroup(u.ten);
 const locNhom = (u, docs) => u.loai === 'goc' ? docs : docs.filter(d => d.ref.path.split('/').length > 2);   // GĐ 2.3.4.3: collectionGroup trả cả collection GỐC cùng tên → để đơn vị gốc đọc, tránh trùng
@@ -779,11 +824,12 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
     else { const k = kiemTheoDuongDan(B, dd); rep.theoDuongDan = { kiem: k.kiem, thieu: k.thieu.length, khac: k.khac.length, taoSauMoc: k.taoSauMoc };
       if (k.thieu.length || k.khac.length) phamVi = { ...phamVi, trangThai: 'INCOMPLETE', thieuDuongDan: k.thieu.slice(0, 50), khacDuongDan: k.khac.slice(0, 50),
         lyDo: `kiểm kê độc lập: ${k.thieu.length} tài liệu có tại mốc nhưng thiếu trong bản sao${k.thieu.length ? ' (vd ' + k.thieu.slice(0, 3).join(', ') + ')' : ''}, ${k.khac.length} khác phiên bản` };
-      else phamVi = { ...phamVi, phienBan: KIEM_KE_PHIEN_BAN }; } }
+      else phamVi = { ...phamVi, phienBan: KIEM_KE_PHIEN_BAN, ...(kiemKe && kiemKe.cachKiem === 'nhom' ? { trangThai: 'VERIFIED_NHOM', mucXacMinh: 'NHOM', lyDo: 'đối chiếu theo nhóm sau mốc đạt – ' + kiemKe.gioiHan } : { mucXacMinh: 'DAY_DU' }) }; } }
   if (phamVi) { rep.phamVi = phamVi;
     if (phamVi.trangThai === 'INCOMPLETE') { rep.exit = 3; rep.loi = 'PHẠM VI KHÔNG ĐỦ – ' + phamVi.lyDo + ' – không khôi phục từ điểm này'; return rep; }
-    if (phamVi.trangThai !== 'VERIFIED' && !chapNhanChuaXacMinh) { rep.exit = 3; rep.loi = 'ĐIỂM CHƯA XÁC MINH PHẠM VI TẠI MỐC – ' + phamVi.lyDo + ' (quét cấu trúc lại, hoặc --chap-nhan-chua-xac-minh để khôi phục THỬ, kết quả không được coi là đã xác minh)'; return rep; }
-    if (phamVi.trangThai !== 'VERIFIED') rep.canhBaoPhamVi = 'KHÔI PHỤC TỪ ĐIỂM CHƯA XÁC MINH – không dùng làm bằng chứng'; }
+    if (!['VERIFIED', 'VERIFIED_NHOM'].includes(phamVi.trangThai) && !chapNhanChuaXacMinh) { rep.exit = 3; rep.loi = 'ĐIỂM CHƯA XÁC MINH PHẠM VI TẠI MỐC – ' + phamVi.lyDo + ' (quét cấu trúc lại, hoặc --chap-nhan-chua-xac-minh để khôi phục THỬ, kết quả không được coi là đã xác minh)'; return rep; }
+    if (phamVi.trangThai === 'VERIFIED_NHOM') rep.canhBaoPhamVi = 'Điểm XÁC MINH THEO NHÓM (không phải đầy đủ): ' + MUC_XAC_MINH.VERIFIED_NHOM;
+    else if (phamVi.trangThai !== 'VERIFIED') rep.canhBaoPhamVi = 'KHÔI PHỤC TỪ ĐIỂM CHƯA XÁC MINH – không dùng làm bằng chứng'; }
   const ke = sha256(JSON.stringify(sets.map(x => x.id)) + rep.moc);
   let khoa = null; const traKhoa = async () => { if (khoa && khoa.ref) { try { await khoa.ref.delete(); } catch {} khoa = null; } };
   if (write) { khoa = await layKhoa(db, T, { ke, khoaHetHanMs }); if (khoa.loi) { rep.exit = 10; rep.loi = khoa.loi; khoa = null; return rep; } }
