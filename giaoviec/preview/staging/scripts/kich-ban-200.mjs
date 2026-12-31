@@ -63,6 +63,8 @@ const gocLock = lockHash(await all(dbP));   // dữ liệu tài chính / chứng
 node(['xoa-quan-tri.mjs', '--project', P, '--duong-dan', 'items/a0001', '--ly-do', 'thử kịch bản 200', '--ghi'], 0);
 await new Promise(r => setTimeout(r, 1100));
 node(['sao-luu.mjs', '--project', P, '--kieu', 'incr', '--thu-muc', DIR], 0);
+// Sửa lỗi QA 2.3.4.2 #1: điểm khôi phục chỉ dùng được khi ĐÃ XÁC MINH phạm vi tại mốc → quét cấu trúc (bắt đầu SAU mốc gia tăng) trước khi khôi phục
+node(['sao-luu.mjs', '--project', P, '--kieu', 'quet-cau-truc', '--thu-muc', DIR], 0);
 await new Promise(r => setTimeout(r, 50));
 await dbP.doc('tasks/t1').update({ title: 'Sau backup 2', updatedAt: Date.now(), _u: U() });
 // 6. B vào CSDL cũ: chạy thử rồi ghi
@@ -106,6 +108,8 @@ do { st = node(['sao-luu.mjs', '--project', C3, '--kieu', 'full', '--thu-muc', D
 while (st === 7 && lan < 40);
 check('P0-02: chu kỳ tạm dừng (mã 7) qua nhiều lần chạy rồi hoàn tất (mã 0)', st === 0 && lan >= 3, `${lan} lần, mã cuối ${st}`); void env0;
 const nguonC = await all(dbC);
+const stQ = node(['sao-luu.mjs', '--project', C3, '--kieu', 'quet-cau-truc', '--thu-muc', DIR2]);   // xác minh phạm vi tại mốc (0 = sạch, 6 = có collection ngoài sơ đồ – forms)
+check('Quét xác minh phạm vi sau chu kỳ (mã 0 hoặc 6)', stQ === 0 || stQ === 6, 'mã ' + stQ);
 node(['khoi-phuc.mjs', '--project', C4, '--thu-muc', DIR2, '--che-do', 'A', '--khac-project', '--ghi'], 0); const mD = await all(dbD);
 check('P0-02: khôi phục có items/i1, tasks/t1 (bản sửa), forms/f1 (tạo giữa chu kỳ), không có templates/m3 (xóa giữa chu kỳ)', mD.has('items/i1') && (mD.get('tasks/t1') || {}).n === 2 && mD.has('forms/f1') && !mD.has('templates/m3'), [...mD.keys()].filter(k => !k.startsWith('templates/')).join(','));
 check('P0-02: khôi phục khớp nguồn từng tài liệu', [...nguonC.keys()].filter(k => !k.startsWith('system/')).every(k => JSON.stringify(stable(nguonC.get(k))) === JSON.stringify(stable(mD.get(k)))) && [...mD.keys()].filter(k => !k.startsWith('system/')).length === [...nguonC.keys()].filter(k => !k.startsWith('system/')).length);

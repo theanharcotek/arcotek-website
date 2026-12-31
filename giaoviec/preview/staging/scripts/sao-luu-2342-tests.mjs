@@ -4,8 +4,8 @@
 //   node sao-luu-2342-tests.mjs [--nhom G|S|N|Q] [--nhanh] [--json ket-qua.json]
 import { writeFileSync, mkdtempSync, mkdirSync, readdirSync, existsSync, rmSync, readFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { fakeDb, repo, snap, diffMaps, TS, FieldPath, P, DAY } from './gia-lap/bo-thu-chung.mjs';
-import { restoreChain, loadSet, loadCycle, buildState, retentionPlan, memStore, cycleStart, cycleStep, quetCauTruc, danhGiaCauTruc, incrRun, verifyCycle, enc, SO_DO, SO_DO_SHA, planUnits } from './sao-luu-lib.mjs';
+import { fakeDb, repo, snap, diffMaps, TS, FieldPath, P, DAY, T } from './gia-lap/bo-thu-chung.mjs';
+import { restoreChain, loadSet, loadCycle, buildState, retentionPlan, memStore, cycleStart, cycleStep, quetCauTruc, danhGiaCauTruc, incrRun, verifyCycle, enc, SO_DO, SO_DO_SHA, planUnits, xacMinhPhamVi, restoreRun } from './sao-luu-lib.mjs';
 import { dirStore } from './kho-tep.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; }, ONLY = arg('--nhom'), NHANH = process.argv.includes('--nhanh');
@@ -125,13 +125,16 @@ async function chuKy(db, o = {}) { const store = memStore(); const plan = await 
 const duongDan = store => loadCycle(store.files(), '').docs.map(x => x.p);
 await TEST('S01', 'NGUYÊN VĂN QA P0-05: projects/p0/notes/n1 (có _u) KHÔNG có trong chu kỳ mà báo complete, không cảnh báo → nay: KHÔNG có chứng nhận cấu trúc → COMPLETE_WITH_WARNINGS "chua-chung-minh-pham-vi"; CÓ chứng nhận → notes được sao lưu, COMPLETE_VERIFIED; ĐỐI CHỨNG 2.3.4.1 bỏ sót im lặng', async () => {
   const mk = () => { const db = fakeDb(); db.batRaw(); for (let i = 0; i < 30; i++) db.set('tasks/t' + i, { i }); for (const p of ['projects/p0', 'projects/p0/notes/n1', 'receipts/r/lines/a']) db.set(p, { value: 42 }); return db; };
-  let db = mk(); const a = await chuKy(db); ok(a.r.M.trangThai === 'COMPLETE_WITH_WARNINGS' && a.r.M.canhBao.some(c => /chua-chung-minh-pham-vi/.test(c)), 'không cảnh báo: ' + a.r.M.trangThai);
+  /* ĐỔI KỲ VỌNG THEO YÊU CẦU SỬA LỖI QA 2.3.4.2 #1 (không phải để đạt): chứng nhận lập TRƯỚC mốc không còn cho COMPLETE_VERIFIED / COMPLETE_WITH_WARNINGS – bản mới là UNVERIFIED tới khi có quét bắt đầu SAU mốc */ 
+  let db = mk(); const a = await chuKy(db); ok(a.r.M.trangThai === 'UNVERIFIED' && a.r.M.canhBao.some(c => /chua-xac-minh-pham-vi-tai-moc/.test(c)), 'không cảnh báo: ' + a.r.M.trangThai);
   ok(!duongDan(a.store).includes('projects/p0/notes/n1'), 'không có chứng nhận mà vẫn có notes?');
   db = mk(); const { ct } = await quet(db); ok(ct.nhomNgoai.notes && ct.nhomNgoai.notes.includes('projects/*/notes'), 'quét không thấy notes: ' + JSON.stringify(ct.nhomNgoai));
-  const b = await chuKy(db, { cauTruc: ct }); ok(duongDan(b.store).includes('projects/p0/notes/n1'), 'có chứng nhận nhưng thiếu notes'); ok(b.r.M.trangThai === 'COMPLETE_WITH_WARNINGS' && b.r.M.canhBao.some(c => /co-du-lieu-ngoai-so-do: nhom:notes/.test(c)), 'thiếu cảnh báo ngoài sơ đồ');
+  const b = await chuKy(db, { cauTruc: ct }); ok(duongDan(b.store).includes('projects/p0/notes/n1'), 'có chứng nhận nhưng thiếu notes'); ok(b.r.M.trangThai === 'UNVERIFIED' && b.r.M.canhBao.some(c => /co-du-lieu-ngoai-so-do: nhom:notes/.test(c)), 'thiếu cảnh báo ngoài sơ đồ');
+  db.advance(1000); const { ct: sau } = await quet(db), v = xacMinhPhamVi([b.r.M], sau); ok(v.trangThai === 'VERIFIED', 'quét sau mốc không xác minh được: ' + JSON.stringify(v));
+  const va = xacMinhPhamVi([a.r.M], sau); ok(va.trangThai === 'INCOMPLETE' && va.thieu.includes('projects/*/notes'), 'chu kỳ thiếu notes không bị phát hiện: ' + JSON.stringify(va));
   if (OLD) { const db2 = mk(), st = memStore(); await OLD.cycleStart(db2, { project: P, store: st, perPart: 10, batch: 5, now: () => ms(db2) }); let r; do r = await OLD.cycleStep(db2, { store: st, Timestamp: TS, FieldPath, now: () => ms(db2) }); while (r.trangThai === 'tam-dung');
     ok(r.M.complete === true && !(r.M.canhBao || []).length && !OLD.loadCycle(st.files(), '').docs.some(x => x.p.includes('notes')), 'đối chứng 2.3.4.1 không tái hiện'); }
-  return `không chứng nhận: ${a.r.M.trangThai} (cảnh báo) · có chứng nhận (${ct.luot} lượt quét): notes được sao lưu, ${b.r.M.trangThai} "ngoài sơ đồ – cần bổ sung"` + (OLD ? ' · đối chứng 2.3.4.1: complete=true, 0 cảnh báo, thiếu notes' : ''); });
+  return `không chứng nhận: ${a.r.M.trangThai}, quét sau mốc → INCOMPLETE (thiếu notes) · có chứng nhận (${ct.luot} lượt quét): notes được sao lưu, ${b.r.M.trangThai} → quét sau mốc: VERIFIED` + (OLD ? ' · đối chứng 2.3.4.1: complete=true, 0 cảnh báo, thiếu notes' : ''); });
 
 await TEST('S02', 'Phát hiện: collection GỐC mới, nhóm con mới, nhiều cấp lồng nhau (a/x/b/y/c), tài liệu con có CHA KHÔNG TỒN TẠI; sơ đồ đã biết → không báo sai', async () => {
   const db = fakeDb(); nen(db); db.set('moi_goc/x', { a: 1 }); db.set('projects/p1/notes/n1', { a: 1 }); db.set('projects/p1/notes/n1/files/f1', { a: 1 }); db.set('projects/p_ma/notes/n9', { a: 1 });
@@ -145,17 +148,20 @@ await TEST('S03', 'Collection XUẤT HIỆN GIỮA CHU KỲ (gốc) → chép �
   const db = fakeDb(); nen(db); const { ct } = await quet(db);
   const a = await chuKy(db, { cauTruc: ct, budget: 15, giua: async n => { if (n === 2) { db.set('goc_moi/a', { x: 1 }); db.set('projects/p1/nhat_ky/k1', { x: 1 }); } } });
   ok(duongDan(a.store).includes('goc_moi/a') && a.r.M.canhBao.some(c => /collection-moi-trong-chu-ky/.test(c)), 'gốc mới giữa chu kỳ');
-  const { ct: ct2 } = await quet(db); const b = await chuKy(db, { cauTruc: ct, cauTrucHienTai: ct2 }); ok(b.r.M.trangThai === 'INCOMPLETE' && b.r.M.complete === false && b.r.trangThai === 'chua-day-du', 'không INCOMPLETE: ' + b.r.M.trangThai);
-  const L = [{ id: b.plan.cycleId, M: b.r.M }]; let e = ''; try { restoreChain(L.filter(x => x.M.complete)); } catch (x) { e = x.message; } ok(/thieu-ban-toan-bo/.test(e), 'INCOMPLETE vẫn làm nền');
-  return `gốc mới giữa chu kỳ: chép ở bắt kịp, cảnh báo · nhóm con mới sau chứng nhận → ${b.r.M.trangThai}, không làm nền`; });
+  /* ĐỔI KỲ VỌNG THEO YÊU CẦU SỬA LỖI QA 2.3.4.2 #1 (không phải để đạt): chứng nhận lập TRƯỚC mốc không còn cho COMPLETE_VERIFIED / COMPLETE_WITH_WARNINGS – bản mới là UNVERIFIED tới khi có quét bắt đầu SAU mốc */ 
+  const b0 = await chuKy(db, { cauTruc: ct }); db.advance(1000); const { ct: ct3 } = await quet(db); ok(b0.r.M.trangThai === 'UNVERIFIED' && xacMinhPhamVi([b0.r.M], ct3).trangThai === 'INCOMPLETE', 'không phát hiện thiếu nhat_ky: ' + JSON.stringify(xacMinhPhamVi([b0.r.M], ct3)));
+  const v3 = xacMinhPhamVi([b0.r.M], ct3), dst = fakeDb('dich'), rr = await restoreRun(dst, { sets: [loadSet(b0.r.M, b0.store.files(), '')], write: true, T: T(dst), phamVi: v3 });
+  ok(rr.exit === 3 && !dst.M.size, 'điểm INCOMPLETE vẫn được khôi phục: ' + rr.exit);
+  return `gốc mới giữa chu kỳ: chép ở bắt kịp, cảnh báo · nhóm con mới sau chứng nhận → bản UNVERIFIED, quét sau mốc → INCOMPLETE, khôi phục chặn mã 3`; });
 
 await TEST('S04', 'ĐỔI TÊN collection (tasks → cong_viec) + THÊM CẤP (items/*/lo) + dữ liệu KHÔNG _u (ghi quản trị) + collection CHƯA ĐĂNG KÝ → không bỏ sót im lặng (sao lưu đủ hoặc cảnh báo / INCOMPLETE)', async () => {
   const db = fakeDb(); nen(db); db.set('tasks/t1', { a: 1 }); db.setRaw('cong_viec/t1', { a: 1 }); db.setRaw('items/a1/lo/l1', { han: 1 }); db.setRaw('users/u1', { name: 'u1 sửa tay' }); db.setRaw('chua_dang_ky/z', { a: 1 });
   const { ct } = await quet(db); const c = await chuKy(db, { cauTruc: ct }); const ps = duongDan(c.store);
   for (const p of ['cong_viec/t1', 'items/a1/lo/l1', 'users/u1', 'chua_dang_ky/z']) ok(ps.includes(p), 'thiếu ' + p);
-  ok(c.r.M.canhBao.some(x => /thieu-dau-thay-doi: \d+ tài liệu KHÔNG có _u/.test(x)), 'không cảnh báo thiếu _u'); ok(c.r.M.trangThai === 'COMPLETE_WITH_WARNINGS', c.r.M.trangThai);
+  ok(c.r.M.canhBao.some(x => /thieu-dau-thay-doi: \d+ tài liệu KHÔNG có _u/.test(x)), 'không cảnh báo thiếu _u'); ok(c.r.M.trangThai === 'UNVERIFIED', c.r.M.trangThai); /* ĐỔI KỲ VỌNG THEO YÊU CẦU SỬA LỖI QA 2.3.4.2 #1 (không phải để đạt): chứng nhận lập TRƯỚC mốc không còn cho COMPLETE_VERIFIED / COMPLETE_WITH_WARNINGS – bản mới là UNVERIFIED tới khi có quét bắt đầu SAU mốc */ 
   const prev = [{ id: c.plan.cycleId, M: c.r.M }]; db.advance(3600e3); db.setRaw('items/a1/lo/l2', { han: 2 }); const i = await incrRun(db, { project: P, prevList: prev, Timestamp: TS, FieldPath, now: () => ms(db), cauTruc: ct });
-  ok(i.M.chepDu.includes('nhom:lo') && i.M.trangThai === 'COMPLETE_WITH_WARNINGS', 'gia tăng không chép đủ nhóm ngoài sơ đồ: ' + i.M.chepDu);
+  ok(i.M.chepDu.includes('nhom:lo') && i.M.trangThai === 'UNVERIFIED', 'gia tăng không chép đủ nhóm ngoài sơ đồ: ' + i.M.chepDu);
+  db.advance(1000); const { ct: sau } = await quet(db); const vi = xacMinhPhamVi([c.r.M, i.M], sau); ok(vi.trangThai === 'VERIFIED', 'chuỗi không xác minh: ' + JSON.stringify(vi));
   return `chu kỳ: đủ 4/4 + cảnh báo thiếu _u · gia tăng: nhóm ngoài sơ đồ chép đủ (${i.M.docs} tài liệu), có cảnh báo`; });
 
 await TEST('S05', 'SƠ ĐỒ DÙNG CHUNG: mọi collection mà app.js / receipt-core / opening-balance ghi đều có trong SO_DO (sổ đăng ký duy nhất); chứng nhận hết hạn > 30 ngày hoặc sơ đồ đổi (SO_DO_SHA) → không hợp lệ', async () => {
@@ -232,7 +238,8 @@ await TEST('N05', 'HAI TIẾN TRÌNH chu kỳ cùng thư mục: CLI sao-luu.mjs 
 
 // ================================== W: luồng lệnh mà bộ BAT Windows gọi (chạy bằng firebase-admin GIẢ LẬP – PASS MÔ PHỎNG) ==================================
 await TEST('W01', 'Luồng BAT: quét cấu trúc → chu kỳ toàn bộ chia nhiều lần (ngân sách 40 / lần, mã 7 = tạm dừng) → gia tăng → báo cáo tiếng Việt (cảnh báo chưa khôi phục thử) → khôi phục thử ngoại tuyến → báo cáo bình thường → kiểm bản sao (dọn dẹp chạy thử)', async () => {
-  const T = mkdtempSync(join(tmpdir(), 'qa2342-w-')), DIRB = join(T, 'sl'), env = { ...process.env, GIA_LAP_TEP: join(T, 'gl.json'), FIRESTORE_EMULATOR_HOST: '127.0.0.1:9', SAO_LUU_KHOA: 'khoa-thu-gia-lap' };
+  const T = mkdtempSync(join(tmpdir(), 'qa2342-w-')), DIRB = join(T, 'sl'), GiB = 2 ** 30, env = { ...process.env, GIA_LAP_TEP: join(T, 'gl.json'), FIRESTORE_EMULATOR_HOST: '127.0.0.1:9', SAO_LUU_KHOA: 'khoa-thu-gia-lap',
+    SAO_LUU_CHE_DO_THU: '1', SAO_LUU_GIA_LAP_O_DIA: `${50 * GiB},${100 * GiB}` };   /* ổ đĩa ĐIỀU KHIỂN ĐƯỢC (sửa lỗi QA: W01 phụ thuộc ổ thật) */
   const node = (f, a) => spawnSync(process.execPath, ['--import', join(HERE, 'gia-lap/dang-ky.mjs'), join(HERE, f), ...a], { encoding: 'utf8', env, cwd: T });
   writeFileSync(join(T, 'seed.mjs'), `import { initializeApp } from 'firebase-admin/app'; import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 initializeApp({ projectId: '${P}' }); const db = getFirestore(), U = () => FieldValue.serverTimestamp(); const b = db.batch();
@@ -242,12 +249,15 @@ for (let i = 0; i < 20; i++) b.set(db.doc('items/a' + i), { qty: i, _u: U() }); 
   const base = ['--project', P, '--thu-muc', DIRB];
   r = node('sao-luu.mjs', [...base, '--kieu', 'quet-cau-truc']); ok(r.status === 6 && /notes/.test(r.stdout), 'quét cấu trúc phải báo notes ngoài sơ đồ (mã 6): ' + r.status + r.stdout + r.stderr);
   let n = 0; do { r = node('sao-luu.mjs', [...base, '--kieu', 'full', '--ngan-sach', '40']); n++; } while (r.status === 7 && n < 60); ok(r.status === 0, 'chu kỳ: ' + r.status + r.stdout + r.stderr); ok(n >= 3, 'không chia nhiều lần: ' + n);
-  ok(/COMPLETE_WITH_WARNINGS/.test(r.stdout) && /ngoai-so-do/.test(r.stderr + r.stdout), 'trạng thái / cảnh báo ngoài sơ đồ: ' + r.stdout.slice(-400));
+  ok(/UNVERIFIED/.test(r.stdout) && /ngoai-so-do/.test(r.stderr + r.stdout), 'trạng thái / cảnh báo ngoài sơ đồ: ' + r.stdout.slice(-400));   /* đổi theo yêu cầu QA #1: chứng nhận trước mốc → UNVERIFIED */
   r = node('sao-luu.mjs', [...base, '--kieu', 'incr']); ok(r.status === 0, 'gia tăng ' + r.status + r.stderr);
   r = node('bao-cao-sao-luu.mjs', base); ok(r.status === 20 && /Chưa có kết quả khôi phục thử/.test(r.stdout) && /TÌNH TRẠNG/.test(r.stdout), 'báo cáo 1: ' + r.status + r.stdout);
   ok(/Ước tính ngày xong|Chu kỳ toàn bộ gần nhất/.test(r.stdout), 'báo cáo thiếu mục chu kỳ');
+  r = node('sao-luu.mjs', [...base, '--kieu', 'quet-cau-truc']); ok(/XÁC MINH PHẠM VI TẠI MỐC: [1-9]\d* đã xác minh/.test(r.stdout), 'quét xác minh sau mốc: ' + r.stdout.slice(-400));
   r = node('khoi-phuc-thu.mjs', [...base, '--tat-ca']); ok(r.status === 0 && /KHÔI PHỤC THỬ ĐẠT/.test(r.stdout), 'khôi phục thử ' + r.status + r.stdout + r.stderr);
-  r = node('bao-cao-sao-luu.mjs', base); const bc2 = r.stdout; ok(!/Chưa có kết quả khôi phục thử/.test(bc2) && !/NGUY HIỂM/.test(bc2), 'báo cáo 2: ' + bc2);
+  r = node('bao-cao-sao-luu.mjs', base); const bc2 = r.stdout; ok(!/Chưa có kết quả khôi phục thử/.test(bc2) && !/NGUY HIỂM/.test(bc2) && /Bản tốt cuối ĐÃ XÁC MINH/.test(bc2), 'báo cáo 2: ' + bc2);
+  const thap = spawnSync(process.execPath, [join(HERE, 'bao-cao-sao-luu.mjs'), ...base], { encoding: 'utf8', env: { ...env, SAO_LUU_GIA_LAP_O_DIA: `${2 * GiB},${100 * GiB}` }, cwd: T });
+  ok(/Ổ đĩa sắp đầy/.test(thap.stdout) && thap.status === 20, 'ổ thấp không cảnh báo: ' + thap.stdout.slice(0, 300));
   r = node('don-dep-sao-luu.mjs', base); ok(r.status === 0, 'kiểm bản sao ' + r.status + r.stdout + r.stderr);
   r = node('sao-luu.mjs', [...base, '--trang-thai']); ok(r.status === 0 && JSON.parse(r.stdout).cauTruc.hopLe, 'trạng thái');
   rmSync(T, { recursive: true, force: true }); return `quét cấu trúc phát hiện notes (mã 6) · chu kỳ ${n} lần chạy (mã 7 … 0) · gia tăng · báo cáo: "${(bc2.match(/TÌNH TRẠNG: [^\n]+/) || [''])[0]}" · khôi phục thử ngoại tuyến đạt`; });

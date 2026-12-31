@@ -49,12 +49,17 @@ export function htmlOk(status, t) {
   return loi;
 }
 /** Lấy + kiểm bằng chứng độ phủ của 1 project: HTML (htmlOk) + JSON (đọc được, rules.files[0].content TRÙNG BYTE tệp Rules của bộ, có report). */
+// Sửa lỗi sau QA 2.3.4.2: N100 gốc (chinh-n12-nang) → Emulator trả HTTP 500 cho cả HTML và JSON độ phủ. Thử lại 3 lần (chờ 5 s / 15 s), ghi mã HTTP TỪNG lần
+// (ev.lanThu); vẫn lỗi → MISSING COVERAGE cho đúng nhóm đó. Bằng chứng độ phủ của 5 phiên N100 tách riêng (rules.n100.test.mjs) giữ tên riêng, KHÔNG thay thế.
+const layLai = async (url, ev, ten) => { let r, t; for (let i = 0; i < 3; i++) { if (i) await new Promise(z => setTimeout(z, i === 1 ? 5000 : 15000));
+  try { r = await fetch(url); t = await r.text(); ev.lanThu.push({ ten, lan: i + 1, http: r.status, bytes: t.length }); if (r.status === 200) break; } catch (e) { ev.lanThu.push({ ten, lan: i + 1, loi: e.message }); r = null; } }
+  if (!r) throw Error('không kết nối được'); return { status: r.status, text: () => t }; };
 export async function coverage(host, project, rulesFile, dir, tag) {
-  const ev = { project, html: null, json: null, ok: false, loi: [] }, rulesText = readFileSync(rulesFile, 'utf8');
-  try { const r = await fetch(`http://${host}/emulator/v1/projects/${project}:ruleCoverage.html`), t = await r.text(), l = htmlOk(r.status, t);
+  const ev = { project, html: null, json: null, ok: false, loi: [], lanThu: [] }, rulesText = readFileSync(rulesFile, 'utf8');
+  try { const r = await layLai(`http://${host}/emulator/v1/projects/${project}:ruleCoverage.html`, ev, 'html'), t = r.text(), l = htmlOk(r.status, t);
     if (l.length) ev.loi.push(...l); else { ev.html = join(dir, tag + '.rule-coverage.html'); writeFileSync(ev.html, t); ev.htmlBytes = t.length; ev.htmlSha = createHash('sha256').update(t).digest('hex'); } }
   catch (e) { ev.loi.push('HTML: ' + e.message); }
-  try { const r = await fetch(`http://${host}/emulator/v1/projects/${project}:ruleCoverage`), t = await r.text();
+  try { const r = await layLai(`http://${host}/emulator/v1/projects/${project}:ruleCoverage`, ev, 'json'), t = r.text();
     if (r.status !== 200) ev.loi.push('JSON HTTP ' + r.status);
     else { let j; try { j = JSON.parse(t); } catch { ev.loi.push('JSON không đọc được'); }
       if (j) { const src = j.rules && j.rules.files && j.rules.files[0] && j.rules.files[0].content;

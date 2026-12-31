@@ -97,3 +97,11 @@ Báo cáo tình trạng có ba mức: **NGUY HIỂM**, **LỖI**, **CẢNH BÁO*
 | Linux (Node 22) | Các lệnh Node trong BAT **đã chạy được**, bằng firebase-admin giả lập (bộ thử W01, PASS MÔ PHỎNG) |
 | Windows 10/11 | **CHƯA KIỂM THỬ.** BAT, PowerShell DPAPI và Task Scheduler chưa chạy trên máy Windows thật |
 | macOS | **CHƯA KIỂM THỬ.** Không có BAT. Dùng lệnh `node` tương đương |
+
+## 9. Sửa lỗi sau kiểm thử độc lập 2.3.4.2 – thay đổi vận hành
+
+- Bản sao lưu mới (gia tăng hay chu kỳ toàn bộ) là **UNVERIFIED** cho tới khi có lần **quét cấu trúc bắt đầu SAU mốc** của nó. `sao-luu-toan-bo.bat` / `tiep-tuc-sao-luu.bat` tự chạy quét xác minh ngay khi chu kỳ xong (chia nhiều lần nếu thiếu ngân sách). Kết quả: `xac-minh-pham-vi.json` trong từng thư mục bản – VERIFIED / INCOMPLETE / UNVERIFIED.
+- Báo cáo tiếng Việt có dòng **"Bản tốt cuối ĐÃ XÁC MINH … độ trễ N giờ"**; trễ quá 8 ngày → cảnh báo. Điểm INCOMPLETE → NGUY HIỂM, không dùng để khôi phục.
+- Khôi phục thật chỉ từ điểm VERIFIED; `--chap-nhan-chua-xac-minh` chỉ để thử (kết quả ghi rõ không phải bằng chứng).
+- Khôi phục có **khóa đích**: lệnh thứ hai cùng đích bị từ chối (mã 10). Máy bị tắt đột ngột giữa chừng → chờ 10 phút hoặc `--go-khoa` (chỉ khi chắc chắn không còn tiến trình nào). Xung đột ghi đồng thời → mã 7, không ghi đè, có tệp tiến độ `khoi-phuc-*-tien-do.json`.
+- Sổ lượt đọc ghi tổng TỪNG lệnh (gồm lập kế hoạch, lần lỗi) và số đo độc lập; vượt ngân sách → mã 12.
