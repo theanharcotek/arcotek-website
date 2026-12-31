@@ -3,10 +3,10 @@
 // Mã thoát: 0 bình thường · 20 có cảnh báo cần xử lý (để Task Scheduler / BAT hiện cửa sổ nhắc).
 // Giới hạn: báo cáo chạy TRÊN CHÍNH máy sao lưu → nếu máy hỏng / tắt thì không tự báo được. Phát hiện "máy sao lưu ngừng" phải nhìn từ nơi khác:
 // màn hình "Sao lưu và khôi phục" trong ứng dụng đọc system/sao_luu.lastAt và hiện cảnh báo khi quá 24 giờ.
-import { readFileSync, readdirSync, existsSync, statSync, statfsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, statSync, statfsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
 import { restoreChain, danhGiaCauTruc, ns, nsIso } from './sao-luu-lib.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', NOW = +(arg('--bay-gio') || Date.now());
+const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), NOW = +(arg('--bay-gio') || Date.now());
 if (!P || !existsSync(DIR)) { console.error('Cần --project và thư mục sao lưu có sẵn'); process.exit(1); }
 const J = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 const tt = J(join(DIR, 'trang-thai.json')) || {}, so = J(join(DIR, 'so-luot-doc.json')) || {}, ct = J(join(DIR, 'quet-cau-truc', 'chung-nhan-cau-truc.json'));

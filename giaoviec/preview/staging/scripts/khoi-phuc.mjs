@@ -14,10 +14,10 @@
 //   GĐ 2.3.4.3: kiểm theo đường dẫn từ kiểm kê cây (cha ảo) trước khi ghi; lớp 3 đích ↔ kiểm kê nguồn sau khi ghi; --ngan-sach-dich <lượt> giới hạn lượt đọc ở đích (PAUSED mã 11).
 //   --go-khoa : tiếp quản khóa đích của tiến trình đã chết (chỉ khi chắc chắn không còn tiến trình nào ghi vào đích).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint, FieldPath, FieldValue } from 'firebase-admin/firestore';
-import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
 import { loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
+const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
 if (!['A', 'B'].includes(MODE)) { console.error('Bắt buộc chọn --che-do A (CSDL trống, đúng thời điểm) hoặc B (bổ sung vào CSDL đang chạy)'); process.exit(1); }
 if (P === 'arcotek-giaoviec' && !process.env.FIRESTORE_EMULATOR_HOST) { console.error('TỪ CHỐI: không khôi phục trực tiếp vào production bằng script này – khôi phục vào Staging, đối soát, rồi quyết định.'); process.exit(2); }

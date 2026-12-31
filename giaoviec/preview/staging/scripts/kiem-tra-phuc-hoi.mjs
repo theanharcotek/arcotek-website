@@ -2,10 +2,10 @@
 // RPO tính theo điểm khôi phục ĐÃ XÁC MINH (phiên bản 3 – theo đường dẫn, gồm cha ảo) gần nhất – KHÔNG theo lần chạy sao lưu gần nhất.
 // Kiểm: máy có chạy đúng lịch (gia tăng ≤ 26 giờ), chuỗi khôi phục, kiểm kê còn hạn, khôi phục thử ≤ 31 ngày và đạt, ước tính RTO, ổ đĩa, sổ ngân sách.
 //   node kiem-tra-phuc-hoi.mjs --project <id> --thu-muc <thư mục>     Mã thoát: 0 đạt mục tiêu · 6 có cảnh báo · 9 NGUY HIỂM (không có điểm đã xác minh / điểm thiếu dữ liệu / khôi phục thử lỗi)
-import { readFileSync, readdirSync, existsSync, statfsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, statfsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
 import { restoreChain, ns, nsIso } from './sao-luu-lib.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', NOW = Date.now(), J = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
+const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), NOW = Date.now(), J = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 if (!P || !existsSync(DIR)) { console.error('Cần --project và thư mục sao lưu'); process.exit(1); }
 const ban = readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && existsSync(join(DIR, f, 'manifest.json'))).map(f => ({ id: f, M: J(join(DIR, f, 'manifest.json')), v: J(join(DIR, f, 'xac-minh-pham-vi.json')) }))
   .filter(x => x.M && x.M.project === P && x.M.complete === true && x.M.id === x.id);

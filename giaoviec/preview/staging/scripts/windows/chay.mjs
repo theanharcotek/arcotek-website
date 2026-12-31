@@ -2,8 +2,11 @@
 // số lượt đọc lần này, ngân sách còn lại hôm nay, số tài liệu, trạng thái xác minh – và ghi TOÀN BỘ ra nhật ký (đường dẫn có dấu / khoảng trắng được).
 //   node chay.mjs "<Tên bước>" "<tệp nhật ký>" "<thư mục sao lưu>" <script.mjs> [tham số...]
 // Không in / không ghi mật khẩu, khóa (các script không bao giờ in SAO_LUU_KHOA; dòng chứa "KHOA=" bị che nếu có).
-import { spawn } from 'node:child_process'; import { appendFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
-const [ten, log, dir, script, ...rest] = process.argv.slice(2), H = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { spawn } from 'node:child_process'; import { appendFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs'; import { join, dirname, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
+const [ten, log0, dir0, script, ...rest0] = process.argv.slice(2), H = join(dirname(fileURLToPath(import.meta.url)), '..');
+// GĐ 2.3.5: chuẩn hóa mọi đường dẫn theo thư mục ĐANG ĐỨNG của người gọi (BAT / Task Scheduler / thư mục khác) trước khi chạy tiến trình con
+const log = resolve(log0), dir = resolve(dir0), DUONG_DAN = new Set(['--thu-muc', '--rules', '--indexes', '--so-ngan-sach', '--json', '--phe-duyet', '--kho', '--dich-du-phong', '--nguon', '--bang-anh-xa', '--xuat']);
+const rest = rest0.map((v, i) => DUONG_DAN.has(rest0[i - 1]) && v && !v.startsWith('-') ? resolve(v) : v);
 mkdirSync(dirname(log), { recursive: true });
 const t0 = new Date(), gio = d => d.toLocaleString('vi-VN', { hour12: false }), ghi = s => { const c = s.replace(/(KHOA\w*=)\S+/gi, '$1***'); process.stdout.write(c); try { appendFileSync(log, c); } catch {} };
 const docJ = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };

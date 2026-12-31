@@ -13,12 +13,12 @@
 // GĐ 2.3.4.3: --kieu quet-cau-truc = KIỂM KÊ CÂY độc lập (cha ảo, mọi cấp, phân trang theo ngân sách) + xác minh từng điểm theo đường dẫn. --du-phong <lượt> giữ lại cho nghiệp vụ.
 //   --so-ngan-sach <tệp>: dùng chung 1 sổ ngày cho nhiều thư mục / tiến trình (đặt chỗ, không tiêu trùng).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, FieldValue, Timestamp, FieldPath } from 'firebase-admin/firestore';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, renameSync, statSync, unlinkSync, statfsSync } from 'node:fs'; import { join } from 'node:path'; import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, renameSync, statSync, unlinkSync, statfsSync } from 'node:fs'; import { join, resolve } from 'node:path'; import { spawnSync } from 'node:child_process';
 import { incrRun, cycleStart, cycleStep, quetCauTruc, danhGiaCauTruc, xacMinhPhamVi, xacMinhDiem, napKiemKe, loadSet, buildState, restoreChain, ns, nsIso, PART_DOCS, LO_DOC, datDemLuotTho, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs';
 import { taoNganSach, tinhTrang } from './ngan-sach.mjs';
 import { batDemLuot, CHUA_DO_DUOC, ghiLuotTho } from './dem-luot-doc.mjs'; import { dirStore } from './kho-tep.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), KIND = arg('--kieu') || 'incr', DIR = arg('--thu-muc') || 'sao-luu', KEY = process.env.SAO_LUU_KHOA || '';
+const P = arg('--project'), KIND = arg('--kieu') || 'incr', DIR = resolve(arg('--thu-muc') || 'sao-luu'), KEY = process.env.SAO_LUU_KHOA || '';
 if (!P) { console.error('Thiếu --project'); process.exit(1); } if (!['full', 'incr', 'quet-cau-truc'].includes(KIND)) { console.error('--kieu full | incr'); process.exit(1); }
 if (arg('--phan')) { console.error('--phan đã bỏ (lỗi P0-02 GĐ 2.3.4). Dùng --kieu full với --ngan-sach: chu kỳ tự chia theo ngân sách và tiếp tục ở lần chạy sau.'); process.exit(1); }
 mkdirSync(DIR, { recursive: true });

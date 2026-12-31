@@ -7,10 +7,10 @@
 //   (3) không có bản đang ghi dở (.dang-ghi); (4) KHÔI PHỤC THỬ TRONG BỘ NHỚ mọi điểm cần giữ từ CHÍNH các tệp còn lại (SHA, giải mã, chuỗi, trạng thái tại mốc).
 //   Bất kỳ bước nào lỗi → KHÔNG xóa gì. Kiểm thử (SAO_LUU_CHE_DO_THU=1): chỉ xóa được trong thư mục có tệp .thu-muc-thu-nghiem.
 // Mã thoát: 0 · 1 tham số · 2 thiếu quyền · 3 mã xác nhận sai / kho đã đổi · 8 khôi phục thử thất bại · 9 kế hoạch không an toàn / có bản lỗi · 10 đang có tiến trình khác.
-import { readFileSync, readdirSync, existsSync, writeFileSync, rmSync, renameSync, statSync, unlinkSync } from 'node:fs'; import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, writeFileSync, rmSync, renameSync, statSync, unlinkSync } from 'node:fs'; import { join, resolve } from 'node:path';
 import { retentionPlan, verifyManifest, verifyCycle, restoreChain, loadSet, buildState, sha256 } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', XN = arg('--xac-nhan-xoa'), KEY = process.env.SAO_LUU_KHOA || '';
+const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), XN = arg('--xac-nhan-xoa'), KEY = process.env.SAO_LUU_KHOA || '';
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
 if (!existsSync(DIR)) { console.error('Không có thư mục ' + DIR); process.exit(1); }
 // ---- khóa: không chạy song song với dọn dẹp khác hoặc sao lưu ----

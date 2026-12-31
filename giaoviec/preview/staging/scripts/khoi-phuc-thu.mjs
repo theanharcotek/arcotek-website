@@ -3,10 +3,10 @@
 //   node khoi-phuc-thu.mjs --project <id> [--thu-muc sao-luu] [--tat-ca]      (mặc định: điểm mới nhất + chu kỳ toàn bộ mới nhất)
 // Ghi <thu-muc>/dien-tap-gan-nhat.json (bao-cao-sao-luu.mjs đọc để nhắc hạn). Khôi phục THẬT vào Emulator / Staging: khoi-phuc.mjs.
 // Mã thoát: 0 đạt · 3 không dựng được chuỗi / tệp hỏng / sai khóa · 6 đối soát nghiệp vụ có sai lệch · 9 THIẾU DỮ LIỆU so với kiểm kê cây độc lập (GĐ 2.3.4.3).
-import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
 import { restoreChain, loadSet, buildState, napKiemKe, xacMinhDiem } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { kiemNoiTai } from './doi-soat-lib.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', KEY = process.env.SAO_LUU_KHOA || '';
+const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), KEY = process.env.SAO_LUU_KHOA || '';
 if (!P || !existsSync(DIR)) { console.error('Cần --project và thư mục sao lưu'); process.exit(1); }
 const L = readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && existsSync(join(DIR, f, 'manifest.json'))).map(f => { try { return { id: f, M: JSON.parse(readFileSync(join(DIR, f, 'manifest.json'), 'utf8')) }; } catch { return null; } })
   .filter(x => x && x.M.project === P && x.M.complete === true && x.M.id === x.id);

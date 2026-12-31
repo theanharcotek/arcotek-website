@@ -6,11 +6,11 @@
 // Mã thoát 0 = mọi phép kiểm ĐẠT · 1 = có dòng KHÔNG ĐẠT. Không dùng mã 0 của lệnh khôi phục làm bằng chứng duy nhất: mọi ca so NGUỒN ↔ ĐÍCH từng đường dẫn.
 // Chỉ project demo-*, dữ liệu giả. KHÔNG chạy với project thật.
 import { getFirestore, FieldValue, FieldPath } from 'firebase-admin/firestore'; import { initializeApp } from 'firebase-admin/app';
-import { spawnSync } from 'node:child_process'; import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { tmpdir } from 'node:os'; import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process'; import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { join, dirname, resolve } from 'node:path'; import { tmpdir } from 'node:os'; import { fileURLToPath } from 'node:url';
 import { quetCauTruc, memStore, lietKeTrang } from '../sao-luu-lib.mjs';
 const H = process.env.FIRESTORE_EMULATOR_HOST; if (!H) { console.error('Cần FIRESTORE_EMULATOR_HOST (Emulator trống)'); process.exit(2); }
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..'), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const OUT = arg('--thu-muc') || mkdtempSync(join(tmpdir(), 'qa2343-')); mkdirSync(OUT, { recursive: true });
+const OUT = resolve(arg('--thu-muc') || mkdtempSync(join(tmpdir(), 'qa2343-')));   // GĐ 2.3.5: chuẩn hóa NGAY khi đọc tham số (QA 2343: ./qa-out → qa-out/qa-out/quota ENOENT vì tiến trình con chạy với cwd=OUT) mkdirSync(OUT, { recursive: true });
 const make = p => getFirestore(initializeApp({ projectId: p }, p)), U = () => FieldValue.serverTimestamp();
 const KQ = []; const kiem = (ten, dk, ct = '') => { KQ.push({ ten, dat: !!dk, ct }); console.log((dk ? 'ĐẠT       ' : 'KHÔNG ĐẠT ') + ten + (ct ? ' | ' + ct : '')); };
 const cli = (dir, file, a) => { const r = spawnSync(process.execPath, [join(HERE, file), ...a, '--thu-muc', dir], { encoding: 'utf8', cwd: OUT, env: process.env }); writeFileSync(join(OUT, 'log-' + Date.now() + '.txt'), a.join(' ') + '\n' + r.stdout + r.stderr); return r; };
