@@ -60,7 +60,7 @@ await TEST('QL-05', 'ĐẦU-CUỐI trên giả lập (đường dẫn có dấu 
   const r3 = await voiEnv(env, () => Q.chayViec(c, 'hang-ngay')); const truoc = readdirSync(c.kho).length;
   const r4 = await voiEnv(env, () => Q.chayViec(c, 'chu-nhat')); const sau = readdirSync(c.kho).length;
   const v = kiemTraDuPhong(dp, { khoNguon: c.kho }), s = tongHop(c), tt = r => `${r.viec}:${r.ma}[${r.buoc.map(b => b.ma).join(',')}]`;
-  ok(r1.ma === 26 && r1.buoc[0].ma === 3 && r2.ma === 0 && r3.ma === 0 && r4.ma === 0, [r1, r2, r3, r4].map(tt).join(' ') + ' | ' + JSON.stringify(r3.buoc.find(b => b.ma) || r4.buoc.find(b => b.ma) || {}).slice(0, 300));
+  ok(r1.ma === 26 && r1.buoc.find(b => b.ten === 'Firestore incr').ma === 3 && r2.ma === 0 && r3.ma === 0 && r4.ma === 0, [r1, r2, r3, r4].map(tt).join(' ') + ' | ' + JSON.stringify(r3.buoc.find(b => b.ma) || r4.buoc.find(b => b.ma) || {}).slice(0, 300));
   ok(v.ok && sau >= truoc && s.diemXacMinh.theoNhom && s.drive.moi === 0 && s.lanThanhCongGanNhat, JSON.stringify({ v: v.ok, sau, truoc, xm: s.diemXacMinh, drv: s.drive }).slice(0, 300));
   rmSync(T, { recursive: true, force: true }); return `${[r1, r2, r3, r4].map(tt).join(' ')}; dự phòng: ${v.soTep} tệp ĐẠT; RPO đã xác minh ${s.rpo.daXacMinhGio} giờ; dọn dẹp chỉ chạy thử`; });
 
@@ -105,6 +105,14 @@ await TEST('QL-10', 'Cấu hình chứa khóa / mật khẩu bị TỪ CHỐI; v
   let b = null; try { Q.keHoach(c, 'xoa-het'); } catch (e) { b = e.message; } const r = await Q.chayViec(c, 'thu-bay', { chayThu: true });
   ok(/KHÔNG được chứa khóa/.test(a) && /không hợp lệ/.test(b) && r.chayThu && r.buoc.length >= 3 && !existsSync(join(c.kho, 'QUAN-LY', 'lich-su.json')), JSON.stringify({ a, b, r }).slice(0, 300));
   rmSync(T, { recursive: true, force: true }); return 'từ chối cấu hình có mật khẩu; từ chối việc lạ; chạy thử: ' + r.buoc.length + ' bước, không ghi lịch sử'; });
+
+await TEST('QL-11', 'LẦN ĐẦU với dữ liệu có CHA ẢO + nhóm ngoài sơ đồ (receipts/*/lines/*/evidence): thu-bay tự kiểm kê cây TRƯỚC khi lập kế hoạch → điểm toàn bộ có cả nhóm ngoài sơ đồ; chu-nhat → điểm VERIFIED (không INCOMPLETE)', 'mã 0 / 0; 0 điểm thiếu', async () => {
+  const { c, T } = moiTruong(), env = envGiaLap(T); writeFileSync(join(T, 'cha-ao.mjs'), `import { initializeApp } from 'firebase-admin/app'; import { getFirestore, FieldValue } from 'firebase-admin/firestore'; const db = getFirestore(initializeApp({ projectId: 'demo-ql' })), U = () => FieldValue.serverTimestamp();
+await db.doc('system/theo_doi').set({ batBuoc: true, tuLuc: U(), _u: U() }); await db.doc('receipts/r1').set({ n: 1, _u: U() }); await db.doc('receipts/r1/lines/da-xoa/evidence/hd1').set({ note: 'hóa đơn', _u: U() }); for (let i = 0; i < 5; i++) await db.doc('tasks/t' + i).set({ i, _u: U() });`);
+  ok(spawnSync(process.execPath, ['--import', join(SC, 'gia-lap/dang-ky.mjs'), join(T, 'cha-ao.mjs')], { env: { ...process.env, ...env }, encoding: 'utf8' }).status === 0, 'seed');
+  const r1 = await voiEnv(env, () => Q.chayViec({ ...c, drive: null }, 'thu-bay')), r2 = await voiEnv(env, () => Q.chayViec({ ...c, drive: null }, 'chu-nhat')), s = tongHop(c);
+  ok(r1.ma === 0 && r1.buoc[0].ten.startsWith('Kiểm kê cây lần đầu') && r2.ma === 0 && s.diemXacMinh.soThieu === 0 && s.diemXacMinh.soDayDu >= 1, JSON.stringify({ r1: r1.buoc.map(b => [b.ten, b.ma]), r2: r2.buoc.map(b => [b.ten, b.ma, (b.cuoi || '').slice(-120)]), xm: s.diemXacMinh }).slice(0, 500));
+  rmSync(T, { recursive: true, force: true }); return `thu-bay: ${r1.buoc.map(b => b.ten + ' ' + b.ma).join(' → ')}; chu-nhat mã ${r2.ma}; ${s.diemXacMinh.soDayDu} điểm đầy đủ, 0 thiếu`; });
 
 const pass = R.filter(r => r[1] !== 'FAIL').length;
 for (const [id, kq, ten, ky, ct] of R) console.log(`${kq.padEnd(14)} ${id} ${ten} | kỳ vọng: ${ky} | thực tế: ${ct}`);

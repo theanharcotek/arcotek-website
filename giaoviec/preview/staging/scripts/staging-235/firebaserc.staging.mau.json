@@ -1,0 +1,1 @@
+{ "projects": { "staging": "arcotek-giaoviec-staging", "emulator": "demo-arcotek-staging" }, "_ghiChu": "KHÔNG thêm alias production vào tệp này. Deploy Rules Staging: firebase deploy --only firestore:rules --project staging (chỉ sau khi chủ doanh nghiệp duyệt)." }
