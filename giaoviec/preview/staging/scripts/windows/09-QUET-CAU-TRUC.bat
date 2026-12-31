@@ -1,0 +1,16 @@
+@echo off
+chcp 65001 >nul
+setlocal EnableExtensions
+set "H=%~dp0..\"
+call "%~dp0cau-hinh.bat" || (echo [LOI] Khong doc duoc cau-hinh.bat & pause & exit /b 1)
+if not exist "%THU_MUC%\nhat-ky" mkdir "%THU_MUC%\nhat-ky"
+for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "NGAY=%%T"
+set "LOG=%THU_MUC%\nhat-ky\%~n0-%NGAY%.log"
+title ARCOTEK - 09 KIEM KE CAU TRUC
+call "%~dp0_nap-khoa.bat" || (pause & exit /b 1)
+rem Kiem ke cay doc lap (gom cha ao, moi cap) + xac minh tung diem khoi phuc theo duong dan. Chia nho theo ngan sach, chay lai de tiep tuc.
+node "%H%windows\chay.mjs" "09 KIEM KE CAU TRUC" "%LOG%" "%THU_MUC%" sao-luu.mjs --project %PROJECT% --kieu quet-cau-truc --thu-muc "%THU_MUC%" --ngan-sach %NGAN_SACH_LAN% --ngan-sach-ngay %NGAN_SACH_NGAY% --du-phong %DU_PHONG%
+set RC=%ERRORLEVEL%
+if not "%RC%"=="0" if not "%RC%"=="7" if not "%RC%"=="11" (echo. & echo ===== CO LOI - CUA SO SE KHONG TU DONG. Xem nhat ky: "%LOG%" ===== & pause)
+if not defined KHONG_DUNG if "%RC%"=="0" (echo. & echo Nhan phim bat ky de dong. & pause >nul)
+exit /b %RC%

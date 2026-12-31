@@ -40,11 +40,14 @@ else them('NGUY HIỂM', 'Chưa có chu kỳ toàn bộ đã xác minh làm nề
 for (const x of ban.filter(x => x.M.complete === false)) them('NGUY HIỂM', `Chu kỳ ${x.id} CHƯA ĐẦY ĐỦ (${x.M.trangThai || 'INCOMPLETE'}) – không dùng làm nền; chạy chu kỳ mới.`);
 // 4b) điểm khôi phục ĐÃ XÁC MINH phạm vi tại mốc + ĐỘ TRỄ bản tốt cuối (sửa lỗi QA 2.3.4.2 #1 / #5)
 { const xm = hoanTat.map(x => { try { return { x, v: JSON.parse(readFileSync(join(DIR, x.id, 'xac-minh-pham-vi.json'), 'utf8')) }; } catch { return { x, v: null }; } });
+  for (const o of xm) if (o.v && o.v.phienBan !== 3 && o.v.trangThai === 'VERIFIED') o.v = { ...o.v, trangThai: 'CU', lyDo: 'kết quả xác minh kiểu cũ (≤ 2.3.4.2)' };   // GĐ 2.3.4.3: phải xác minh lại
+  const cu = xm.filter(o => o.v && o.v.trangThai === 'CU'); if (cu.length) them('CẢNH BÁO', `${cu.length} điểm khôi phục chỉ có kết quả xác minh KIỂU CŨ (theo mẫu, không kiểm cha ảo) – coi như CHƯA XÁC MINH; chạy 09-QUET-CAU-TRUC để xác minh lại (không tự xóa bản cũ).`);
   const tot = xm.filter(o => o.v && o.v.trangThai === 'VERIFIED').sort((a, b) => (ns(b.x.M.markStart) > ns(a.x.M.markStart) ? 1 : -1))[0], thieu = xm.filter(o => o.v && o.v.trangThai === 'INCOMPLETE');
   if (tot) { const tre = (NOW - Number(ns(tot.x.M.markStart) / 1000000n)) / 3600e3; dong.push(`Bản tốt cuối ĐÃ XÁC MINH phạm vi tại mốc: ${tot.x.id} – độ trễ ${tre.toFixed(1)} giờ (các bản sau đó chưa có lần quét xác minh).`);
-    if (tre > 8 * 24) them('CẢNH BÁO', `Bản tốt cuối đã xác minh cũ ${tre.toFixed(0)} giờ – chạy quét cấu trúc (xác minh) sau chu kỳ toàn bộ.`); }
+    if (tre > 8 * 24) them('CẢNH BÁO', `Bản tốt cuối đã xác minh cũ ${tre.toFixed(0)} giờ – chạy quét cấu trúc (xác minh) sau chu kỳ toàn bộ.`);
+    dong.push(`RPO hiện tại (theo điểm ĐÃ XÁC MINH, không theo lần chạy gần nhất): ${tre.toFixed(1)} giờ – mục tiêu ≤ 24 giờ ${tre <= 24 ? 'ĐẠT' : 'CHƯA ĐẠT'} (với lịch miễn phí: điểm gia tăng hằng ngày được xác minh ở lần kiểm kê sau – xem 07-FREE-TIER-7-USERS).`); }
   else them('CẢNH BÁO', 'Chưa có điểm khôi phục nào ĐÃ XÁC MINH phạm vi tại mốc (cần lần quét cấu trúc bắt đầu sau mốc của điểm).');
-  for (const o of thieu) them('NGUY HIỂM', `Điểm ${o.x.id} THIẾU phạm vi (${(o.v.thieu || []).join(', ')}) – không dùng để khôi phục; chạy chu kỳ toàn bộ mới.`); }
+  for (const o of thieu) them('NGUY HIỂM', `Điểm ${o.x.id} THIẾU DỮ LIỆU (${[...(o.v.thieu || []), ...(o.v.thieuDuongDan || []).slice(0, 3)].join(', ')}) – không dùng để khôi phục; chạy chu kỳ toàn bộ mới.`); }
 // 5) phạm vi (quét cấu trúc)
 const v = danhGiaCauTruc(ct, NOW); dong.push(`Quét cấu trúc: ${v.hopLe ? 'còn hiệu lực (' + ngay(ct.ketThuc) + ')' : 'KHÔNG hợp lệ – ' + v.lyDo}.`);
 if (!v.hopLe) them('CẢNH BÁO', 'Phạm vi sao lưu chưa được chứng minh (' + v.lyDo + ') – chạy kiem-tra-moi-truong.bat / sao-luu.mjs --kieu quet-cau-truc.');

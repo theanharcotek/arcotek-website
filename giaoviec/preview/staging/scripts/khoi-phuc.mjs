@@ -11,10 +11,11 @@
 //   INCOMPLETE luôn từ chối; chưa xác minh → từ chối trừ khi --chap-nhan-chua-xac-minh (kết quả ghi rõ KHÔNG phải bằng chứng).
 //   (2) A: đích phải là project KHÁC nguồn, trống theo DUYỆT CÂY thật; ghi bằng create() + khóa đích; tiếp tục bỏ qua tài liệu trùng khớp, có khác biệt → chặn.
 //   (3) B ghi đè sau phê duyệt: tiền điều kiện updateTime ở chính lệnh ghi. Checkpoint: khoi-phuc-<project>-<chế độ>-tien-do.json.
+//   GĐ 2.3.4.3: kiểm theo đường dẫn từ kiểm kê cây (cha ảo) trước khi ghi; lớp 3 đích ↔ kiểm kê nguồn sau khi ghi; --ngan-sach-dich <lượt> giới hạn lượt đọc ở đích (PAUSED mã 11).
 //   --go-khoa : tiếp quản khóa đích của tiến trình đã chết (chỉ khi chắc chắn không còn tiến trình nào ghi vào đích).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint, FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
-import { loadSet, restoreChain, restoreRun, xacMinhPhamVi } from './sao-luu-lib.mjs';
+import { loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), DIR = arg('--thu-muc') || 'sao-luu', WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
@@ -29,12 +30,17 @@ try { const ids = restoreChain(all, arg('--den'), { tuBanDau: process.argv.inclu
     return loadSet(x.M, files, process.env.SAO_LUU_KHOA || ''); }); }
 catch (e) { console.error('KHÔNG DÙNG ĐƯỢC BẢN SAO LƯU: ' + e.message); process.exit(3); }
 const approval = arg('--phe-duyet') ? JSON.parse(readFileSync(arg('--phe-duyet'), 'utf8')) : {};
-// phạm vi tại mốc của điểm khôi phục: ưu tiên kết quả xác minh đã ghi; nếu chưa có thì xác minh với chứng nhận quét hiện có (thường là UNVERIFIED nếu quét trước mốc)
-const diem = sets[sets.length - 1].id, tepXM = join(DIR, diem, 'xac-minh-pham-vi.json'), qf = join(DIR, 'quet-cau-truc', 'chung-nhan-cau-truc.json');
-const phamVi = existsSync(tepXM) ? JSON.parse(readFileSync(tepXM, 'utf8')) : xacMinhPhamVi(sets.map(x => all.find(y => y.id === x.id).M), existsSync(qf) ? JSON.parse(readFileSync(qf, 'utf8')) : null);
-console.log(`Phạm vi tại mốc của điểm ${diem}: ${phamVi.trangThai} – ${phamVi.lyDo}`);
+// GĐ 2.3.4.3: phạm vi tại mốc LUÔN tính lại từ KIỂM KÊ CÂY mới nhất (quet-cau-truc/: chứng nhận + danh sách đường dẫn, kiểm SHA) – restoreRun kiểm THEO ĐƯỜNG DẪN
+// trước khi chạm vào đích (cha ảo, mọi cấp) và LỚP 3 sau khi ghi (đích ↔ kiểm kê nguồn). Tệp xac-minh-pham-vi.json chỉ để hiển thị; kết quả kiểu cũ (≤ 2.3.4.2) bị bỏ qua.
+const diem = sets[sets.length - 1].id, tepXM = join(DIR, diem, 'xac-minh-pham-vi.json'), QD = join(DIR, 'quet-cau-truc');
+const kiemKe = existsSync(join(QD, 'chung-nhan-cau-truc.json')) ? napKiemKe(dirStore(QD)) : null;
+let phamVi = kiemKe ? xacMinhPhamVi(sets.map(x => all.find(y => y.id === x.id).M), kiemKe) : null;
+if (!phamVi) { const o = existsSync(tepXM) ? JSON.parse(readFileSync(tepXM, 'utf8')) : null; phamVi = o && o.phienBan === KIEM_KE_PHIEN_BAN && o.trangThai === 'INCOMPLETE' ? o : { trangThai: 'UNVERIFIED', thieu: [], lyDo: 'chưa có kiểm kê cây (quet-cau-truc/) đi kèm thư mục sao lưu – chạy 09-QUET-CAU-TRUC sau mốc, hoặc chép cả thư mục quet-cau-truc khi chuyển máy' }; }
+if (kiemKe && kiemKe.loiKiemKe) console.log('CẢNH BÁO kiểm kê: ' + kiemKe.loiKiemKe);
+console.log(`Phạm vi theo mẫu tại mốc của điểm ${diem}: ${phamVi.trangThai} – ${phamVi.lyDo} (kiểm theo đường dẫn chạy trong bước khôi phục)`);
+const NSD = arg('--ngan-sach-dich') ? taoNganSach({ lanChay: +arg('--ngan-sach-dich'), viec: 'khoi-phuc ' + P }) : null;
 const TDO = `khoi-phuc-${P}-${MODE}-tien-do.json`;
-const rep = await restoreRun(db, { sets, mode: MODE, approval, write: WRITE, phamVi, chapNhanChuaXacMinh: process.argv.includes('--chap-nhan-chua-xac-minh'),
+const rep = await restoreRun(db, { sets, mode: MODE, approval, write: WRITE, phamVi, kiemKe, nganSachDich: NSD, chapNhanChuaXacMinh: process.argv.includes('--chap-nhan-chua-xac-minh'),
   khoaHetHanMs: process.argv.includes('--go-khoa') ? 0 : undefined, luuTienDo: c => writeFileSync(TDO, JSON.stringify(c, null, 1)),
   T: { Timestamp, GeoPoint, FieldPath, FieldValue, projectId: P, ref: p => db.doc(p) } });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-'), base = `khoi-phuc-${P}-${MODE}-${stamp}`;
@@ -46,6 +52,7 @@ console.log('Kế hoạch: ' + JSON.stringify(rep.keHoach, (k, v) => Array.isArr
 if (rep.ghiChu && rep.ghiChu.length) console.log(`Ghi chú: ${rep.ghiChu.length} tài liệu bị xóa KHÔNG có nhật ký xóa (xem ${base}.json)`);
 if (rep.loi) console.log(rep.loi);
 if (rep.chayThu) console.log('CHẠY THỬ – không ghi. Thêm --ghi để ghi (chỉ Emulator / Staging).');
-if (rep.daGhi !== undefined) console.log(`Đã ghi ${rep.daGhi} tài liệu · đối soát sau khôi phục: ${(rep.doiSoat || []).length} sai lệch`);
+if (rep.theoDuongDan) console.log(`Kiểm theo đường dẫn (kiểm kê độc lập ↔ bản sao): ${rep.theoDuongDan.kiem} tài liệu, thiếu ${rep.theoDuongDan.thieu}, khác ${rep.theoDuongDan.khac}`);
+if (rep.daGhi !== undefined) console.log(`Đã ghi ${rep.daGhi} tài liệu · đối soát sau khôi phục: ${(rep.doiSoat || []).length} sai lệch (với kế hoạch + lớp 3 với kiểm kê nguồn: ${rep.lop3 ? rep.lop3.kiem + ' tài liệu' : 'không có'})`);
 console.log(`Báo cáo: ${base}.json · mã thoát ${rep.exit}`);
 process.exit(rep.exit);

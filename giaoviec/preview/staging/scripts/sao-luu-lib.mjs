@@ -97,7 +97,7 @@ export function planUnits(rootsLive = [], extraNhom = {}) {
 }
 /** Chi phí tối thiểu 1 bước chu kỳ (mốc + liệt kê gốc khi mở vòng bắt kịp) – ngân sách nhỏ hơn → PAUSED ngay, không vòng lặp vô hạn. */
 export const NGAN_SACH_TOI_THIEU = 2;
-export const NGUONG_VONG_BAT_KIP = 50, VONG_BAT_KIP_TOI_DA = 20, CAU_TRUC_HAN_NGAY = 30, LIET_KE_CHA_AO_TOI_DA = 2000;
+export const NGUONG_VONG_BAT_KIP = 50, VONG_BAT_KIP_TOI_DA = 20, CAU_TRUC_HAN_NGAY = 30;
 /** Đánh giá chứng nhận QUÉT CẤU TRÚC: hợp lệ khi đã quét xong, đúng phiên bản sơ đồ (SO_DO_SHA) và còn hạn (≤ 30 ngày tính tới atMs). */
 export function danhGiaCauTruc(ct, atMs = Date.now()) {
   if (!ct) return { hopLe: false, lyDo: 'chưa có chứng nhận quét cấu trúc', nhomNgoai: {}, gocNgoai: [] };
@@ -105,6 +105,7 @@ export function danhGiaCauTruc(ct, atMs = Date.now()) {
   if (ct.het !== true) return { ...base, hopLe: false, lyDo: 'quét cấu trúc chưa xong' };
   if (ct.soDoSha !== SO_DO_SHA) return { ...base, hopLe: false, lyDo: 'sơ đồ dữ liệu đã đổi sau lần quét (nâng cấp / đổi schema) – phải quét lại' };
   if (atMs - ct.ketThuc > CAU_TRUC_HAN_NGAY * 864e5) return { ...base, hopLe: false, lyDo: `chứng nhận quét cấu trúc quá ${CAU_TRUC_HAN_NGAY} ngày` };
+  if (ct.phienBan !== KIEM_KE_PHIEN_BAN) return { ...base, hopLe: false, lyDo: 'chứng nhận quét kiểu cũ (≤ 2.3.4.2) không kiểm kê cha ảo – phải kiểm kê lại (GĐ 2.3.4.3)' };
   return { ...base, hopLe: true, lyDo: null };
 }
 /** Mẫu collection mà MỘT bản sao lưu bao phủ (ghi trong manifest phamVi.mau): gốc + mẫu nhóm con của kế hoạch / lần gia tăng. */
@@ -125,51 +126,138 @@ export function xacMinhPhamVi(chainMs, cert) {
     out.thieu.push(m); }
   if (out.thieu.length) return { ...out, trangThai: 'INCOMPLETE', lyDo: 'dữ liệu tồn tại tại mốc nhưng NGOÀI phạm vi chuỗi sao lưu: ' + out.thieu.join(', ') };
   const ao = (cert.canhBao || []).filter(c => /khong-kiem-cha-ao/.test(c)); if (ao.length) return { ...out, lyDo: 'chưa kiểm cha ảo: ' + ao.join('; ') };
-  return { ...out, trangThai: 'VERIFIED', lyDo: 'quét bắt đầu sau mốc, mọi mẫu tồn tại tại mốc đều trong phạm vi' };
+  const okv = { ...out, trangThai: 'VERIFIED', lyDo: 'quét bắt đầu sau mốc, mọi mẫu tồn tại tại mốc đều trong phạm vi' };
+  if (cert.duongDan) Object.defineProperty(okv, '_duongDan', { value: cert.duongDan, enumerable: false });
+  if (cert.phienBan) Object.defineProperty(okv, '_phienBanKiemKe', { value: cert.phienBan, enumerable: false });
+  return okv;
 }
-/** QUÉT CẤU TRÚC (GĐ 2.3.4.2 – P0-05). KHÔNG chạy hằng ngày: khi nâng cấp / đổi schema và định kỳ (≤ 30 ngày). Tiếp tục được, có ngân sách.
- *  Hàng đợi = collection gốc (listCollections) + MỌI nhóm con đã biết + nhóm con mới phát hiện; mỗi tài liệu: 1 lượt đọc (trang) + 1 lệnh listCollections.
- *  Collection gốc ≤ 2.000 tài liệu (hoặc rỗng): listDocuments để thấy cả tài liệu cha "ảo" (cha không tồn tại nhưng có collection con).
- *  Kết quả: chung-nhan-cau-truc.json { het, at, ketThuc, soDoSha, mau{mẫu: số}, nhomNgoai{tên:[mẫu]}, gocNgoai, chaKhongTonTai, canhBao, luot }. */
-export async function quetCauTruc(db, { store, budget = Infinity, FieldPath, now = Date.now, lo = LO_DOC } = {}) {
-  const TD = 'quet-tien-do.json', C = newCounter(), left = () => budget - C.total; let st = store.has(TD) ? JSON.parse(store.read(TD).toString('utf8')) : null;
-  const save = () => store.write(TD, Buffer.from(JSON.stringify(st))), pause = lyDo => { st && (st.luot += C.total) && save(); return { trangThai: 'tam-dung', trangThaiChuan: 'PAUSED', lyDo, reads: C.total, khongTienTrien: C.total === 0, daQuet: st ? st.hi : 0, tong: st ? st.hang.length : 0 }; };
-  const known = new Set([...Object.values(SO_DO.nhom).flat(), ...Object.values(SO_DO.boQua || {}).flatMap(x => x.mau)]), them = (pat, path, parentExists) => { st.mau[pat] = (st.mau[pat] || 0) + 1; const ten = pat.split('/').pop();
-    if (!known.has(pat)) { (st.nhomNgoai[ten] = st.nhomNgoai[ten] || []).includes(pat) || st.nhomNgoai[ten].push(pat); }
-    if (!(SO_DO.boQua || {})[ten] && !st.hang.some(h => h.loai === 'nhom' && h.ten === ten)) st.hang.push({ loai: 'nhom', ten });
-    // (collection con NGOÀI sơ đồ: xuLy thêm từng THỂ HIỆN vào hàng đợi để listDocuments – thấy cả cha ảo ở CẤP SÂU, collectionGroup không trả tài liệu không tồn tại)
-    if (parentExists === false) { st.soChaKhongTonTai++; if (st.chaKhongTonTai.length < 50) st.chaKhongTonTai.push(path); } };
-  if (!st) { if (left() < 2) return pause('ngan-sach-qua-nho');
-    const mark = await serverMark(db); C.moc++; const roots = (await db.listCollections()).map(c => c.id).sort(); C.list++;
-    st = { batDau: now(), mark, soDoSha: SO_DO_SHA, hang: [...roots.map(ten => ({ loai: 'goc', ten })), ...Object.keys(SO_DO.nhom).sort().map(ten => ({ loai: 'nhom', ten }))], hi: 0, cur: null, ds: null, di: 0,
-      mau: {}, nhomNgoai: {}, gocNgoai: roots.filter(r => !SO_DO.goc.includes(r)), goc: roots, minTao: {}, chaKhongTonTai: [], soChaKhongTonTai: 0, canhBao: [], luot: 0 }; save(); }
-  const xuLy = async (ref, ton) => { if (left() < 1) return false; const subs = await ref.listCollections(); C.list++;
-    let exists = ton; if (subs.length && ton === undefined) { if (left() < 1) return false; exists = (await ref.get()).exists; C.doc++; }
-    for (const sc of subs) { const pat = colPattern(sc.path); them(pat, ref.path, exists === undefined ? null : exists);
-      if (!known.has(pat) && !(SO_DO.boQua || {})[pat.split('/').pop()] && !st.hang.some(h => h.loai === 'col' && h.ten === sc.path)) st.hang.push({ loai: 'col', ten: sc.path }); } return true; };
-  while (st.hi < st.hang.length) { const h = st.hang[st.hi];
-    if (h.loai === 'col' && st.ds === null) { if (left() < 2) return pause('ngan-sach'); const refs = await db.collection(h.ten).listDocuments(); C.doc += Math.max(1, refs.length); st.ds = refs.map(r => r.path); st.di = 0; save(); }
-    if (h.loai === 'goc' && st.ds === null && st.cur === null) {   // collection gốc nhỏ: listDocuments (thấy cha ảo)
-      if (left() < 2) return pause('ngan-sach'); const n = (await db.collection(h.ten).count().get()).data().count; C.count += Math.max(1, Math.ceil(n / 1000));
-      if (n + 4 <= budget) { if (left() < n + 1) return pause('ngan-sach'); const refs = await db.collection(h.ten).listDocuments(); C.doc += Math.max(1, refs.length); st.ds = refs.map(r => r.path); st.di = 0; save(); }
-      else { st.ds = false; if (!st.canhBao.some(c => c.includes(`"${h.ten}"`))) st.canhBao.push(`khong-kiem-cha-ao: "${h.ten}" có ${n} tài liệu (> ${LIET_KE_CHA_AO_TOI_DA} hoặc > ngân sách 1 lần) – chỉ quét tài liệu có thật, chưa kiểm cha không tồn tại`); save(); } }
-    if (Array.isArray(st.ds)) { while (st.di < st.ds.length) { if (!await xuLy(db.doc(st.ds[st.di]))) return pause('ngan-sach'); st.di++; if (st.di % 20 === 0) save(); }
-      st.ds = null; st.cur = null; st.hi++; save(); continue; }
-    // trang theo __name__ (gốc lớn hoặc nhóm con): tài liệu có thật → cha tồn tại
-    for (;;) { const lim = Math.min(lo, Math.floor((left() - 1) / 2)); if (lim < 1) return pause('ngan-sach');
-      let q = (h.loai === 'goc' ? db.collection(h.ten) : db.collectionGroup(h.ten)).orderBy(FieldPath.documentId()); if (st.cur) q = q.startAfter(db.doc(st.cur));
-      const docs = await page(q, lim, C);
-      for (const d of docs) { const pm = colPattern(d.ref.parent.path); if (h.loai === 'nhom') them(pm, d.ref.path, undefined);
-        if (d.createTime) { const c = String(ns(d.createTime)); if (!st.minTao[pm] || BigInt(c) < BigInt(st.minTao[pm])) st.minTao[pm] = c; }
-        if (!await xuLy(d.ref, true)) return pause('ngan-sach'); st.cur = d.ref.path; }
-      save(); if (docs.length < lim) break; }
-    st.ds = null; st.cur = null; st.hi++; save(); }
-  // mẫu của nhóm con: them() đếm cả lần thấy qua cha lẫn qua chính nhóm → chỉ dùng để liệt kê, không dùng làm số tài liệu
-  const ct = { het: true, at: st.batDau, ketThuc: now(), mark: st.mark, soDoSha: st.soDoSha, mau: st.mau, nhomNgoai: st.nhomNgoai, gocNgoai: st.gocNgoai, goc: st.goc || [], minTao: st.minTao || {}, chaKhongTonTai: st.chaKhongTonTai, soChaKhongTonTai: st.soChaKhongTonTai, canhBao: st.canhBao, luot: st.luot + C.total };
-  store.write('chung-nhan-cau-truc.json', Buffer.from(JSON.stringify(ct, null, 1))); store.remove(TD);
-  return { trangThai: 'xong', trangThaiChuan: 'COMPLETE_VERIFIED', chungNhan: ct, reads: C.total };
+// ================= KIỂM KÊ CÂY ĐỘC LẬP (GĐ 2.3.4.3 – sửa P0 cha ảo + P1 vượt ngân sách) =================
+// Lỗi QA sau vá 2342 (cli.mjs / deep.mjs): quét cũ tìm tài liệu qua collectionGroup của NHÓM ĐÃ BIẾT (lines) rồi listCollections trên tài liệu CÓ THẬT.
+// receipts/r/lines/ghost KHÔNG tồn tại → không ai gọi listCollections trên nó → receipts/r/lines/ghost/evidence/f1 vô hình với quét, sao lưu và đối soát,
+// nhưng điểm vẫn VERIFIED, khôi phục mã 0, 0 sai lệch. Và nhánh h.loai === 'col' gọi listDocuments KHÔNG GIỚI HẠN (88 lượt khi ngân sách 25).
+// Thiết kế mới: duyệt CÂY THẬT bằng RPC ListDocuments(showMissing=true) CÓ PHÂN TRANG (pageSize ≤ ngân sách còn lại, pageToken lưu bền) cho MỌI collection ở
+// MỌI cấp, và ListCollectionIds cho MỌI tài liệu trả về – kể cả cha ảo (ton=false). Không dùng collectionGroup, không dùng sơ đồ → độc lập với thuật toán
+// sao lưu (sao lưu đọc theo collectionGroup + _u). Mỗi tài liệu ghi [đường dẫn, tồn tại, createTime, updateTime] → kiểm THEO ĐƯỜNG DẪN tại mốc.
+// Chi phí ≈ 2 lượt / tài liệu (1 liệt kê + 1 liệt kê collection con) – không chạy hằng ngày; chia nhiều lần / nhiều ngày bằng checkpoint.
+export const KIEM_KE_PHIEN_BAN = 3, LO_KIEM_KE = 300;
+const tsProtoNs = t => t == null ? null : BigInt(String(t.seconds ?? 0)) * 1000000000n + BigInt(t.nanos ?? t.nanoseconds ?? 0);
+let ghiLuotTho = null; export const datDemLuotTho = f => { ghiLuotTho = f; };   // dem-luot-doc.mjs đăng ký để sổ đo thấy cả RPC thô
+async function rpcTrang(db, method, request) {   // Firestore THẬT / Emulator: gọi RPC của SDK với autoPaginate:false để có pageSize + pageToken thật
+  if (!db._clientPool || typeof db.initializeIfNeeded !== 'function' || typeof db.createCallOptions !== 'function') throw Error('khong-ho-tro-phan-trang: SDK không có giao diện RPC trang (cần @google-cloud/firestore 7.x) – kiểm kê dừng, điểm giữ UNVERIFIED');
+  const tag = 'arc-kk-' + randomBytes(5).toString('hex'); await db.initializeIfNeeded(tag);
+  const opts = { ...db.createCallOptions(method), autoPaginate: false };
+  const r = await db._clientPool.run(tag, false, g => g[method](request, opts)); return { res: r[0] || [], raw: r[2] || {} };
+}
+const goc = db => (db.formattedName || `projects/${db.projectId}/databases/(default)`) + '/documents';
+/** Một TRANG tài liệu của collection colPath, gồm cả tài liệu không tồn tại có con. Trả { items:[{path, ton, c, u}], next }. Tối đa pageSize lượt. */
+export async function lietKeTrang(db, colPath, { pageSize, pageToken = null }) {
+  if (typeof db.__lietKeTrang === 'function') return db.__lietKeTrang(colPath, { pageSize, pageToken });
+  const parts = colPath.split('/'), parent = parts.length === 1 ? goc(db) : goc(db) + '/' + parts.slice(0, -1).join('/');
+  const { res, raw } = await rpcTrang(db, 'listDocuments', { parent, collectionId: parts[parts.length - 1], pageSize, pageToken: pageToken || '', showMissing: true, mask: { fieldPaths: [] } });
+  if (ghiLuotTho) ghiLuotTho(Math.max(1, res.length));
+  return { items: res.map(d => ({ path: d.name.slice(d.name.indexOf('/documents/') + 11), ton: !!d.createTime, c: tsProtoNs(d.createTime), u: tsProtoNs(d.updateTime) })), next: raw.nextPageToken || null };
+}
+/** Một trang TÊN collection con của docPath ('' = gốc). Ước tính 1 lượt / trang (Firestore tính phí liệt kê collection theo yêu cầu – xem 08-FIRESTORE-READ-BUDGET). */
+export async function lietKeConTrang(db, docPath, { pageSize = LO_KIEM_KE, pageToken = null } = {}) {
+  if (!docPath && typeof db.__lietKeGocTrang === 'function') return db.__lietKeGocTrang({ pageSize, pageToken });
+  if (docPath && typeof db.__lietKeConTrang === 'function') return db.__lietKeConTrang(docPath, { pageSize, pageToken });
+  const { res, raw } = await rpcTrang(db, 'listCollectionIds', { parent: docPath ? goc(db) + '/' + docPath : goc(db), pageSize, pageToken: pageToken || '' });
+  if (ghiLuotTho) ghiLuotTho(1);
+  return { ids: [...res].sort(), next: raw.nextPageToken || null };
+}
+const BO_QUA_MAU = () => new Set(Object.values(SO_DO.boQua || {}).flatMap(x => x.mau));
+const MAU_DA_BIET = () => new Set([...Object.values(SO_DO.nhom).flat(), ...BO_QUA_MAU()]);
+/** KIỂM KÊ (thay quét cấu trúc cũ – giữ tên quetCauTruc để tương thích lệnh / bộ thử). Tiếp tục được, KHÔNG BAO GIỜ gửi yêu cầu có thể vượt ngân sách:
+ *  trang tài liệu: pageSize = min(lo, ngân sách còn lại); liệt kê collection con: chỉ khi còn ≥ 1 lượt. Hết ngân sách → PAUSED (tệp tiến độ + trang đã đọc lưu bền).
+ *  Tệp: quet-tien-do.json (tiến độ), kk-NNNNNN.json (từng trang đường dẫn), chung-nhan-cau-truc.json + kiem-ke-duong-dan.json (khi xong).
+ *  chungNhan.duongDan (không liệt kê khi JSON.stringify) = [[path, ton(1/0), createTime ns, updateTime ns], …]. */
+export async function quetCauTruc(db, { store, budget = Infinity, FieldPath, now = Date.now, lo = LO_KIEM_KE, nganSach = null } = {}) {
+  const TD = 'quet-tien-do.json', C = newCounter(), left = () => Math.min(budget - C.total, nganSach ? nganSach.conLai() : Infinity);
+  const tieu = (loai, n) => { C[loai] += n; if (nganSach) nganSach.dung(n, 'kiem-ke'); };
+  let st = store.has(TD) ? JSON.parse(store.read(TD).toString('utf8')) : null;
+  if (st && st.phienBan !== KIEM_KE_PHIEN_BAN) { for (const n of store.list()) if (/^kk-\d+\.json$/.test(n)) store.remove(n); st = null; }   // tiến độ của quét kiểu cũ: bỏ, làm lại
+  const save = () => store.write(TD, Buffer.from(JSON.stringify(st)));
+  const pause = lyDo => { if (st) { st.luot += C.total; st.lanTamDung = (st.lanTamDung || 0) + 1; save(); }
+    return { trangThai: 'tam-dung', trangThaiChuan: 'PAUSED', lyDo, reads: C.total, khongTienTrien: C.total === 0, daQuet: st ? st.hi : 0, tong: st ? st.hang.length : 0, soTaiLieu: st ? st.soMuc : 0,
+      canToiThieu: 1, huongDan: 'Chạy lại cùng lệnh (cùng thư mục) để tiếp tục đúng chỗ dừng; không đọc lại phần đã kiểm kê.' }; };
+  if (!st) { if (left() < 2) return pause('ngan-sach-qua-nho');   // mốc + liệt kê gốc: < 2 → PAUSED không tiến triển (không vòng lặp vô hạn)
+    const mark = await serverMark(db); tieu('moc', 1);
+    st = { phienBan: KIEM_KE_PHIEN_BAN, batDau: now(), mark, soDoSha: SO_DO_SHA, hang: [], hi: 0, token: null, cho: [], goc: null, gocToken: null, gocXong: false, trang: 0, soMuc: 0, luot: 0 }; save(); }
+  for (const n of store.list()) { const m = n.match(/^kk-(\d+)\.json$/); if (m && +m[1] > st.trang) store.remove(n); }   // trang ghi dở (mất điện giữa 2 lệnh ghi)
+  const dsHang = new Set(st.hang);
+  const themCol = path => { if (path === KHOA_KP || dsHang.has(path)) return; dsHang.add(path); st.hang.push(path); };
+  // 1) collection gốc (phân trang)
+  while (!st.gocXong) { if (left() < 1) return pause('ngan-sach');
+    const r = await lietKeConTrang(db, '', { pageSize: lo, pageToken: st.gocToken }); tieu('list', 1);
+    st.goc = [...(st.goc || []), ...r.ids]; for (const id of r.ids) themCol(id); st.gocToken = r.next; if (!r.next) st.gocXong = true; save(); }
+  for (;;) {
+    // 2) tài liệu chờ liệt kê collection con (gồm CHA ẢO) – mỗi tài liệu ≥ 1 lượt
+    while (st.cho.length) { const x = st.cho[0];
+      for (;;) { if (left() < 1) return pause('ngan-sach');
+        const r = await lietKeConTrang(db, x.p, { pageSize: lo, pageToken: x.t || null }); tieu('list', 1);
+        for (const id of r.ids) themCol(x.p + '/' + id); x.t = r.next; if (!r.next) break; save(); }
+      st.cho.shift(); if (st.cho.length % 25 === 0) save(); }
+    if (st.hi >= st.hang.length) break;
+    // 3) một trang tài liệu của collection hiện tại, cỡ trang ≤ ngân sách còn lại (KIỂM TRƯỚC khi gửi)
+    const col = st.hang[st.hi], size = Math.min(lo, left()); if (size < 1) return pause('ngan-sach');
+    const r = await lietKeTrang(db, col, { pageSize: size, pageToken: st.token }); tieu('doc', Math.max(1, r.items.length));
+    if (r.items.length > size) throw Error('liet-ke-vuot-co-trang: máy chủ trả ' + r.items.length + ' > ' + size);
+    st.trang++; store.write(`kk-${String(st.trang).padStart(6, '0')}.json`, Buffer.from(JSON.stringify(r.items.map(i => [i.path, i.ton ? 1 : 0, i.c == null ? null : String(i.c), i.u == null ? null : String(i.u)]))));
+    st.soMuc += r.items.length; for (const i of r.items) st.cho.push({ p: i.path });
+    st.token = r.next; if (!r.next) { st.hi++; st.token = null; } save(); }
+  // ---- tổng hợp chứng nhận ----
+  const duongDan = []; for (const n of store.list().filter(n => /^kk-\d+\.json$/.test(n)).sort()) duongDan.push(...JSON.parse(store.read(n).toString('utf8')));
+  const daBiet = MAU_DA_BIET(), boQua = BO_QUA_MAU(), mau = {}, minTao = {}, nhomNgoai = {}, chaKhongTonTai = []; let soChaKhongTonTai = 0;
+  for (const [p, ton, c] of duongDan) { const pm = patternOf(p);
+    if (!ton) { soChaKhongTonTai++; if (chaKhongTonTai.length < 200) chaKhongTonTai.push(p); }
+    else { mau[pm] = (mau[pm] || 0) + 1; if (c && (!minTao[pm] || BigInt(c) < BigInt(minTao[pm]))) minTao[pm] = c; }
+    if (pm.includes('/') && !daBiet.has(pm) && !boQua.has(pm)) { const t = pm.split('/').pop(); (nhomNgoai[t] = nhomNgoai[t] || []).includes(pm) || nhomNgoai[t].push(pm); } }
+  for (const col of st.hang) { const pm = colPattern(col); if (pm.includes('/') && !daBiet.has(pm) && !boQua.has(pm)) { const t = pm.split('/').pop(); (nhomNgoai[t] = nhomNgoai[t] || []).includes(pm) || nhomNgoai[t].push(pm); } }
+  const ddBuf = Buffer.from(JSON.stringify(duongDan));
+  const ct = { phienBan: KIEM_KE_PHIEN_BAN, cachKiem: 'duyet-cay ListDocuments(showMissing)+ListCollectionIds, phan-trang, doc-lap voi sao luu', het: true, at: st.batDau, ketThuc: now(), mark: st.mark, soDoSha: st.soDoSha,
+    mau, nhomNgoai, gocNgoai: (st.goc || []).filter(r => !SO_DO.goc.includes(r) && r !== KHOA_KP), goc: st.goc || [], minTao, chaKhongTonTai, soChaKhongTonTai, soTaiLieu: duongDan.filter(x => x[1]).length, soMuc: duongDan.length,
+    soCollection: st.hang.length, canhBao: soChaKhongTonTai ? [`co-cha-ao: ${soChaKhongTonTai} tài liệu cha không tồn tại nhưng có dữ liệu con – đã kiểm kê đầy đủ nhánh con`] : [], luot: st.luot + C.total, lanTamDung: st.lanTamDung || 0,
+    tepDuongDan: 'kiem-ke-duong-dan.json', shaDuongDan: sha256(ddBuf) };
+  store.write('kiem-ke-duong-dan.json', ddBuf); store.write('chung-nhan-cau-truc.json', Buffer.from(JSON.stringify(ct, null, 1)));
+  for (const n of store.list()) if (/^kk-\d+\.json$/.test(n)) store.remove(n); store.remove(TD);
+  Object.defineProperty(ct, 'duongDan', { value: duongDan, enumerable: false });
+  return { trangThai: 'xong', trangThaiChuan: 'COMPLETE', chungNhan: ct, reads: C.total };
+}
+/** Nạp chứng nhận kiểm kê từ kho (CLI): gắn duongDan (kiểm SHA). Chứng nhận kiểu cũ / thiếu tệp / sai SHA → trả kèm loi (không dùng để xác minh). */
+export function napKiemKe(store) {
+  if (!store.has('chung-nhan-cau-truc.json')) return null; const ct = JSON.parse(store.read('chung-nhan-cau-truc.json').toString('utf8'));
+  if (ct.phienBan !== KIEM_KE_PHIEN_BAN) return Object.assign(ct, { loiKiemKe: 'chứng nhận kiểu cũ (≤ 2.3.4.2) – không kiểm kê theo đường dẫn / cha ảo' });
+  if (!store.has(ct.tepDuongDan)) return Object.assign(ct, { loiKiemKe: 'thiếu tệp ' + ct.tepDuongDan });
+  const b = store.read(ct.tepDuongDan); if (sha256(b) !== ct.shaDuongDan) return Object.assign(ct, { loiKiemKe: 'tệp đường dẫn kiểm kê sai SHA-256 (bị sửa / hỏng)' });
+  Object.defineProperty(ct, 'duongDan', { value: JSON.parse(b.toString('utf8')), enumerable: false }); return ct;
+}
+/** KIỂM THEO ĐƯỜNG DẪN tại mốc P (Lớp 2 ↔ Lớp 1): mọi tài liệu kiểm kê thấy CÓ THẬT, tạo ≤ P, phải có trong trạng thái bản sao tại P;
+ *  nếu sửa lần cuối ≤ P thì updateTime phải TRÙNG (Firestore đổi updateTime ở mọi lần ghi → trùng updateTime ⇔ trùng nội dung tại mốc).
+ *  B = buildState(sets). Bỏ qua dữ liệu tạm khai báo boQua và khóa khôi phục. Trả { kiem, thieu[], khac[], taoSauMoc }. */
+export function kiemTheoDuongDan(B, duongDan) {
+  const P = B.P, boQua = BO_QUA_MAU(), out = { kiem: 0, thieu: [], khac: [], taoSauMoc: 0, boQua: 0 };
+  for (const [p, ton, c, u] of duongDan) { if (!ton) continue; if (p.startsWith(KHOA_KP + '/') || boQua.has(patternOf(p))) { out.boQua++; continue; }
+    const C = BigInt(c), U = BigInt(u); if (C > P) { out.taoSauMoc++; continue; } out.kiem++;
+    const s = B.state.get(p);
+    if (!s || s.st === 'khong') { out.thieu.push(p); continue; }
+    if (s.st === '?') { if (U <= P) out.khac.push({ path: p, loi: 'ban-sao-khong-xac-dinh-trang-thai-tai-moc' }); continue; }
+    if (U <= P && s.v.u !== U) out.khac.push({ path: p, loi: 'khac-phien-ban-tai-moc', nguon: nsIso(U), banSao: nsIso(s.v.u) }); }
+  return out;
+}
+/** XÁC MINH ĐIỂM KHÔI PHỤC ĐẦY ĐỦ (phiên bản 3): phạm vi mẫu (xacMinhPhamVi) + kiểm kê độc lập theo đường dẫn. VERIFIED chỉ khi MỌI điều kiện đạt. */
+export function xacMinhDiem(chainMs, cert, B) {
+  const v = xacMinhPhamVi(chainMs, cert), base = { ...v, phienBan: KIEM_KE_PHIEN_BAN };
+  if (cert && cert.loiKiemKe) return { ...base, trangThai: v.trangThai === 'INCOMPLETE' ? 'INCOMPLETE' : 'UNVERIFIED', lyDo: (v.trangThai === 'INCOMPLETE' ? v.lyDo + '; ' : '') + cert.loiKiemKe };
+  if (v.trangThai !== 'VERIFIED') return base;
+  if (!cert.duongDan) return { ...base, trangThai: 'UNVERIFIED', lyDo: 'chưa có danh sách đường dẫn kiểm kê (chứng nhận kiểu cũ hoặc chưa nạp)' };
+  if (!B) return { ...base, trangThai: 'UNVERIFIED', lyDo: 'chưa nạp được dữ liệu bản sao để kiểm theo đường dẫn (thiếu khóa giải mã / tệp)' };
+  const k = kiemTheoDuongDan(B, cert.duongDan), tom = { kiem: k.kiem, thieu: k.thieu.length, khac: k.khac.length, taoSauMoc: k.taoSauMoc };
+  if (k.thieu.length || k.khac.length) return { ...base, trangThai: 'INCOMPLETE', theoDuongDan: tom, thieuDuongDan: k.thieu.slice(0, 50), khacDuongDan: k.khac.slice(0, 50),
+    lyDo: `kiểm kê độc lập sau mốc: ${k.thieu.length} tài liệu có tại mốc nhưng THIẾU trong bản sao${k.thieu.length ? ' (vd ' + k.thieu.slice(0, 3).join(', ') + ')' : ''}, ${k.khac.length} khác phiên bản` };
+  return { ...base, theoDuongDan: tom, lyDo: `quét bắt đầu sau mốc; ${k.kiem} tài liệu tồn tại tại mốc đều có trong bản sao, đúng phiên bản (kiểm kê cây gồm cha ảo)` };
 }
 const unitQ = (db, u) => u.loai === 'goc' ? db.collection(u.ten) : db.collectionGroup(u.ten);
+const locNhom = (u, docs) => u.loai === 'goc' ? docs : docs.filter(d => d.ref.path.split('/').length > 2);   // GĐ 2.3.4.3: collectionGroup trả cả collection GỐC cùng tên → để đơn vị gốc đọc, tránh trùng
 const inUnit = (u, path) => u.loai === 'goc' ? path.split('/').length === 2 : u.mau.includes(patternOf(path));
 /** Bộ đếm lượt đọc tách loại: doc (tài liệu trả về), rong (truy vấn rỗng = 1 lượt), list (listCollections), count (đếm), moc (đọc mốc / cổng). */
 export const newCounter = () => ({ doc: 0, rong: 0, list: 0, count: 0, moc: 0, goi: 0, get total() { return this.doc + this.rong + this.list + this.count + this.moc; } });
@@ -181,7 +269,7 @@ async function readChanged(db, u, since, C, FieldPath, batch, budget) {
   const out = []; let after = null;
   for (;;) { const lim = Math.min(batch, budget - C.total); if (lim < 1) throw Error('het-ngan-sach-doc: dừng ở ' + u.id + ' (bản gia tăng không ghi – chạy lại khi đủ ngân sách)');
     let q = unitQ(db, u).where(TRUONG_DAU, '>', since).orderBy(TRUONG_DAU).orderBy(FieldPath.documentId()); if (after) q = q.startAfter(after);
-    const docs = await page(q, lim, C); out.push(...docs); if (docs.length < lim) return out; after = docs[docs.length - 1]; }
+    const docs = await page(q, lim, C); out.push(...locNhom(u, docs)); if (docs.length < lim) return out; after = docs[docs.length - 1]; }
 }
 /** Đọc ĐỦ 1 đơn vị theo con trỏ đường dẫn (orderBy documentId). Trả từng trang qua onPage(docs, cursorEnd) – dừng khi onPage trả false. */
 async function readAllUnit(db, u, C, FieldPath, batch, { from = null, budget = Infinity, onPage }) {
@@ -190,7 +278,7 @@ async function readAllUnit(db, u, C, FieldPath, batch, { from = null, budget = I
     if (lim < 1) return { het: false, cur, ngung: 'ngan-sach' };
     let q = unitQ(db, u).orderBy(FieldPath.documentId()); if (cur) q = q.startAfter(db.doc(cur));
     const docs = await page(q, lim, C); if (docs.length) cur = docs[docs.length - 1].ref.path;
-    const tiep = await onPage(docs, cur, lim); if (docs.length < lim) return { het: true, cur }; if (tiep === false) return { het: false, cur, ngung: 'du-phan' }; }
+    const tiep = await onPage(locNhom(u, docs), cur, lim); if (docs.length < lim) return { het: true, cur }; if (tiep === false) return { het: false, cur, ngung: 'du-phan' }; }
 }
 /** GĐ 2.3.4.2 – đọc thay đổi (_u > since) theo trang CÓ NGÂN SÁCH và CON TRỎ BỀN (u, path) để tiếp tục sau tạm dừng / gián đoạn.
  *  onPage(docs, cursor, lim) được gọi sau mỗi trang (để ghi phần + checkpoint). Trả { het, cursor, ngung }. */
@@ -200,7 +288,7 @@ async function readChangedPaged(db, u, since, C, FieldPath, batch, { from = null
     let q = unitQ(db, u).where(TRUONG_DAU, '>', since).orderBy(TRUONG_DAU).orderBy(FieldPath.documentId());
     if (cur) q = q.startAfter(dec(cur.u, { Timestamp }), db.doc(cur.p));
     const docs = await page(q, lim, C); if (docs.length) { const l = docs[docs.length - 1]; cur = { u: enc(l.get(TRUONG_DAU)), p: l.ref.path }; }
-    await onPage(docs, cur, lim); if (docs.length < lim) return { het: true, cursor: cur }; }
+    await onPage(locNhom(u, docs), cur, lim); if (docs.length < lim) return { het: true, cursor: cur }; }
 }
 /** Đọc toàn bộ CSDL (dùng để kiểm CSDL đích trống / đối soát sau khôi phục). Trả Map(path → enc data) + bộ đếm. */
 /** Đọc toàn bộ theo SƠ ĐỒ + các mẫu `mau` (vd phạm vi của chuỗi sao lưu / chứng nhận quét) – sửa lỗi QA 2.3.4.2 #3: trước đây chỉ theo sơ đồ cứng nên
@@ -215,13 +303,19 @@ export async function readAllDocs(db, { FieldPath, batch = LO_DOC, mau = [] } = 
  *  tài liệu, nhiều cấp – rồi đọc nội dung. KHÔNG dựa vào sơ đồ hay kế hoạch, nên không "cùng bỏ sót" với bản sao. Chi phí ≈ 2–3 lượt / tài liệu: chỉ dùng cho
  *  CSDL ĐÍCH khôi phục (Emulator / Staging trống). Bỏ qua khóa khôi phục KHOA_KP. Trả { map(path → enc), C, aoCha:[đường dẫn cha ảo] }. */
 export const KHOA_KP = '_khoa_khoi_phuc';
-export async function readTree(db, { lo = 300 } = {}) {
-  const C = newCounter(), m = new Map(), aoCha = [], q = await db.listCollections(); C.list++;
-  while (q.length) { const col = q.shift(); if (col.path === KHOA_KP) continue;
-    const refs = await col.listDocuments(); C.doc += Math.max(1, refs.length);
-    for (let i = 0; i < refs.length; i += lo) { const ch = refs.slice(i, i + lo), snaps = ch.length ? await db.getAll(...ch) : [];
-      for (const sn of snaps) { if (sn.exists) m.set(sn.ref.path, enc(sn.data())); else aoCha.push(sn.ref.path); } }
-    for (const r of refs) { const subs = await r.listCollections(); C.list++; q.push(...subs); } }
+export async function readTree(db, { lo = LO_KIEM_KE, nganSach = null } = {}) {   // GĐ 2.3.4.3: phân trang thật + ngân sách (không còn listDocuments không giới hạn)
+  const C = newCounter(), m = new Map(), aoCha = [], q = [];
+  const conLai = () => nganSach ? nganSach.conLai() : Infinity, tieu = (k, n) => { C[k] += n; if (nganSach) nganSach.dung(n, 'doi-soat-dich'); };
+  const het = () => Object.assign(Error('het-ngan-sach-doc: đối soát đích dừng trước khi vượt ngân sách'), { code: 'HET_NGAN_SACH' });
+  const conCua = async dp => { let t = null; do { if (conLai() < 1) throw het(); const r = await lietKeConTrang(db, dp, { pageSize: lo, pageToken: t }); tieu('list', 1);
+    for (const id of r.ids) q.push(dp ? dp + '/' + id : id); t = r.next; } while (t); };
+  await conCua('');
+  while (q.length) { const col = q.shift(); if (col === KHOA_KP) continue; let t = null;
+    do { const size = Math.min(lo, Math.floor(conLai() / 2)); if (size < 1) throw het();
+      const r = await lietKeTrang(db, col, { pageSize: size, pageToken: t }); tieu('doc', Math.max(1, r.items.length)); t = r.next;
+      const ex = r.items.filter(i => i.ton); if (ex.length) { if (conLai() < ex.length) throw het(); const snaps = await db.getAll(...ex.map(i => db.doc(i.path))); tieu('doc', ex.length);
+        for (const sn of snaps) if (sn.exists) m.set(sn.ref.path, enc(sn.data())); }
+      for (const i of r.items) { if (!i.ton) aoCha.push(i.path); await conCua(i.path); } } while (t); }
   return { map: m, C, aoCha };
 }
 async function gate(db, C) { const s = await db.doc('system/theo_doi').get(); C.moc++; const g = s.exists ? s.data() : null;
@@ -488,7 +582,8 @@ const latestComplete = (prevList, project) => [...prevList].filter(x => x.M.comp
 
 /** SAO LƯU GIA TĂNG theo dấu thay đổi máy chủ _u. Không đủ điều kiện theo dõi → TỪ CHỐI (không bao giờ báo thành công thiếu dữ liệu). */
 export async function incrRun(db, { project, prevList = [], key = '', commit = null, now = Date.now, rnd, Timestamp, FieldPath, batch = LO_DOC, budget = Infinity, smallMax = CHEP_DU_TOI_DA, extraFiles = {}, cauTruc = null, cauTrucHienTai = null } = {}) {
-  const C = newCounter(), tuLuc = await gate(db, C);
+  const C = newCounter(), can = n => { if (C.total + n > budget) throw Error('het-ngan-sach-doc: không đủ ngân sách cho bước kế tiếp (' + (budget - C.total) + ' < ' + n + ') – bản gia tăng không ghi, chạy lại khi đủ ngân sách'); };
+  can(3); const tuLuc = await gate(db, C);
   const prev = latestComplete(prevList, project); if (!prev) throw Error('chua-co-ban-toan-bo: chạy chu kỳ toàn bộ trước');
   const ok = prevList.filter(x => x.M.complete && x.M.project === project), chain = restoreChain(ok, prev.id), base = ok.find(x => x.id === chain[0]);
   if (!base.M.chuKy || ns(base.M.markPlan || base.M.markStart) < ns(tuLuc)) throw Error('nen-truoc-theo-doi: chuỗi hiện tại dựa trên bản toàn bộ lập TRƯỚC khi bật theo dõi thay đổi (hoặc bản kiểu cũ) – chạy chu kỳ toàn bộ mới');
@@ -504,7 +599,7 @@ export async function incrRun(db, { project, prevList = [], key = '', commit = n
       await readAllUnit(db, u, C, FieldPath, batch, { budget, onPage: ds => ds.forEach(d => add(d, patternOf(d.ref.path))) }); chepDu.push(u.id);
       theoDoi.push({ donVi: u.id, cach: 'chep-du', ngoaiSoDo: true }); canhBao.push(`ngoai-so-do: nhóm con "${u.ten}" (${u.mau.join(', ')}) chưa có trong sơ đồ – đã chép đủ; cần bổ sung sơ đồ + Rules`); continue; }
     if (u.loai === 'goc' && u.ten !== '_xoa') {
-      let n = null; if (!u.ngoaiSoDo) { n = (await db.collection(u.ten).count().get()).data().count; C.count += Math.max(1, Math.ceil(n / 1000)); }
+      let n = null; if (!u.ngoaiSoDo) { can(1); n = (await db.collection(u.ten).limit(smallMax + 1).count().get()).data().count; C.count += 1; }   // GĐ 2.3.4.3: đếm có giới hạn → đúng 1 lượt
       if (u.ngoaiSoDo || n <= smallMax) { await readAllUnit(db, u, C, FieldPath, batch, { budget, onPage: ds => ds.forEach(d => add(d, u.ten)) }); chepDu.push(u.ten);
         theoDoi.push({ donVi: u.id, cach: 'chep-du', ngoaiSoDo: !!u.ngoaiSoDo }); if (u.ngoaiSoDo) canhBao.push(`ngoai-so-do: collection gốc "${u.ten}" chưa có trong sơ đồ – đã chép đủ; cần bổ sung sơ đồ + Rules`); continue; } }
     for (const d of await readChanged(db, u, since, C, FieldPath, batch, budget)) { const pat = patternOf(d.ref.path);
@@ -512,7 +607,7 @@ export async function incrRun(db, { project, prevList = [], key = '', commit = n
     theoDoi.push({ donVi: u.id, cach: 'dau-thay-doi-may-chu (_u > mốc bản trước − 60 s)', ngoaiSoDo: false });
   }
   if (C.total > budget) throw Error('het-ngan-sach-doc');
-  const markEnd = await serverMark(db); C.moc++;
+  can(1); const markEnd = await serverMark(db); C.moc++;
   const parts = packParts(docs, key), files = {}; for (const p of parts) files[p.name] = p.buf; for (const [n, b] of Object.entries(extraFiles)) files[n] = b;
   const M = { id, version: VERSION, schema: SCHEMA, project, kind: 'incr', startedAt, endedAt: now(), markStart, markEnd, prev: prev.id, since: enc(since), commit,
     collections: [...new Set([...roots, ...chepDu])].sort(), chepDu, theoDoi, canhBao, counts, docs: docs.length, reads: C.total, docLuot: { ...C, total: C.total }, encrypted: !!key,
@@ -520,7 +615,9 @@ export async function incrRun(db, { project, prevList = [], key = '', commit = n
     parts: parts.map(p => ({ name: p.name, docs: p.docs, sha256: sha256(p.buf) })), sha256: Object.fromEntries(Object.entries(files).map(([n, b]) => [n, sha256(b)])), complete: true,
     phamVi: { cauTruc: ct, soDoSha: SO_DO_SHA, mau: [...new Set([...mauCuaDonVi(unitsI), ...roots])].sort() } };
   // trạng thái: chứng minh phạm vi TẠI MỐC cần lần quét bắt đầu sau mốc (thường có ở lần quét định kỳ sau – sao-luu.mjs --kieu quet-cau-truc xác minh lại các điểm)
-  const chainMs = [...chain.map(cid => ok.find(x => x.id === cid).M), M], v = xacMinhPhamVi(chainMs, cauTrucHienTai);
+  const chainMs = [...chain.map(cid => ok.find(x => x.id === cid).M), M]; let v = xacMinhPhamVi(chainMs, cauTrucHienTai);
+  // GĐ 2.3.4.3: VERIFIED theo MẪU chưa đủ – cần kiểm theo ĐƯỜNG DẪN (sao-luu.mjs --kieu quet-cau-truc nạp cả chuỗi để kiểm) → lúc tạo bản: UNVERIFIED
+  if (v.trangThai === 'VERIFIED') v = { ...v, trangThai: 'UNVERIFIED', lyDo: 'phạm vi mẫu đạt – chờ kiểm kê theo đường dẫn (cha ảo) ở lần kiểm kê sau mốc' };
   M.xacMinhPhamVi = v; M.trangThai = v.trangThai === 'INCOMPLETE' ? 'INCOMPLETE' : v.trangThai === 'UNVERIFIED' ? 'UNVERIFIED' : canhBao.length ? 'COMPLETE_WITH_WARNINGS' : 'COMPLETE_VERIFIED';
   if (v.trangThai !== 'VERIFIED') canhBao.push('chua-xac-minh-pham-vi-tai-moc: ' + v.lyDo);
   return { id, M, files };
@@ -534,7 +631,7 @@ export async function cycleStart(db, { project, store, perPart = PART_DOCS, batc
   const markStart = await serverMark(db); C.moc++; const roots = (await db.listCollections()).map(c => c.id); C.list++;
   const ct = danhGiaCauTruc(cauTruc, startedAt), units = planUnits(roots, ct.hopLe ? ct.nhomNgoai : {}), uocTinh = {};
   // ước tính số tài liệu (đếm 1 lượt / 1.000 tài liệu) – BỎ QUA nếu ngân sách không đủ (không vượt ngân sách chỉ để ước tính)
-  if (C.total + units.length <= budget) for (const u of units) { const n = (await (u.loai === 'goc' ? db.collection(u.ten) : db.collectionGroup(u.ten)).count().get()).data().count; C.count += Math.max(1, Math.ceil(n / 1000)); uocTinh[u.id] = n; if (C.total >= budget) break; }
+  if (C.total + units.length <= budget) for (const u of units) { const n = (await (u.loai === 'goc' ? db.collection(u.ten) : db.collectionGroup(u.ten)).limit(1000).count().get()).data().count; C.count += 1; uocTinh[u.id] = n; if (C.total >= budget) break; }   // đếm tới 1.000 = đúng 1 lượt (≥1.000 ghi 1.000)
   const coUoc = units.every(u => u.id in uocTinh);
   const body = { cycleId, version: VERSION, schema: SCHEMA, project, startedAt, markStart, theoDoiTuLuc: tuLuc, roots: [...new Set([...SO_DO.goc, ...roots])].sort(), units, uocTinh: coUoc ? uocTinh : null,
     perPart, batch, soPhanDuKien: coUoc ? units.reduce((s, u) => s + Math.max(1, Math.ceil(uocTinh[u.id] / perPart)), 0) : null, commit, docLuotLapKeHoach: { ...C, total: C.total }, soDoSha: SO_DO_SHA, cauTruc: ct };
@@ -623,7 +720,11 @@ export async function cycleStep(db, { store, key = '', budget = Infinity, Timest
   // Sửa lỗi QA 2.3.4.2 #1: KHÔNG suy "đã xác minh" từ chứng nhận lập TRƯỚC mốc. Phạm vi tại mốc P (= đầu vòng bắt kịp cuối) chỉ được chứng minh bằng lần quét
   // bắt đầu SAU P (cauTrucHienTai) – nếu không có: UNVERIFIED (dữ liệu chép đủ theo kế hoạch, nhưng KHÔNG dùng làm điểm khôi phục đã xác minh cho tới khi quét lại).
   const mauCK = [...new Set([...mauCuaDonVi(plan.units), ...plan.roots, ...(bk.collectionMoi || [])])].sort();
-  const vXM = xacMinhPhamVi([{ markStart: bk.mark, phamVi: { mau: mauCK } }], cauTrucHienTai);
+  let vXM = xacMinhPhamVi([{ markStart: bk.mark, phamVi: { mau: mauCK } }], cauTrucHienTai);
+  if (vXM.trangThai === 'VERIFIED') { const dd = cauTrucHienTai && cauTrucHienTai.phienBan === KIEM_KE_PHIEN_BAN && cauTrucHienTai.duongDan;   // GĐ 2.3.4.3: kiểm theo đường dẫn ngay nếu có kiểm kê sau mốc
+    if (!dd) vXM = { ...vXM, trangThai: 'UNVERIFIED', lyDo: 'phạm vi mẫu đạt – chờ kiểm kê theo đường dẫn (cha ảo) ở lần kiểm kê sau mốc' };
+    else { const Bx = buildState([{ id: plan.cycleId, M: { markStart: bk.mark, kind: 'full', collections: [...new Set([...plan.roots, ...bk.collectionMoi])] }, docs: nap.docs }]), k = kiemTheoDuongDan(Bx, dd);
+      if (k.thieu.length || k.khac.length) vXM = { ...vXM, trangThai: 'INCOMPLETE', lyDo: `kiểm kê độc lập: ${k.thieu.length} tài liệu có tại mốc nhưng thiếu trong bản sao, ${k.khac.length} khác phiên bản` }; else vXM = { ...vXM, phienBan: KIEM_KE_PHIEN_BAN }; } }
   if (vXM.trangThai === 'INCOMPLETE') canhBaoPhamVi.push('thieu-pham-vi: ' + vXM.lyDo); else if (vXM.trangThai !== 'VERIFIED') canhBaoPhamVi.push('chua-xac-minh-pham-vi-tai-moc: ' + vXM.lyDo);
   const canhBaoKhac = canhBaoPhamVi.filter(c => !/^chua-xac-minh-pham-vi|^thieu-pham-vi/.test(c)).length + bk.canhBao.length;
   const trangThai = vXM.trangThai === 'INCOMPLETE' ? 'INCOMPLETE' : vXM.trangThai !== 'VERIFIED' ? 'UNVERIFIED' : canhBaoKhac ? 'COMPLETE_WITH_WARNINGS' : 'COMPLETE_VERIFIED';
@@ -667,9 +768,18 @@ async function layKhoa(db, T, { ke, khoaHetHanMs }) {
  *  luuTienDo(obj): checkpoint bền (CLI ghi tệp). Trả { mode, moc, chuoi, keHoach, xungDot, daGhi, doiSoat, exit, checkpoint }.
  *  exit: 0 đạt · 3 chuỗi / đích / phạm vi không hợp lệ · 4 gián đoạn giả lập · 5 còn xung đột · 6 đối soát sai · 7 XUNG ĐỘT GHI ĐỒNG THỜI (đã dừng, giữ dữ liệu) · 10 đích bị khóa. */
 export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = false, T, stopAfter = Infinity, batchSize = 400, phamVi = null, chapNhanChuaXacMinh = false,
-  khoaHetHanMs = KHOA_HET_HAN_MS, luuTienDo = null } = {}) {
+  khoaHetHanMs = KHOA_HET_HAN_MS, luuTienDo = null, kiemKe = null, nganSachDich = null, truocDoiSoat = null } = {}) {
   const B = buildState(sets), rep = { mode, moc: nsIso(B.P), chuoi: sets.map(s => s.id), ghiChu: B.notes, exit: 0 };
   const mauChuoi = [...new Set(sets.flatMap(x => (x.M && x.M.phamVi && x.M.phamVi.mau) || []))];
+  // GĐ 2.3.4.3 – CỔNG THEO ĐƯỜNG DẪN trước khi chạm vào đích: điểm VERIFIED theo mẫu chưa đủ. Phải có KIỂM KÊ CÂY phiên bản 3 (kiemKe.duongDan hoặc
+  // phamVi._duongDan) và mọi tài liệu có tại mốc phải nằm trong trạng thái bản sao đúng phiên bản. Chứng nhận / kết quả xác minh kiểu cũ → UNVERIFIED.
+  const dd = (kiemKe && kiemKe.phienBan === KIEM_KE_PHIEN_BAN && !kiemKe.loiKiemKe && kiemKe.duongDan) || (phamVi && phamVi._duongDan) || null;
+  if (phamVi && phamVi.trangThai === 'VERIFIED') {
+    if (!dd) phamVi = { ...phamVi, trangThai: 'UNVERIFIED', lyDo: 'kết quả xác minh kiểu cũ (chỉ theo mẫu, ≤ 2.3.4.2) – chưa kiểm kê cây theo đường dẫn gồm cha ảo; chạy kiểm kê lại' + (kiemKe && kiemKe.loiKiemKe ? ' (' + kiemKe.loiKiemKe + ')' : '') };
+    else { const k = kiemTheoDuongDan(B, dd); rep.theoDuongDan = { kiem: k.kiem, thieu: k.thieu.length, khac: k.khac.length, taoSauMoc: k.taoSauMoc };
+      if (k.thieu.length || k.khac.length) phamVi = { ...phamVi, trangThai: 'INCOMPLETE', thieuDuongDan: k.thieu.slice(0, 50), khacDuongDan: k.khac.slice(0, 50),
+        lyDo: `kiểm kê độc lập: ${k.thieu.length} tài liệu có tại mốc nhưng thiếu trong bản sao${k.thieu.length ? ' (vd ' + k.thieu.slice(0, 3).join(', ') + ')' : ''}, ${k.khac.length} khác phiên bản` };
+      else phamVi = { ...phamVi, phienBan: KIEM_KE_PHIEN_BAN }; } }
   if (phamVi) { rep.phamVi = phamVi;
     if (phamVi.trangThai === 'INCOMPLETE') { rep.exit = 3; rep.loi = 'PHẠM VI KHÔNG ĐỦ – ' + phamVi.lyDo + ' – không khôi phục từ điểm này'; return rep; }
     if (phamVi.trangThai !== 'VERIFIED' && !chapNhanChuaXacMinh) { rep.exit = 3; rep.loi = 'ĐIỂM CHƯA XÁC MINH PHẠM VI TẠI MỐC – ' + phamVi.lyDo + ' (quét cấu trúc lại, hoặc --chap-nhan-chua-xac-minh để khôi phục THỬ, kết quả không được coi là đã xác minh)'; return rep; }
@@ -682,7 +792,7 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
   if (mode === 'A') {
     const pid = T.projectId || db.projectId; if (pid && sets.some(x => x.M && x.M.project === pid)) { rep.exit = 3; rep.loi = 'đích A trùng project nguồn – chế độ A chỉ khôi phục vào CSDL CÔ LẬP'; return rep; }
     const pl = planEmpty(B); ghi = pl.ghi; conflicts = pl.xungDot; rep.keHoach = { ghi: ghi.length, khongCoTaiMoc: pl.khongCo };
-    cur = await readTree(db); rep.docTruoc = cur.C.total;   // danh mục đích độc lập (cây thật), không theo sơ đồ
+    cur = await readTree(db, { nganSach: nganSachDich }); rep.docTruoc = cur.C.total;   // danh mục đích độc lập (cây thật), không theo sơ đồ
     const want = new Map(ghi.map(x => [x.path, x.data]));
     if (cur.map.size || cur.aoCha.length) { const bad = [...cur.map].filter(([p, d]) => !want.has(p) || !same(want.get(p), d));
       if (bad.length || cur.aoCha.some(p => !ghi.some(x => x.path.startsWith(p + '/')))) { rep.exit = 3; rep.khacBiet = bad.slice(0, 20).map(([p, d]) => ({ path: p, loi: !want.has(p) ? 'thua' : kieuSach(want.get(p)) !== kieuSach(d) ? 'khac-kieu' : 'khac-noi-dung' }));
@@ -695,6 +805,8 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
     ghi = pl.ghi; conflicts = pl.xungDot; before = curMap;
     rep.keHoach = { ghi: 0, giongNhau: pl.giongNhau, giuThayDoiSauMoc: pl.giuThayDoiSauMoc, boQuaDaXoaHopLe: pl.boQuaDaXoaHopLe, khongCoTaiMoc: pl.khongCoTaiMoc };
   }
+  // GĐ 2.3.4.3: tài liệu đã XÓA HỢP LỆ sau mốc (có nhật ký xóa) KHÔNG tự hồi sinh; chỉ khôi phục khi tệp phê duyệt ghi rõ "ghi-ban" + bản + updateTime cho đúng đường dẫn đó (xóa nhầm).
+  if (mode === 'B' && rep.keHoach.boQuaDaXoaHopLe) conflicts = [...conflicts, ...rep.keHoach.boQuaDaXoaHopLe.filter(p => approval[p]).map(p => ({ path: p, lyDo: 'da-xoa-hop-le-sau-moc (phê duyệt khôi phục xóa nhầm)', phienBan: vlist(B.versions, p) }))];
   const ap = applyApproval(B, conflicts, approval, { live: mode === 'B', exists: p => !!(before && before.get(p)) });
   ghi = [...ghi, ...ap.ghiThem]; rep.xungDot = ap.conLai; rep.loiPheDuyet = ap.loi; rep.keHoach.ghi = ghi.length;
   if (ap.conLai.length || ap.loi.length) { rep.exit = 5; rep.loi = `${ap.conLai.length} xung đột chưa có phê duyệt${ap.loi.length ? `, ${ap.loi.length} phê duyệt không hợp lệ` : ''} – KHÔNG ghi. Đối soát và lập tệp phê duyệt (--phe-duyet).`; return rep; }
@@ -724,12 +836,19 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
   }
   rep.daGhi = n;
   // ĐỐI SOÁT SAU KHÔI PHỤC: A → so KẾ HOẠCH với DANH MỤC ĐÍCH ĐỘC LẬP (duyệt cây): THIẾU / THỪA / KHÁC nội dung / KHÁC kiểu
-  if (mode === 'A') { const after = await readTree(db), exp = new Map(ghi.map(x => [x.path, x.data])); rep.docSau = after.C.total; rep.doiSoat = diffState(exp, after.map); }
+  if (truocDoiSoat) await truocDoiSoat();   // CHỈ bộ thử: tạo sự cố giữa lúc ghi xong và lúc đối soát (P0-24)
+  if (mode === 'A') { const after = await readTree(db, { nganSach: nganSachDich }), exp = new Map(ghi.map(x => [x.path, x.data])); rep.docSau = after.C.total; rep.doiSoat = diffState(exp, after.map);
+    // LỚP 3 (GĐ 2.3.4.3): đích so với KIỂM KÊ NGUỒN độc lập – mọi tài liệu có thật tại mốc (tạo ≤ P) phải có ở đích, kể cả khi kế hoạch / bản sao đã thiếu.
+    if (dd) { const boQ = BO_QUA_MAU(), seen = new Set(rep.doiSoat.map(x => x.path)); let kiem3 = 0;
+      for (const [p, ton, c] of dd) { if (!ton || BigInt(c) > B.P || boQ.has(patternOf(p)) || p.startsWith(KHOA_KP + '/')) continue; kiem3++;
+        if (!after.map.has(p) && !seen.has(p)) rep.doiSoat.push({ path: p, loi: 'thieu-so-voi-kiem-ke-nguon' }); }
+      rep.lop3 = { kiem: kiem3, cach: 'đích (duyệt cây) ↔ kiểm kê nguồn sau mốc (duyệt cây, độc lập với bản sao)' }; } else rep.lop3 = { kiem: 0, lyDo: 'không có kiểm kê nguồn phiên bản 3 – chỉ đối soát với kế hoạch' }; }
   else { const exp = new Map(), act = new Map(), keys = [...before.keys()];
     for (const p of keys) { const s = await db.doc(p).get(); if (s.exists) act.set(p, enc(s.data())); const w = ghi.find(x => x.path === p); const b0 = before.get(p);
       if (w) exp.set(p, w.data); else if (b0) exp.set(p, b0.d); }
     rep.doiSoat = diffState(exp, act); }
   if (rep.doiSoat.length) { rep.exit = 6; rep.loi = `ĐỐI SOÁT SAI ${rep.doiSoat.length} tài liệu`; }
   return rep;
+  } catch (e) { if (e.code !== 'HET_NGAN_SACH') throw e; rep.exit = 11; rep.trangThaiChuan = 'PAUSED'; rep.loi = 'PAUSED – ' + e.message + ' (dữ liệu đã ghi giữ nguyên; chạy lại cùng lệnh để tiếp tục / đối soát)'; return rep;
   } finally { await traKhoa(); }   // tiến trình CHẾT (SIGKILL / mất điện) không tới được đây → khóa còn lại, lần chạy sau tiếp quản khi hết hạn (khoaHetHanMs)
 }

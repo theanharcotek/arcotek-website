@@ -19,3 +19,5 @@ export function batDemLuot(db) {
     if (agg) boc(Object.getPrototypeOf(agg), 'get', r => { const c = r.data().count; return Math.max(1, Math.ceil(c / 1000)); }); }
   const b0 = bo.n; return () => bo.n - b0;
 }
+/** GĐ 2.3.4.3: RPC phân trang thô (ListDocuments / ListCollectionIds gọi qua lớp gRPC của SDK, không qua phương thức công khai) báo số lượt vào cùng sổ đo. */
+export const ghiLuotTho = n => { if (sau === 0) bo.n += n; };

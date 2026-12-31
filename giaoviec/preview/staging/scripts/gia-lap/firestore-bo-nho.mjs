@@ -36,7 +36,7 @@ const cmpPath = (a, b) => { const A = a.split('/'), B = b.split('/'); for (let i
  *  opts.persist: { load(): {clk, p:{path:{d(ser),u,c}}} | null, save(state) } – lưu tệp cho nhiều tiến trình (firebase-admin-gia-lap). */
 export function makeDb({ clock = 'tick', t0Ms = 1767000000000, persist = null, name = 'db' } = {}) {
   let M = new Map(), clk = BigInt(t0Ms) * 1000000n;
-  const db = { name, projectId: name, hooks: { beforeQuery: null, beforeGetDoc: null, beforeCommit: null }, stats: { doc: 0, rong: 0, list: 0, count: 0, ghi: 0 } };
+  const db = { name, projectId: name, hooks: { beforeQuery: null, beforeGetDoc: null, beforeCommit: null, afterListPage: null, beforeListPage: null }, stats: { doc: 0, rong: 0, list: 0, count: 0, ghi: 0 } };
   const loadP = () => { if (!persist) return; const S = persist.load(); if (!S) return; clk = BigInt(S.clk); M = new Map(Object.entries(S.p).map(([k, x]) => [k, { d: des(x.d, db), u: BigInt(x.u), c: BigInt(x.c) }])); };
   const saveP = () => { if (!persist) return; persist.save({ clk: String(clk), p: Object.fromEntries([...M].map(([k, x]) => [k, { d: ser(x.d), u: String(x.u), c: String(x.c) }])) }); };
   const tick = () => { if (clock === 'real') { const t = BigInt(Date.now()) * 1000000n; clk = t > clk ? t : clk + 1000n; } else clk += 1000000n; return clk; };
@@ -89,6 +89,19 @@ export function makeDb({ clock = 'tick', t0Ms = 1767000000000, persist = null, n
   }
   const colRef = path => ({ ...query({ kind: 'col', path }), path, id: path.split('/').pop(), doc: id => ref(path + '/' + id),
     listDocuments: async () => op(() => { const r = [...new Set([...M.keys()].filter(k => k.startsWith(path + '/') && depth(k) > depth(path)).map(k => k.split('/').slice(0, depth(path) + 1).join('/')))].sort().map(ref); db.stats.doc += Math.max(1, r.length); return r; }) });
+  // GĐ 2.3.4.3: LIỆT KÊ CÓ PHÂN TRANG như RPC ListDocuments(showMissing=true, pageSize, pageToken) và ListCollectionIds(pageSize, pageToken) của Firestore –
+  // trả cả tài liệu KHÔNG tồn tại nhưng có tài liệu con (cha ảo: ton=false, không có createTime / updateTime). Mỗi tài liệu trả về = 1 lượt; trang rỗng = 1 lượt.
+  db.__lietKeTrang = async (colPath, { pageSize = 300, pageToken = null } = {}) => { if (db.hooks.beforeListPage) await db.hooks.beforeListPage(colPath); return op(() => { tick();
+    const all = [...new Set([...M.keys()].filter(k => k.startsWith(colPath + '/') && depth(k) > depth(colPath)).map(k => k.split('/').slice(0, depth(colPath) + 1).join('/')))].sort(cmpPath);
+    const from = pageToken ? all.findIndex(k => cmpPath(k, pageToken) > 0) : 0, chunk = from < 0 ? [] : all.slice(from, from + pageSize);
+    db.stats.doc += Math.max(1, chunk.length); if (db.hooks.afterListPage) db.hooks.afterListPage(colPath, chunk);
+    return { items: chunk.map(k => { const x = M.get(k); return { path: k, ton: !!x, c: x ? x.c : null, u: x ? x.u : null }; }), next: from >= 0 && from + pageSize < all.length ? chunk[chunk.length - 1] : null }; }); };
+  db.__lietKeConTrang = async (docPath, { pageSize = 300, pageToken = null } = {}) => op(() => { tick(); db.stats.list++;
+    const ids = subCols(docPath).map(c => c.id), from = pageToken ? ids.findIndex(x => x > pageToken) : 0, chunk = from < 0 ? [] : ids.slice(from, from + pageSize);
+    return { ids: chunk, next: from >= 0 && from + pageSize < ids.length ? chunk[chunk.length - 1] : null }; });
+  db.__lietKeGocTrang = async ({ pageSize = 300, pageToken = null } = {}) => op(() => { tick(); db.stats.list++;
+    const ids = [...new Set([...M.keys()].map(k => k.split('/')[0]))].sort(), from = pageToken ? ids.findIndex(x => x > pageToken) : 0, chunk = from < 0 ? [] : ids.slice(from, from + pageSize);
+    return { ids: chunk, next: from >= 0 && from + pageSize < ids.length ? chunk[chunk.length - 1] : null }; });
   db.doc = ref; db.collection = colRef; db.collectionGroup = name => query({ kind: 'group', name });
   db.getAll = async (...rs) => { const out = []; for (const r of rs) out.push(await r.get()); return out; };
   db.listCollections = async () => op(() => { db.stats.list++; return [...new Set([...M.keys()].map(k => k.split('/')[0]))].sort().map(colRef); });
