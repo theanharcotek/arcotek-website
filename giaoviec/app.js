@@ -138,6 +138,13 @@ const activeUsers = () => Object.values(S.users).filter(u => u.active).sort((a, 
 const allTemplates = () => [...BUILTIN, ...S.templates];
 const getTask = id => S.tasks.find(t => t.id === id);
 
+/* GĐ 2.3.5 – NHÃN MÔI TRƯỜNG: mọi project KHÁC production (Staging / demo- Emulator) hiện dải cam "MÔI TRƯỜNG THỬ NGHIỆM" + tiền tố tiêu đề, để không nhầm với nghiệp vụ thật. */
+const PROJECT_PRODUCTION = 'arcotek-giaoviec';
+const laThuNghiem = () => !!(firebaseConfig && firebaseConfig.projectId && firebaseConfig.projectId !== PROJECT_PRODUCTION);
+function envBanner() { if (!laThuNghiem()) return; const b = document.createElement('div'); b.id = 'envBanner';
+  b.style.cssText = 'position:sticky;top:0;z-index:170;background:repeating-linear-gradient(45deg,#F97316,#F97316 14px,#EA580C 14px,#EA580C 28px);color:#fff;padding:5px 12px;font:700 13px "Be Vietnam Pro",system-ui;text-align:center;letter-spacing:.3px';
+  b.textContent = `MÔI TRƯỜNG THỬ NGHIỆM – ${firebaseConfig.projectId} – dữ liệu giả, không dùng cho nghiệp vụ thật`; document.body.prepend(b); document.title = '[THỬ NGHIỆM] ' + document.title; }
+
 /* ================= firebase ================= */
 const configured = firebaseConfig && firebaseConfig.apiKey && !/DAN_API_KEY/.test(firebaseConfig.apiKey);
 let app, auth, db;
@@ -146,6 +153,7 @@ if (!configured) {
     <h1>Chưa cấu hình Firebase</h1><p class="c">Mở file <b>giaoviec/firebase-config.js</b> và dán cấu hình Web app của project Firebase vào, rồi tải lại trang.</p></div></div>`;
 } else {
   app = initializeApp(firebaseConfig);
+  envBanner();
   auth = getAuth(app);
   db = getFirestore(app);
   onAuthStateChanged(auth, onAuth);
@@ -183,7 +191,7 @@ async function onAuth(u) {
 function maintBanner() { let b = document.getElementById('mtBanner'); if (!(S.maint && S.maint.active)) { b && b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'mtBanner'; b.style.cssText = 'position:sticky;top:0;z-index:150;background:#FDF0E7;color:#7A2E00;border-bottom:1px solid #E8B48A;padding:6px 12px;font:600 13px "Be Vietnam Pro",system-ui;text-align:center'; document.body.prepend(b); }
   b.textContent = `Hệ thống đang ${S.maint.mode === 'chot-so' ? 'CHỐT SỔ' : 'BẢO TRÌ'} – chỉ đọc. Thao tác ghi (kho, việc, chi phí, tải tệp) tạm khóa.`; }
-function loadMaint() { getDoc(doc(db, 'system', 'bao_tri')).then(x => { S.maint = x.exists() && x.data().active ? x.data() : null; maintBanner(); }).catch(() => {});
+function loadMaint() { setTimeout(() => { try { apMucTaiNguyen(); } catch {} }, 8000); getDoc(doc(db, 'system', 'bao_tri')).then(x => { S.maint = x.exists() && x.data().active ? x.data() : null; maintBanner(); }).catch(() => {});
   getDoc(doc(db, 'system', 'tiet_kiem')).then(x => { const v = !(x.exists() && x.data().on === false); if (v !== S.saver) { S.saver = v; if (S.me) startData(); } }).catch(() => {}); }   // GĐ 2.3.4.1: tiết kiệm MẶC ĐỊNH BẬT (chỉ tắt khi system/tiet_kiem.on === false)
 /* GĐ 2.3.4.1 – NHIỀU TAB: chế độ tiết kiệm chỉ để MỘT tab / trình duyệt nghe dữ liệu (tab mở sau nhận quyền, tab cũ tạm dừng đồng bộ, bấm để dùng lại) → không nhân đôi lượt đọc. */
 const TAB_ID = Math.random().toString(36).slice(2); let tabBC = null; try { tabBC = new BroadcastChannel('arcotek-giaoviec-tab'); } catch {}
@@ -716,7 +724,7 @@ function vDash(a) {
   const sk = $('#srvk'), paint = c => { sk.innerHTML = `<div class="hint" style="margin:-4px 0 10px">${ic('list-checks', 13)} Trên máy chủ (${esc(c.scope)}): <b>${c.total}</b> công việc · đang làm <b>${c.open}</b> · quá hạn <b style="color:var(--bad)">${c.overdue}</b>. Các ô bên dưới tính trên <b>${S.tasks.length}</b> công việc đã tải gần nhất${S.taskMore ? ' (còn dữ liệu cũ hơn chưa tải)' : ''}. Cập nhật lúc ${new Date(c.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · <a href="#" id="srvR">Làm mới</a></div>`;
     const rb = $('#srvR', sk); rb && (rb.onclick = e => { e.preventDefault(); S._cnt = null; sk.innerHTML = '<div class="hint" style="margin:-4px 0 10px">Đang đếm trên máy chủ…</div>'; serverCounts().then(c2 => { S._cnt = c2; paint(c2); }).catch(err => toast(errMsg(err))); }); };
   // GĐ 2.3.3: số đếm máy chủ giữ 10 phút (chế độ tiết kiệm: 30 phút); làm mới thủ công khi cần → không đếm lại mỗi lần mở Tổng quan
-  if (S._cnt && Date.now() - S._cnt.at < (S.saver ? 30 : 10) * 60e3) paint(S._cnt); else serverCounts().then(c => { S._cnt = c; if (document.body.contains(sk)) paint(c); }).catch(() => { sk.innerHTML = `<div class="hint" style="margin:-4px 0 10px">Các ô bên dưới tính trên ${S.tasks.length} công việc đã tải gần nhất.</div>`; });
+  if (S._cnt && Date.now() - S._cnt.at < ((S.resMuc || 0) >= 80 ? 60 : S.saver ? 30 : 10) * 60e3) paint(S._cnt); else serverCounts().then(c => { S._cnt = c; if (document.body.contains(sk)) paint(c); }).catch(() => { sk.innerHTML = `<div class="hint" style="margin:-4px 0 10px">Các ô bên dưới tính trên ${S.tasks.length} công việc đã tải gần nhất.</div>`; });
   $('#dTime').onchange = e => { S.f.time = e.target.value; drawDash(); };
   $('#dUser') && ($('#dUser').onchange = e => { S.f.user = e.target.value; drawDash(); });
   wireScope(a, drawDash);
@@ -1936,7 +1944,7 @@ function resEstimate(nUsers, saver) {
 /** GĐ 2.3.4 – CỔNG THAO TÁC NẶNG (đối soát toàn bộ, đếm tài liệu…): mức ƯỚC TÍNH ≥ 80% → hỏi xác nhận kèm số lượt đọc ước tính; ≥ 90% → chỉ BGĐ / quản trị được chạy.
  *  KHÔNG bao giờ bỏ ghi chi phí, nhật ký, kiểm quyền hay kiểm toàn vẹn – chỉ hoãn thao tác không thiết yếu. */
 async function heavyGate(estReads, label) {
-  const users = Object.values(S.users || {}).filter(u => u.active !== false).length || 1, p = Math.round((resEstimate(users, S.saver).reads + estReads) / QUOTA.reads * 100);
+  const users = Object.values(S.users || {}).filter(u => u.active !== false).length || 1, p = Math.max(Math.round((resEstimate(users, S.saver).reads + estReads) / QUOTA.reads * 100), (S.resPct || 0) + Math.round(estReads / QUOTA.reads * 100));
   if (p >= 90 && !canRes()) { toast(`Hệ thống đang ở mức ƯỚC TÍNH ${p}% hạn mức đọc – "${label}" tạm hoãn, liên hệ Ban giám đốc.`); return false; }
   if (p >= 80) return confirmBox('Thao tác tốn hạn mức', `"${label}" ước tính ~${estReads.toLocaleString('vi-VN')} lượt đọc. Mức ƯỚC TÍNH sau thao tác: ${p}% hạn mức đọc / ngày${p >= 90 ? ' (NGUY CƠ GIÁN ĐOẠN)' : ''}. Tiếp tục?`, 'Tiếp tục', p >= 90);
   return true;
@@ -1945,6 +1953,24 @@ const LBL = { that: ['THẬT', 'b-done'], uoc: ['ƯỚC TÍNH', 'b-soon'], phien
 const tag = k => `<span class="b2 ${LBL[k][1]}" style="font-size:11px">${LBL[k][0]}</span>`;
 /** Mức cảnh báo theo % hạn mức ngày: 60 theo dõi · 80 cảnh báo · 90 nguy cơ gián đoạn */
 const resLevel = p => p >= 90 ? ['c-over', 'NGUY CƠ GIÁN ĐOẠN (≥ 90%) – bật chế độ tiết kiệm ngay, hạn chế báo cáo / đối soát', 90] : p >= 80 ? ['c-over', 'Cảnh báo 80% – bật tiết kiệm', 80] : p >= 60 ? ['c-soon', 'Theo dõi (≥ 60%)', 60] : ['c-ok', 'Trong mục tiêu', 0];
+/* GĐ 2.3.5 – BỘ QUẢN LÝ TÀI NGUYÊN 4 MỨC (theo % hạn mức đọc / ngày, lấy số LỚN hơn giữa ước tính phía máy khách và sổ ngân sách máy sao lưu nếu đọc được).
+ *  < 60: bình thường · 60–80: cảnh báo quản trị, hạn chế tải lịch sử (chỉ công trình đang mở) · 80–90: bật tiết kiệm tại máy, giãn làm mới số đếm 60 phút, hoãn tác vụ nền
+ *  > 90: dải cảnh báo cho mọi người, thao tác nặng chỉ BGĐ/quản trị (heavyGate). KHÔNG BAO GIỜ: xóa dữ liệu, tắt kiểm quyền / nhật ký / kiểm toàn vẹn, tự nâng gói trả phí.
+ *  Số liệu là ƯỚC TÍNH (không phải số tính phí) – luôn ghi nhãn. */
+const RES_MUC = [[90, 'TRÊN 90%: ưu tiên thao tác nghiệp vụ quan trọng; báo cáo / đối soát / đếm toàn bộ tạm hoãn (trừ BGĐ / quản trị)'], [80, '80–90%: đã bật tiết kiệm tại máy, giảm làm mới số đếm, hoãn tác vụ nền không cấp bách'],
+  [60, '60–80%: cảnh báo quản trị, chỉ tải công trình đang mở (hạn chế lịch sử)'], [0, 'Dưới 60%: hoạt động bình thường']];
+function mucTaiNguyen(pct) { return (RES_MUC.find(([m]) => pct >= m) || RES_MUC[3])[0]; }
+function apMucTaiNguyen(pctNgoai = 0) {   // pctNgoai: số từ nguồn khác (sổ máy sao lưu / kiểm thử) – lấy số LỚN hơn
+  const users = Object.values(S.users || {}).filter(u => u.active !== false).length || 7, uoc = Math.round(resEstimate(users, S.saver).reads / QUOTA.reads * 100);
+  const ap = pct => { const m = mucTaiNguyen(pct), cu = S.resMuc || 0; S.resMuc = m; S.resPct = pct;
+    if (m >= 60 && !S.saver) { S.saver = true; S.saverTuDong = true; if (S.me) startData(); }   // chỉ BẬT tiết kiệm tại máy này (không ghi system/tiet_kiem, không tắt gì)
+    resBanner(m, pct); if (m !== cu && m >= 80 && canRes()) toast(`Tài nguyên ƯỚC TÍNH ${pct}% hạn mức đọc – ${RES_MUC.find(x => x[0] === m)[1]}`); };
+  ap(Math.max(uoc, pctNgoai));
+  if (canRes()) getDoc(doc(db, 'system', 'sao_luu')).then(x => { const n = x.exists() && x.data().nganSachSaoLuu; if (n && n.daDung != null) ap(Math.max(uoc, pctNgoai, Math.round(n.daDung / QUOTA.reads * 100))); }).catch(() => {});
+}
+function resBanner(m, pct) { let b = document.getElementById('resBanner'); if (m < 90) { b && b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'resBanner'; b.style.cssText = 'position:sticky;top:0;z-index:155;background:#FEF2F2;color:#991B1B;border-bottom:1px solid #FCA5A5;padding:6px 12px;font:600 13px "Be Vietnam Pro",system-ui;text-align:center'; document.body.prepend(b); }
+  b.textContent = `Hạn mức đọc miễn phí hôm nay ƯỚC TÍNH ${pct}% – hệ thống ưu tiên thao tác nghiệp vụ; báo cáo / đối soát tạm hoãn. Không có dữ liệu nào bị xóa.`; }
 function drawRes(box) {
   const users = Object.values(S.users || {}).filter(u => u.active !== false).length, E = resEstimate(users, S.saver), pct = v => Math.round(v / QUOTA.reads * 100);
   const [cl, msg] = resLevel(pct(E.reads)), mins = Math.max(1, (Date.now() - METER.start) / 60e3);
@@ -1956,6 +1982,7 @@ function drawRes(box) {
       <tr><td>Lượt đọc của trình duyệt này từ lúc mở (${Math.round(mins)} phút)</td><td class="num r">${METER.reads.toLocaleString('vi-VN')}</td><td>${tag('phien')}</td><td>Chưa gồm đọc do Rules / Apps Script / script quản trị. Nhiều nhất: ${esc(Object.entries(METER.by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => k + ' ' + v).join(', ') || '—')}</td></tr>
       <tr><td>Lượt xóa / ngày (dự báo)</td><td class="num r">${(users * RES_G.xoa).toLocaleString('vi-VN')}</td><td>${tag('uoc')}</td><td>${Math.round(users * RES_G.xoa / QUOTA.deletes * 100)}% hạn mức 20.000 · không tự xóa lịch sử</td></tr>
       <tr><td>Dự phòng còn lại (đọc)</td><td class="num r">${Math.max(0, 100 - pct(E.reads))}%</td><td>${tag('uoc')}</td><td>${(QUOTA.reads - E.reads).toLocaleString('vi-VN')} lượt cho sao lưu / đối soát / sự cố</td></tr>
+      <tr><td>Mức tiết kiệm tự động (4 mức)</td><td class="num r">${S.resMuc != null ? (S.resPct || 0) + '%' : '—'}</td><td>${tag('uoc')}</td><td>${esc((RES_MUC.find(x => x[0] === (S.resMuc || 0)) || RES_MUC[3])[1])}${S.saverTuDong ? ' · tiết kiệm được BẬT TỰ ĐỘNG tại máy này' : ''} · không xóa dữ liệu, không tắt bảo mật, không nâng gói</td></tr>
       <tr><td>Băng thông ra (egress) / tháng</td><td class="num r">~${(E.reads * RES_G.kbTaiLieu * 30 / 2 ** 20).toFixed(2)} GiB</td><td>${tag('uoc')}</td><td>~${RES_G.kbTaiLieu} KiB / lượt đọc · hạn mức ${QUOTA_EGRESS_GIB_THANG} GiB / tháng (${Math.round(E.reads * RES_G.kbTaiLieu * 30 / 2 ** 20 / QUOTA_EGRESS_GIB_THANG * 100)}%)</td></tr>
       <tr><td>Dung lượng lưu trữ Firestore</td><td class="num r">—</td><td>${tag('chua')}</td><td>Hạn mức 1 GiB – xem Console (Usage → Storage) hoặc bấm "Đếm số tài liệu" để ước tính</td></tr>
       <tr><td>Đặt lại hạn mức ngày</td><td class="num r">${quotaReset().vn}</td><td>${tag('that')}</td><td>0 giờ giờ Thái Bình Dương (= 14:00 hoặc 15:00 giờ Việt Nam tùy giờ mùa hè Mỹ) · còn ~${Math.floor(quotaReset().conLaiPhut / 60)} giờ ${quotaReset().conLaiPhut % 60} phút</td></tr>
@@ -1982,7 +2009,7 @@ function drawRes(box) {
   $('#resSaver', box).onclick = async () => { try { await setDoc(doc(db, 'system', 'tiet_kiem'), { on: !S.saver, by: S.me.uid, byTs: serverTimestamp() }); S.saver = !S.saver; toast(S.saver ? 'Đã bật chế độ tiết kiệm.' : 'Đã tắt chế độ tiết kiệm.'); drawRes(box); } catch (err) { toast(errMsg(err)); } };
   Promise.all([getDoc(doc(db, 'system', 'sao_luu')).catch(() => null), getDoc(doc(db, 'system', 'canh_bao')).catch(() => null)]).then(async ([bk, al]) => {
     const b = bk && bk.exists() ? bk.data() : null;
-    $('#resBk', box).innerHTML = `<tr><td>Sao lưu gần nhất</td><td class="num r">${b ? fmtT(b.lastAt) : '—'}</td><td>${b ? tag('that') : tag('chua')}</td><td>${b ? `${esc(b.kind || '')} · ${(+b.docs || 0).toLocaleString('vi-VN')} tài liệu · ${esc(b.status || '')} · toàn bộ gần nhất ${fmtT(b.lastFullAt)}` : 'Chưa có bản sao lưu ghi nhận (script sao-luu.mjs ghi system/sao_luu)'}</td></tr>`;
+    $('#resBk', box).innerHTML = (b && b.xacMinhDiem ? `<tr><td>Mức xác minh điểm phục hồi</td><td class="num r">${(+b.xacMinhDiem.VERIFIED || 0)} đầy đủ · ${(+b.xacMinhDiem.VERIFIED_NHOM || 0)} theo nhóm</td><td>${tag('that')}</td><td>ĐẦY ĐỦ = kiểm kê cây độc lập (gồm cha ảo) · THEO NHÓM = mọi collection đã biết, chưa phủ nhóm con mới tạo ngoài ứng dụng · ${(+b.xacMinhDiem.INCOMPLETE || 0)} điểm THIẾU (không dùng)</td></tr>` : '') + `<tr><td>Sao lưu gần nhất</td><td class="num r">${b ? fmtT(b.lastAt) : '—'}</td><td>${b ? tag('that') : tag('chua')}</td><td>${b ? `${esc(b.kind || '')} · ${(+b.docs || 0).toLocaleString('vi-VN')} tài liệu · ${esc(b.status || '')} · toàn bộ gần nhất ${fmtT(b.lastFullAt)}` : 'Chưa có bản sao lưu ghi nhận (script sao-luu.mjs ghi system/sao_luu)'}</td></tr>`;
     const L = al && al.exists() ? al.data().list || [] : [], lvlNow = pct(E.reads) >= 90 ? 90 : pct(E.reads) >= 80 ? 80 : pct(E.reads) >= 60 ? 60 : 0;
     if (lvlNow && (!L.length || L[0].lvl !== lvlNow || Date.now() - L[0].at > 864e5)) { const nl = [{ at: Date.now(), lvl: lvlNow, reads: E.reads, src: 'uoc-tinh' }, ...L].slice(0, 20);
       try { await setDoc(doc(db, 'system', 'canh_bao'), { list: nl, by: S.me.uid, byTs: serverTimestamp() }); L.splice(0, L.length, ...nl); } catch {} }
@@ -2009,8 +2036,12 @@ function bkWarnings(b, now = Date.now()) { const w = [], h = x => x ? (now - x) 
   if (b.oDia && b.oDia.total && b.oDia.free / b.oDia.total * 100 < BK_CANH_BAO.diaConPct) w.push(['c-soon', `Ổ đĩa sao lưu gần đầy (còn ${Math.round(b.oDia.free / b.oDia.total * 100)}%)`]);
   // GĐ 2.3.4.3: điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – RPO tính theo điểm này, không theo lần chạy gần nhất
   const xm = b.xacMinhDiem && b.xacMinhDiem.phienBan === 3 ? b.xacMinhDiem : null;
-  if (!xm || !xm.mocTotCuoiMs) w.push(['c-over', 'Chưa có điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – chạy 09-QUET-CAU-TRUC sau chu kỳ toàn bộ']);
-  else if (h(xm.mocTotCuoiMs) > 24) w.push(['c-over', `Quá 24 giờ chưa có điểm phục hồi đã xác minh (hiện ${Math.round(h(xm.mocTotCuoiMs))} giờ)`]);
+  // GĐ 2.3.5 – hai mức: THEO NHÓM (hằng ngày) hoặc ĐẦY ĐỦ; lấy mốc mới hơn cho RPO đã xác minh 24 giờ; mức ĐẦY ĐỦ cảnh báo riêng khi > 8 ngày
+  const mocXm = xm ? Math.max(xm.mocTotCuoiMs || 0, xm.mocTotNhomMs || 0) : 0;
+  if (!xm || !mocXm) w.push(['c-over', 'Chưa có điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – chạy 09-QUET-CAU-TRUC sau chu kỳ toàn bộ']);
+  else if (h(mocXm) > 24) w.push(['c-over', `Quá 24 giờ chưa có điểm phục hồi đã xác minh (hiện ${Math.round(h(mocXm))} giờ)`]);
+  if (xm && xm.mocTotNhomMs && !xm.mocTotCuoiMs) w.push(['c-soon', 'Chưa có điểm XÁC MINH ĐẦY ĐỦ (kiểm kê cây) – mới có mức theo nhóm; chạy kiểm kê cây Chủ nhật']);
+  else if (xm && xm.mocTotCuoiMs && h(xm.mocTotCuoiMs) > 8 * 24) w.push(['c-over', `Điểm XÁC MINH ĐẦY ĐỦ (kiểm kê cây) đã ${Math.round(h(xm.mocTotCuoiMs) / 24)} ngày – quá hạn tuần`]);
   if (xm && xm.INCOMPLETE) w.push(['c-over', `${xm.INCOMPLETE} điểm khôi phục THIẾU DỮ LIỆU so với kiểm kê – không dùng; chạy chu kỳ toàn bộ mới`]);
   if (b.chuaBaoVe) w.push(['c-over', `Điểm mới nhất thiếu ${b.chuaBaoVe} tài liệu / nhóm so với kiểm kê – dữ liệu có nguy cơ chưa được sao lưu`]);
   if (b.chuKy && b.chuKy.trangThai === 'PAUSED' && h(b.byTs && b.byTs.toMillis ? b.byTs.toMillis() : b.lastAt) > 48) w.push(['c-soon', 'Chu kỳ toàn bộ bị gián đoạn / tạm dừng quá 48 giờ – kiểm tra máy sao lưu (05-TIEP-TUC-SAO-LUU)']);
@@ -4020,7 +4051,7 @@ function chatChanged(fromChats) {
 function updateChatBadge() {
   const n = Object.values(S.chats).filter(chatUnread).length;
   const b = $('#chatBadge'); if (b) { b.textContent = n; b.hidden = !n; }
-  document.title = (n ? `(${n}) ` : '') + CHAT_TITLE;
+  document.title = (laThuNghiem() ? '[THỬ NGHIỆM] ' : '') + (n ? `(${n}) ` : '') + CHAT_TITLE;
   syncBell();
 }
 function chatNotify(c) {

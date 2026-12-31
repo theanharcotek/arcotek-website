@@ -96,9 +96,9 @@ if (KIND === 'quet-cau-truc') { mkdirSync(QDIR, { recursive: true });
   const ct = r.chungNhan, ngoai = Object.entries(ct.nhomNgoai).map(([t, m]) => t + ' (' + m.join(', ') + ')');
   luuTT({ cauTruc: { ketThuc: ct.ketThuc, nhomNgoai: ct.nhomNgoai, gocNgoai: ct.gocNgoai, soChaKhongTonTai: ct.soChaKhongTonTai, soTaiLieu: ct.soTaiLieu, luot: ct.luot, phienBan: ct.phienBan }, kiemKe: { trangThai: 'COMPLETE', luc: new Date().toISOString() } });
   await trangThaiMay({ cauTruc: { at: ct.ketThuc, ngoaiSoDo: ngoai.length + ct.gocNgoai.length, chaKhongTonTai: ct.soChaKhongTonTai, soTaiLieu: ct.soTaiLieu, phienBan: ct.phienBan } });
-  const { kq, totCuoi, ds } = xacMinhCacDiem(ct);
+  const { kq, totCuoi, totNhom, ds } = xacMinhCacDiem(ct);
   { const moiNhat = [...ds].sort((a, b) => ns(b.M.markStart) > ns(a.M.markStart) ? 1 : -1)[0], vm = moiNhat ? (() => { try { return JSON.parse(readFileSync(join(DIR, moiNhat.id, 'xac-minh-pham-vi.json'), 'utf8')); } catch { return null; } })() : null;
-    await trangThaiMay({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() },
+    await trangThaiMay({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, totNhom: totNhom ? totNhom.id : null, mocTotNhomMs: totNhom ? Number(ns(totNhom.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() },
       chuaBaoVe: vm && vm.trangThai === 'INCOMPLETE' ? ((vm.theoDuongDan && vm.theoDuongDan.thieu) || (vm.thieu || []).length || 1) : 0, soBan: ds.length }); }
   console.log(`KIỂM KÊ XONG: ${ct.soTaiLieu} tài liệu, ${ct.soCollection} collection, ${Object.keys(ct.mau).length} mẫu, cha ảo ${ct.soChaKhongTonTai}, ${ct.luot} lượt đọc (${ct.lanTamDung} lần tạm dừng). Ngoài sơ đồ: ${[...ct.gocNgoai.map(x => 'gốc ' + x), ...ngoai].join('; ') || 'không có'}.`);
   for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);
@@ -110,8 +110,8 @@ if (KIND === 'kiem-nhom') { mkdirSync(QDIR, { recursive: true });
   if (r.trangThai === 'tam-dung') { if (r.khongTienTrien) { console.error(`PAUSED – KHÔNG TIẾN TRIỂN: ngân sách còn lại (${NS}) nhỏ hơn thao tác tối thiểu. ${r.huongDan}`); process.exit(process.exitCode || 11); }
     console.log(`TẠM DỪNG (PAUSED) kiểm theo nhóm (${r.lyDo}): ${r.reads} lượt lần này. ${r.huongDan}`); process.exit(process.exitCode || 7); }
   const ct = r.chungNhan; luuTT({ kiemNhom: { ketThuc: ct.ketThuc, soTaiLieu: ct.soTaiLieu, soNhom: ct.nhom.length, gocMoi: ct.gocNgoai, luot: ct.luot } });
-  const { kq, totNhom, ds } = xacMinhCacDiem(ct);
-  await trangThaiMay({ kiemNhom: { at: ct.ketThuc, soTaiLieu: ct.soTaiLieu, soNhom: ct.nhom.length }, xacMinhDiem: { ...kq, totNhom: totNhom ? totNhom.id : null, mocTotNhomMs: totNhom ? Number(ns(totNhom.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() }, soBan: ds.length });
+  const { kq, totCuoi, totNhom, ds } = xacMinhCacDiem(ct);
+  await trangThaiMay({ kiemNhom: { at: ct.ketThuc, soTaiLieu: ct.soTaiLieu, soNhom: ct.nhom.length }, xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, totNhom: totNhom ? totNhom.id : null, mocTotNhomMs: totNhom ? Number(ns(totNhom.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() }, soBan: ds.length });
   console.log(`KIỂM THEO NHÓM XONG: ${ct.soTaiLieu} tài liệu, ${ct.nhom.length} collection ID, ${ct.luot} lượt đọc.`); for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);
   process.exit(process.exitCode || (kq.INCOMPLETE ? 9 : ct.gocNgoai.length ? 6 : 0)); }
 if (KIND === 'incr') {
