@@ -1,3 +1,5 @@
+> **GĐ 2.3.4.3 (31/12/2026): tài liệu này đã được thay thế bởi bộ tài liệu `docs/gd2343/` (01–18).** Khi có chỗ mâu thuẫn – đặc biệt: "quét cấu trúc" nay là **kiểm kê cây** (cha ảo, ≈ 2 lượt / tài liệu), trạng thái VERIFIED chỉ có sau kiểm kê theo đường dẫn phiên bản 3, kết quả xác minh kiểu cũ coi như CHƯA XÁC MINH, BAT mới đánh số 01–12, hạn mức kiểm lại 31/12/2026 – thì theo tài liệu mới.
+
 # KẾ HOẠCH VẬN HÀNH MIỄN PHÍ (GĐ 2.3.4)
 
 > Nguyên tắc bắt buộc giữ nguyên: Firebase **Spark miễn phí**; không bật Blaze, không liên kết thẻ, không dùng Cloud Functions hay dịch vụ cần billing. Kết luận hạn mức chi tiết: PERFORMANCE-REPORT.md; ngân sách theo khoản: RESOURCE-BUDGET.md.

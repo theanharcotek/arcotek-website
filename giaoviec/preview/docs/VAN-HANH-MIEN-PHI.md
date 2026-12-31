@@ -1,3 +1,5 @@
+> **GĐ 2.3.4.3 (31/12/2026): tài liệu này đã được thay thế bởi bộ tài liệu `docs/gd2343/` (01–18).** Khi có chỗ mâu thuẫn – đặc biệt: "quét cấu trúc" nay là **kiểm kê cây** (cha ảo, ≈ 2 lượt / tài liệu), trạng thái VERIFIED chỉ có sau kiểm kê theo đường dẫn phiên bản 3, kết quả xác minh kiểu cũ coi như CHƯA XÁC MINH, BAT mới đánh số 01–12, hạn mức kiểm lại 31/12/2026 – thì theo tài liệu mới.
+
 # Vận hành miễn phí (Firebase Spark) – GĐ 2.3.3
 
 > Nguyên tắc: giữ **Spark**, không liên kết thẻ, không Cloud Functions / Firebase Storage / dịch vụ trả phí, không tạo thêm dự án để lách hạn mức.

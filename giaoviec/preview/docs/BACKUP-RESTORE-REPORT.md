@@ -1,3 +1,5 @@
+> **GĐ 2.3.4.3 (31/12/2026): tài liệu này đã được thay thế bởi bộ tài liệu `docs/gd2343/` (01–18).** Khi có chỗ mâu thuẫn – đặc biệt: "quét cấu trúc" nay là **kiểm kê cây** (cha ảo, ≈ 2 lượt / tài liệu), trạng thái VERIFIED chỉ có sau kiểm kê theo đường dẫn phiên bản 3, kết quả xác minh kiểu cũ coi như CHƯA XÁC MINH, BAT mới đánh số 01–12, hạn mức kiểm lại 31/12/2026 – thì theo tài liệu mới.
+
 # Báo cáo sao lưu và khôi phục – GĐ 2.3.4.2
 
 Môi trường: Firestore giả lập trong bộ nhớ, chạy **đúng mã** `sao-luu-lib.mjs` mà script dùng (**PASS MÔ PHỎNG**). Firestore Emulator **không tải được** trong môi trường Claude (HTTP 403), nên chưa có kết quả Emulator hay Staging. Kết quả mô phỏng **không thay thế** Emulator.

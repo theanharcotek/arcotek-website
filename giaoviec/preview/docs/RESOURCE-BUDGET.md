@@ -1,3 +1,5 @@
+> **GĐ 2.3.4.3 (31/12/2026): tài liệu này đã được thay thế bởi bộ tài liệu `docs/gd2343/` (01–18).** Khi có chỗ mâu thuẫn – đặc biệt: "quét cấu trúc" nay là **kiểm kê cây** (cha ảo, ≈ 2 lượt / tài liệu), trạng thái VERIFIED chỉ có sau kiểm kê theo đường dẫn phiên bản 3, kết quả xác minh kiểu cũ coi như CHƯA XÁC MINH, BAT mới đánh số 01–12, hạn mức kiểm lại 31/12/2026 – thì theo tài liệu mới.
+
 # NGÂN SÁCH TÀI NGUYÊN (GĐ 2.3.4)
 
 > **DỰ BÁO** – 7 người, chế độ thường, theo 23 khoản chi phí × 5 loại ngày (mô hình `performance/du-bao-han-muc.mjs`, số đo mô phỏng `ket-qua-do-tai.json` 2026-12-28, giả định `gia-dinh-su-dung.json`). Mục tiêu ≤ 25.000 đọc / ngày (50% hạn mức 50.000). **CONSOLE THẬT: CHƯA CÓ.**
