@@ -36,7 +36,7 @@ const cmpPath = (a, b) => { const A = a.split('/'), B = b.split('/'); for (let i
  *  opts.persist: { load(): {clk, p:{path:{d(ser),u,c}}} | null, save(state) } – lưu tệp cho nhiều tiến trình (firebase-admin-gia-lap). */
 export function makeDb({ clock = 'tick', t0Ms = 1767000000000, persist = null, name = 'db' } = {}) {
   let M = new Map(), clk = BigInt(t0Ms) * 1000000n;
-  const db = { name, hooks: { beforeQuery: null, beforeGetDoc: null }, stats: { doc: 0, rong: 0, list: 0, count: 0, ghi: 0 } };
+  const db = { name, projectId: name, hooks: { beforeQuery: null, beforeGetDoc: null, beforeCommit: null }, stats: { doc: 0, rong: 0, list: 0, count: 0, ghi: 0 } };
   const loadP = () => { if (!persist) return; const S = persist.load(); if (!S) return; clk = BigInt(S.clk); M = new Map(Object.entries(S.p).map(([k, x]) => [k, { d: des(x.d, db), u: BigInt(x.u), c: BigInt(x.c) }])); };
   const saveP = () => { if (!persist) return; persist.save({ clk: String(clk), p: Object.fromEntries([...M].map(([k, x]) => [k, { d: ser(x.d), u: String(x.u), c: String(x.c) }])) }); };
   const tick = () => { if (clock === 'real') { const t = BigInt(Date.now()) * 1000000n; clk = t > clk ? t : clk + 1000n; } else clk += 1000000n; return clk; };
@@ -53,6 +53,7 @@ export function makeDb({ clock = 'tick', t0Ms = 1767000000000, persist = null, n
   const ref = path => ({ __ref: true, path, id: path.split('/').pop(), parent: { path: path.split('/').slice(0, -1).join('/'), id: path.split('/').slice(-2)[0] }, firestore: db,
     get: async () => { if (db.hooks.beforeGetDoc) await db.hooks.beforeGetDoc(path); return op(() => { const t = tick(); db.stats.doc++; return snap(path, t); }); },
     set: async (d, o) => op(() => write(path, d, tick(), o && o.merge)),
+    create: async d => op(() => { if (M.has(path)) throw Object.assign(Error('ALREADY_EXISTS ' + path), { code: 6 }); write(path, d, tick(), false); }),
     update: async d => op(() => { if (!M.has(path)) throw Object.assign(Error('NOT_FOUND ' + path), { code: 5 }); write(path, d, tick(), true); }),
     delete: async () => op(() => { tick(); M.delete(path); }),
     listCollections: async () => op(() => { db.stats.list++; return subCols(path); }), collection: c => colRef(path + '/' + c),
@@ -87,12 +88,20 @@ export function makeDb({ clock = 'tick', t0Ms = 1767000000000, persist = null, n
     return q;
   }
   const colRef = path => ({ ...query({ kind: 'col', path }), path, id: path.split('/').pop(), doc: id => ref(path + '/' + id),
-    listDocuments: async () => op(() => [...new Set([...M.keys()].filter(k => k.startsWith(path + '/') && depth(k) > depth(path)).map(k => k.split('/').slice(0, depth(path) + 1).join('/')))].sort().map(ref)) });
+    listDocuments: async () => op(() => { const r = [...new Set([...M.keys()].filter(k => k.startsWith(path + '/') && depth(k) > depth(path)).map(k => k.split('/').slice(0, depth(path) + 1).join('/')))].sort().map(ref); db.stats.doc += Math.max(1, r.length); return r; }) });
   db.doc = ref; db.collection = colRef; db.collectionGroup = name => query({ kind: 'group', name });
   db.getAll = async (...rs) => { const out = []; for (const r of rs) out.push(await r.get()); return out; };
   db.listCollections = async () => op(() => { db.stats.list++; return [...new Set([...M.keys()].map(k => k.split('/')[0]))].sort().map(colRef); });
-  db.batch = () => { const ops = []; const b = { set: (r, d, o) => { ops.push(['s', r.path, d, o]); return b; }, update: (r, d) => { ops.push(['u', r.path, d]); return b; }, delete: r => { ops.push(['x', r.path]); return b; },
-    commit: async () => op(() => { const t = tick(); for (const [k, p, d, o] of ops) { if (k === 'x') M.delete(p); else { if (k === 'u' && !M.has(p)) throw Object.assign(Error('NOT_FOUND ' + p), { code: 5 }); write(p, d, t, k === 'u' || (o && o.merge)); } } }) }; return b; };
+  // GĐ 2.3.4.2-sửa: lô ghi NGUYÊN TỬ như thật – kiểm MỌI điều kiện (create: chưa tồn tại → ALREADY_EXISTS 6; update: tồn tại → NOT_FOUND 5,
+  // tiền điều kiện { lastUpdateTime } khớp → FAILED_PRECONDITION 9) TRƯỚC, lỗi thì không ghi gì. hooks.beforeCommit: chen lệnh ghi khác ngay trước commit (bộ thử).
+  db.batch = () => { const ops = []; const b = { set: (r, d, o) => { ops.push(['s', r.path, d, o]); return b; }, create: (r, d) => { ops.push(['c', r.path, d]); return b; },
+      update: (r, d, pre) => { ops.push(['u', r.path, d, pre]); return b; }, delete: (r, pre) => { ops.push(['x', r.path, null, pre]); return b; },
+    commit: async () => { if (db.hooks.beforeCommit) await db.hooks.beforeCommit(ops.map(o => o[1])); return op(() => {
+      for (const [k, p, , o] of ops) { const x = M.get(p);
+        if (k === 'c' && x) throw Object.assign(Error('ALREADY_EXISTS ' + p), { code: 6 });
+        if (k === 'u' && !x) throw Object.assign(Error('NOT_FOUND ' + p), { code: 5 });
+        if ((k === 'u' || k === 'x') && o && o.lastUpdateTime && (!x || x.u !== tsNs(o.lastUpdateTime))) throw Object.assign(Error('FAILED_PRECONDITION ' + p), { code: 9 }); }
+      const t = tick(); for (const [k, p, d, o] of ops) { if (k === 'x') M.delete(p); else write(p, d, t, k === 'u' || (k === 's' && o && o.merge)); } }); } }; return b; };
   db.runTransaction = async fn => { const b = db.batch(); const tx = { get: r => r.get(), set: (r, d, o) => { b.set(r, d, o); return tx; }, update: (r, d) => { b.update(r, d); return tx; }, delete: r => { b.delete(r); return tx; } };
     const out = await fn(tx); await b.commit(); return out; };
   db.recursiveDelete = async c => op(() => { for (const k of [...M.keys()]) if (k === c.path || k.startsWith(c.path + '/')) M.delete(k); });

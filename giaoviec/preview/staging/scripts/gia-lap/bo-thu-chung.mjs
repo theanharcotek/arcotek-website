@@ -17,7 +17,7 @@ export function fakeDb(name = 'db') {
   db.batRaw = () => db.raw.set('system/theo_doi', { batBuoc: true, tuLuc: FV.serverTimestamp(), _u: FV.serverTimestamp() });
   return db;
 }
-export const T = db => ({ Timestamp: TS, GeoPoint: GP, FieldPath, ref: p => db.doc(p) });
+export const T = db => ({ Timestamp: TS, GeoPoint: GP, FieldPath, FieldValue: FV, ref: p => db.doc(p) });
 export const snap = db => { const m = new Map(); for (const [p, x] of db.M) m.set(p, enc(x.d)); return m; };
 export const diffMaps = (a, b) => { const out = []; for (const k of new Set([...a.keys(), ...b.keys()])) { const x = JSON.stringify(a.get(k)), y = JSON.stringify(b.get(k)); if (x !== y) out.push(k + (a.has(k) ? b.has(k) ? ' khác' : ' THIẾU' : ' THỪA')); } return out; };
 /** Kho bản sao lưu trong bộ nhớ – mỗi bản { id, M, files }; giống thư mục sao-luu/<id>/ của script. */
