@@ -50,9 +50,10 @@ export function htmlOk(status, t) {
 }
 /** Lấy + kiểm bằng chứng độ phủ của 1 project: HTML (htmlOk) + JSON (đọc được, rules.files[0].content TRÙNG BYTE tệp Rules của bộ, có report). */
 // Sửa lỗi sau QA 2.3.4.2: N100 gốc (chinh-n12-nang) → Emulator trả HTTP 500 cho cả HTML và JSON độ phủ. Thử lại 3 lần (chờ 5 s / 15 s), ghi mã HTTP TỪNG lần
-// (ev.lanThu); vẫn lỗi → MISSING COVERAGE cho đúng nhóm đó. Bằng chứng độ phủ của 5 phiên N100 tách riêng (rules.n100.test.mjs) giữ tên riêng, KHÔNG thay thế.
+// (ev.lanThu); GĐ 2.3.4.3: lỗi ≠ 200 lưu NỘI DUNG phản hồi (≤ 800 ký tự – thường là tên ngoại lệ Java như StackOverflowError / OutOfMemoryError) + JAVA_TOOL_OPTIONS đang dùng,
+// để phân biệt giới hạn công cụ với lỗi Rules. Vẫn lỗi → MISSING COVERAGE cho đúng nhóm đó. Bằng chứng độ phủ của 5 phiên N100 tách riêng (rules.n100.test.mjs) giữ tên riêng, KHÔNG thay thế.
 const layLai = async (url, ev, ten) => { let r, t; for (let i = 0; i < 3; i++) { if (i) await new Promise(z => setTimeout(z, i === 1 ? 5000 : 15000));
-  try { r = await fetch(url); t = await r.text(); ev.lanThu.push({ ten, lan: i + 1, http: r.status, bytes: t.length }); if (r.status === 200) break; } catch (e) { ev.lanThu.push({ ten, lan: i + 1, loi: e.message }); r = null; } }
+  try { r = await fetch(url); t = await r.text(); ev.lanThu.push({ ten, lan: i + 1, http: r.status, bytes: t.length, ...(r.status !== 200 ? { noiDungLoi: t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 800), javaToolOptions: process.env.JAVA_TOOL_OPTIONS || null } : {}) }); if (r.status === 200) break; } catch (e) { ev.lanThu.push({ ten, lan: i + 1, loi: e.message }); r = null; } }
   if (!r) throw Error('không kết nối được'); return { status: r.status, text: () => t }; };
 export async function coverage(host, project, rulesFile, dir, tag) {
   const ev = { project, html: null, json: null, ok: false, loi: [], lanThu: [] }, rulesText = readFileSync(rulesFile, 'utf8');

@@ -27,6 +27,12 @@
     "test:sao-luu-2342": "node sao-luu-2342-tests.mjs --json ket-qua-sao-luu-2342.json",
     "test:sao-luu-2342-nhanh": "node sao-luu-2342-tests.mjs --nhanh",
     "test:sua-loi-2342": "node sao-luu-sua-loi-tests.mjs --json ket-qua-sua-loi.json",
-    "qa:emulator-sua-loi": "node qa-emulator/sua-loi-emulator.mjs"
+    "qa:emulator-sua-loi": "node qa-emulator/sua-loi-emulator.mjs",
+    "test:2343-p0": "node sao-luu-2343-p0-tests.mjs --json ket-qua-2343-p0.json",
+    "test:2343-p1": "node sao-luu-2343-p1-tests.mjs --json ket-qua-2343-p1.json",
+    "test:2343-p1-nhanh": "node sao-luu-2343-p1-tests.mjs --nhanh",
+    "test:dr": "node dr-tests.mjs --json ket-qua-dr.json --bang-chung dr-bang-chung",
+    "qa:emulator-2343": "node qa-emulator/p0-p1-emulator.mjs",
+    "test:2343-tat-ca": "node sao-luu-2343-p0-tests.mjs && node sao-luu-2343-p1-tests.mjs --nhanh && node dr-tests.mjs && node sao-luu-tests.mjs && node sao-luu-2341-tests.mjs && node sao-luu-2342-tests.mjs --nhanh && node sao-luu-sua-loi-tests.mjs && node d07-tests.mjs"
   }
 }

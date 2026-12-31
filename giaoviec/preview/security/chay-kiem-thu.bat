@@ -28,7 +28,7 @@ call npm run test:runner-selftest
 if errorlevel 1 (echo [LOI] Bo chay kiem thu khong dang tin - DUNG LAI & set RC=5& goto :ket)
 if exist ket-qua-tong-hop.json del ket-qua-tong-hop.json
 if not defined GIT_COMMIT if exist COMMIT.txt set /p GIT_COMMIT=<COMMIT.txt
-if not defined JAVA_TOOL_OPTIONS set JAVA_TOOL_OPTIONS=-Xmx4g
+if not defined JAVA_TOOL_OPTIONS set "JAVA_TOOL_OPTIONS=-Xmx4g -Xss16m"
 if exist browser\node_modules set RUN_BROWSER=1
 set FIRESTORE_EMULATOR_HOST=
 echo Dang chay cac nhom (moi nhom tu khoi dong Emulator rieng), lap M1-M4 x10 ...

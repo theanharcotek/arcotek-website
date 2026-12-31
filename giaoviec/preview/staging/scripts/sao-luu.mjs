@@ -57,7 +57,8 @@ const commit = (() => { const r = spawnSync('git', ['rev-parse', 'HEAD'], { enco
 const extraFiles = {}; for (const [k, f] of [['rules', arg('--rules')], ['indexes', arg('--indexes')]]) if (f && existsSync(f)) extraFiles[k + '-' + f.split(/[\\/]/).pop()] = readFileSync(f);
 const dungLuong = () => { let n = 0; const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f), st = statSync(p); if (st.isDirectory()) walk(p); else n += st.size; } }; try { walk(DIR); } catch {} return n; };
 const oDia = () => { try { const f = statfsSync(DIR); return { free: f.bavail * f.bsize, total: f.blocks * f.bsize }; } catch { return null; } };
-const trangThaiMay = async o => { o = { dungLuong: dungLuong(), oDia: oDia(), maHoa: !!KEY, ...o }; try { await db.doc('system/sao_luu').set({ ...o, by: 'script', byTs: FieldValue.serverTimestamp(), _u: FieldValue.serverTimestamp() }, { merge: true }); } catch (e) { console.warn('Không ghi được system/sao_luu: ' + e.message); } };
+const trangThaiMay = async o => { let nsg = null; try { const t = tinhTrang(SO); nsg = { ngay: t.ngay, daDung: t.daDung, gioiHan: NS_NGAY, duPhong: DU_PHONG, chuaXacDinh: t.chuaXacDinh || 0, nguon: 'so-may-sao-luu (bộ đếm phía máy khách, không phải hóa đơn)' }; } catch {}
+  o = { dungLuong: dungLuong(), oDia: oDia(), maHoa: !!KEY, nganSachSaoLuu: nsg, ...o }; try { await db.doc('system/sao_luu').set({ ...o, by: 'script', byTs: FieldValue.serverTimestamp(), _u: FieldValue.serverTimestamp() }, { merge: true }); } catch (e) { console.warn('Không ghi được system/sao_luu: ' + e.message); } };
 // ghi kết quả DIỄN TẬP KHÔI PHỤC (báo cáo JSON của khoi-phuc.mjs chạy trên Staging / Emulator) để màn "Sao lưu và khôi phục" theo dõi hạn diễn tập
 if (arg('--ghi-dien-tap')) { const rep = JSON.parse(readFileSync(arg('--ghi-dien-tap'), 'utf8'));
   await trangThaiMay({ lastRestoreTestAt: Date.now(), lastRestoreTest: { exit: rep.exit, moc: rep.moc, che_do: rep.mode, saiLech: (rep.doiSoat || []).length, daGhi: rep.daGhi ?? null } });
@@ -84,6 +85,9 @@ if (KIND === 'quet-cau-truc') { mkdirSync(QDIR, { recursive: true });
     if (v.trangThai === 'VERIFIED' && (!totCuoi || ns(x.M.markStart) > ns(totCuoi.M.markStart))) totCuoi = x; }
   const treMs = totCuoi ? Date.now() - Number(ns(totCuoi.M.markStart) / 1000000n) : null;
   luuTT({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoi: totCuoi ? nsIso(ns(totCuoi.M.markStart)) : null, treGio: treMs == null ? null : +(treMs / 3600e3).toFixed(1), phienBan: KIEM_KE_PHIEN_BAN } });
+  { const moiNhat = [...ds].sort((a, b) => ns(b.M.markStart) > ns(a.M.markStart) ? 1 : -1)[0], vm = moiNhat ? (() => { try { return JSON.parse(readFileSync(join(DIR, moiNhat.id, 'xac-minh-pham-vi.json'), 'utf8')); } catch { return null; } })() : null;
+    await trangThaiMay({ xacMinhDiem: { ...kq, totCuoi: totCuoi ? totCuoi.id : null, mocTotCuoiMs: totCuoi ? Number(ns(totCuoi.M.markStart) / 1000000n) : null, phienBan: KIEM_KE_PHIEN_BAN, at: Date.now() },
+      chuaBaoVe: vm && vm.trangThai === 'INCOMPLETE' ? ((vm.theoDuongDan && vm.theoDuongDan.thieu) || (vm.thieu || []).length || 1) : 0, soBan: ds.length }); }
   console.log(`XÁC MINH PHẠM VI TẠI MỐC: ${kq.VERIFIED} đã xác minh, ${kq.INCOMPLETE} THIẾU phạm vi, ${kq.UNVERIFIED} chưa xác minh (GĐ 2.3.4.3: theo ĐƯỜNG DẪN từ kiểm kê cây gồm cha ảo; INCOMPLETE = thiếu dữ liệu, không dùng). Bản tốt cuối đã xác minh: ${totCuoi ? totCuoi.id + ' (trễ ' + (treMs / 3600e3).toFixed(1) + ' giờ)' : 'KHÔNG CÓ'}.`);
   console.log(`KIỂM KÊ XONG: ${ct.soTaiLieu} tài liệu, ${ct.soCollection} collection, ${Object.keys(ct.mau).length} mẫu, cha ảo ${ct.soChaKhongTonTai}, ${ct.luot} lượt đọc (${ct.lanTamDung} lần tạm dừng). Ngoài sơ đồ: ${[...ct.gocNgoai.map(x => 'gốc ' + x), ...ngoai].join('; ') || 'không có'}.`);
   for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);

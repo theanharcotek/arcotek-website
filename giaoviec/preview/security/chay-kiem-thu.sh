@@ -10,7 +10,7 @@ node tools/kiem-tra-nhom.mjs || exit 2
 node tools/core-unit.mjs || exit 1
 npm run test:runner-selftest || { echo "[LỖI] Bộ chạy kiểm thử không đáng tin – DỪNG"; exit 5; }
 rm -f ket-qua-tong-hop.json
-export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:--Xmx4g}"; [ -f COMMIT.txt ] && export GIT_COMMIT="${GIT_COMMIT:-$(cat COMMIT.txt)}"
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:--Xmx4g -Xss16m}"   # GĐ 2.3.4.3: -Xss16m – thử khắc phục HTTP 500 khi xuất độ phủ N100 (nghi tràn ngăn xếp khi dựng báo cáo biểu thức sâu); [ -f COMMIT.txt ] && export GIT_COMMIT="${GIT_COMMIT:-$(cat COMMIT.txt)}"
 [ -d browser/node_modules ] && export RUN_BROWSER=1
 unset FIRESTORE_EMULATOR_HOST
 node tools/run-suites.mjs 2>&1 | tee ket-qua-kiem-thu.txt; RC=${PIPESTATUS[0]}

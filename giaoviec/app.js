@@ -2007,6 +2007,15 @@ function bkWarnings(b, now = Date.now()) { const w = [], h = x => x ? (now - x) 
   if (!b.cauTruc || h(b.cauTruc.at) > 30 * 24) w.push(['c-soon', 'Chưa quét cấu trúc dữ liệu trong 30 ngày – phạm vi sao lưu chưa được chứng minh']);
   else if (b.cauTruc.ngoaiSoDo) w.push(['c-soon', `Quét cấu trúc phát hiện ${b.cauTruc.ngoaiSoDo} nhóm dữ liệu ngoài sơ đồ – cần cập nhật sơ đồ sao lưu + Rules`]);
   if (b.oDia && b.oDia.total && b.oDia.free / b.oDia.total * 100 < BK_CANH_BAO.diaConPct) w.push(['c-soon', `Ổ đĩa sao lưu gần đầy (còn ${Math.round(b.oDia.free / b.oDia.total * 100)}%)`]);
+  // GĐ 2.3.4.3: điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – RPO tính theo điểm này, không theo lần chạy gần nhất
+  const xm = b.xacMinhDiem && b.xacMinhDiem.phienBan === 3 ? b.xacMinhDiem : null;
+  if (!xm || !xm.mocTotCuoiMs) w.push(['c-over', 'Chưa có điểm phục hồi ĐÃ XÁC MINH theo đường dẫn (kiểm kê cây gồm cha ảo) – chạy 09-QUET-CAU-TRUC sau chu kỳ toàn bộ']);
+  else if (h(xm.mocTotCuoiMs) > 24) w.push(['c-over', `Quá 24 giờ chưa có điểm phục hồi đã xác minh (hiện ${Math.round(h(xm.mocTotCuoiMs))} giờ)`]);
+  if (xm && xm.INCOMPLETE) w.push(['c-over', `${xm.INCOMPLETE} điểm khôi phục THIẾU DỮ LIỆU so với kiểm kê – không dùng; chạy chu kỳ toàn bộ mới`]);
+  if (b.chuaBaoVe) w.push(['c-over', `Điểm mới nhất thiếu ${b.chuaBaoVe} tài liệu / nhóm so với kiểm kê – dữ liệu có nguy cơ chưa được sao lưu`]);
+  if (b.chuKy && b.chuKy.trangThai === 'PAUSED' && h(b.byTs && b.byTs.toMillis ? b.byTs.toMillis() : b.lastAt) > 48) w.push(['c-soon', 'Chu kỳ toàn bộ bị gián đoạn / tạm dừng quá 48 giờ – kiểm tra máy sao lưu (05-TIEP-TUC-SAO-LUU)']);
+  if (b.lastRestoreTest && b.lastRestoreTest.exit) w.push(['c-over', `Khôi phục thử gần nhất THẤT BẠI (mã ${b.lastRestoreTest.exit})`]);
+  if (b.cauTruc && b.cauTruc.chaKhongTonTai) w.push(['c-soon', `Kiểm kê thấy ${b.cauTruc.chaKhongTonTai} tài liệu cha không tồn tại còn dữ liệu con – đã kiểm kê và sao lưu nhánh con; nên rà soát nguồn tạo dữ liệu`]);
   return w; }
 function drawBackup(box) {
   box.innerHTML = '<div class="cbody"><div class="hint">Đang đọc trạng thái sao lưu (1 lượt đọc)…</div></div>';
@@ -2018,6 +2027,15 @@ function drawBackup(box) {
       ${row('Sao lưu thành công gần nhất', t(b && b.lastAt), b ? 'that' : 'chua', b ? esc(`${b.kind || ''} · ${(+b.docs || 0).toLocaleString('vi-VN')} tài liệu · ${b.reads || 0} lượt đọc · ${b.status || ''}`) : 'chưa có')}
       ${row('Chu kỳ toàn bộ hoàn tất (đã xác minh) gần nhất', t(b && b.lastFullAt), b && b.lastFullAt ? 'that' : 'chua')}
       ${row('Bản gia tăng gần nhất', t(b && b.lastIncrAt), b && b.lastIncrAt ? 'that' : 'chua')}
+      ${(() => { const xm = b && b.xacMinhDiem && b.xacMinhDiem.phienBan === 3 ? b.xacMinhDiem : null, tuoi = xm && xm.mocTotCuoiMs ? (Date.now() - xm.mocTotCuoiMs) / 36e5 : null, lich = b && (b.lastIncrAt || b.lastAt) ? (Date.now() - (b.lastIncrAt || b.lastAt)) / 36e5 : null;
+        return row('Điểm phục hồi ĐÃ XÁC MINH gần nhất (theo đường dẫn, gồm cha ảo)', xm && xm.mocTotCuoiMs ? t(xm.mocTotCuoiMs) : '—', xm ? 'that' : 'chua', xm ? esc(`${xm.totCuoi || ''} · ${xm.VERIFIED} đã xác minh · ${xm.INCOMPLETE} thiếu dữ liệu · ${xm.UNVERIFIED} chưa xác minh`) : 'chưa có kết quả kiểm kê phiên bản 3')
+          + row('Tuổi điểm phục hồi đã xác minh (RPO hiện tại)', tuoi == null ? '—' : tuoi.toFixed(1) + ' giờ', tuoi == null ? 'chua' : 'that', tuoi == null ? '' : tuoi <= 24 ? '<span class="c-ok">Đạt mục tiêu ≤ 24 giờ</span>' : '<span class="c-over">Chưa đạt mục tiêu ≤ 24 giờ</span>')
+          + row('Số điểm chưa xác minh / tài liệu chưa bảo vệ', xm ? `${xm.UNVERIFIED} / ${b.chuaBaoVe || 0}` : '—', xm ? 'that' : 'chua', 'chưa xác minh = chưa có kiểm kê sau mốc; chưa bảo vệ = có ở nguồn nhưng thiếu trong điểm mới nhất')
+          + row('Lịch tự động', lich == null ? '—' : lich <= 26 ? 'đang chạy' : 'CÓ THỂ ĐÃ DỪNG', lich == null ? 'chua' : 'uoc', lich == null ? '' : `bản gia tăng cuối cách ${lich.toFixed(0)} giờ (máy sao lưu phải bật vào giờ chạy)`)
+          + row('RTO (thời gian phục hồi)', '≤ 4 giờ (mục tiêu)', 'uoc', 'ƯỚC TÍNH – số đo chỉ có sau diễn tập trên Emulator / Staging')
+          + row('Tổng số bản sao lưu', b && b.soBan != null ? b.soBan : '—', b && b.soBan != null ? 'that' : 'chua')
+          + row('Ổ đĩa máy sao lưu còn trống', b && b.oDia && b.oDia.free ? (b.oDia.free / 2 ** 30).toFixed(1) + ' GiB' : '—', b && b.oDia ? 'that' : 'chua')
+          + row('Ngân sách đọc dành cho sao lưu hôm nay', b && b.nganSachSaoLuu ? `${(+b.nganSachSaoLuu.daDung).toLocaleString('vi-VN')} / ${(+b.nganSachSaoLuu.gioiHan).toLocaleString('vi-VN')}` : '—', b && b.nganSachSaoLuu ? 'uoc' : 'chua', 'bộ đếm phía máy sao lưu – KHÔNG phải số chính thức của Firebase; dự phòng cho nhân viên ' + (b && b.nganSachSaoLuu ? (+b.nganSachSaoLuu.duPhong).toLocaleString('vi-VN') : '—')); })()}
       ${row('Diễn tập khôi phục gần nhất', t(b && b.lastRestoreTestAt), b && b.lastRestoreTestAt ? 'that' : 'chua', b && b.lastRestoreTest ? esc(`mã ${b.lastRestoreTest.exit} · mốc ${b.lastRestoreTest.moc || ''} · đối soát ${b.lastRestoreTest.saiLech ?? '?'} sai lệch`) : 'chưa ghi nhận')}
       ${row('Mốc khôi phục được (điểm mới nhất)', b && b.moc ? esc(b.moc) : '—', b && b.moc ? 'that' : 'chua')}
       ${row('Chu kỳ đang chạy', c ? esc(c.id || '') : '—', c ? 'that' : 'chua', c ? esc(`${c.trangThai || ''} · phần đã xong ${c.phanXong ?? '?'} / dự kiến ~${c.phanDuKien ?? '?'}`) : '')}
