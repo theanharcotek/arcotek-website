@@ -17,6 +17,8 @@ node -e "const f=process.argv[1];const fs=require('fs');try{const c=JSON.parse(f
 node "%H%sao-luu.mjs" --project %PROJECT% --kieu full --thu-muc "%THU_MUC%" --ngan-sach %NGAN_SACH_LAN% --ngan-sach-ngay %NGAN_SACH_NGAY% >> "%LOG%" 2>&1
 set RC=%ERRORLEVEL%
 echo [%DATE% %TIME%] ma %RC% >> "%LOG%"
+rem Sửa lỗi QA 2.3.4.2: chu kỳ xong là UNVERIFIED cho tới khi có lần QUÉT CẤU TRÚC bắt đầu SAU mốc → quét xác minh ngay (có ngân sách, chạy tiếp được)
+if %RC%==0 node "%H%sao-luu.mjs" --project %PROJECT% --kieu quet-cau-truc --thu-muc "%THU_MUC%" --ngan-sach %NGAN_SACH_LAN% --ngan-sach-ngay %NGAN_SACH_NGAY% >> "%LOG%" 2>&1
 node "%H%bao-cao-sao-luu.mjs" --project %PROJECT% --thu-muc "%THU_MUC%"
 if %RC%==7 (echo Chu ky TAM DUNG theo ngan sach - CHUA HOAN TAT. Lan chay sau ^(tiep-tuc-sao-luu.bat hoac tac vu dinh ky^) se tiep tuc. & exit /b 0)
 if %RC%==11 (echo NGAN SACH MOI LAN QUA NHO - tang NGAN_SACH_LAN trong cau-hinh.bat & if not defined KHONG_DUNG pause)

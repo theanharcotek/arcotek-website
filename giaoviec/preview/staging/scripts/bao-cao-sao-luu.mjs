@@ -38,6 +38,13 @@ const nen = hoanTat.filter(x => x.M.kind === 'full' && x.M.chuKy && x.M.xacMinh 
 if (nen) { dong.push(`Chu kỳ toàn bộ gần nhất: ${nen.id} – ${nen.M.trangThai || 'đã xác minh'} (${gio(nen.M.endedAt)}).`); if (NOW - nen.M.endedAt > 8 * 864e5) them('CẢNH BÁO', 'Quá 8 ngày chưa có chu kỳ toàn bộ mới – chuỗi gia tăng dài, khôi phục chậm và rủi ro hơn.'); if ((nen.M.canhBao || []).length) them('CẢNH BÁO', 'Chu kỳ gần nhất có cảnh báo: ' + nen.M.canhBao.slice(0, 2).join(' | ').slice(0, 300)); }
 else them('NGUY HIỂM', 'Chưa có chu kỳ toàn bộ đã xác minh làm nền khôi phục.');
 for (const x of ban.filter(x => x.M.complete === false)) them('NGUY HIỂM', `Chu kỳ ${x.id} CHƯA ĐẦY ĐỦ (${x.M.trangThai || 'INCOMPLETE'}) – không dùng làm nền; chạy chu kỳ mới.`);
+// 4b) điểm khôi phục ĐÃ XÁC MINH phạm vi tại mốc + ĐỘ TRỄ bản tốt cuối (sửa lỗi QA 2.3.4.2 #1 / #5)
+{ const xm = hoanTat.map(x => { try { return { x, v: JSON.parse(readFileSync(join(DIR, x.id, 'xac-minh-pham-vi.json'), 'utf8')) }; } catch { return { x, v: null }; } });
+  const tot = xm.filter(o => o.v && o.v.trangThai === 'VERIFIED').sort((a, b) => (ns(b.x.M.markStart) > ns(a.x.M.markStart) ? 1 : -1))[0], thieu = xm.filter(o => o.v && o.v.trangThai === 'INCOMPLETE');
+  if (tot) { const tre = (NOW - Number(ns(tot.x.M.markStart) / 1000000n)) / 3600e3; dong.push(`Bản tốt cuối ĐÃ XÁC MINH phạm vi tại mốc: ${tot.x.id} – độ trễ ${tre.toFixed(1)} giờ (các bản sau đó chưa có lần quét xác minh).`);
+    if (tre > 8 * 24) them('CẢNH BÁO', `Bản tốt cuối đã xác minh cũ ${tre.toFixed(0)} giờ – chạy quét cấu trúc (xác minh) sau chu kỳ toàn bộ.`); }
+  else them('CẢNH BÁO', 'Chưa có điểm khôi phục nào ĐÃ XÁC MINH phạm vi tại mốc (cần lần quét cấu trúc bắt đầu sau mốc của điểm).');
+  for (const o of thieu) them('NGUY HIỂM', `Điểm ${o.x.id} THIẾU phạm vi (${(o.v.thieu || []).join(', ')}) – không dùng để khôi phục; chạy chu kỳ toàn bộ mới.`); }
 // 5) phạm vi (quét cấu trúc)
 const v = danhGiaCauTruc(ct, NOW); dong.push(`Quét cấu trúc: ${v.hopLe ? 'còn hiệu lực (' + ngay(ct.ketThuc) + ')' : 'KHÔNG hợp lệ – ' + v.lyDo}.`);
 if (!v.hopLe) them('CẢNH BÁO', 'Phạm vi sao lưu chưa được chứng minh (' + v.lyDo + ') – chạy kiem-tra-moi-truong.bat / sao-luu.mjs --kieu quet-cau-truc.');
@@ -49,7 +56,9 @@ else { dong.push(`Khôi phục thử gần nhất: ${dt.luc} – mã ${dt.exit} 
 // 7) đĩa + dung lượng + lượt đọc hôm nay
 let n = 0; const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f), st = statSync(p); st.isDirectory() ? walk(p) : n += st.size; } }; walk(DIR);
 let disk = null; try { const f = statfsSync(DIR); disk = { free: f.bavail * f.bsize, total: f.blocks * f.bsize }; } catch {}
-dong.push(`Dung lượng thư mục sao lưu: ${(n / 1048576).toFixed(1)} MiB${disk ? `; ổ đĩa còn trống ${(disk.free / 1073741824).toFixed(1)} GiB / ${(disk.total / 1073741824).toFixed(0)} GiB` : ''}.`);
+// ổ đĩa ĐIỀU KHIỂN ĐƯỢC cho bộ thử (sửa lỗi QA 2.3.4.2 #5 – W01 phụ thuộc ổ thật của máy chạy thử): CHỈ khi SAO_LUU_CHE_DO_THU=1
+if (process.env.SAO_LUU_CHE_DO_THU === '1' && process.env.SAO_LUU_GIA_LAP_O_DIA) { const [f, t] = process.env.SAO_LUU_GIA_LAP_O_DIA.split(',').map(Number); disk = { free: f, total: t, giaLap: true }; }
+dong.push(`Dung lượng thư mục sao lưu: ${(n / 1048576).toFixed(1)} MiB${disk ? `; ổ đĩa còn trống ${(disk.free / 1073741824).toFixed(1)} GiB / ${(disk.total / 1073741824).toFixed(0)} GiB${disk.giaLap ? ' (GIẢ LẬP – bộ thử)' : ''}` : ''}.`);
 if (disk && (disk.free < 5 * 1073741824 || disk.free / disk.total < 0.1)) them('NGUY HIỂM', 'Ổ đĩa sắp đầy (< 5 GiB hoặc < 10%) – sao lưu có thể thất bại.');
 dong.push(`Lượt đọc Firestore dùng cho sao lưu ngày hạn mức ${so.ngay || '—'}: ${so.daDung || 0}.`);
 dong.push('Lưu ý: báo cáo này chạy trên chính máy sao lưu – nếu máy tắt / hỏng sẽ không có báo cáo. Kiểm tra từ xa: màn "Sao lưu và khôi phục" trong ứng dụng (cảnh báo khi quá 24 giờ).');

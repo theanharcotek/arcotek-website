@@ -25,6 +25,8 @@
     "test:sao-luu-2341": "node sao-luu-2341-tests.mjs --json ket-qua-sao-luu-2341.json",
     "test:kb200-gia-lap": "bash kb200-gia-lap.sh",
     "test:sao-luu-2342": "node sao-luu-2342-tests.mjs --json ket-qua-sao-luu-2342.json",
-    "test:sao-luu-2342-nhanh": "node sao-luu-2342-tests.mjs --nhanh"
+    "test:sao-luu-2342-nhanh": "node sao-luu-2342-tests.mjs --nhanh",
+    "test:sua-loi-2342": "node sao-luu-sua-loi-tests.mjs --json ket-qua-sua-loi.json",
+    "qa:emulator-sua-loi": "node qa-emulator/sua-loi-emulator.mjs"
   }
 }
