@@ -30,6 +30,9 @@ export function tongHop(c, { kiemDuPhong = true } = {}) {
     dungLuongKhoMiB: +(dungLuong(c.kho) / 2 ** 20).toFixed(1), oDia,
     tepChuaSaoLuu: kk ? (kk.dem.CHUA_SAO_LUU || 0) : null, tepLoi: drv ? (drv.loi || []).length : null, taiLieuChuaBaoVe: tt.chuaBaoVe ?? null,
     // GĐ 2.3.5.1: xác minh chạy THEO NGÂN SÁCH – khi tạm dừng vì hết ngân sách đêm: hiện lần xác minh gần nhất + lúc chạy tiếp (đêm sau 18:30, sau khi hạn mức đặt lại 15:00 VN)
+    // GĐ 2.3.5.2: CÁC MỐC TÁCH RIÊNG – không gộp "đã sao lưu" với "đã kiểm chứng đầy đủ"
+    moc: { saoLuuGanNhat: mocMoiNhat || null, xacMinhTheoNhom: mocXm || null, xacMinhPhanThayDoi: tt.xacMinhGiaTang && tt.xacMinhGiaTang.thayDoi || null, xacMinhToanBo: tt.xacMinhGiaTang && tt.xacMinhGiaTang.toanBo || tt.kiemKeCayXong || null,
+      doiSoatTaiChinh: tt.doiSoatTaiChinh || null, kiemTraKhoiPhucGanNhat: tt.kiemTraKhoiPhuc || null },
     xacMinh: { lanGanNhat: mocXm, dangDo: tt.xacMinhDangDo || null, chayTiepLuc: tt.xacMinhDangDo ? (tt.xacMinhDangDo.tiepTucLuc || chayTiepDemSau()) : null,
       canhBao: tt.xacMinhDangDo ? `Xác minh đang dở (${tt.xacMinhDangDo.viec || 'kiểm'} ${tt.xacMinhDangDo.tienDo || ''}) – dừng vì hết ngân sách đêm; lần xác minh hoàn tất gần nhất: ${mocXm ? new Date(mocXm).toISOString() : 'chưa có'}` : null },
     taiChinh: tt.roRiTaiChinh ? { trangThai: tt.roRiTaiChinh.soTaiLieu ? 'CHƯA SẠCH' : 'SẠCH', ...tt.roRiTaiChinh } : null,
