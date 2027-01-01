@@ -15,6 +15,7 @@ chay bang-chung-gia   gl tai-chinh/bang-chung-emulator.mjs --json "$OUT/bang-chu
 chay tim-kiem         gl qa-emulator/tim-kiem-mo-phong.mjs
 chay dien-tap-2-lan   gl full-dr/dien-tap-hai-lan-mo-phong.mjs --json "$OUT/dien-tap.json"
 chay mat-tep-drive    node full-dr/mat-tep-drive-tests.mjs --json "$OUT/mat-tep-drive.json"
+chay xac-minh-lich   node quan-ly/xac-minh-lich-tests.mjs
 chay tu-kiem-2353     bash qa-emulator/tu-kiem-bo-chay-2353.sh
 chay du-bao-2353      node ../../performance/du-bao-2353.mjs --json "$OUT/du-bao-2353.json"
 # ---- GĐ 2.3.5.2 ----
