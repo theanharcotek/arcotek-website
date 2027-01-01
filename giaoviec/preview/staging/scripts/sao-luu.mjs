@@ -19,7 +19,7 @@ import { taoNganSach, tinhTrang } from './ngan-sach.mjs';
 import { batDemLuot, CHUA_DO_DUOC, ghiLuotTho } from './dem-luot-doc.mjs'; import { dirStore } from './kho-tep.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), KIND = arg('--kieu') || 'incr', DIR = resolve(arg('--thu-muc') || 'sao-luu'), KEY = process.env.SAO_LUU_KHOA || '';
-if (!P) { console.error('Thiếu --project'); process.exit(1); } if (!['full', 'incr', 'quet-cau-truc', 'kiem-nhom'].includes(KIND)) { console.error('--kieu full | incr | quet-cau-truc | kiem-nhom'); process.exit(1); }
+if (!P) { console.error('Thiếu --project'); process.exit(1); } if (!['full', 'incr', 'quet-cau-truc', 'kiem-nhom', 'xac-minh-gia-tang'].includes(KIND)) { console.error('--kieu full | incr | quet-cau-truc | kiem-nhom | xac-minh-gia-tang'); process.exit(1); }
 if (arg('--phan')) { console.error('--phan đã bỏ (lỗi P0-02 GĐ 2.3.4). Dùng --kieu full với --ngan-sach: chu kỳ tự chia theo ngân sách và tiếp tục ở lần chạy sau.'); process.exit(1); }
 mkdirSync(DIR, { recursive: true });
 const sets = () => readdirSync(DIR).filter(f => !f.includes('.') && existsSync(join(DIR, f, 'manifest.json'))).map(f => ({ id: f, M: JSON.parse(readFileSync(join(DIR, f, 'manifest.json'), 'utf8')) }))
@@ -103,6 +103,16 @@ if (KIND === 'quet-cau-truc') { mkdirSync(QDIR, { recursive: true });
   console.log(`KIỂM KÊ XONG: ${ct.soTaiLieu} tài liệu, ${ct.soCollection} collection, ${Object.keys(ct.mau).length} mẫu, cha ảo ${ct.soChaKhongTonTai}, ${ct.luot} lượt đọc (${ct.lanTamDung} lần tạm dừng). Ngoài sơ đồ: ${[...ct.gocNgoai.map(x => 'gốc ' + x), ...ngoai].join('; ') || 'không có'}.`);
   for (const c of ct.canhBao) console.warn('CẢNH BÁO: ' + c);
   process.exit(process.exitCode || (kq.INCOMPLETE ? 9 : ngoai.length || ct.gocNgoai.length ? 6 : 0)); }
+if (KIND === 'xac-minh-gia-tang') {   // GĐ 2.3.5.3 – LẬP LỊCH THẬT (Backup Manager hằng ngày): phần đổi (_u) + count() + lát xoay, con trỏ bền, theo ngân sách ngày
+  const { buocXacMinh } = await import('./xac-minh-gia-tang.mjs'), { dec } = await import('./sao-luu-lib.mjs'), { GeoPoint } = await import('firebase-admin/firestore');
+  const xong = sets().filter(x => !x.M.phan && x.M.complete !== false), ch = restoreChain(xong), B = buildState(ch.map(id => loadSet(xong.find(y => y.id === id).M, dirStore(join(DIR, id)).files(), KEY)));
+  const T = { Timestamp, GeoPoint, ref: p => db.doc(p) }, banSao = new Map([...B.state].filter(([, v]) => v.st === 'co').map(([p, v]) => [p, dec(v.v.d, T)])), moc = new Timestamp(Number(B.P / 1000000000n), Number(B.P % 1000000000n));
+  const XD = join(DIR, 'xac-minh-gia-tang'); mkdirSync(XD, { recursive: true }); const lat = +(arg('--lat') || Math.ceil(banSao.size / +(arg('--so-dem') || 14)) + 5);
+  let r; try { r = await buocXacMinh(db, { banSao, moc, store: dirStore(XD), TS: Timestamp, FP: FieldPath, nganSach: NS, lat }); } catch (e) { console.error('XÁC MINH GIA TĂNG GIÁN ĐOẠN: ' + e.message + ' – chạy lại để tiếp tục (con trỏ bền).'); thoatLoi(4, 'xac-minh-gia-tang'); }
+  ghiSo(r.doc, 'xac-minh-gia-tang ' + r.trangThai); const ms = a => a ? a[0] * 1000 + Math.floor(a[1] / 1e6) : null;
+  luuTT({ xacMinhGiaTang: { luc: new Date().toISOString(), saoLuu: ms(r.S.moc.saoLuu), thayDoi: ms(r.S.moc.thayDoi), toanBo: ms(r.S.moc.toanBo), phatHien: r.phatHien.length, trangThai: r.trangThai, luot: r.doc } });
+  console.log(`XÁC MINH GIA TĂNG: ${r.trangThai} · ${r.doc} lượt đọc · phát hiện ${r.phatHien.length}${r.phatHien.length ? ' – vd ' + r.phatHien.slice(0, 3).map(x => x.loai + ' ' + (x.path || x.nhom)).join('; ') : ''} · mốc bản sao ${nsIso(B.P)} · vòng xoay toàn bộ ${r.S.moc.toanBo ? 'đã hoàn tất' : 'đang chạy'}`);
+  process.exit(process.exitCode || (r.phatHien.length ? 9 : r.trangThai === 'tam-dung' ? 7 : 0)); }
 if (KIND === 'kiem-nhom') { mkdirSync(QDIR, { recursive: true });
   // GĐ 2.3.5 – XÁC MINH HẰNG NGÀY theo nhóm (≈ 1 lượt / tài liệu); kiểm kê cây đầy đủ vẫn chạy hằng tuần (--kieu quet-cau-truc)
   let r; try { r = await kiemNhom(db, { store: dirStore(QDIR), budget: NS, FieldPath, certDayDu: napKiemKe(dirStore(QDIR)) }); } catch (e) { console.error('KIỂM THEO NHÓM GIÁN ĐOẠN: ' + e.message + ' – chạy lại để tiếp tục.'); thoatLoi(4, 'kiem-nhom gian-doan'); }

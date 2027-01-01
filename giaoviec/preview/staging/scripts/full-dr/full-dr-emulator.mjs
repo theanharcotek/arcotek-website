@@ -74,6 +74,10 @@ if (PHA === 'dich' || PHA === 'tat-ca') {
   const dich = Object.fromEntries(Object.entries(await kiemKe(db)).map(([p, d]) => [p, JSON.parse(JSON.stringify(d).replace(re, m => inv[m]))]));
   const bo = p => /^system\/sao_luu$|^_khoa_khoi_phuc/.test(p), thieu = Object.keys(moc).filter(p => !bo(p) && !(p in dich)), thua = Object.keys(dich).filter(p => !bo(p) && !(p in moc)), khac = Object.keys(moc).filter(p => !bo(p) && p in dich && JSON.stringify(moc[p]) !== JSON.stringify(dich[p]));
   kiem('ĐỐI CHIẾU từng đường dẫn + nội dung + kiểu (0 thiếu / thừa / khác)', !thieu.length && !thua.length && !khac.length, JSON.stringify({ thieu: thieu.slice(0, 3), thua: thua.slice(0, 3), khac: khac.slice(0, 3) }));
+  // GĐ 2.3.5.3: ĐỐI CHIẾU HAI CHIỀU theo NHÓM (tài khoản, phân quyền, công trình, công việc, kho, đơn từ, tài chính, liên kết, trao đổi, lịch sử, tệp) – thiếu / thừa / khác
+  { const { doiChieuHaiChieu, tomTat } = await import('../doi-chieu-hai-chieu.mjs'), tkD = (await au.listUsers()).users.map(u => ({ uid: u.uid, disabled: u.disabled }));
+    const tkN = [...NHAN_SU.map(u => ({ uid: u.uid, disabled: false })), { uid: 'u-nghi', disabled: true }], dc = doiChieuHaiChieu(moc, dich, { bo, taiKhoan: { nguon: tkN, dich: tkD } });
+    writeFileSync(join(DIR, 'doi-chieu-hai-chieu.json'), JSON.stringify(dc, null, 1)); kiem('ĐỐI CHIẾU HAI CHIỀU theo nhóm + tài khoản + tệp + liên kết (0 thiếu / thừa / khác)', dc.dat, tomTat(dc)); }
   const C0 = JSON.parse(readFileSync(join(DIR, 'chi-tieu-moc.json'), 'utf8')), C1 = tong(dich), lech = Object.keys(C0).filter(k => k !== 'taiLieu' && C0[k] !== C1[k]); kiem('chỉ tiêu tài chính / kho khớp', !lech.length, lech.join());
   const noiTai = kiemNoiTai(new Map([...sau0])); kiem('đối soát nghiệp vụ nội tại (B-01..B-08)', !noiTai.length, JSON.stringify(noiTai.slice(0, 2)));
   const tepNguon = JSON.parse(readFileSync(join(DIR, 'tep-nguon.json'), 'utf8')); let tepDat = 0; for (const f of tepNguon) { const v = rd.anhXa.tep[f.id]; if (!v) continue; const m = await drvD.meta(v.idMoi), b0 = await drvD.taiKhoang(v.idMoi, 0, +m.size - 1); if (sha(b0) === f.sha && b0.length === f.size) tepDat++; }

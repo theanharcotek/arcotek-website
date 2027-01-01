@@ -1,4 +1,4 @@
-// LỆNH firebase GIẢ cho tự kiểm bộ chạy chay-e-2352.sh – KHÔNG chạy Emulator. Kịch bản qua biến FAKE_KB. Ghi nhật ký lệnh gọi vào GOI_LOG.
+// LỆNH firebase GIẢ cho tự kiểm bộ chạy chay-e-2352.sh / chay-e-2353.sh – KHÔNG chạy Emulator. Kịch bản qua biến FAKE_KB. Ghi nhật ký lệnh gọi vào GOI_LOG.
 import { writeFileSync, appendFileSync, mkdirSync } from 'node:fs'; import { dirname, join } from 'node:path';
 import { KY_VONG_E1 } from '../kiem-ket-qua.mjs';
 const a = process.argv.slice(2), cmd = a[a.length - 1] || '', KB = process.env.FAKE_KB || 'tot', proj = (a[a.indexOf('--project') + 1] || '');
@@ -12,7 +12,8 @@ let m;
 if ((m = cmd.match(/--test-reporter=tap (\S+) > "([^"]+)"/))) { const f = m[1], kv = KY_VONG_E1[f]; let n = kv.goc, nm = kv.moi || 0; const l = ['TAP version 13'];
   if (KB === 'thieu-ca' && f === 'rules.test.mjs') n--; let i = 0;
   for (let k = 0; k < n; k++) l.push(`ok ${++i} - ${f === 'rules.taichinh.test.mjs' ? 'TCH-GOC-' : 'CA-'}${k}` + (KB === 'bo-qua' && f === 'rules.xoa.test.mjs' && k === 0 ? ' # SKIP' : ''));
-  for (let k = 0; k < nm; k++) l.push(`ok ${++i} - TCH-DC-${k}`);
+  for (let k = 0; k < nm; k++) l.push(`ok ${++i} - TCH-SD-M-${k}`);
+  if (KB === 'tran1000' && f === 'rules.test.mjs') l.splice(3, 0, "# evaluation error at L447:24 for 'create' @ L447, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L449");
   l.push(`1..${i}`, `# tests ${i}`, `# pass ${i - (KB === 'bo-qua' && f === 'rules.xoa.test.mjs' ? 1 : 0)}`, '# fail 0', '# cancelled 0', `# skipped ${KB === 'bo-qua' && f === 'rules.xoa.test.mjs' ? 1 : 0}`, '# todo 0');
   mkdirSync(dirname(m[2]), { recursive: true }); writeFileSync(m[2], l.join('\n') + '\n'); process.exit(0); }
 if ((m = cmd.match(/--pha (nguon|dich) --thu-muc "([^"]+)"/))) { const pha = m[1], out = m[2]; if (pha === 'nguon' && KB === 'nguon42') process.exit(42);
@@ -22,5 +23,8 @@ if ((m = cmd.match(/--pha (nguon|dich) --thu-muc "([^"]+)"/))) { const pha = m[1
 if ((m = cmd.match(/seed-staging\.mjs .*?> "([^"]+)E5-seed1\.log"/))) { const run = m[1]; const r1 = KB === 'seed3' ? 3 : 0; writeFileSync(run + 'E5-seed1.rc', r1 + '\n'); if (r1) process.exit(41); writeFileSync(run + 'E5-seed2.rc', '3\n'); process.exit(0); }
 if (/auth-emulator\.mjs/.test(cmd)) { if (KB === 'sai-project') { console.error('SAI PROJECT PHIÊN: demo-auth-nguon'); process.exit(2); } console.log('KẾT NỐI project demo-auth-dich · TỔNG 14/14'); process.exit(0); }
 if (/mix-tests\.mjs/.test(cmd)) { console.log('MIX (EMULATOR): 18/18'); process.exit(0); }
-if ((m = cmd.match(/legacy-emulator\.mjs --thu-muc "([^"]+)"/))) { mkdirSync(m[1], { recursive: true }); writeFileSync(join(m[1], 'bien-ban-legacy.json'), JSON.stringify({ dat: 18, tong: 18, ket_qua: [] })); console.log('LEGACY: 18/18'); process.exit(0); }
+if ((m = cmd.match(/legacy-emulator\.mjs --thu-muc "([^"]+)"/))) { mkdirSync(m[1], { recursive: true }); writeFileSync(join(m[1], 'bien-ban-legacy.json'), JSON.stringify({ dat: 26, tong: 26, ket_qua: [] })); console.log('LEGACY: 26/26'); process.exit(0); }
+if (/bang-chung-emulator\.mjs/.test(cmd)) { console.log('BẰNG CHỨNG (EMULATOR): 6/6'); process.exit(0); }
+if (/dien-tap-hai-lan/.test(cmd)) { console.log('DIỄN TẬP HAI LẦN (EMULATOR): 3/3'); process.exit(0); }
+if (/run-suites\.mjs|repeat-concurrency\.mjs/.test(cmd)) { console.log('TỔNG: ĐẠT (giả – bộ chính thức / lặp)'); process.exit(0); }
 console.log('TỔNG: ĐẠT (giả)'); process.exit(0);

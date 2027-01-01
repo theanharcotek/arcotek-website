@@ -71,4 +71,9 @@ const vuot = moi.nhom.filter(x => x.gia > TRAN), canh = moi.nhom.filter(x => x.g
 console.log(`TỔNG: ${moi.nhom.length} cặp (đường dẫn, phương thức) · max ${moi.nhom[0].gia}${cu ? ' (cũ ' + cu.nhom[0].gia + ')' : ''} · > trần: ${vuot.length} · > 50% trần: ${canh.length}`);
 const dq = opt('--dong'); if (dq) for (const n of dq.split(',').map(Number)) { const a = moi.rs.find(r => r.dong === n); const b = cu && cu.rs.find(r => r.dong === n); console.log(`  dòng ${n}: mới ${a ? a.gia : '-'}${b ? ' · cũ (cùng số dòng) ' + b.gia : ''}`); }
 const j = opt('--json'); if (j) writeFileSync(j, JSON.stringify({ tep: TEP, tran: TRAN, moi: moi.nhom, cu: cu && cu.nhom }, null, 1));
-process.exit(vuot.length ? 1 : 0);
+// Mã thoát: mô hình xấu nhất KHÔNG dự đoán được trần thật (QA 2.3.5.2: project_costs/entries create cũ = 5558 theo mô hình nhưng KHÔNG chạm trần; tasks create/get cũ 1977/2756 CÓ chạm).
+// → 1 khi: có cặp (đường dẫn, phương thức) TĂNG so với bản cũ, hoặc 2 điểm nóng QA ghi nhận (tasks create, tasks get) giảm < 50%. Cặp > trần theo mô hình: CẢNH BÁO, cần Emulator xác nhận.
+let ma = 0; if (cu) { const tang = moi.nhom.filter(x => { const o = tim(cu, x.khop, x.pt); return o && x.gia > o.gia; }); if (tang.length) { ma = 1; console.log('TĂNG so với bản cũ: ' + tang.map(x => x.khop + ' ' + x.pt).join('; ')); }
+  for (const pt of ['create', 'get']) { const k = '/databases/{database}/documents/tasks/{tid}', a = tim(moi, k, pt), b = tim(cu, k, pt); if (a && b) { const giam = 1 - a.gia / b.gia; console.log(`Điểm nóng QA tasks ${pt}: ${b.gia} → ${a.gia} (giảm ${Math.round(giam * 100)}%)`); if (giam < 0.5) ma = 1; } } }
+if (vuot.length) console.log('CẢNH BÁO (mô hình xấu nhất, cần Emulator xác nhận): ' + vuot.map(x => `${x.khop.replace('/databases/{database}/documents', '')} ${x.pt} ${x.gia}`).join('; '));
+process.exit(ma);

@@ -19,7 +19,7 @@ if (XN) { if (existsSync(LOCKB) && Date.now() - statSync(LOCKB).mtimeMs < 6 * 36
   try { writeFileSync(LOCK, `pid ${process.pid} ${new Date().toISOString()}`, { flag: 'wx' }); } catch { console.error('Đang có tiến trình DỌN DẸP khác (' + LOCK + ').'); process.exit(10); }
   process.on('exit', () => { try { unlinkSync(LOCK); } catch {} }); }
 // GĐ 2.3.5: thư mục KHÔNG phải bản sao Firestore trong cùng kho (Drive, tài khoản, Backup Manager, nhật ký, cấu trúc 99-BACKUP-HE-THONG) – không bao giờ xét dọn dẹp
-const THU_MUC_KHAC = new Set(['DRIVE', 'AUTH', 'QUAN-LY', 'nhat-ky', 'FIRESTORE', 'CONFIG', 'MANIFEST', 'LOGS', 'RESTORE-TEST', 'REPORTS']);
+const THU_MUC_KHAC = new Set(['DRIVE', 'AUTH', 'QUAN-LY', 'nhat-ky', 'FIRESTORE', 'CONFIG', 'MANIFEST', 'LOGS', 'RESTORE-TEST', 'REPORTS', 'xac-minh-gia-tang']);   // GĐ 2.3.5.3: + trạng thái xác minh gia tăng
 function quet() {
   const entries = [], dangGhi = readdirSync(DIR).filter(f => f.endsWith('.dang-ghi') || f === '_lap-ke-hoach'), van = [];
   for (const f of readdirSync(DIR).filter(f => !f.includes('.') && !f.startsWith('_') && f !== 'quet-cau-truc' && !THU_MUC_KHAC.has(f)).sort()) { const d = join(DIR, f); if (!statSync(d).isDirectory()) continue; const st = dirStore(d);
