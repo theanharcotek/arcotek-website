@@ -10,6 +10,10 @@ import { createHash } from 'node:crypto';
 const HERE = dirname(fileURLToPath(import.meta.url)), SC = join(HERE, '..'), REPO = join(SC, '..', '..'), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const FH = process.env.FIRESTORE_EMULATOR_HOST, AH = process.env.FIREBASE_AUTH_EMULATOR_HOST; if (!FH || !AH) { console.error('Cần FIRESTORE_EMULATOR_HOST và FIREBASE_AUTH_EMULATOR_HOST (Emulator trống)'); process.exit(2); }
 const DIR = resolve(arg('--thu-muc') || join(process.cwd(), 'full-dr-emulator-out')), PHA = arg('--pha') || 'tat-ca', NG = 'demo-arcotek-nguon', DI = 'demo-arcotek-dich', KHOA = 'khoa-dien-tap-emulator-2027-arcotek';
+// GĐ 2.3.5.2: biên bản RIÊNG cho từng pha (bien-ban-emulator-nguon.json / -dich.json / -tat-ca.json); đã tồn tại → dừng (không ghi đè biên bản cũ).
+const TEP_BB = join(DIR, `bien-ban-emulator-${PHA}.json`); if (existsSync(TEP_BB)) { console.error('Biên bản pha ' + PHA + ' đã có tại ' + TEP_BB + ' – dùng thư mục mới cho mỗi lần chạy'); process.exit(21); }
+const T_BAT_DAU = new Date().toISOString();
+function ghiBienBan() { mkdirSync(DIR, { recursive: true }); const dat = KQ.filter(x => x.dat).length; writeFileSync(TEP_BB, JSON.stringify({ luc: new Date().toISOString(), batDau: T_BAT_DAU, moiTruong: `Firestore Emulator ${FH} + Auth Emulator ${AH}; Drive GIẢ LẬP`, pha: PHA, project: PHA === 'nguon' ? NG : PHA === 'dich' ? DI : NG + '→' + DI, dat, tong: KQ.length, ket_qua: KQ }, null, 1)); }
 const KHO = join(DIR, 'Kho sao lưu'); mkdirSync(KHO, { recursive: true });
 const KQ = [], kiem = (ten, dk, ct = '') => { KQ.push({ ten, dat: !!dk, ct: String(ct).slice(0, 400) }); console.log((dk ? 'ĐẠT       ' : 'KHÔNG ĐẠT ') + ten + (ct ? ' | ' + String(ct).slice(0, 300) : '')); };
 const env = { ...process.env, SAO_LUU_KHOA: KHOA, ARCOTEK_KHOA_AUTH: KHOA, ARCOTEK_KHOA_DRIVE: KHOA };
@@ -52,7 +56,9 @@ if (PHA === 'nguon' || PHA === 'tat-ca') {
 }
 if (PHA === 'dich' || PHA === 'tat-ca') {
   const DR = await import('../drive/drive-lib.mjs'), { taoDriveGiaLap } = await import('../drive/drive-gia-lap.mjs'), { NHAN_SU } = await import('./du-lieu-pccc.mjs'), { kiemNoiTai } = await import('../doi-soat-lib.mjs');
-  const a = app(DI), db = getFirestore(a), au = getAuth(a); kiem('đích TRỐNG trước khi khôi phục', !Object.keys(await kiemKe(db)).length && !(await au.listUsers()).users.length);
+  const a = app(DI), db = getFirestore(a), au = getAuth(a), conFs = Object.keys(await kiemKe(db)).length, conTk = (await au.listUsers()).users.length, conGoc = (await db.listCollections()).length;
+  kiem('đích TRỐNG trước khi khôi phục (kiểm kê cây + collection gốc + tài khoản)', !conFs && !conTk && !conGoc, `${conFs} tài liệu, ${conGoc} collection gốc, ${conTk} tài khoản`);
+  if (conFs || conTk || conGoc) { ghiBienBan(); console.error('ĐÍCH KHÔNG TRỐNG – DỪNG, không khôi phục, không tái sử dụng dữ liệu cũ'); process.exit(1); }
   const tepAu = readdirSync(join(KHO, 'AUTH')).filter(f => /^tai-khoan-\d{4}-\d\d-\d\d\.enc$/.test(f)).sort().pop();
   // GĐ 2.3.5.1: THỨ TỰ BẮT BUỘC Firestore → quét tài chính → Auth (auth-cli tự quét lại). Auth khi Firestore đích còn TRỐNG: không có gì để kiểm → được; thứ tự vẫn Firestore trước.
   const r2 = cli('khoi-phuc.mjs', ['--project', DI, '--thu-muc', KHO, '--che-do', 'A', '--khac-project', '--ghi'], 'khoi-phuc-fs'); kiem('khôi phục Firestore (mã 0)', r2.ma === 0, r2.out.split('\n').slice(-2).join(' '));
@@ -104,5 +110,5 @@ if (PHA === 'dich' || PHA === 'tat-ca') {
   const truoc = JSON.stringify(await kiemKe(db)), r3 = cli('khoi-phuc.mjs', ['--project', DI, '--thu-muc', KHO, '--che-do', 'A', '--khac-project', '--ghi'], 'khoi-phuc-lan-2');
   kiem('khôi phục lần hai: không ghi đè, không ghi trùng', r3.ma !== 0 && JSON.stringify(await kiemKe(db)) === truoc, 'mã ' + r3.ma);
 }
-const dat = KQ.filter(x => x.dat).length; writeFileSync(join(DIR, 'bien-ban-emulator.json'), JSON.stringify({ luc: new Date().toISOString(), moiTruong: `Firestore Emulator ${FH} + Auth Emulator ${AH}; Drive GIẢ LẬP`, pha: PHA, dat, tong: KQ.length, ket_qua: KQ }, null, 1));
-console.log(`\nTỔNG ${dat}/${KQ.length} – ${dat === KQ.length ? 'PASS EMULATOR (phần tệp: PASS MÔ PHỎNG)' : 'CÓ PHÉP KIỂM KHÔNG ĐẠT'} · biên bản: ${join(DIR, 'bien-ban-emulator.json')}`); process.exit(dat === KQ.length ? 0 : 1);
+const dat = KQ.filter(x => x.dat).length; ghiBienBan();
+console.log(`\nTỔNG ${dat}/${KQ.length} – ${dat === KQ.length ? 'PASS EMULATOR (phần tệp: PASS MÔ PHỎNG)' : 'CÓ PHÉP KIỂM KHÔNG ĐẠT'} · biên bản: ${TEP_BB}`); process.exit(dat === KQ.length ? 0 : 1);

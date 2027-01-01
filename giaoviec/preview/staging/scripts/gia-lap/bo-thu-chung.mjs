@@ -36,3 +36,10 @@ export function repo(db, { key = '', lib = null } = {}) {
     async restoreA(den, o = {}) { const dst = fakeDb('dich'); const rr = await restoreRun(dst, { sets: r.sets(den), mode: 'A', write: true, T: T(dst), ...o }); return { dst, r: rr }; } };
   return r;
 }
+/** GĐ 2.3.5.2: sao lưu ĐẦY ĐỦ như lịch thật (kiểm kê cây trước → chu kỳ có cauTruc → kiểm kê cây sau mốc) rồi khôi phục vào CSDL trống với phạm vi ĐÃ XÁC MINH (gồm cha ảo).
+ *  Trả { dst, r, M, ct }. Không dùng chapNhanChuaXacMinh. */
+export async function saoLuuVaKhoiPhuc(src, { key = 'khoa-thu-day-du', dst = null, T2 = null } = {}) { const L = await import('../sao-luu-lib.mjs'), now = () => src.now().toMillis();
+  const kk = async () => { const s = L.memStore(); let r; do r = await L.quetCauTruc(src, { store: s, FieldPath, now }); while (r.trangThai !== 'xong'); return r.chungNhan || r; };
+  const ct0 = await kk(), store = memStore(); await cycleStart(src, { project: P, store, perPart: 60, batch: 50, now, cauTruc: ct0 }); let x; do x = await cycleStep(src, { store, key, Timestamp: TS, FieldPath, now }); while (x.trangThai === 'tam-dung');
+  if (x.trangThai !== 'xong') throw Error('chu kỳ ' + x.trangThai); src.advance(1000); const ctSau = await kk(), set = loadSet(x.M, store.files(), key), d = dst || fakeDb('dich');
+  const r = await restoreRun(d, { sets: [set], mode: 'A', write: true, T: T2 || { ...T(d), projectId: d.name }, phamVi: L.xacMinhPhamVi([x.M], ctSau), kiemKe: ctSau }); return { dst: d, r, M: x.M, set, ct: ctSau }; }

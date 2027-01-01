@@ -1,0 +1,21 @@
+// NV-01..06 – ĐỐI SOÁT 20 CHỈ TIÊU NGHIỆP VỤ THEO DÒNG + TỔNG (PASS MÔ PHỎNG).
+import { writeFileSync } from 'node:fs';
+import { chiTietNghiepVu, soSanhNghiepVu, CHI_TIEU } from './doi-soat-nghiep-vu.mjs';
+import { taoDuLieu } from '../full-dr/du-lieu-pccc.mjs';
+import { fakeDb, saoLuuVaKhoiPhuc } from '../gia-lap/bo-thu-chung.mjs';
+const R = [], CA = async (id, ten, f) => { try { const r = await f(); R.push({ id, ten, dat: !!r.dat, chiTiet: r.chiTiet || '' }); } catch (e) { R.push({ id, ten, dat: false, chiTiet: 'LỖI ' + e.message }); } };
+const D = taoDuLieu({}).docs, A = chiTietNghiepVu(D), sao = () => new Map([...D].map(([p, d]) => [p, structuredClone(d)]));
+await CA('NV-01', 'Đủ 20 chỉ tiêu, mỗi chỉ tiêu có ít nhất 1 dòng', () => { const thieu = CHI_TIEU.filter(ct => ![...A.keys()].some(k => k.startsWith(ct + '|'))); return { dat: !thieu.length, chiTiet: thieu.length ? 'thiếu ' + thieu : CHI_TIEU.map(ct => ct + ':' + [...A.keys()].filter(k => k.startsWith(ct + '|')).length).join(' ') }; });
+await CA('NV-02', 'Bản sao nguyên vẹn → 0 dòng lệch', () => { const r = soSanhNghiepVu(A, chiTietNghiepVu(sao())); return { dat: r.dat, chiTiet: r.sai.length + ' lệch' }; });
+await CA('NV-03', 'HAI SAI LỆCH BÙ TRỪ (+1.000.000 dòng này, −1.000.000 dòng kia): tổng thực tế vẫn khớp nhưng PHẢI FAIL', () => { const B = sao(); const e = [...B.keys()].filter(p => /^project_costs\/.+\/entries\//.test(p) && B.get(p).kind === 'thuc-te').slice(0, 2);
+  B.get(e[0]).amount += 1e6; B.get(e[1]).amount -= 1e6; const r = soSanhNghiepVu(A, chiTietNghiepVu(B));
+  return { dat: !r.dat && r.boTru.includes('thucTe') && r.sai.filter(x => x.chiTieu === 'thucTe').length === 2, chiTiet: `lệch ${r.sai.length} dòng (${[...new Set(r.sai.map(x => x.chiTieu))]}), tổng thực tế khớp: ${r.tong.thucTe.moc === r.tong.thucTe.dich}` }; });
+await CA('NV-04', 'Quy tắc làm tròn VND: lệch 0,4 đồng → khớp; lệch 0,6 đồng → lệch', () => { const B = sao(), C = sao(), p = [...B.keys()].find(k => k.startsWith('fin_tx/'));
+  B.get(p).amount += 0.4; C.get(p).amount += 0.6; return { dat: soSanhNghiepVu(A, chiTietNghiepVu(B)).dat && !soSanhNghiepVu(A, chiTietNghiepVu(C)).dat, chiTiet: p }; });
+await CA('NV-05', 'Giá bình quân lệch ở chữ số thập phân thứ 3 → lệch; giá trị tồn lệch 1 đồng → lệch', () => { const B = sao(), C = sao(); B.get('item_costs/DB-KHOI').avg += 0.001; C.get('item_costs/DB-KHOI').value += 1;
+  const r1 = soSanhNghiepVu(A, chiTietNghiepVu(B)), r2 = soSanhNghiepVu(A, chiTietNghiepVu(C)); return { dat: r1.sai.some(x => x.chiTieu === 'binhQuan') && r2.sai.some(x => x.chiTieu === 'giaTriTon'), chiTiet: `${r1.sai.length}, ${r2.sai.length}` }; });
+await CA('NV-06', 'Sau kiểm kê cây + chu kỳ sao lưu + khôi phục phạm vi ĐÃ XÁC MINH vào CSDL trống → 20 chỉ tiêu khớp từng dòng', async () => { const src = fakeDb('demo-nv'); src.batRaw(); for (const [p, d] of D) src.setRaw(p, d);
+  const c = { trangThai: 'xong' }, { dst, r } = await saoLuuVaKhoiPhuc(src, { key: 'khoa-thu-nv' });
+  const B = new Map([...dst.M].map(([p, x]) => [p, x.d])), s = soSanhNghiepVu(A, chiTietNghiepVu(B)); return { dat: c.trangThai === "xong" && r.exit === 0 && s.dat, chiTiet: `khôi phục ${r.daGhi}, ${A.size} dòng so, lệch ${s.sai.length} ${JSON.stringify(s.sai.slice(0, 3))}` }; });
+const dat = R.filter(x => x.dat).length; for (const x of R) console.log(`${x.dat ? 'PASS MÔ PHỎNG' : 'FAIL'}  ${x.id}  ${x.ten}  — ${x.chiTiet}`);
+console.log(`\nNGHIỆP VỤ (mô phỏng): ${dat}/${R.length}`); const j = process.argv.indexOf('--json'); if (j > 0) writeFileSync(process.argv[j + 1], JSON.stringify(R, null, 1)); process.exit(dat === R.length ? 0 : 1);

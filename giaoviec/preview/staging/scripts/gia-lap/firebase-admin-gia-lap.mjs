@@ -8,10 +8,11 @@ export { Timestamp, GeoPoint, FieldValue, FieldPath };
 const FILE = process.env.GIA_LAP_TEP || './gia-lap-firestore.json';
 const readAll = () => existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : { clk: '0', p: {} };
 const apps = {};
+const thatApp = process.env.GIA_LAP_CHI_FIRESTORE ? await import('firebase-admin/app') : null;   // app THẬT (Auth Emulator thật) + Firestore giả lập
 export function initializeApp(opt = {}, name = '[DEFAULT]') { const a = { name, options: opt }; apps[name] = a; return a; }
 export const applicationDefault = () => ({ gia_lap: true });
 export function getFirestore(app) {
-  app = app || apps['[DEFAULT]']; const project = app.options.projectId || 'demo';
+  app = app || apps['[DEFAULT]'] || (thatApp && thatApp.getApps().length ? thatApp.getApp() : undefined); const project = (app && app.options.projectId) || process.env.GCLOUD_PROJECT || 'demo';
   const persist = { load: () => { const S = readAll(); return { clk: S.clk, p: S.p[project] || {} }; },
     save: st => { const S = readAll(); S.clk = BigInt(st.clk) > BigInt(S.clk) ? st.clk : S.clk; S.p[project] = st.p; writeFileSync(FILE + '.tmp', JSON.stringify(S)); renameSync(FILE + '.tmp', FILE); } };
   return makeDb({ clock: 'real', persist, name: project });

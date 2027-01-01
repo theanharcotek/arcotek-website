@@ -19,7 +19,7 @@ const OLD = [   // [tệp, khóa bộ, số phép thử, Rules] – 987 phép th
   ['rules.concurrency.test.mjs', 'dong-thoi', 10, 'firestore.rules'], ['rules.chotso.test.mjs', 'chot-so', 17, 'firestore.rules.chotso'] ];
 const NEW234 = [ ['rules.xoa.test.mjs', 'xoa', 18, 'firestore.rules'], ['rules.ketnoi.test.mjs', 'ket-noi', 9, 'firestore.rules'], ['rules.danhmuc.test.mjs', 'danh-muc', 9, 'firestore.rules'] ];   // ket-noi: K01–K08 (2.3.4) + K09 kiểm phạm vi (2.3.4.1)
 const NEW2341 = [ ['rules.theodoi.test.mjs', 'theo-doi', 12, 'firestore.rules'], ['rules.trangthai.test.mjs', 'trang-thai', 4, 'firestore.rules'], ['rules.n100.test.mjs', 'n100-phien', 5, 'firestore.rules'] ];   // n100-phien: độ phủ N100 chia 5 phiên (mỗi phiên 1 nhóm)   // GĐ 2.3.4.1: dấu thay đổi máy chủ _u (P0-01)
-const NEW2351 = [ ['rules.taichinh.test.mjs', 'tai-chinh-p0', 26, 'firestore.rules'] ];   // GĐ 2.3.5.1: P0 rò rỉ tài chính (8 vai trò trước/sau khôi phục, tái hiện + chuyển đổi dữ liệu cũ, ghi) + E3 memberUids
+const NEW2351 = [ ['rules.taichinh.test.mjs', 'tai-chinh-p0', 29, 'firestore.rules'] ];   // 2.3.5.2: 26 ca gốc + 3 ca đối chứng mới TCH-DC-* (kiem-ket-qua.mjs báo RIÊNG, không cộng vào 26)   // GĐ 2.3.5.1: P0 rò rỉ tài chính (8 vai trò trước/sau khôi phục, tái hiện + chuyển đổi dữ liệu cũ, ghi) + E3 memberUids
 const CANARY = process.argv.includes('--canary'), CANARY_COV = process.argv.includes('--canary-cov'), CAN = CANARY || CANARY_COV;
 const SUITES = CAN ? [[process.env.CANARY_FILE || 'canary/canary.test.mjs', 'canary', +(process.env.CANARY_EXPECT || 3), process.env.CANARY_RULES || 'firestore.rules', 'canary']]
   : [...OLD.map(s => [...s, 'cu']), ...NEW234.map(s => [...s, 'moi234']), ...NEW2341.map(s => [...s, 'moi2341']), ...NEW2351.map(s => [...s, 'moi2351'])];

@@ -435,12 +435,14 @@ service cloud.firestore {
     }
     match /tasks/{tid} {
       allow read: if active() && taskRead(resource.data);
-      allow create: if active() && request.auth.uid in request.resource.data.memberUids
-        && (request.resource.data.get('kind', '') == 'form' || !request.resource.data.keys().hasAny(/*@@FINKEYS:tasks@@*/))
-        && (request.resource.data.get('kind', '') != 'form' || formCreateOk(request.resource.data))
-        && (request.resource.data.get('kind', '') == 'form'
-            // GĐ 2.3.1: việc nội bộ (không gắn công trình) chỉ với quyền riêng task.assignInternal
-            || (request.resource.data.get('projectId', null) == null && cap('task.assignInternal'))
+      // GĐ 2.3.5.2: tách ĐƠN / VIỆC thành 2 quy tắc tương đương logic với bản 2.3.5.1 (đơn: active ∧ thành viên ∧ formCreateOk; việc: active ∧ thành viên ∧ không trường tiền ∧ quyền giao);
+      // điều kiện dữ liệu rẻ (loại, trường tiền, thành viên) đứng TRƯỚC get()/exists() → ca bị từ chối dừng sớm, không chạm giới hạn 1.000 biểu thức. KHÔNG nới quyền.
+      allow create: if request.auth != null && request.resource.data.get('kind', '') == 'form' && request.auth.uid in request.resource.data.memberUids
+        && active() && formCreateOk(request.resource.data);
+      allow create: if request.auth != null && request.resource.data.get('kind', '') != 'form' && !request.resource.data.keys().hasAny(/*@@FINKEYS:tasks@@*/)
+        && request.auth.uid in request.resource.data.memberUids && active()
+        // GĐ 2.3.1: việc nội bộ (không gắn công trình) chỉ với quyền riêng task.assignInternal
+        && ((request.resource.data.get('projectId', null) == null && cap('task.assignInternal'))
             || (request.resource.data.get('projectId', null) != null && capP('task.assign', request.resource.data.projectId)));
       allow update: if active() && (
           // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước

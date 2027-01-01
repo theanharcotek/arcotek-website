@@ -48,7 +48,7 @@ export function taoDuLieu({ quyMo = 'nho', hat = 2027 } = {}) {
   const ids = []; for (let i = 1; i <= Q.ct; i++) { const id = `ACT-2027-${String(i).padStart(3, '0')}`, loai = LOAI_CT[(i - 1) % LOAI_CT.length], dt = Math.round((150 + r() * 850) * 1e6); ids.push(id);
     set('projects/' + id, { code: id, name: `${loai} – Nhà máy THỬ ${i}`, client: `Công ty giả lập ${i}`, status: i % 7 === 0 ? 'done' : 'active', services: ['PCCC'], memberUids: ['u-qlct', 'u-tk', 'u-tc', 'u-hs'], team: { pm: 'u-qlct', lead: 'u-tc', co: ['u-tk', 'u-hs'] }, docs: [], createdAt: t(0), createdBy: 'u-bgd' });
     const pre = Math.round(dt / 1.08), pays = [{ name: 'Tạm ứng 30%', amount: Math.round(dt * 0.3), paid: true }, { name: 'Đợt 2 – 50%', amount: Math.round(dt * 0.5), paid: i % 2 === 0 }, { name: 'Quyết toán 20%', amount: dt - Math.round(dt * 0.3) - Math.round(dt * 0.5), paid: false }];
-    set('project_fin/' + id, { contracts: [{ kind: 'Hợp đồng', no: `HĐ-${id}`, date: '2027-01-02', preTax: pre, total: dt, pays }], debt: pays.filter(x => !x.paid).reduce((s, x) => s + x.amount, 0), updatedBy: 'u-kt' });
+    set('project_fin/' + id, { contracts: [{ kind: 'Hợp đồng', no: `HĐ-${id}`, date: '2027-01-02', preTax: pre, total: dt, pays }, ...(i === 1 ? [{ kind: 'Phụ lục', no: `PL01-${id}`, date: '2027-01-09', preTax: 18518519, total: 20000000, pays: [] }] : [])], debt: pays.filter(x => !x.paid).reduce((s, x) => s + x.amount, 0), updatedBy: 'u-kt' });
     set('project_budget/' + id, { base: { vt: Math.round(dt * 0.5), nc: Math.round(dt * 0.22) }, amount: Math.round(dt * 0.72), lockedBy: 'u-bgd', locked: true });
     set(`project_budget/${id}/adjustments/adj1`, { amount: Math.round(dt * 0.03), reason: 'Bổ sung đầu phun khu kho', by: 'u-qlct', approvedBy: 'u-bgd', status: 'approved', at: t(5) });
     set('project_findocs/' + id, { docs: [] });
@@ -75,7 +75,10 @@ export function taoDuLieu({ quyMo = 'nho', hat = 2027 } = {}) {
   for (const [ma, k] of Object.entries(kho)) if (k.qty) { const x = Math.min(10, k.qty), avg = k.value / k.qty, v = Math.round(x * avg), tn = VAT_TU.find(y => y[0] === ma);
     set(`stock_moves/XK-${ma}`, { type: 'out', code: 'XK-' + ma, projectId: ids[0], createdAt: t(8), byUid: 'u-kho', by: ten('u-kho'), items: [{ itemId: ma, name: tn[1], spec: '', unit: tn[2], qty: x }], itemIds: [ma] });
     set(`stock_move_costs/XK-${ma}`, { method: 'avg', lines: [{ itemId: ma, qIn: 0, pIn: 0, vIn: 0, qOut: x, pOut: v / x, vOut: v, qClose: k.qty - x, vClose: k.value - v }], total: v, at: t(8), by: 'u-kho' });
-    k.value -= v; k.qty -= x; }
+    k.value -= v; k.qty -= x;
+    if (ma === 'DB-KHOI') { const r = 2, vr = Math.round(r * (v / x));   // hoàn trả 2 đơn vị từ công trình về kho theo giá vốn đã xuất (GĐ 2.3.5.2: đối soát "giá trị vật tư hoàn trả")
+      set(`stock_moves/HT-${ma}`, { type: 'return', code: 'HT-' + ma, projectId: ids[0], refMove: 'XK-' + ma, createdAt: t(8.5), byUid: 'u-kho', by: ten('u-kho'), items: [{ itemId: ma, name: tn[1], spec: '', unit: tn[2], qty: r }], itemIds: [ma] });
+      k.qty += r; k.value += vr; set(`stock_move_costs/HT-${ma}`, { method: 'avg', lines: [{ itemId: ma, qIn: r, pIn: vr / r, vIn: vr, qOut: 0, pOut: 0, vOut: 0, qClose: k.qty, vClose: k.value }], total: vr, at: t(8.5), by: 'u-kho', loai: 'hoan-tra' }); } }
   for (const [ma, k] of Object.entries(kho)) { D.get('items/' + ma).qty = k.qty; set('item_costs/' + ma, { qty: k.qty, value: Math.round(k.value), avg: k.qty ? k.value / k.qty : 0, last: k.last || VAT_TU.find(y => y[0] === ma)[3], method: 'avg', updatedAt: t(8), by: 'u-kho' }); }
   const parts = {}; for (const [p, d] of D) if (p.startsWith('items/')) parts[p.slice(6)] = { code: d.code, name: d.name, spec: d.spec, unit: d.unit, group: d.group, qty: d.qty, min: d.min, updatedAt: d.updatedAt };
   set('catalog/vattu', { at: t(9), parts: 1, n: Object.keys(parts).length, ver: 1, by: 'script' }); set('catalog/vattu-1', { items: parts, at: t(9) });   // cùng dạng lam-moi-danh-muc.mjs (FIELDS, không giá)
