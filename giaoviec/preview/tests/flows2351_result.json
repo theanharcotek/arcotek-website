@@ -1,0 +1,138 @@
+[
+ {
+  "uid": "u1",
+  "hoSo": "bgd",
+  "kyVong": "thấy hồ sơ HĐ",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": true,
+    "thuMuc": true,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u8",
+  "hoSo": "qlct",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 3,
+  "chiTiet": [
+   {
+    "id": "p9",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u7",
+  "hoSo": "kt",
+  "kyVong": "thấy hồ sơ HĐ",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": true,
+    "thuMuc": true,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u9",
+  "hoSo": "kho",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u4",
+  "hoSo": "tk",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u3",
+  "hoSo": "tc",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u6",
+  "hoSo": "hs",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 11,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ },
+ {
+  "uid": "u10",
+  "hoSo": "sysadmin",
+  "kyVong": "KHÔNG thấy hồ sơ HĐ, vẫn thấy hồ sơ chung",
+  "congTrinh": 12,
+  "chiTiet": [
+   {
+    "id": "p2",
+    "hd": false,
+    "thuMuc": false,
+    "phapLy": true,
+    "tienTrongProjects": false
+   }
+  ],
+  "dat": true,
+  "loi": []
+ }
+]

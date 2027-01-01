@@ -79,6 +79,44 @@ export const isRestrictedProfile = p => RESTRICTED_CAPS.some(k => !!(PROFILE_CAP
 export const FIN_FORM_TYPES = ['mua', 'vattu', 'tamung', 'thanhtoan'];
 export const isFinForm = t => !!t && t.kind === 'form' && (FIN_FORM_TYPES.includes(t.formType) || (t.formType === 'congtac' && t.hasCost === true));
 /** Giá trị hiệu lực của 1 quyền (chưa xét phạm vi công trình) */
+// ===== GĐ 2.3.5.1 – P0 TÀI CHÍNH: tài liệu CHUNG (đọc theo active() / proj.view / thành viên) KHÔNG BAO GIỜ được chứa trường tiền. =====
+// Firestore không giới hạn đọc theo TRƯỜNG: ai đọc được tài liệu là đọc được mọi trường trong đó. Tiền phải nằm ở tài liệu RIÊNG có Rules tài chính:
+//   giá trị HĐ / thanh toán → project_fin · dự toán → project_budget · chi phí → project_costs · giá vốn / giá trị tồn → item_costs, stock_move_costs · hồ sơ HĐ / thanh toán → project_findocs
+// Một nguồn duy nhất cho: Rules sinh tự động (gen-rules), seed, nhập liệu, chuyển đổi, sao lưu (đánh dấu bản sao "chưa sạch"), khôi phục (chặn mở lại), giao diện.
+export const FIN_PUBLIC_KEYS = {
+  projects: ['contract', 'contracts', 'contractValue', 'contractTotal', 'value', 'price', 'budget', 'estCost', 'estimate', 'costs', 'cost', 'paid', 'debt', 'profit', 'margin', 'preTax', 'vat', 'pays', 'revenue'],
+  items: ['price', 'unitPrice', 'value', 'avg', 'avgCost', 'cost', 'last', 'lastPrice', 'total', 'amount'],
+  catalog: ['price', 'unitPrice', 'value', 'avg', 'avgCost', 'cost', 'lastPrice', 'total', 'amount'],
+  stock_moves: ['total', 'amount', 'price', 'unitPrice', 'value', 'cost', 'avg', 'ledger'],
+  po_over: ['price', 'unitPrice', 'amount', 'total', 'value'],
+  po_track_lines: ['price', 'unitPrice', 'amount', 'total', 'value'],
+  tasks: ['contract', 'contractValue', 'budget', 'cost', 'costs', 'price', 'profit', 'value'],   // chỉ việc (kind != 'form'); đơn từ có số tiền được Rules đọc riêng (taskRead)
+  templates: ['price', 'amount', 'total', 'value'],
+  users: ['salary', 'luong', 'wage', 'bankAccount'],
+};
+// trường tiền trong PHẦN TỬ LỒNG (danh sách dòng)
+export const FIN_NESTED_KEYS = { 'stock_moves.items': ['price', 'unitPrice', 'pIn', 'pOut', 'vIn', 'vOut', 'value', 'amount', 'avg', 'total'], 'catalog.items': ['price', 'unitPrice', 'value', 'avg', 'cost', 'lastPrice'] };
+// thư mục hồ sơ công trình mang tính TÀI CHÍNH → lưu ở project_findocs (fin.docs.view), không ở projects.docs (mọi thành viên công trình đọc được)
+export const FIN_DOC_FOLDERS = ['01. Hợp đồng và báo giá', '10. Hồ sơ thanh toán'];
+/** Nhóm chung của một đường dẫn tài liệu (null = không phải tài liệu chung cần kiểm). */
+export function finPublicGroup(path) { const s = String(path).split('/');
+  if (s.length === 2 && FIN_PUBLIC_KEYS[s[0]] && s[0] !== 'po_track_lines') return s[0];
+  if (s.length === 4 && s[0] === 'po_track' && s[2] === 'lines') return 'po_track_lines';
+  return null; }
+/** Liệt kê trường tài chính nằm SAI CHỖ trong một tài liệu chung. [] = sạch. */
+export function finLeaks(path, data) {
+  const g = finPublicGroup(path), out = []; if (!g || !data || typeof data !== 'object') return out;
+  if (g === 'tasks' && data.kind === 'form') return out;
+  for (const k of FIN_PUBLIC_KEYS[g]) if (Object.prototype.hasOwnProperty.call(data, k)) out.push(k);
+  for (const [nk, keys] of Object.entries(FIN_NESTED_KEYS)) { const [col, f] = nk.split('.'); if (col !== g || !Array.isArray(data[f])) continue;
+    data[f].forEach((x, i) => { if (x && typeof x === 'object') for (const k of keys) if (Object.prototype.hasOwnProperty.call(x, k)) out.push(`${f}[${i}].${k}`); }); }
+  if (g === 'projects' && Array.isArray(data.docs)) data.docs.forEach((d, i) => { if (d && FIN_DOC_FOLDERS.includes(d.folder)) out.push(`docs[${i}] (thư mục "${d.folder}")`); });
+  if (g === 'catalog') { const ck = FIN_NESTED_KEYS['catalog.items'] || FIN_PUBLIC_KEYS.catalog;
+    for (const [k, v] of Object.entries(data)) if (v && typeof v === 'object' && !Array.isArray(v) && k !== 'items') for (const fk of FIN_PUBLIC_KEYS.catalog) if (Object.prototype.hasOwnProperty.call(v, fk)) out.push(`${k}.${fk}`);
+    // ảnh chụp catalog/vattu-N { items: { mã: {…} } } (dạng của lam-moi-danh-muc.mjs)
+    if (data.items && typeof data.items === 'object' && !Array.isArray(data.items)) for (const [ma, v] of Object.entries(data.items)) if (v && typeof v === 'object') for (const fk of ck) if (Object.prototype.hasOwnProperty.call(v, fk)) out.push(`items.${ma}.${fk}`); }
+  return out; }
+
 export function capValue(user, k) {
   if (!user || user.active === false) return '';                 // tài khoản khóa: mất mọi quyền
   const g = user.grants || {};

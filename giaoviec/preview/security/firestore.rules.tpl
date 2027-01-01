@@ -75,7 +75,8 @@ service cloud.firestore {
     // ---------- Công trình (không chứa số tiền) ----------
     // GĐ 2.3.4.1: trạng thái công trình chỉ nhận mã thuộc danh mục chuẩn (sinh từ giaoviec/project-status.js); tài liệu cũ mang mã lạ vẫn sửa được trường khác
     function prjStatusOk() { return !('status' in request.resource.data) || request.resource.data.status in /*@@PSTATUS@@*/ || (resource != null && !changed().hasAny(['status'])); }
-    function noFinFields() { return !request.resource.data.keys().hasAny(['contracts', 'budget', 'estCost', 'costs']); }
+    // GĐ 2.3.5.1 – P0: danh sách sinh từ perm-model.js FIN_PUBLIC_KEYS (một nguồn cho Rules / seed / nhập liệu / sao lưu / khôi phục)
+    function noFinFields() { return !request.resource.data.keys().hasAny(/*@@FINKEYS:projects@@*/); }
     match /projects/{pid} {
       allow get, list: if capR('proj.view');          // người phạm vi 'assigned' phải truy vấn where('memberUids','array-contains',uid)
       allow create: if cap('proj.create') && noFinFields() && prjStatusOk() && (capv('proj.view') == 'all' || request.auth.uid in request.resource.data.memberUids);
@@ -265,6 +266,7 @@ service cloud.firestore {
     match /po_over/{oid} {
       allow read: if active();
       allow create: if active() && request.resource.data.by == request.auth.uid && request.resource.data.status == 'pending'
+        && !request.resource.data.keys().hasAny(/*@@FINKEYS:po_over@@*/)
         && request.resource.data.reason is string && request.resource.data.reason.size() >= 5
         && request.resource.data.qty is number && request.resource.data.qty > 0 && request.resource.data.line is int
         && (cap('kho.op') || capv('fin.actual.confirm') != '' || capv('fin.actual.edit') != '')
@@ -369,13 +371,13 @@ service cloud.firestore {
     // ---------- Kho ----------
     match /items/{id} {
       allow read: if active();
-      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'value', 'avg']);
+      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(/*@@FINKEYS:items@@*/);
       allow delete: if false;
     }
     match /stock_moves/{id} {
       allow read: if active();
       allow create: if cap('kho.op') && cap('kho.price') && request.resource.data.byUid == request.auth.uid
-        && !request.resource.data.keys().hasAny(['total'])
+        && !request.resource.data.keys().hasAny(/*@@FINKEYS:stock_moves@@*/)
         && existsAfter(/databases/$(database)/documents/stock_move_costs/$(id))             // luôn có sổ giá đi kèm
         // FW-3 (2.3.1): phiếu nhập theo đơn mua phải gắn 1 phiếu nhận hàng 'kho' đã hoàn tất (SL đã qua lũy kế theo dòng),
         // mỗi phiếu nhận chỉ gắn 1 phiếu kho (receipts.stockMoveId ghi cùng giao dịch)
@@ -434,6 +436,7 @@ service cloud.firestore {
     match /tasks/{tid} {
       allow read: if active() && taskRead(resource.data);
       allow create: if active() && request.auth.uid in request.resource.data.memberUids
+        && (request.resource.data.get('kind', '') == 'form' || !request.resource.data.keys().hasAny(/*@@FINKEYS:tasks@@*/))
         && (request.resource.data.get('kind', '') != 'form' || formCreateOk(request.resource.data))
         && (request.resource.data.get('kind', '') == 'form'
             // GĐ 2.3.1: việc nội bộ (không gắn công trình) chỉ với quyền riêng task.assignInternal

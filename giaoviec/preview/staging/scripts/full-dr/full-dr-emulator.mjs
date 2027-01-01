@@ -21,7 +21,7 @@ const norm = x => x instanceof Timestamp ? ['ts', x.seconds, x.nanoseconds] : x 
 /** Kiểm kê độc lập qua listDocuments (gồm cha ảo) – không dùng thư viện sao lưu. */
 async function kiemKe(db) { const rows = {}, q = [...await db.listCollections()]; while (q.length) { const c = q.shift(); for (const ref of await c.listDocuments()) { const s = await ref.get(); if (s.exists) { const { _u, ...d } = s.data(); rows[ref.path] = norm(d); } q.push(...await ref.listCollections()); } } return rows; }
 const tong = rows => { const s = (re, f) => Object.entries(rows).filter(([p]) => re.test(p)).reduce((a, [, d]) => a + (+f(d) || 0), 0);
-  return { taiLieu: Object.keys(rows).length, soLuongVatTu: s(/^items\/[^/]+$/, d => d.qty), giaTriTonKho: s(/^items\/[^/]+$/, d => d.value), duToan: s(/^project_budget\//, d => d.amount), camKet: s(/^project_costs\//, d => d.kind === 'cam-ket' ? d.amount : 0),
+  return { taiLieu: Object.keys(rows).length, soLuongVatTu: s(/^items\/[^/]+$/, d => d.qty), giaTriTonKho: s(/^item_costs\/[^/]+$/, d => d.value), giaVonXuat: s(/^stock_move_costs\/[^/]+$/, d => (d.lines || []).reduce((a, l) => a + (+l.vOut || 0), 0)), giaTriHopDong: s(/^project_fin\/[^/]+$/, d => (d.contracts || []).reduce((a, c) => a + (+c.total || 0), 0)), duToan: s(/^project_budget\//, d => d.amount), camKet: s(/^project_costs\//, d => d.kind === 'cam-ket' ? d.amount : 0),
     thucTe: s(/^project_costs\//, d => d.kind === 'thuc-te' ? d.amount : 0), daThanhToan: s(/^fin_tx\//, d => ['thanh-toan', 'dao-but-toan'].includes(d.kind) ? d.amount : 0), congNo: s(/^project_fin\//, d => d.debt), tamUng: s(/^fin_tx\//, d => d.kind === 'tam-ung' ? d.amount : 0), hoanUng: s(/^fin_tx\//, d => d.kind === 'hoan-ung' ? d.amount : 0) }; };
 async function xoaSachNguon() { await fetch(`http://${FH}/emulator/v1/projects/${NG}/databases/(default)/documents`, { method: 'DELETE' }); await fetch(`http://${AH}/emulator/v1/projects/${NG}/accounts`, { method: 'DELETE' }); }
 
@@ -37,7 +37,7 @@ if (PHA === 'nguon' || PHA === 'tat-ca') {
   const sl = (k, ok = [0]) => { const r = cli('sao-luu.mjs', ['--project', NG, '--kieu', k, '--thu-muc', KHO], 'sao-luu-' + k); kiem(`sao-luu ${k} (mã ${r.ma}, ${r.ms} ms)`, ok.includes(r.ma), r.out.split('\n').slice(-3).join(' ')); return r; };
   const truoc = await kiemKe(db); writeFileSync(join(DIR, 'kiem-ke-truoc-su-co.json'), JSON.stringify(truoc));
   sl('quet-cau-truc', [0, 6]); sl('full'); sl('quet-cau-truc', [0, 6]);
-  await db.doc('tasks/viec-moi-sau-toan-bo').set({ title: 'Việc phát sinh sau bản toàn bộ', projectId: 'ACT-2027-001', assignees: ['u-tc'], by: 'u-qlct', files: [], _u: U() });
+  { const { taoViec } = await import('./du-lieu-pccc.mjs'), [, t] = taoViec({ id: 'viec-moi-sau-toan-bo', projectId: 'ACT-2027-001', project: 'CT 1', title: 'Việc phát sinh sau bản toàn bộ', assignerUid: 'u-qlct', assigneeUid: 'u-tc', buoc: [{ name: 'Thi công' }], t0: Date.now() }); await db.doc('tasks/viec-moi-sau-toan-bo').set({ ...t, _u: U() }); }
   await db.doc('fin_tx/TT-003').set({ kind: 'thanh-toan', amount: 7.5e6, projectId: 'ACT-2027-003', _u: U() }); await new Promise(r => setTimeout(r, 1500));
   const moc = await kiemKe(db); writeFileSync(join(DIR, 'nguon-tai-moc.json'), JSON.stringify(moc)); writeFileSync(join(DIR, 'chi-tieu-moc.json'), JSON.stringify(tong(moc)));
   sl('incr'); sl('kiem-nhom', [0, 6]); sl('quet-cau-truc', [0, 6]);
@@ -54,8 +54,10 @@ if (PHA === 'dich' || PHA === 'tat-ca') {
   const DR = await import('../drive/drive-lib.mjs'), { taoDriveGiaLap } = await import('../drive/drive-gia-lap.mjs'), { NHAN_SU } = await import('./du-lieu-pccc.mjs'), { kiemNoiTai } = await import('../doi-soat-lib.mjs');
   const a = app(DI), db = getFirestore(a), au = getAuth(a); kiem('đích TRỐNG trước khi khôi phục', !Object.keys(await kiemKe(db)).length && !(await au.listUsers()).users.length);
   const tepAu = readdirSync(join(KHO, 'AUTH')).filter(f => /^tai-khoan-\d{4}-\d\d-\d\d\.enc$/.test(f)).sort().pop();
-  const r1 = cli('auth/auth-cli.mjs', ['khoi-phuc', '--project', DI, '--tep', join(KHO, 'AUTH', tepAu), '--ghi'], 'auth-khoi-phuc'); kiem('khôi phục tài khoản (Auth Emulator, giữ UID)', r1.ma === 0, r1.out.split('\n').pop());
+  // GĐ 2.3.5.1: THỨ TỰ BẮT BUỘC Firestore → quét tài chính → Auth (auth-cli tự quét lại). Auth khi Firestore đích còn TRỐNG: không có gì để kiểm → được; thứ tự vẫn Firestore trước.
   const r2 = cli('khoi-phuc.mjs', ['--project', DI, '--thu-muc', KHO, '--che-do', 'A', '--khac-project', '--ghi'], 'khoi-phuc-fs'); kiem('khôi phục Firestore (mã 0)', r2.ma === 0, r2.out.split('\n').slice(-2).join(' '));
+  const rq = cli('tai-chinh/tach-tai-chinh.mjs', ['danh-dau', '--project', DI], 'tai-chinh-danh-dau'); kiem('quét tài chính sau khôi phục: 0 trường sai chỗ (mã 0)', rq.ma === 0, rq.out.split('\n').slice(-2).join(' '));
+  const r1 = cli('auth/auth-cli.mjs', ['khoi-phuc', '--project', DI, '--tep', join(KHO, 'AUTH', tepAu), '--ghi'], 'auth-khoi-phuc'); kiem('khôi phục tài khoản (Auth Emulator, giữ UID)', r1.ma === 0, r1.out.split('\n').pop());
   const K = DR.moKho(KHO, KHOA), KK = JSON.parse(readFileSync(K.kiemKe, 'utf8')), drvD = taoDriveGiaLap({ thuMucDia: join(DIR, 'drive-dich') }), gocD = drvD.goc('ARCOTEK-KHOI-PHUC');
   const rd = await DR.khoiPhucDrive(drvD, K, { ids: DR.chonTep(KK, { tatCa: true }), thuMucDich: gocD, bangAnhXa: join(DIR, 'anh-xa-id.json') }); kiem('khôi phục tệp (Drive GIẢ LẬP)', rd.loi.length === 0, `${rd.daTai} tệp`);
   const sau0 = new Map(); for (const [p, d] of Object.entries(await kiemKe(db))) sau0.set(p, (await db.doc(p).get()).data());
@@ -72,12 +74,14 @@ if (PHA === 'dich' || PHA === 'tat-ca') {
   kiem('tệp: số lượng / dung lượng / SHA-256', tepDat === tepNguon.length, `${tepDat}/${tepNguon.length}`);
   // ĐĂNG NHẬP qua REST Auth Emulator: đặt mật khẩu bằng mã đặt lại (oobCode), rồi signInWithPassword
   const API = `http://${AH}/identitytoolkit.googleapis.com/v1`, oob = async () => (await (await fetch(`http://${AH}/emulator/v1/projects/${DI}/oobCodes`)).json()).oobCodes || [];
-  let dn = 0; const token = {};
+  let dn = 0; const token = {}, saiDuAn = [];
   for (const u of NHAN_SU) { const thu0 = await (await fetch(`${API}/accounts:signInWithPassword?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.email, password: '123456', returnSecureToken: true }) })).json();
     await au.generatePasswordResetLink(u.email); const c = (await oob()).filter(x => x.email === u.email && x.requestType === 'PASSWORD_RESET').pop();
     if (c) await fetch(`${API}/accounts:resetPassword?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oobCode: c.oobCode, newPassword: 'Rieng-' + u.uid + '-2027!' }) });
     const s = await (await fetch(`${API}/accounts:signInWithPassword?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.email, password: 'Rieng-' + u.uid + '-2027!', returnSecureToken: true }) })).json();
-    if (s.idToken && !thu0.idToken) { dn++; token[u.uid] = 'Rieng-' + u.uid + '-2027!'; } }
+    const pl = s.idToken ? JSON.parse(Buffer.from(s.idToken.split('.')[1], 'base64url').toString()) : {}; if (s.idToken && (pl.aud !== DI || pl.user_id !== u.uid)) saiDuAn.push(`${u.uid}: aud ${pl.aud}`);   // chỉ đọc aud/user_id, KHÔNG ghi token
+    if (s.idToken && !thu0.idToken && pl.aud === DI) { dn++; token[u.uid] = 'Rieng-' + u.uid + '-2027!'; } }
+  kiem('REST Auth: mọi phiên thuộc đúng project đích ' + DI + ' (kiểm aud + user_id)', !saiDuAn.length, saiDuAn.join('; '));
   const nghi = await (await fetch(`${API}/accounts:signInWithPassword?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'danghi@arcotek.test', password: 'x', returnSecureToken: true }) })).json();
   kiem('đăng nhập 8 tài khoản sau phục hồi (không mật khẩu mặc định); tài khoản nghỉ việc bị chặn', dn === 8 && !nghi.idToken, `${dn}/8`);
   // SDK MÁY KHÁCH + RULES THẬT: đúng quyền / ngoài quyền
@@ -87,8 +91,15 @@ if (PHA === 'dich' || PHA === 'tat-ca') {
   const ca1 = await thu('u-tk', 'users/u-tk'), ca2 = await thu('u-tk', 'project_fin/ACT-2027-001'), ca3 = await thu('u-bgd', 'project_fin/ACT-2027-001'), ca4 = await thu('u-qlct', 'tasks/viec-1');
   kiem('Rules thật sau phục hồi: tk đọc hồ sơ mình; tk KHÔNG đọc tài chính; BGĐ đọc tài chính; QLCT đọc việc CT được giao', ca1 === 'doc' && ca2 === 'permission-denied' && ca3 === 'doc' && ca4 === 'doc', JSON.stringify({ ca1, ca2, ca3, ca4 }));
   // NGHIỆP VỤ LẠI qua SDK máy khách + Rules: QLCT tạo việc (dấu _u máy chủ)
-  { const u = NHAN_SU.find(x => x.uid === 'u-qlct'); await signInWithEmailAndPassword(cAuth, u.email, token['u-qlct']); let kq; try { await sdC(dC(cDb, 'tasks/sau-khoi-phuc-1'), { title: 'Kiểm tra lại áp lực bơm', projectId: 'ACT-2027-001', assignees: ['u-tc'], by: 'u-qlct', status: 'doing', files: [], _u: stC() }); kq = 'ghi được'; } catch (e) { kq = e.code; } await signOut(cAuth);
-    kiem('nghiệp vụ lại qua SDK máy khách + Rules (QLCT giao việc)', kq === 'ghi được', kq + ' – nếu permission-denied: đối chiếu trường bắt buộc của Rules tasks (ghi nhận, không nới Rules)'); }
+  // E3 (2.3.5.1): việc tạo bằng CÙNG hàm dựng dữ liệu của app (taskMembers) – có người giao + người nhận → ghi được; thiếu người giao → bị từ chối. Không nới Rules.
+  { const { taoViec } = await import('./du-lieu-pccc.mjs'), u = NHAN_SU.find(x => x.uid === 'u-qlct'), cred = await signInWithEmailAndPassword(cAuth, u.email, token['u-qlct']);
+    const tk = await cred.user.getIdTokenResult(); kiem('phiên đăng nhập đúng UID + đúng project đích (không ghi token)', cred.user.uid === 'u-qlct' && tk.claims.aud === DI && tk.claims.user_id === 'u-qlct', `uid ${cred.user.uid} · aud ${tk.claims.aud}`);
+    const [, t] = taoViec({ id: 'sau-khoi-phuc-1', projectId: 'ACT-2027-001', project: 'CT 1', title: 'Kiểm tra lại áp lực bơm', assignerUid: 'u-qlct', assigneeUid: 'u-tk', buoc: [{ name: 'Thiết kế' }], t0: Date.now() });
+    let kq, kq2; try { await sdC(dC(cDb, 'tasks/sau-khoi-phuc-1'), { ...t, _u: stC() }); kq = 'ghi được'; } catch (e) { kq = e.code; }
+    try { await sdC(dC(cDb, 'tasks/sau-khoi-phuc-2'), { ...t, memberUids: ['u-tk'], _u: stC() }); kq2 = 'ghi được'; } catch (e) { kq2 = e.code; }
+    await signOut(cAuth);
+    kiem('nghiệp vụ lại qua SDK máy khách + Rules: QLCT giao việc (memberUids = người giao + người nhận)', kq === 'ghi được', kq);
+    kiem('đối chứng: cùng việc THIẾU người giao trong memberUids → từ chối', kq2 === 'permission-denied', kq2); }
   // KHÔI PHỤC LẦN HAI: phải từ chối / không ghi
   const truoc = JSON.stringify(await kiemKe(db)), r3 = cli('khoi-phuc.mjs', ['--project', DI, '--thu-muc', KHO, '--che-do', 'A', '--khac-project', '--ghi'], 'khoi-phuc-lan-2');
   kiem('khôi phục lần hai: không ghi đè, không ghi trùng', r3.ma !== 0 && JSON.stringify(await kiemKe(db)) === truoc, 'mã ' + r3.ma);

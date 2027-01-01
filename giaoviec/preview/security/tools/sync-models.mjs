@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { crea
 import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), web = join(root, '..', '..');
 let bad = 0;
-for (const f of ['perm-model.js', 'receipt-core.js', 'project-status.js']) {
+for (const f of ['perm-model.js', 'receipt-core.js', 'project-status.js', 'task-core.js']) {
   const mine = join(root, 'model', f), src = join(web, f);
   if (!existsSync(mine)) { console.error('Thiếu model/' + f); bad++; continue; }
   const sha = createHash('sha256').update(readFileSync(mine)).digest('hex');

@@ -1,8 +1,9 @@
-import { CAPDEF, PROFILES as PROF_N, PROFILE_CAPS, FIN_CAPS, isFinProfile, capValue, capCheck, RESTRICTED_CAPS, isRestrictedProfile, FIN_FORM_TYPES, isFinForm } from './perm-model.js';
+import { CAPDEF, PROFILES as PROF_N, PROFILE_CAPS, FIN_CAPS, isFinProfile, capValue, capCheck, RESTRICTED_CAPS, isRestrictedProfile, FIN_FORM_TYPES, isFinForm, FIN_DOC_FOLDERS } from './perm-model.js';
 import * as CFG from './firebase-config.js';
 import { ic } from './icons.js';
 import { receiptCore, RCV_MSG } from './receipt-core.js';
 import { PROJECT_STATUS, projectStatusInfo } from './project-status.js';
+import { taskMembers } from './task-core.js';
 const { firebaseConfig, LOGIN_DOMAIN } = CFG;
 const UPLOAD_URL = CFG.UPLOAD_URL || '';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -1817,10 +1818,12 @@ function pMat(box, p) {
 function pDocs(box, p) {
   const fromTasks = projTasks(p.id).flatMap(t => (t.log || []).flatMap(l => (l.files || []).map(f => ({ ...f, folder: /bản vẽ|ban-ve|dwg|thiết kế/i.test(f.name + t.title) ? DOCF[3] : /nghiệm thu/i.test(t.title) ? DOCF[7] : DOCF[5], by: l.by, at: l.t, src: t.code, ver: 1 }))));
   const fromForms = projForms(p.id).flatMap(t => (t.log || []).flatMap(l => (l.files || []).map(f => ({ ...f, folder: ['thanhtoan', 'tamung'].includes(t.formType) ? DOCF[9] : DOCF[6], by: l.by, at: l.t, src: t.code, ver: 1 }))));
-  const docs = [...(p.docs || []).map(d => ({ ...d, src: 'Công trình' })), ...fromTasks, ...fromForms];
-  S.pdf = S.pdf || { folder: '', q: '' };
+  // GĐ 2.3.5.1 – P0: hồ sơ HĐ / thanh toán nằm ở project_findocs (fin.docs.view), KHÔNG ở projects.docs (mọi thành viên công trình đọc được)
+  const finOK = canF('findocs', p), finDocs = finOK ? (((S.pfdoc || {})[p.id] || {}).docs || []).map(d => ({ ...d, src: 'Tài chính' })) : [];
+  const docs = [...(p.docs || []).filter(d => finOK || !FIN_DOC_FOLDERS.includes(d.folder)).map(d => ({ ...d, src: 'Công trình' })), ...finDocs, ...fromTasks, ...fromForms.filter(d => finOK || !FIN_DOC_FOLDERS.includes(d.folder))];
+  S.pdf = S.pdf || { folder: '', q: '' }; if (!finOK && FIN_DOC_FOLDERS.includes(S.pdf.folder)) S.pdf.folder = '';
   const q = S.pdf.q.trim().toLowerCase(), list = docs.filter(d => (!S.pdf.folder || d.folder === S.pdf.folder) && (!q || [d.name, d.by, d.src].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.at || 0) - (a.at || 0));
-  box.innerHTML = `<div class="card docs"><div class="dtree"><div class="dth">Thư mục hồ sơ</div><a href="#" data-f="" class="${!S.pdf.folder ? 'on' : ''}">${ic('folder-open', 16)}<span>Tất cả tài liệu</span><b>${docs.length}</b></a>${DOCF.map(fd => { const n = docs.filter(d => d.folder === fd).length; return `<a href="#" data-f="${esc(fd)}" class="${S.pdf.folder === fd ? 'on' : ''} ${n ? '' : 'emp'}">${ic('folder-open', 16)}<span>${esc(fd)}</span><b>${n || ''}</b></a>`; }).join('')}
+  box.innerHTML = `<div class="card docs"><div class="dtree"><div class="dth">Thư mục hồ sơ</div><a href="#" data-f="" class="${!S.pdf.folder ? 'on' : ''}">${ic('folder-open', 16)}<span>Tất cả tài liệu</span><b>${docs.length}</b></a>${DOCF.filter(fd => finOK || !FIN_DOC_FOLDERS.includes(fd)).map(fd => { const n = docs.filter(d => d.folder === fd).length; return `<a href="#" data-f="${esc(fd)}" class="${S.pdf.folder === fd ? 'on' : ''} ${n ? '' : 'emp'}">${ic('folder-open', 16)}<span>${esc(fd)}</span><b>${n || ''}</b></a>`; }).join('')}
       ${p.driveUrl ? `<a href="${esc(p.driveUrl)}" target="_blank" rel="noopener" class="dlink">${ic('external-link', 15)}<span>Thư mục Google Drive</span></a>` : ''}</div>
     <div class="dmain"><div class="tb"><div class="sbox">${ic('search', 16)}<input class="in sm" id="dq" type="search" placeholder="Tìm tài liệu, người cập nhật, mã việc…" value="${esc(S.pdf.q)}"></div><span class="grow"></span>${canEditP(p) ? `<label class="btn sm" style="cursor:pointer"><input type="file" id="dUp" multiple hidden>${ic('cloud-upload', 15)}Tải lên${S.pdf.folder ? ' vào thư mục' : ''}</label>` : ''}</div>
       ${list.length ? `<div class="tw"><table class="tbl2" style="min-width:760px"><thead><tr><th>Tên tài liệu</th><th style="width:70px">Phiên bản</th><th style="width:90px">Dung lượng</th><th style="width:170px">Người cập nhật</th><th style="width:110px">Ngày</th><th style="width:120px">Nguồn</th><th style="width:44px"></th></tr></thead><tbody>${list.map(d => `<tr><td class="ttl2"><span class="tl1">${fileIcon(d.mime || '')}<span>${esc(d.name)}</span></span><small>${esc(d.folder || '')}</small></td><td>v${d.ver || 1}</td><td class="num">${d.size ? fmtSize(d.size) : ''}</td><td>${esc(d.by || '')}</td><td class="num">${d.at ? fmtD(ymd(new Date(d.at))) : ''}</td><td class="code2">${esc(d.src || '')}</td><td>${d.url && d.url !== '#' ? `<a class="ib sm" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Mở">${ic('download', 15)}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty sm">${ic('folder-open', 26)}<b>Thư mục trống</b></div>`}
@@ -1828,9 +1831,13 @@ function pDocs(box, p) {
   $$('[data-f]', box).forEach(x => x.onclick = e => { e.preventDefault(); S.pdf.folder = x.dataset.f; pDocs(box, p); });
   const dq = $('#dq', box); dq.oninput = () => { S.pdf.q = dq.value; const pp = dq.selectionStart; pDocs(box, p); const n = $('#dq'); n.focus(); n.setSelectionRange(pp, pp); };
   const up = $('#dUp', box); up && (up.onchange = async () => {
-    const files = [...up.files]; if (!files.length) return; const folder = S.pdf.folder || DOCF[11];
-    try { toast('Đang tải lên…'); const out = []; for (const f of files) { const j = await uploadFile({ projectId: p.id }, f); const same = (p.docs || []).filter(d => d.name === j.name && d.folder === folder); out.push({ ...j, folder, by: S.me.name, at: Date.now(), ver: same.length + 1 }); }
-      await updateDoc(doc(db, 'projects', p.id), { docs: [...(p.docs || []), ...out] }); toast(`Đã tải lên ${out.length} tài liệu.`); } catch (err) { toast(err.message || errMsg(err)); }
+    const files = [...up.files]; if (!files.length) return; const folder = S.pdf.folder || DOCF[11], laTC = FIN_DOC_FOLDERS.includes(folder);
+    if (laTC && !cap('fin.docs.edit', p)) { toast('Thư mục tài chính – cần quyền sửa tài liệu tài chính.'); up.value = ''; return; }
+    const cu = laTC ? (((S.pfdoc || {})[p.id] || {}).docs || []) : (p.docs || []);
+    try { toast('Đang tải lên…'); const out = []; for (const f of files) { const j = await uploadFile({ projectId: p.id }, f); const same = cu.filter(d => d.name === j.name && d.folder === folder); out.push({ ...j, folder, by: S.me.name, at: Date.now(), ver: same.length + 1 }); }
+      if (laTC) await setDoc(doc(db, 'project_findocs', p.id), { docs: [...cu, ...out] }, { merge: true });
+      else await updateDoc(doc(db, 'projects', p.id), { docs: [...(p.docs || []), ...out] });
+      toast(`Đã tải lên ${out.length} tài liệu.`); } catch (err) { toast(err.message || errMsg(err)); }
   });
 }
 function pChatTab(box, p) {
@@ -2180,7 +2187,7 @@ function recompute(t) {
   let d = t.start || ymd();
   (t.steps || []).forEach(s => { d = addDays(d, s.days, t.workdays); s.due = d; });
   t.due = t.steps && t.steps.length ? t.steps[t.steps.length - 1].due : t.start;
-  t.memberUids = [...new Set([t.assignerUid, t.assigneeUid, ...(t.steps || []).map(s => s.ownerUid), ...(t.coUids || [])].filter(Boolean))];
+  t.memberUids = taskMembers(t);   // GĐ 2.3.5.1: hàm dùng chung (task-core.js) – cùng nguồn với dữ liệu thử / diễn tập
 }
 function newCode() {
   const d = new Date();

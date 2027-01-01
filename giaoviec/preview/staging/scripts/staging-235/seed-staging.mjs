@@ -20,6 +20,7 @@ if (process.argv[1] && process.argv[1].endsWith('seed-staging.mjs')) {
   const app = initializeApp(laEmu ? { projectId: P } : { projectId: P, credential: applicationDefault() }), db = getFirestore(app), au = getAuth(app), U = () => FieldValue.serverTimestamp();
   if ((await db.collection('users').limit(1).get()).size) { console.error('TỪ CHỐI: project đã có dữ liệu users – seed chỉ chạy trên môi trường TRỐNG'); process.exit(3); }
   await db.doc('system/theo_doi').set({ batBuoc: true, tuLuc: U(), _u: U() }); await db.doc('system/moi_truong').set({ loai: 'THU_NGHIEM', nhan: 'MÔI TRƯỜNG THỬ NGHIỆM', taoLuc: U(), _u: U() });
+  { const { finLeaks } = await import('../../../security/model/perm-model.js'), rr = [...docs].flatMap(([p, d]) => finLeaks(p, d).map(k => p + '#' + k)); if (rr.length) { console.error('TỪ CHỐI SEED (P0 2.3.5.1): trường tài chính trong tài liệu chung: ' + rr.slice(0, 5).join(', ')); process.exit(13); } }
   let b = db.batch(), n = 0; for (const [p, d] of docs) { b.set(db.doc(p), { ...d, _u: U() }); if (++n % 400 === 0) { await b.commit(); b = db.batch(); } } await b.commit();
   const lk = []; for (const u of NHAN_SU) { await au.createUser({ uid: u.uid, email: u.email, displayName: u.ten, emailVerified: false }); lk.push({ uid: u.uid, email: u.email, hoSo: u.hoSo, link: await au.generatePasswordResetLink(u.email) }); }
   const f = luuKiemKe({ soTaiKhoan: 0, taiKhoan: [], datLaiMatKhau: lk, project: P }, join(kho, `lien-ket-dat-mat-khau-${P}.enc`), mk).tep;

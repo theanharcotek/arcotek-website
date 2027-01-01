@@ -4,6 +4,8 @@ import { lichSu, denHanGanNhat, canChayBu, LICH, MA } from './dieu-phoi.mjs'; im
 const docJ = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 const moiNhat = (d, re) => { try { const f = readdirSync(d).filter(x => re.test(x)).sort().pop(); return f ? join(d, f) : null; } catch { return null; } };
 const dungLuong = d => { let n = 0; try { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); n += e.isDirectory() ? dungLuong(p) : statSync(p).size; } } catch {} return n; };
+/** 18:30 giờ VN (UTC+7) kế tiếp – giờ chạy đêm của bộ điều phối. */
+const chayTiepDemSau = (now = Date.now()) => { const d = new Date(now + 7 * 36e5); d.setUTCHours(18, 30, 0, 0); let t = d.getTime() - 7 * 36e5; if (t <= now) t += 864e5; return new Date(t).toISOString(); };
 const gio = ms => ms ? +((Date.now() - ms) / 36e5).toFixed(1) : null;
 export function tongHop(c, { kiemDuPhong = true } = {}) {
   const tt = docJ(join(c.kho, 'trang-thai.json')) || {}, so = docJ(join(c.kho, 'so-luot-doc.json')), L = lichSu(c).lan, dt = docJ(join(c.kho, 'dien-tap-gan-nhat.json'));
@@ -27,6 +29,10 @@ export function tongHop(c, { kiemDuPhong = true } = {}) {
     duPhong: kiemDuPhong ? c.duPhong.map(d => ({ dich: d, ...(v => ({ ok: v.ok, tomTat: tomTatDuPhong(v) }))(kiemTraDuPhong(d, { khoNguon: c.kho })) })) : null,
     dungLuongKhoMiB: +(dungLuong(c.kho) / 2 ** 20).toFixed(1), oDia,
     tepChuaSaoLuu: kk ? (kk.dem.CHUA_SAO_LUU || 0) : null, tepLoi: drv ? (drv.loi || []).length : null, taiLieuChuaBaoVe: tt.chuaBaoVe ?? null,
+    // GĐ 2.3.5.1: xác minh chạy THEO NGÂN SÁCH – khi tạm dừng vì hết ngân sách đêm: hiện lần xác minh gần nhất + lúc chạy tiếp (đêm sau 18:30, sau khi hạn mức đặt lại 15:00 VN)
+    xacMinh: { lanGanNhat: mocXm, dangDo: tt.xacMinhDangDo || null, chayTiepLuc: tt.xacMinhDangDo ? (tt.xacMinhDangDo.tiepTucLuc || chayTiepDemSau()) : null,
+      canhBao: tt.xacMinhDangDo ? `Xác minh đang dở (${tt.xacMinhDangDo.viec || 'kiểm'} ${tt.xacMinhDangDo.tienDo || ''}) – dừng vì hết ngân sách đêm; lần xác minh hoàn tất gần nhất: ${mocXm ? new Date(mocXm).toISOString() : 'chưa có'}` : null },
+    taiChinh: tt.roRiTaiChinh ? { trangThai: tt.roRiTaiChinh.soTaiLieu ? 'CHƯA SẠCH' : 'SẠCH', ...tt.roRiTaiChinh } : null,
     rpo: { nghiepVuGio: gio(mocMoiNhat), daXacMinhGio: gio(mocXm), dayDuGio: gio(xm.mocTotCuoiMs), mucTieuGio: 24, nguon: 'mốc máy chủ của bản sao (đo được)' },
     rto: dt && dt.giay ? { doDuocPhut: Math.round(dt.giay / 60), nguon: 'diễn tập khôi phục gần nhất' } : { doDuocPhut: null, uocTinhPhut: Math.max(10, Math.round((ds.reduce((s, m) => s + (m.docs || 0), 0) || 15000) / 15000 * 45)), nguon: 'ƯỚC TÍNH – chưa đo' },
     nganSach: so ? { ngay: so.ngay, daDung: so.daDung, gioiHan: c.nganSachNgay, con: Math.max(0, c.nganSachNgay - so.daDung), nguon: 'sổ máy sao lưu (không phải hóa đơn)' } : null,

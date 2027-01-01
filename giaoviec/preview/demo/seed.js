@@ -274,6 +274,8 @@
     const extra = [...new Set(allTasks.filter(t => t.projectId === pid).flatMap(t => t.memberUids || []))].filter(u => !p.memberUids.includes(u));
     p.extraUids = extra; p.memberUids = [...p.memberUids, ...extra];
     delete p.contracts; delete p.budget; delete p.estCost; delete p.costs;
+    // GĐ 2.3.5.1 – P0: hồ sơ HĐ / thanh toán sang project_findocs (fin.docs.view), không để trong projects.docs (mọi thành viên đọc được)
+    { const FINF = ['01. Hợp đồng và báo giá', '10. Hồ sơ thanh toán']; D['project_findocs/' + pid] = { docs: (p.docs || []).filter(d => FINF.includes(d.folder)) }; p.docs = (p.docs || []).filter(d => !FINF.includes(d.folder)); }
   });
   // 4) đơn từ đã duyệt → cam kết / thực nhận / thanh toán / tạm ứng (liên kết bằng ID, không nhập tay số đơn)
   { const f6 = D['tasks/f6']; if (f6 && !f6.form.data.projectId) { f6.form.data.projectId = 'p1'; f6.form.data.projectCode = 'ACT-2026-002'; f6.form.data.congtrinh = PROJ[1]; } }

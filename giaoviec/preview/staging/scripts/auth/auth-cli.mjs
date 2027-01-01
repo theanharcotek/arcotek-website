@@ -29,6 +29,10 @@ if (lenh === 'kiem-ke') { if (!KHO) thoat(1, 'Thiếu --kho'); const mk = khoa()
 const mk = khoa(), tep = resolve(arg('--tep') || thoat(1, 'Thiếu --tep')); let kk; try { kk = A.docKiemKe(tep, mk); } catch (e) { thoat(3, e.code === 'SAI_KHOA' ? 'SAI cụm mật khẩu tệp tài khoản' : e.message); }
 if (lenh === 'khoi-phuc') { const hien = await hienTai(), da = new Set(hien.taiKhoan.map(t => t.uid));
   console.log(`BẢN SAO: ${kk.soTaiKhoan} tài khoản (${kk.dangKhoa.length} khóa). ĐÍCH ${P}: ${hien.soTaiKhoan} tài khoản sẵn có → sẽ nhập ${kk.taiKhoan.filter(t => !da.has(t.uid)).length}, bỏ qua ${kk.taiKhoan.filter(t => da.has(t.uid)).length}.`);
+  // GĐ 2.3.5.1: chỉ khôi phục tài khoản khi Firestore đích KHÔNG còn trường tài chính trong tài liệu chung – TỰ QUÉT lại (không tin tài liệu trạng thái), không ai đăng nhập được vào dữ liệu rò rỉ.
+  { const { quetDb } = await import('../tai-chinh/tach-tai-chinh.mjs'), q = await quetDb(getFirestore());
+    console.log(`Cổng tài chính (quét ${q.docs.size} tài liệu chung, ${q.luot} lượt đọc): ${q.roRi.length ? 'CHƯA SẠCH – ' + q.roRi.length + ' tài liệu' : 'SẠCH'}`);
+    if (co('--ghi') && q.roRi.length) thoat(14, 'TỪ CHỐI: Firestore đích còn trường tài chính sai chỗ – chạy tai-chinh/tach-tai-chinh.mjs tach --ghi trên đích cô lập rồi mới khôi phục tài khoản.'); }
   if (!co('--ghi')) { console.log('CHẠY THỬ – chưa ghi. Thêm --ghi để nhập vào ' + P + ' (giữ UID gốc; --doi-uid nếu phải tạo UID mới).'); process.exit(0); }
   let bam = null; try { bam = A.docBam(tep.replace(/\.enc$/, '-bam-mat-khau.enc'), mk); } catch {}
   const r = await A.khoiPhucTaiKhoan(auth, kk, { duAn: P, bam, cauHinhBam: null, giuUid: !co('--doi-uid'), taoUidMoi: () => undefined });

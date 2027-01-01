@@ -13,14 +13,17 @@ const finProfiles = Object.keys(M.PROFILES).filter(M.isRestrictedProfile);
 const out = readFileSync(join(root, 'firestore.rules.tpl'), 'utf8')
   .replace('/*@@PROFILES@@*/', lit(Object.keys(caps)))
   .replace('/*@@DEFAULTS@@*/', Object.entries(caps).map(([p, data]) => "p == " + lit(p) + " ? " + lit(data) + " : ").join("\n      ") + "{}")
-  .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles)).replace('/*@@PSTATUS@@*/', lit(PS.PROJECT_STATUS_CODES));
+  .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles)).replace('/*@@PSTATUS@@*/', lit(PS.PROJECT_STATUS_CODES))
+  // GĐ 2.3.5.1 – P0: trường tài chính cấm trong tài liệu chung
+  .replace(/\/\*@@FINKEYS:([a-z_]+)@@\*\//g, (_, g) => { if (!M.FIN_PUBLIC_KEYS[g]) { console.error('FINKEYS: không có nhóm ' + g); process.exit(1); } return lit(M.FIN_PUBLIC_KEYS[g]); });
+if (/@@FINKEYS/.test(out)) { console.error('FINKEYS: còn chỗ chưa thay'); process.exit(1); }
 // --q1r: Rules tương thích cho phương án quay lui Q1 (giao diện bản đang chạy – nhánh main) – GIỮ chặn tài chính
 const Q1R = [
   // GĐ 2.3.1 (quyết định 1): KHÔNG nới quyền đọc đơn từ / công việc khi quay lui. Q1-R giữ phân quyền TƯƠNG ĐƯƠNG bản chính;
   // phần giao diện cũ không tương thích (vd danh sách việc của QLCT truy vấn toàn bộ tasks) sẽ không tải được → dùng chế độ bảo trì
   // (firestore.rules.maint) hoặc bản an toàn gần nhất đã kiểm thử.
   // 2) Danh mục vật tư: giao diện cũ ghi price = 0 (bản vá main-compat) – cấm mọi giá khác 0
-  ["      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'value', 'avg']);", "      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(['value', 'avg']) && request.resource.data.get('price', 0) == 0;"],
+  ["      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(" + lit(M.FIN_PUBLIC_KEYS.items) + ");", "      allow create, update: if cap('kho.op') && !request.resource.data.keys().hasAny(" + lit(M.FIN_PUBLIC_KEYS.items.filter(k => k !== 'price')) + ") && request.resource.data.get('price', 0) == 0;"],
   // 3) Phiếu kho của giao diện cũ: không có sổ giá → chỉ chấp nhận khi total = 0 và mọi dòng price = 0 (tối đa 20 dòng); gắn cờ legacyQ1 để bổ sung giá sau
   ["      allow update, delete: if false;                                                   // chứng từ kho bất biến", "      allow create: if cap('kho.op') && request.resource.data.byUid == request.auth.uid && request.resource.data.get('legacyQ1', false) == true\n        && request.resource.data.get('total', 0) == 0 && request.resource.data.get('poId', null) == null && q1NoPrice(request.resource.data.get('items', []));\n      allow update, delete: if false;                                                   // chứng từ kho bất biến"],
   ["    match /stock_moves/{id} {", "    function q1p(l, i) { return l.size() <= i || l[i].get('price', 0) == 0; }\n    function q1NoPrice(l) { return l.size() <= 20 && q1p(l, 0) && q1p(l, 1) && q1p(l, 2) && q1p(l, 3) && q1p(l, 4) && q1p(l, 5) && q1p(l, 6) && q1p(l, 7) && q1p(l, 8) && q1p(l, 9)\n      && q1p(l, 10) && q1p(l, 11) && q1p(l, 12) && q1p(l, 13) && q1p(l, 14) && q1p(l, 15) && q1p(l, 16) && q1p(l, 17) && q1p(l, 18) && q1p(l, 19); }\n    match /stock_moves/{id} {"],

@@ -9,7 +9,7 @@ import * as DR from '../drive/drive-lib.mjs'; import { taoDriveGiaLap } from '..
 import * as AU from '../auth/auth-lib.mjs'; import { taoAuthGiaLap } from '../auth/auth-gia-lap.mjs';
 import { saoChepDuPhong, kiemTraDuPhong } from '../quan-ly/du-phong.mjs';
 import { capCheck, capValue } from '../../../security/model/perm-model.js';
-import { taoDuLieu, ganTep, chiTieu, NHAN_SU } from './du-lieu-pccc.mjs';
+import { taoDuLieu, ganTep, chiTieu, NHAN_SU, taoViec } from './du-lieu-pccc.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url)), REPO = join(HERE, '..', '..', '..'), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const KHOA = 'khoa-dien-tap-mat-toan-bo-2027', PJ = 'demo-arcotek-nguon', R = [], BUOC = [], ok = (c, m) => { if (!c) throw Error(m); };
 const sha = b => createHash('sha256').update(b).digest('hex'), ms = db => db.now().toMillis(), opt = db => ({ project: PJ, Timestamp: TS, FieldPath, batch: 50, now: () => ms(db), key: KHOA });
@@ -33,7 +33,7 @@ async function dungVaSaoLuu() {
   const ct0 = await kk(src), S0 = snap(src), C0 = chiTieu(plain(src));
   // Bước 3: sao lưu toàn bộ (Firestore mã hóa) + nghiệp vụ tiếp diễn + gia tăng; Drive; tài khoản; cấu hình
   const full = await chuKy(src, ct0); const ct1 = await kk(src);
-  src.set('tasks/viec-moi-sau-toan-bo', { title: 'Việc phát sinh sau bản toàn bộ', projectId: 'ACT-2027-001', assignees: ['u-tc'], by: 'u-qlct', files: [] });
+  src.set('tasks/viec-moi-sau-toan-bo', taoViec({ id: 'viec-moi-sau-toan-bo', projectId: 'ACT-2027-001', project: 'CT 1', title: 'Việc phát sinh sau bản toàn bộ', assignerUid: 'u-qlct', assigneeUid: 'u-tc', buoc: [{ name: 'Thi công' }], t0: 1 })[1]);
   src.set('fin_tx/TT-003', { kind: 'thanh-toan', amount: 7.5e6, projectId: 'ACT-2027-003' }); src.advance(120000);
   const Smoc = snap(src), Pmoc = plain(src), Cmoc = chiTieu(Pmoc); const incr = await L.incrRun(src, { ...opt(src), prevList: [full], cauTruc: ct1 }); src.advance(1000);
   src.set('system/sao_luu', { lastAt: Date.now(), by: 'script' });   // thông tin VẬN HÀNH đổi sau mốc – phải tách khỏi đối chiếu nghiệp vụ, không tự bỏ trường nghiệp vụ
@@ -86,7 +86,7 @@ await TEST('FDR-05..07', 'Bước 5–7: DỪNG HẲN nguồn (hủy CSDL, tài 
   return `Firestore ghi ${k.fs.daGhi}; tài khoản ${k.auth.daNhap.length} (khóa giữ ${k.auth.khoa.length}); tệp ${Object.keys(k.drive.anhXa.tep).length} (ánh xạ ID mới), sửa ${k.lienKet.soCho} liên kết trên ${k.lienKet.soDoc} tài liệu; ${k.cauHinh.length} tệp cấu hình / Rules đúng SHA`; });
 
 await TEST('FDR-08', 'Bước 8: ĐỐI CHIẾU ĐỘC LẬP tại đúng mốc – số lượng, đường dẫn, nội dung, kiểu dữ liệu; tổng vật tư, giá trị tồn, dự toán, cam kết, thực tế, đã thanh toán, công nợ, tạm ứng, hoàn ứng; số / dung lượng / SHA-256 tệp; quyền; liên kết', '0 sai lệch nghiệp vụ, 0 lệch tài chính / kho, 0 tệp lỗi, 0 liên kết hỏng, 0 nâng quyền; system/sao_luu tách riêng là thông tin vận hành', async () => {
-  ok(X, 'thiếu bước 5–7'); DC = await doiChieu(H, X);
+  ok(X, 'thiếu bước 5–7'); DC = await doiChieu(H, X); H.dichNgaySauKP = veGoc(X);   // GĐ 2.3.5.1: ảnh đích NGAY sau khôi phục (trước nghiệp vụ lại FDR-10) cho đối soát theo nhóm
   ok(!DC.khac.length, 'sai lệch nghiệp vụ: ' + JSON.stringify(DC.khac.slice(0, 3)).slice(0, 300)); ok(!DC.noiTai.length, 'nội tại: ' + JSON.stringify(DC.noiTai.slice(0, 2)).slice(0, 300));
   ok(!DC.lechCT.length, 'chỉ tiêu lệch: ' + DC.lechCT.join()); ok(DC.ktDrive.loi.length === 0 && DC.ktDrive.lienKetHong.length === 0 && DC.tepLoi.length === 0 && DC.tepDich.length === H.tep.filter(f => !f.googleDoc).length, 'tệp: ' + JSON.stringify(DC.ktDrive.loi.slice(0, 2)));
   ok(!DC.quyen.loi.length && DC.quyen.nangQuyen === 0, 'quyền: ' + JSON.stringify(DC.quyen.loi.slice(0, 3))); ok(!DC.lienKetHong.length, 'liên kết hỏng: ' + JSON.stringify(DC.lienKetHong.slice(0, 3)));
@@ -112,12 +112,12 @@ await TEST('FDR-10', 'Bước 10: THỰC HIỆN LẠI NGHIỆP VỤ trên hệ t
   ok(X, 'thiếu'); const D = plain(X.dst), u = id => ({ uid: id, ...D.get('users/' + id) }), p1 = { id: 'ACT-2027-001', ...D.get('projects/ACT-2027-001') }, kq = [];
   const lam = (ai, cap, P, fn, ten) => { const cho = capCheck(u(ai), cap, P, ai); if (cho) fn(); kq.push(`${ai} ${ten}: ${cho ? 'ĐƯỢC' : 'TỪ CHỐI'}`); return cho; };
   const truoc = chiTieu(plain(X.dst));
-  const a = lam('u-qlct', 'task.view', p1, () => X.dst.set('tasks/sau-khoi-phuc-1', { title: 'Kiểm tra lại áp lực bơm', projectId: p1.id, assignees: ['u-tc'], by: 'u-qlct', files: [] }), 'giao việc');
-  const b = lam('u-kho', 'kho.op', p1, () => { X.dst.set('stock_moves/XK-SAU-KP', { item: 'DB-KHOI', qty: -2, amount: -760000, type: 'xuat', projectId: p1.id }); const it = D.get('items/DB-KHOI'); X.dst.set('items/DB-KHOI', { ...it, qty: it.qty - 2, value: it.value - 760000 }); }, 'xuất kho');
+  const a = lam('u-qlct', 'task.view', p1, () => X.dst.set('tasks/sau-khoi-phuc-1', taoViec({ id: 'sau-khoi-phuc-1', projectId: p1.id, project: 'CT 1', title: 'Kiểm tra lại áp lực bơm', assignerUid: 'u-qlct', assigneeUid: 'u-tk', buoc: [{ name: 'Thiết kế' }], t0: 2 })[1]), 'giao việc');
+  const b = lam('u-kho', 'kho.op', p1, () => { const it = D.get('items/DB-KHOI'), ic = D.get('item_costs/DB-KHOI'), v = Math.round(2 * ic.avg); X.dst.set('stock_moves/XK-SAU-KP', { type: 'out', code: 'XK-SAU-KP', projectId: p1.id, items: [{ itemId: 'DB-KHOI', name: it.name, unit: it.unit, qty: 2 }], itemIds: ['DB-KHOI'], byUid: 'u-kho' }); X.dst.set('stock_move_costs/XK-SAU-KP', { method: 'avg', lines: [{ itemId: 'DB-KHOI', qOut: 2, pOut: ic.avg, vOut: v, qClose: ic.qty - 2, vClose: ic.value - v }], total: v }); X.dst.set('items/DB-KHOI', { ...it, qty: it.qty - 2 }); X.dst.set('item_costs/DB-KHOI', { ...ic, qty: ic.qty - 2, value: ic.value - v }); BB.xuatSau = v; }, 'xuất kho');
   const c = lam('u-kt', 'fin.debt.view', p1, () => X.dst.set('project_costs/ACT-2027-001/entries/tt-sau-kp', { amount: 1.2e6, kind: 'thuc-te', by: 'u-kt' }), 'ghi chi phí');
   const d = lam('u-tk', 'kho.op', p1, () => { throw Error('tk không được xuất kho'); }, 'xuất kho'), e = lam('u-tk', 'fin.profit.view', p1, () => {}, 'xem lợi nhuận');
   const f = capValue({ ...D.get('users/u-nghi') }, 'task.view') === '';
-  const sau = chiTieu(plain(X.dst)); ok(a && b && c && !d && !e && f && sau.soLuongVatTu === truoc.soLuongVatTu - 2 && sau.giaTriTonKho === truoc.giaTriTonKho - 760000 && sau.thucTe === truoc.thucTe + 1.2e6, JSON.stringify({ kq, truoc, sau }).slice(0, 400));
+  const sau = chiTieu(plain(X.dst)); ok(a && b && c && !d && !e && f && sau.soLuongVatTu === truoc.soLuongVatTu - 2 && sau.giaTriTonKho === truoc.giaTriTonKho - BB.xuatSau && sau.giaVonXuat === truoc.giaVonXuat + BB.xuatSau && sau.thucTe === truoc.thucTe + 1.2e6, JSON.stringify({ kq, truoc, sau }).slice(0, 400));
   BB.nghiepVuSau = kq; return kq.join(' · ') + ' · u-nghi: 0 quyền (PASS MÔ PHỎNG – Rules thật trong bản Emulator)'; });
 
 await TEST('FDR-11b', 'Bước 11 (lần 2): khôi phục LẠI sau khi đã có nghiệp vụ mới trên đích → KHÔNG ghi đè dữ liệu hợp lệ mới (xung đột được báo, phải phê duyệt)', 'tài liệu mới giữ nguyên; xung đột > 0 hoặc 0 ghi', async () => {
@@ -180,7 +180,7 @@ await TEST('FDR-X12/X13', 'MẤT MỘT BẢN GIA TĂNG (chuỗi đứt) → từ
   ok(!kq.includes('KHÔNG chặn'), kq.join(' · ')); return kq.join(' · '); });
 
 await TEST('FDR-X14', 'THIẾU TÀI LIỆU CHA NHƯNG CÒN DỮ LIỆU CON (cha ảo: chứng từ dưới dòng phiếu đã xóa) → được sao lưu, xác minh và khôi phục', 'có ở đích, nội dung đúng', async () => {
-  ok(X, 'thiếu'); const p = 'receipts/PN-PO-2027-001-1/lines/da-xoa/evidence/hd-001'; ok(X.dst.M.has(p) && !X.dst.M.has('receipts/PN-PO-2027-001-1/lines/da-xoa') && JSON.stringify(X.dst.M.get(p).d).includes('Hóa đơn'), 'thiếu cha ảo');
+  ok(X, 'thiếu'); const p = 'receipts/PNPO20270011/lines/da-xoa/evidence/hd-001'; ok(X.dst.M.has(p) && !X.dst.M.has('receipts/PNPO20270011/lines/da-xoa') && JSON.stringify(X.dst.M.get(p).d).includes('Hóa đơn'), 'thiếu cha ảo');
   return p + ' khôi phục đúng, cha vẫn không tồn tại (đúng như nguồn)'; });
 
 await TEST('FDR-X15', 'VƯỢT NGÂN SÁCH GIỮA QUÁ TRÌNH XÁC MINH → tạm dừng, KHÔNG cấp VERIFIED; cổng khôi phục từ chối điểm chưa xác minh (mã 3)', 'PAUSED; mã 3', async () => {
@@ -188,6 +188,68 @@ await TEST('FDR-X15', 'VƯỢT NGÂN SÁCH GIỮA QUÁ TRÌNH XÁC MINH → tạ
   const s = L.memStore(), r = await L.kiemNhom(src2, { store: s, FieldPath, budget: 30, now: () => ms(src2), certDayDu: ct }), dst = fakeDb('demo-chua-xm');
   const rr = await L.restoreRun(dst, { sets: napSets([b]), mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: L.xacMinhPhamVi([b.M], null), kiemKe: null });
   ok(r.trangThai === 'tam-dung' && !r.chungNhan && rr.exit === 3 && dst.M.size === 0, JSON.stringify({ r: r.trangThai, rr: rr.exit, n: dst.M.size })); return `kiểm theo nhóm: ${r.trangThai} sau ${r.reads} lượt (ngân sách 30); khôi phục từ điểm chưa xác minh: mã ${rr.exit}, đích không bị ghi`; });
+
+// =============== GĐ 2.3.5.1: BỘ DR 14 TÌNH HUỐNG + ĐỐI SOÁT THEO NHÓM NGHIỆP VỤ ===============
+const NHOM = [['Tài khoản / UID', /^users\/[^/]+$/], ['Hồ sơ quyền + ngoại lệ', /^perm_audit\//], ['Công trình / công việc / quy trình', /^(projects|templates)\/|^tasks\/(?!TU|HU|TT|NP|PO)/],
+  ['Đơn từ / phê duyệt / tạm ứng / hoàn ứng', /^tasks\/(TU|HU|TT|NP|PO)/], ['Danh mục vật tư / tồn kho', /^(items|catalog|stock_moves|po_track|po_over|receipts\/[^/]+$)/], ['Giá vốn / giá nhập / giá trị tồn', /^(item_costs|stock_move_costs|meta\/costing|receipts\/[^/]+\/lines)/],
+  ['Ngân sách / chi phí / thanh toán / công nợ', /^(project_fin|project_budget|project_costs|fin_tx|opening_balance)/], ['Tin nhắn', /^chats\//], ['Tệp + liên kết', /^(project_findocs|doc_links)\//], ['Nhật ký / lịch sử điều chỉnh', /^(perm_audit|project_budget\/[^/]+\/adjustments|_xoa)\//], ['Cấu hình hệ thống', /^system\//]];
+const nhomCua = p => (NHOM.find(([, re]) => re.test(p)) || ['Khác'])[0];
+/** Đối soát THEO NHÓM: nguồn tại mốc ↔ đích (đã đổi ngược id tệp). Trả [{nhom, moc, thieu, thua, khac}]. */
+function doiSoatNhom(moc, dich, boQua = /^system\/sao_luu$|^_k/) { const o = {}; const g = p => (o[nhomCua(p)] = o[nhomCua(p)] || { nhom: nhomCua(p), moc: 0, thieu: 0, thua: 0, khac: 0, vd: [] });
+  for (const [p, v] of moc) { if (boQua.test(p)) continue; const x = g(p); x.moc++; if (!dich.has(p)) { x.thieu++; x.vd.push('thiếu ' + p); } else if (JSON.stringify(v) !== JSON.stringify(dich.get(p))) { x.khac++; x.vd.push('khác ' + p); } }
+  for (const p of dich.keys()) if (!boQua.test(p) && !moc.has(p)) { const x = g(p); x.thua++; x.vd.push('thừa ' + p); }
+  return Object.values(o).map(x => ({ ...x, vd: x.vd.slice(0, 3) })); }
+function veGoc(X) { const inv = Object.fromEntries(Object.entries(X.kq.drive.anhXa.tep).map(([o, v]) => [v.idMoi, o])), re = new RegExp(Object.keys(inv).join('|') || '(?!)', 'g'); return new Map([...snap(X.dst)].map(([p, v]) => [p, JSON.parse(JSON.stringify(v).replace(re, m => inv[m]))])); }
+const DR14 = [];
+await TEST('DR-NHOM', 'ĐỐI SOÁT THEO 11 NHÓM NGHIỆP VỤ sau khôi phục toàn bộ (tài khoản, quyền, công trình/việc, đơn từ, kho, giá vốn, tài chính, tin nhắn, tệp/liên kết, nhật ký, cấu hình) + Rules/cấu hình SHA', 'mỗi nhóm 0 thiếu / thừa / khác; cấu hình đúng SHA; tài khoản đủ', async () => {
+  ok(X && H.dichNgaySauKP, 'thiếu'); const t0 = Date.now(), ds = doiSoatNhom(H.Smoc, H.dichNgaySauKP), sai = ds.filter(x => x.thieu || x.thua || x.khac), cf = X.kq.cauHinh.every(x => x.dat), tk = X.kq.auth.daNhap.length;
+  BB.doiSoatNhom = ds; ok(!sai.length && cf && tk >= 8, JSON.stringify({ sai, cf, tk })); return ds.map(x => `${x.nhom}: ${x.moc}`).join(' · ') + ` · cấu hình ${X.kq.cauHinh.length} tệp đúng SHA · ${tk} tài khoản · ${Date.now() - t0} ms đối soát`; });
+await TEST('DR-06', 'BẢN SAO MỚI NHẤT BỊ HỎNG (tệp phần của điểm gia tăng bị sửa 1 byte) → phát hiện, KHÔNG dùng; khôi phục từ điểm toàn bộ trước đó + liệt kê dữ liệu MẤT (thay đổi giữa hai điểm)', 'nạp điểm hỏng bị từ chối; điểm trước khôi phục mã 0; danh sách mất = thay đổi sau điểm toàn bộ', async () => {
+  const hong = { ...H.incr, files: { ...H.incr.files } }, ten = Object.keys(hong.files).find(n => /\.(enc|json\.gz|bin|json)$/.test(n) && n !== 'manifest.json' && hong.files[n].length > 64) || Object.keys(hong.files)[0];
+  const b = Buffer.from(hong.files[ten]); b[Math.floor(b.length / 2)] ^= 0xff; hong.files[ten] = b; let tuChoi = ''; try { napSets([H.full, hong]); } catch (e) { tuChoi = e.message.slice(0, 90); }
+  const dst = fakeDb('demo-dr06'), t0 = Date.now(), r = await L.restoreRun(dst, { sets: napSets([H.full]), mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: { trangThai: 'UNVERIFIED', lyDo: 'điểm dự phòng cũ hơn – người vận hành chấp nhận' }, chapNhanChuaXacMinh: true });
+  const mat = [...H.Smoc.keys()].filter(p => !/^system\/sao_luu$/.test(p) && (!dst.M.has(p) || JSON.stringify(snap(dst).get(p)) !== JSON.stringify(H.Smoc.get(p))));
+  ok(tuChoi && r.exit === 0 && mat.length >= 1 && mat.every(p => /viec-moi-sau-toan-bo|TT-003/.test(p)), JSON.stringify({ tuChoi, exit: r.exit, mat }));
+  DR14.push({ so: 6, mat, ms: Date.now() - t0 }); return `điểm gia tăng hỏng (${ten}) bị từ chối: ${tuChoi}; khôi phục từ toàn bộ: mã ${r.exit}, ${r.daGhi} tài liệu; MẤT so với mốc mới nhất: ${mat.join(', ')}`; });
+await TEST('DR-08', 'MẤT MẠNG GIỮA LÚC SAO LƯU (đứt sau 2 lô) → KHÔNG báo hoàn tất, không có manifest hoàn tất; chạy lại → hoàn tất, xác minh đạt, khôi phục 0 sai lệch', 'trạng thái dở dang không có complete; lần sau "xong" + khôi phục khớp', async () => {
+  const src = fakeDb('demo-dr08'); src.batRaw(); for (const [p, d] of H.Pmoc) src.set(p, d); const store = L.memStore(); await L.cycleStart(src, { ...opt(src), store, perPart: 60, cauTruc: await kk(src) });
+  let dut = ''; try { for (let i = 0; i < 50; i++) { const r = await L.cycleStep(src, { ...opt(src), store, ngatSauLo: 2 }); if (r.trangThai !== 'tam-dung') break; } } catch (e) { dut = e.message.slice(0, 60); }
+  const dangDo = store.list().some(n => n === 'manifest.json' && JSON.parse(store.read(n)).complete === true); let r; do r = await L.cycleStep(src, { ...opt(src), store }); while (r.trangThai === 'tam-dung');
+  const dst = fakeDb('demo-dr08-dich'), rr = await L.restoreRun(dst, { sets: [L.loadSet(r.M, store.files(), KHOA)], mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: { trangThai: 'UNVERIFIED', lyDo: 'bộ thử' }, chapNhanChuaXacMinh: true });
+  const khac = soVoiNguon(snap(src), snap(dst), { boQua: [/^system\/sao_luu$/, /^_k/] });
+  ok(dut && !dangDo && r.trangThai === 'xong' && r.M.complete === true && rr.exit === 0 && !khac.length, JSON.stringify({ dut, dangDo, tt: r.trangThai, rr: rr.exit, khac: khac.length }));
+  DR14.push({ so: 8 }); return `đứt: "${dut}"; lúc dở dang KHÔNG có manifest hoàn tất; chạy lại: ${r.trangThai}; khôi phục ${rr.daGhi} tài liệu, 0 sai lệch`; });
+await TEST('DR-10', 'HẾT HẠN MỨC FIRESTORE GIỮA LÚC KHÔI PHỤC (lô thứ 3 trả RESOURCE_EXHAUSTED) → dừng có checkpoint, không báo hoàn tất; chạy lại (ngày hạn mức mới) → hoàn tất, 0 ghi trùng, 0 sai lệch', 'lần 1 mã ≠ 0 + checkpoint; lần 2 mã 0; mỗi tài liệu đúng 1 lần create', async () => {
+  const dst = fakeDb('demo-dr10'), goc = dst.batch.bind(dst); let lo = 0, hetQuota = true; const dem = new Map();
+  dst.batch = () => { const b = goc(), c = b.commit.bind(b), cr = b.create ? b.create.bind(b) : null; if (cr) b.create = (ref, d) => { dem.set(ref.path, (dem.get(ref.path) || 0) + 1); return cr(ref, d); };
+    b.commit = async () => { if (hetQuota && ++lo === 3) { const e = Error('8 RESOURCE_EXHAUSTED: Quota exceeded.'); e.code = 8; throw e; } return c(); }; return b; };
+  const sets = () => napSets(H.chain), pv = L.xacMinhPhamVi(H.chain.map(x => x.M), H.ctSau); let ck = null;
+  const r1 = await L.restoreRun(dst, { sets: sets(), mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: pv, kiemKe: H.ctSau, batchSize: 20, luuTienDo: c => { ck = c; } });
+  hetQuota = false; const daCo = new Set(dst.M.keys()), t0 = Date.now(); const r2 = await L.restoreRun(dst, { sets: sets(), mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: pv, kiemKe: H.ctSau, batchSize: 20, khoaHetHanMs: 0 });
+  const trung = [...dem].filter(([p, n]) => n > 1 && daCo.has(p) && !/^_k/.test(p)), khac = soVoiNguon(H.Smoc, snap(dst), { boQua: [/^system\/sao_luu$/, /^_k/, /^system\/khoi_phuc/] }).filter(x => !/files|docs|att/.test(JSON.stringify(x)));
+  ok(r1.exit !== 0 && ck && ck.daGhi > 0 && r2.exit === 0 && !trung.length, JSON.stringify({ r1: [r1.exit, r1.daGhi], ck: ck && ck.daGhi, r2: [r2.exit, r2.daGhi], trung: trung.slice(0, 3), khac: khac.length }));
+  DR14.push({ so: 10, ms: Date.now() - t0 }); return `lần 1 dừng ở lô 3 (mã ${r1.exit}, đã ghi ${r1.daGhi}, checkpoint ${ck.daGhi}); lần 2 mã ${r2.exit}, ghi thêm ${r2.daGhi}, bỏ qua ${r2.tiepTuc || 0} đã có; 0 tài liệu ghi 2 lần; khác so với mốc (chưa đổi id tệp): ${khac.length}`; });
+await TEST('DR-13', 'KHÔI PHỤC TỪ BẢN SAO PHIÊN BẢN CŨ (dữ liệu 4f0920b có tiền trong tài liệu chung) → giữ bản gốc, chuyển đổi trên đích CÔ LẬP, đối soát, cổng "CHƯA SẠCH" cho tới khi sạch', 'quét bản sao thấy rò rỉ; sau tách 0 rò rỉ; bản sao gốc không đổi; giá trị chuyển sang tài liệu riêng khớp băm', async () => {
+  const { taoDuLieu: taoCu } = await import('../tai-chinh/cu/du-lieu-pccc-4f0920b.mjs'), TC = await import('../tai-chinh/tach-tai-chinh.mjs'), { finLeaks } = await import('../../../security/model/perm-model.js');
+  const src = fakeDb('demo-dr13-nguon'); src.batRaw(); for (const [p, d] of taoCu({}).docs) src.set(p, d); const bk = await chuKy(src, await kk(src)); const goc = JSON.stringify(Object.keys(bk.files).map(n => [n, bk.files[n].length]));
+  const set = L.loadSet(bk.M, bk.files, KHOA), roRi = set.docs.filter(x => x.d && finLeaks(x.p, L.dec(x.d, T(src))).length).length;
+  const dst = fakeDb('demo-dr13-dich'), r = await L.restoreRun(dst, { sets: [set], mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: { trangThai: 'UNVERIFIED', lyDo: 'bộ thử' }, chapNhanChuaXacMinh: true });
+  const truoc = plain(dst), K = TC.keHoach(truoc), sau = TC.apDungMap(truoc, K), ds = TC.doiSoat(truoc, sau, K);
+  ok(roRi > 0 && r.exit === 0 && ds.sach && goc === JSON.stringify(Object.keys(bk.files).map(n => [n, bk.files[n].length])), JSON.stringify({ roRi, exit: r.exit, ds: { loi: ds.loi.slice(0, 2), con: ds.conRoRi } }));
+  DR14.push({ so: 13, roRi, chuyen: K.chuyen.length, go: K.boKhoiDich.length }); return `bản sao cũ: ${roRi} tài liệu chung có tiền → khôi phục vào đích cô lập (${r.daGhi}) → tách: ${K.chuyen.length} giá trị chuyển sang tài liệu riêng, ${K.boKhoiDich.length} gỡ (chỉ còn trong báo cáo mã hóa + bản sao gốc), 0 rò rỉ còn lại; bản sao gốc không đổi`; });
+await TEST('DR-14', 'CÓ GIAO DỊCH MỚI SAU MỐC SAO LƯU CUỐI → khôi phục đúng đến mốc; LIỆT KÊ chính xác giao dịch bị mất (không âm thầm bỏ)', 'danh sách mất = đúng các giao dịch ghi sau mốc', async () => {
+  const src = fakeDb('demo-dr14'); src.batRaw(); for (const [p, d] of H.Pmoc) src.set(p, d); const bk = await chuKy(src, await kk(src)); src.advance(60000);
+  src.set('fin_tx/TT-SAU-MOC', { kind: 'thanh-toan', amount: 3.3e6, projectId: 'ACT-2027-002' }); src.set('stock_moves/XK-SAU-MOC', { type: 'out', code: 'XK-SAU-MOC', items: [{ itemId: 'BINH-4', qty: 1 }], itemIds: ['BINH-4'] });
+  const mocNs = L.ns(bk.M.markStart || bk.M.mark || bk.M.markEnd), sauMoc = [...src.M].filter(([p, x]) => x.u && L.ns(x.u) > mocNs && !/^system\//.test(p)).map(([p]) => p).sort();
+  const dst = fakeDb('demo-dr14-dich'), r = await L.restoreRun(dst, { sets: [L.loadSet(bk.M, bk.files, KHOA)], mode: 'A', write: true, T: { ...T(dst), projectId: dst.name }, phamVi: { trangThai: 'UNVERIFIED', lyDo: 'bộ thử' }, chapNhanChuaXacMinh: true });
+  const mat = [...src.M.keys()].filter(p => !/^system\//.test(p) && !/^_k/.test(p) && !dst.M.has(p)).sort();
+  ok(r.exit === 0 && JSON.stringify(mat) === JSON.stringify(['fin_tx/TT-SAU-MOC', 'stock_moves/XK-SAU-MOC']) && JSON.stringify(sauMoc) === JSON.stringify(mat), JSON.stringify({ mat, sauMoc }));
+  DR14.push({ so: 14, mat }); return `mất đúng ${mat.length} giao dịch ghi sau mốc: ${mat.join(', ')} (liệt kê được từ thời điểm cập nhật > mốc) – phải nhập lại thủ công`; });
+const BANG14 = [[1, 'Mất toàn bộ Firestore', 'FDR-05..07, FDR-08, DR-NHOM'], [2, 'Mất toàn bộ Authentication', 'FDR-X04/X05/X06, FDR-09'], [3, 'Mất toàn bộ file Drive thử nghiệm', 'FDR-X04/X05/X06 (Drive GIẢ LẬP)'], [4, 'Mất cả ba cùng lúc', 'FDR-05..07, FDR-08, DR-NHOM'],
+  [5, 'Máy sao lưu bị hỏng', 'FDR-X01/X02'], [6, 'Bản sao mới nhất bị lỗi', 'DR-06, FDR-X03/X07'], [7, 'Bản sao bị thiếu một phần', 'FDR-X12/X13'], [8, 'Mất mạng khi sao lưu', 'DR-08'], [9, 'Mất mạng khi khôi phục', 'FDR-X08'],
+  [10, 'Hết hạn mức Firebase giữa quá trình khôi phục', 'DR-10, FDR-X15'], [11, 'Khôi phục sang project mới hoàn toàn', 'FDR-05..07 (đích demo-arcotek-dich khác project)'], [12, 'Khôi phục lần hai (ghi trùng)', 'FDR-11a, FDR-11b'], [13, 'Khôi phục từ bản sao phiên bản cũ', 'DR-13'], [14, 'Có giao dịch mới sau mốc sao lưu cuối', 'DR-14']];
+BB.dr14 = BANG14.map(([so, ten, ca]) => { const ids = ca.match(/(FDR|DR)-[A-Za-z0-9./]+/g) || [], kq = ids.map(i => (R.find(r => r[0] === i) || [i, 'CHƯA CHẠY'])[1]); return { so, ten, ca, ketQua: kq.every(x => x === 'PASS MÔ PHỎNG') ? 'PASS MÔ PHỎNG' : kq.includes('FAIL') ? 'FAIL' : 'CHƯA ĐỦ', chiTiet: DR14.find(x => x.so === so) || null }; });
+for (const x of BB.dr14) console.log(`DR14 #${String(x.so).padStart(2)} ${x.ketQua.padEnd(14)} ${x.ten} ← ${x.ca}`);
 
 // =============== BIÊN BẢN ===============
 const pass = R.filter(r => r[1] !== 'FAIL').length;

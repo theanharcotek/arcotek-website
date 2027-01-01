@@ -15,7 +15,7 @@
 //   --go-khoa : tiếp quản khóa đích của tiến trình đã chết (chỉ khi chắc chắn không còn tiến trình nào ghi vào đích).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint, FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
-import { loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, napKiemNhom, chonChungNhan, ns, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
+import { dec, loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, napKiemNhom, chonChungNhan, ns, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
@@ -29,6 +29,15 @@ try { const ids = restoreChain(all, arg('--den'), { tuBanDau: process.argv.inclu
   sets = ids.map(id => { const x = all.find(y => y.id === id), files = {}; for (const n of [...x.M.parts.map(p => p.name), ...Object.keys(x.M.sha256)]) { const f = join(DIR, id, n); if (existsSync(f)) files[n] = readFileSync(f); }
     return loadSet(x.M, files, process.env.SAO_LUU_KHOA || ''); }); }
 catch (e) { console.error('KHÔNG DÙNG ĐƯỢC BẢN SAO LƯU: ' + e.message); process.exit(3); }
+// GĐ 2.3.5.1 P0: bản sao cũ có thể chứa tiền trong tài liệu CHUNG (projects.contract, items.avg/value, catalog.price …). Quét TRƯỚC khi chạm đích:
+//   có rò rỉ → chỉ cho ghi vào đích CÔ LẬP (demo-* / staging-*) với --dich-co-lap; mã thoát 9 (CHƯA SẠCH); auth-cli tự quét lại đích và chặn khôi phục tài khoản
+//   cho tới khi chạy tai-chinh/tach-tai-chinh.mjs tach --ghi và đối soát sạch. Bản sao gốc KHÔNG bị sửa. Không có đường ghi thẳng dữ liệu rò rỉ vào production.
+{ const { finLeaks } = await import('../../security/model/perm-model.js'); const { CHO_PHEP_GHI } = await import('./tai-chinh/tach-tai-chinh.mjs');
+  const cuoi = new Map(); for (const S of sets) for (const x of S.docs) cuoi.set(x.p, x);
+  const roRi = []; for (const [p, x] of cuoi) { if (!x.d) continue; let d; try { d = dec(x.d, { Timestamp, GeoPoint, ref: q => q }); } catch { continue; } const k = finLeaks(p, d); if (k.length) roRi.push(p + '#' + k.join('/')); }
+  globalThis.__roRiTaiChinh = roRi;
+  if (roRi.length) { console.log(`CẢNH BÁO P0: bản sao có ${roRi.length} tài liệu chung chứa trường tài chính (vd ${roRi.slice(0, 3).join(', ')}).`);
+    if (WRITE && !(process.argv.includes('--dich-co-lap') && CHO_PHEP_GHI.test(P))) { console.error('TỪ CHỐI GHI: bản sao chứa dữ liệu tài chính sai chỗ. Khôi phục vào đích CÔ LẬP (demo-*/staging-*) với --dich-co-lap, rồi chạy tai-chinh/tach-tai-chinh.mjs tach --ghi và đối soát trước khi mở lại.'); process.exit(13); } } }
 const approval = arg('--phe-duyet') ? JSON.parse(readFileSync(arg('--phe-duyet'), 'utf8')) : {};
 // GĐ 2.3.4.3: phạm vi tại mốc LUÔN tính lại từ KIỂM KÊ CÂY mới nhất (quet-cau-truc/: chứng nhận + danh sách đường dẫn, kiểm SHA) – restoreRun kiểm THEO ĐƯỜNG DẪN
 // trước khi chạm vào đích (cha ảo, mọi cấp) và LỚP 3 sau khi ghi (đích ↔ kiểm kê nguồn). Tệp xac-minh-pham-vi.json chỉ để hiển thị; kết quả kiểu cũ (≤ 2.3.4.2) bị bỏ qua.
@@ -45,6 +54,7 @@ const TDO = `khoi-phuc-${P}-${MODE}-tien-do.json`;
 const rep = await restoreRun(db, { sets, mode: MODE, approval, write: WRITE, phamVi, kiemKe, nganSachDich: NSD, chapNhanChuaXacMinh: process.argv.includes('--chap-nhan-chua-xac-minh'),
   khoaHetHanMs: process.argv.includes('--go-khoa') ? 0 : undefined, luuTienDo: c => writeFileSync(TDO, JSON.stringify(c, null, 1)),
   T: { Timestamp, GeoPoint, FieldPath, FieldValue, projectId: P, ref: p => db.doc(p) } });
+if (WRITE && rep.daGhi !== undefined && (globalThis.__roRiTaiChinh || []).length) { console.log(`CHƯA SẠCH tài chính: ${globalThis.__roRiTaiChinh.length} tài liệu chung có tiền – chạy tai-chinh/tach-tai-chinh.mjs tach --ghi trên đích cô lập; khôi phục tài khoản bị chặn (auth-cli tự quét lại).`); if (rep.exit === 0) rep.exit = 9; }
 const stamp = new Date().toISOString().replace(/[:.]/g, '-'), base = `khoi-phuc-${P}-${MODE}-${stamp}`;
 writeFileSync(base + '.json', JSON.stringify(rep, null, 1));
 if (rep.xungDot && rep.xungDot.length) { writeFileSync(`xung-dot-${P}-${MODE}-${stamp}.json`, JSON.stringify(rep.xungDot, null, 1));
