@@ -23,17 +23,23 @@ service cloud.firestore {
     function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
     function prof() { return me().get('profile', 'tc'); }
     // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
-    function capv(k) { return me().get('grants', {}).get(k, defaultsFor(prof()).get(k, '')); }
+    // GĐ 2.3.5.3 – TRẦN 1.000 BIỂU THỨC (QA 2.3.5.2: tasks create @L449, get @L444): capv KHÔNG dựng bảng mặc định của MỌI hồ sơ mỗi lần gọi nữa.
+    // Bộ sinh (tools/gen-rules.mjs) thay MỌI lời gọi cap*('khóa') bằng cap*('khóa', <mặc định của RIÊNG khóa đó theo hồ sơ>) lấy từ perm-model.js.
+    // Tương đương logic: grants ghi đè; không có grant → mặc định hồ sơ; không có → '' (từ chối). defaultsFor() giữ lại để đối chiếu (tools/rules-cost.mjs).
+    function capv(k, d) { return me().get('grants', {}).get(k, d); }
     function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
     // GĐ 2.3 (quyết định 4): 'pm' = chỉ Quản lý công trình; 'site' = PM hoặc Chỉ huy trưởng (team.lead)
     function isPmOf(p) { return request.auth.uid == p.get('team', {}).get('pm', ''); }
     function isSiteOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
     function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)) || (v == 'site' && isSiteOf(p)); }
+    // GĐ 2.3.5.3: tập giá trị phạm vi ĐƯỢC chấp nhận trên công trình p – mỗi giá trị quyền chỉ được tham chiếu MỘT lần (v in scopesFor(p)),
+    // tránh đánh giá lại capv() ở từng vế của scopeOk (ca bị từ chối phải đi hết mọi vế). scopeOk(v, p) ≡ v in scopesFor(p).
+    function scopesFor(p) { return [true, 'all'] + (isMember(p) ? ['assigned'] : []) + (isPmOf(p) ? ['pm'] : []) + (isSiteOf(p) ? ['site'] : []); }
     function proj(pid) { return get(/databases/$(database)/documents/projects/$(pid)).data; }
     function projExists(pid) { return exists(/databases/$(database)/documents/projects/$(pid)); }
-    function cap(k) { return active() && (capv(k) == true || capv(k) == 'all'); }
-    function capP(k, pid) { return active() && projExists(pid) && scopeOk(capv(k), proj(pid)); }
-    function capR(k) { return active() && scopeOk(capv(k), resource.data); }            // trên chính document công trình
+    function cap(k, d) { return active() && capv(k, d) in [true, 'all']; }
+    function capP(k, d, pid) { return active() && projExists(pid) && capv(k, d) in scopesFor(proj(pid)); }
+    function capR(k, d) { return active() && capv(k, d) in scopesFor(resource.data); }            // trên chính document công trình
     // GĐ 2.3.4.1 – DẤU THAY ĐỔI MÁY CHỦ: mọi lệnh tạo / sửa của máy khách PHẢI ghi _u = request.time (serverTimestamp) – Rules chèn
     // stamped() vào MỌI quy tắc create / update / write khi sinh bản chính, bảo trì, chốt sổ (KHÔNG chèn ở Q1-R – giao diện cũ không ghi _u,
     // khi đó sao lưu gia tăng bị khóa, chỉ sao lưu toàn bộ). _u được loại khỏi mọi phép kiểm "chỉ được đổi các trường…".

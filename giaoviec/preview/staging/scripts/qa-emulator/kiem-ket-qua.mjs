@@ -3,10 +3,11 @@
 // Nhận diện: thiếu tệp báo cáo · thiếu / thừa ca · ca bỏ qua / hủy / todo · sai SHA-256 Rules · Emulator chưa chạy · quá thời gian · bị ngắt · sai project
 //            · đích không trống · seed lần đầu ≠ 0 · nguồn lỗi mà vẫn chạy đích · từ chối do vượt 1.000 biểu thức.
 import { readFileSync, existsSync, readdirSync, writeFileSync, statSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import { phanLoaiDong } from '../../../security/lib/phan-loai-loi.mjs';
 export const KY_VONG_E1 = { 'rules.test.mjs': { goc: 808 }, 'rules.q1r.test.mjs': { goc: 104 }, 'rules.maint.test.mjs': { goc: 48 }, 'rules.concurrency.test.mjs': { goc: 10 }, 'rules.chotso.test.mjs': { goc: 17 },
   'rules.xoa.test.mjs': { goc: 18 }, 'rules.ketnoi.test.mjs': { goc: 9 }, 'rules.danhmuc.test.mjs': { goc: 9 }, 'rules.theodoi.test.mjs': { goc: 12 }, 'rules.trangthai.test.mjs': { goc: 4 }, 'rules.n100.test.mjs': { goc: 5 },
-  'rules.taichinh.test.mjs': { goc: 26, moi: 3, laMoi: n => /^TCH-DC-/.test(n) } };
-export const TONG_GOC = Object.values(KY_VONG_E1).reduce((a, x) => a + x.goc, 0);   // 1.070
+  'rules.taichinh.test.mjs': { goc: 29, moi: 21, laMoi: n => /^TCH-(DC-C|CP-|SD-)/.test(n) } };   // GĐ 2.3.5.3: 29 ca của 2.3.5.2 là GỐC (QA: E1 gốc 1.073); 21 ca mới báo riêng
+export const TONG_GOC = Object.values(KY_VONG_E1).reduce((a, x) => a + x.goc, 0);   // 1.073
 const sha = f => createHash('sha256').update(readFileSync(f)).digest('hex');
 /** Phân tích TAP của node --test: đếm ok / not ok cấp 1 + dòng tổng kết. */
 export function docTap(txt) { const ca = []; for (const l of txt.split('\n')) { const m = l.match(/^(not ok|ok) \d+ - (.+?)( # (SKIP|TODO).*)?$/); if (m) ca.push({ ten: m[2].trim(), dat: m[1] === 'ok' && !m[3], chiThi: m[4] || null }); }
@@ -41,7 +42,7 @@ export function kiemLanChay(dir, phaYeuCau) { dir = resolve(dir); const kq = { t
   for (const pha of phaYeuCau) { kq.pha[pha] = { trangThai: 'PASS EMULATOR' };
     const cacMa = Object.entries(ma).filter(([k]) => k === pha || k.startsWith(pha + '-') || k.startsWith(pha + '/')); if (!cacMa.length) { kq.pha[pha].trangThai = 'CHƯA KIỂM THỬ'; kq.loi.push({ pha, loai: 'pha-khong-chay' }); continue; }
     kq.pha[pha].ma = Object.fromEntries(cacMa.map(([k, v]) => [k, v.ma]));
-    for (const [k, v] of cacMa) { if (v.ma === 124) loi(pha, 'qua-thoi-gian', k); const lg = docLog(dir, k + '.log') || ''; if (EMU_CHUA_CHAY.test(lg)) loi(pha, 'emulator-chua-chay', k); if (/maximum of 1000 expressions/.test(lg)) kq.canhBao.push({ pha, loai: 'vuot-1000-bieu-thuc-trong-log', ct: k }); }
+    for (const [k, v] of cacMa) { if (v.ma === 124) loi(pha, 'qua-thoi-gian', k); const lg = docLog(dir, k + '.log') || ''; if (EMU_CHUA_CHAY.test(lg)) loi(pha, 'emulator-chua-chay', k); }
     if (pha === 'E1') { const e = kiemE1(dir); kq.pha.E1 = { ...kq.pha.E1, ...e, trangThai: kq.pha.E1.trangThai === 'FAIL' ? 'FAIL' : e.trangThai }; for (const l of e.loi) kq.loi.push({ pha, ...l }); continue; }
     if (pha === 'E3') for (const lan of ['E3-lan1', 'E3-lan2']) { const mn = ma[lan + '-nguon'], md = ma[lan + '-dich'], bn = join(dir, lan, 'bien-ban-emulator-nguon.json'), bd = join(dir, lan, 'bien-ban-emulator-dich.json');
       if (!mn) { loi(pha, 'thieu-pha-nguon', lan); continue; }
@@ -54,7 +55,14 @@ export function kiemLanChay(dir, phaYeuCau) { dir = resolve(dir); const kq = { t
     if (['E2', 'KB200', 'MIX', 'LEGACY'].includes(pha)) for (const [k, v] of cacMa) if (v.ma !== 0) loi(pha, 'ma-khac-0', `${k} mã ${v.ma}`);
     if (pha === 'MIX') { const lg = docLog(dir, 'MIX.log') || ''; if (!/MIX \(EMULATOR\): (\d+)\/\1/.test(lg)) loi(pha, 'mix-khong-du', (lg.match(/MIX \([^)]*\): \d+\/\d+/) || ['không có dòng tổng'])[0]); }
     if (pha === 'LEGACY') { const f = join(dir, 'LEGACY', 'bien-ban-legacy.json'); if (!existsSync(f)) loi(pha, 'thieu-bien-ban', 'LEGACY'); else { const b = JSON.parse(readFileSync(f, 'utf8')); if (b.dat !== b.tong) loi(pha, 'legacy-khong-dat', `${b.dat}/${b.tong}`); } } }
+  // GĐ 2.3.5.3 – SOÁT TOÀN BỘ LOG (kể cả ca đang xanh): mọi dòng chạm trần 1.000 biểu thức = FAIL của pha chứa nó; đếm riêng từng loại
+  kq.soatLog = soatLog(dir); for (const [tep, v] of Object.entries(kq.soatLog.tep)) if (v.VUOT_TRAN_1000) { const pha = tep.split(/[/.-]/)[0] === 'E1' ? 'E1' : tep.replace(/[-.].*$/, '').replace(/\/.*/, '');
+    kq.loi.push({ pha, loai: 'vuot-tran-1000-trong-log', ct: `${tep}: ${v.VUOT_TRAN_1000} dòng` }); if (kq.pha[pha]) kq.pha[pha].trangThai = 'FAIL'; }
   kq.dat = !kq.loi.length; return kq; }
+/** Đếm dòng log theo loại (VUOT_TRAN_1000 / QUYEN / QUYEN_LOI_DANH_GIA) trong mọi *.log, *.tap của lần chạy (đệ quy). */
+export function soatLog(dir) { const out = { tep: {}, tong: {} }, di = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { di(p); continue; } if (!/\.(log|tap)$/.test(f)) continue;
+      const rel = p.slice(dir.length + 1); for (const l of readFileSync(p, 'utf8').split('\n')) { const k = phanLoaiDong(l); if (!k) continue; ((out.tep[rel] ||= {})[k] = (out.tep[rel][k] || 0) + 1); out.tong[k] = (out.tong[k] || 0) + 1; } } };
+  di(dir); return out; }
 if (process.argv[1] && process.argv[1].endsWith('kiem-ket-qua.mjs')) { const dir = process.argv[2], i = process.argv.indexOf('--pha'), pha = i > 0 ? process.argv[i + 1].split(',').filter(Boolean) : ['E1', 'E2', 'E3', 'E4', 'E5', 'KB200', 'MIX', 'LEGACY'];
   if (!dir || !existsSync(dir)) { console.error('Cần thư mục lần chạy'); process.exit(2); } const kq = kiemLanChay(dir, pha); writeFileSync(join(dir, 'ket-qua-tong-hop.json'), JSON.stringify(kq, null, 1));
   for (const [p, v] of Object.entries(kq.pha)) console.log(`${p.padEnd(7)} ${v.trangThai}${v.goc ? ` · gốc ${v.goc.dat}/${v.goc.tong} · mới ${v.moi.dat}/${v.moi.tong}` : ''}`); for (const l of kq.loi) console.log(`  FAIL [${l.pha}] ${l.loai}${l.tep ? ' ' + l.tep : ''}${l.ca ? ' ' + l.ca : ''}${l.ct ? ' ' + l.ct : ''}${l.kyVong != null ? ` (kỳ vọng ${l.kyVong}, thực tế ${l.thucTe})` : ''}`);

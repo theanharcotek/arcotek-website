@@ -124,3 +124,8 @@ export function chiTieu(S) { const sum = (re, f) => [...S.entries()].filter(([p]
     daThanhToan: sum(/^fin_tx\//, d => ['thanh-toan', 'dao-but-toan'].includes(d.kind) ? d.amount : 0), congNo: sum(/^project_fin\//, d => d.debt), tamUng: sum(/^fin_tx\//, d => d.kind === 'tam-ung' ? d.amount : 0),
     hoanUng: sum(/^fin_tx\//, d => d.kind === 'hoan-ung' ? d.amount : 0), soDonDuyet: [...S.entries()].filter(([p, d]) => /^tasks\//.test(p) && d.kind === 'form' && d.completedAt).length,
     soBuocTienDo: sum(/^tasks\//, d => (d.log || []).length), soTepThamChieu: new Set([...S.values()].flatMap(d => ['files', 'docs', 'att'].flatMap(k => Array.isArray(d && d[k]) ? d[k].map(x => x.id) : []))).size }; }
+/** GĐ 2.3.5.3 – HOÀN THIỆN SEED giống đúng seed thật (staging-235/seed-staging.mjs, full-dr-emulator.mjs): cổng theo dõi system/theo_doi
+ *  (batBuoc = true, tuLuc = giờ máy chủ) + _u = giờ máy chủ trên MỌI tài liệu. U = hàm trả serverTimestamp() của SDK đang dùng (Admin hoặc máy khách).
+ *  Bộ thử Rules (rules.taichinh.test.mjs) dùng CÙNG hàm này để dữ liệu thử không lệch seed (QA 2.3.5.2: TCH-R/DC-R/DC-T dừng vì thiếu theo_doi). */
+export function hoanThienSeed(D, U) { const M = new Map([['system/theo_doi', { batBuoc: true, tuLuc: U(), _u: U() }]]);
+  for (const [p, d] of D) if (p !== 'system/theo_doi') M.set(p, { ...d, _u: U() }); return M; }

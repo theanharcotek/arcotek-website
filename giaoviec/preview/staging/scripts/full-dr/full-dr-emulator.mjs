@@ -30,12 +30,12 @@ const tong = rows => { const s = (re, f) => Object.entries(rows).filter(([p]) =>
 async function xoaSachNguon() { await fetch(`http://${FH}/emulator/v1/projects/${NG}/databases/(default)/documents`, { method: 'DELETE' }); await fetch(`http://${AH}/emulator/v1/projects/${NG}/accounts`, { method: 'DELETE' }); }
 
 if (PHA === 'nguon' || PHA === 'tat-ca') {
-  const { taoDuLieu, ganTep, NHAN_SU } = await import('./du-lieu-pccc.mjs'), DR = await import('../drive/drive-lib.mjs'), { taoDriveGiaLap } = await import('../drive/drive-gia-lap.mjs');
+  const { taoDuLieu, ganTep, NHAN_SU, hoanThienSeed } = await import('./du-lieu-pccc.mjs'), DR = await import('../drive/drive-lib.mjs'), { taoDriveGiaLap } = await import('../drive/drive-gia-lap.mjs');
   const a = app(NG), db = getFirestore(a), au = getAuth(a), { docs, tep } = taoDuLieu({ quyMo: 'nho' });
   const drv = taoDriveGiaLap({ thuMucDia: join(DIR, 'drive-nguon') }), goc = drv.goc('ARCOTEK-THU-NGHIEM'), tm = {};
   for (const f of tep) { tm[f.thuMuc] = tm[f.thuMuc] || drv.thuMuc(f.thuMuc, goc); f.id = f.googleDoc ? drv.themDoc(f.ten, tm[f.thuMuc], f.noiDung, f.mime) : drv.them(f.ten, tm[f.thuMuc], f.noiDung, f.mime); }
-  ganTep(docs, tep); await db.doc('system/theo_doi').set({ batBuoc: true, tuLuc: U(), _u: U() });
-  let b = db.batch(), n = 0; for (const [p, d] of docs) { b.set(db.doc(p), { ...d, _u: U() }); if (++n % 400 === 0) { await b.commit(); b = db.batch(); } } await b.commit();
+  ganTep(docs, tep); const S = hoanThienSeed(docs, U); await db.doc('system/theo_doi').set(S.get('system/theo_doi'));   // GĐ 2.3.5.3: cùng hàm seed với bộ thử Rules
+  let b = db.batch(), n = 0; for (const [p, d] of S) { if (p === 'system/theo_doi') continue; b.set(db.doc(p), d); if (++n % 400 === 0) { await b.commit(); b = db.batch(); } } await b.commit();
   for (const u of NHAN_SU) await au.createUser({ uid: u.uid, email: u.email, displayName: u.ten, password: 'NguonCu-' + u.uid + '-2027', emailVerified: true });
   await au.createUser({ uid: 'u-nghi', email: 'danghi@arcotek.test', displayName: 'Đã nghỉ', disabled: true });
   const sl = (k, ok = [0]) => { const r = cli('sao-luu.mjs', ['--project', NG, '--kieu', k, '--thu-muc', KHO], 'sao-luu-' + k); kiem(`sao-luu ${k} (mã ${r.ma}, ${r.ms} ms)`, ok.includes(r.ma), r.out.split('\n').slice(-3).join(' ')); return r; };

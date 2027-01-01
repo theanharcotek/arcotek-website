@@ -19,3 +19,7 @@ export async function saoLuuKhoiPhucEmu({ nguon, dich, key = 'khoa-thu-emu-2352'
     phamVi: boDuongDan.length ? { trangThai: 'UNVERIFIED', lyDo: 'đối chứng âm – cố tình thiếu ' + boDuongDan.join(',') } : L.xacMinhPhamVi([x.M], ctSau), kiemKe: boDuongDan.length ? undefined : ctSau, chapNhanChuaXacMinh: !!boDuongDan.length });
   return { exit: r.exit, daGhi: r.daGhi, soTaiLieuBanSao: set.docs.length, M: { id: x.M.id, complete: x.M.complete } }; }
 export async function dong() { for (const db of apps.values()) await db.terminate(); apps.clear(); }
+/** GĐ 2.3.5.3 – đọc TOÀN BỘ project (mọi cấp, kể cả dưới cha ảo) thành Map(đường dẫn → dữ liệu) để đối chiếu hai chiều sau khôi phục. */
+export async function docMap(p) { const db = adminDb(p), M = new Map(), q = [...await db.listCollections()];
+  while (q.length) { const c = q.shift(); for (const ref of await c.listDocuments()) { const s = await ref.get(); if (s.exists) M.set(ref.path, s.data()); for (const cc of await ref.listCollections()) q.push(cc); } }
+  return M; }

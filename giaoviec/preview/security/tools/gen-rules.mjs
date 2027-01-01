@@ -16,6 +16,11 @@ const out = readFileSync(join(root, 'firestore.rules.tpl'), 'utf8')
   .replace('/*@@FINCAPS@@*/', lit(M.RESTRICTED_CAPS)).replace('/*@@FINFORMS@@*/', lit(M.FIN_FORM_TYPES)).replace('/*@@FINPROFILES@@*/', lit(finProfiles)).replace('/*@@PSTATUS@@*/', lit(PS.PROJECT_STATUS_CODES))
   // GĐ 2.3.5.1 – P0: trường tài chính cấm trong tài liệu chung
   .replace(/\/\*@@FINKEYS:([a-z_]+)@@\*\//g, (_, g) => { if (!M.FIN_PUBLIC_KEYS[g]) { console.error('FINKEYS: không có nhóm ' + g); process.exit(1); } return lit(M.FIN_PUBLIC_KEYS[g]); });
+// GĐ 2.3.5.3 – mặc định RIÊNG từng khóa quyền (thay cho defaultsFor(prof()) dựng toàn bảng mỗi lời gọi): nhóm hồ sơ theo giá trị.
+const macDinh = k => { const nhom = new Map(); for (const [p, c] of Object.entries(caps)) if (c[k] !== undefined) { const v = lit(c[k]); nhom.set(v, [...(nhom.get(v) || []), p]); }
+  if (!nhom.size) return "''"; return '(' + [...nhom].map(([v, ps]) => `prof() in ${lit(ps)} ? ${v} : `).join('') + "'')"; };
+const khoaDaBiet = new Set(M.CAPDEF.map(c => c.k || c.key || c.id || c[0]).filter(Boolean));
+const thayCap = src => src.replace(/\b(capP|capR|cap|capv)\('([A-Za-z][\w.]*)'/g, (m, f, k) => { if (khoaDaBiet.size && !khoaDaBiet.has(k) && !Object.values(caps).some(c => k in c)) { console.error('Khóa quyền lạ trong Rules: ' + k); process.exit(1); } return `${f}('${k}', ${macDinh(k)}`; });
 if (/@@FINKEYS/.test(out)) { console.error('FINKEYS: còn chỗ chưa thay'); process.exit(1); }
 // --q1r: Rules tương thích cho phương án quay lui Q1 (giao diện bản đang chạy – nhánh main) – GIỮ chặn tài chính
 const Q1R = [
@@ -36,6 +41,8 @@ const MAINT = process.argv.includes('--maint') || CHOTSO;
 const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : CHOTSO ? 'firestore.rules.chotso' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
 let final = out;
 if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
+final = thayCap(final);   // GĐ 2.3.5.3: sau các khối thay Q1-R (chuỗi gốc chứa cap('…') chưa gắn mặc định)
+if (/\b(capP|capR|cap|capv)\('[\w.]+'(?!, (\(prof\(\)|''))/.test(final)) { console.error('Còn lời gọi cap*() chưa gắn mặc định'); process.exit(1); }
 // GĐ 2.3.4.1 – mọi quy tắc create / update / write (trừ Q1-R) phải có dấu thay đổi máy chủ _u == request.time (P0-01: sao lưu gia tăng không bỏ sót)
 const Q1 = process.argv.includes('--q1r');
 if (!Q1) { const before = final; final = final.replace(/allow (create|update|write)([^:]*): if /g, 'allow $1$2: if stamped() && ');

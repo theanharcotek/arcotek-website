@@ -30,17 +30,23 @@ service cloud.firestore {
     function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
     function prof() { return me().get('profile', 'tc'); }
     // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
-    function capv(k) { return me().get('grants', {}).get(k, defaultsFor(prof()).get(k, '')); }
+    // GĐ 2.3.5.3 – TRẦN 1.000 BIỂU THỨC (QA 2.3.5.2: tasks create @L449, get @L444): capv KHÔNG dựng bảng mặc định của MỌI hồ sơ mỗi lần gọi nữa.
+    // Bộ sinh (tools/gen-rules.mjs) thay MỌI lời gọi cap*('khóa') bằng cap*('khóa', <mặc định của RIÊNG khóa đó theo hồ sơ>) lấy từ perm-model.js.
+    // Tương đương logic: grants ghi đè; không có grant → mặc định hồ sơ; không có → '' (từ chối). defaultsFor() giữ lại để đối chiếu (tools/rules-cost.mjs).
+    function capv(k, d) { return me().get('grants', {}).get(k, d); }
     function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
     // GĐ 2.3 (quyết định 4): 'pm' = chỉ Quản lý công trình; 'site' = PM hoặc Chỉ huy trưởng (team.lead)
     function isPmOf(p) { return request.auth.uid == p.get('team', {}).get('pm', ''); }
     function isSiteOf(p) { return request.auth.uid in [p.get('team', {}).get('pm', ''), p.get('team', {}).get('lead', '')]; }
     function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)) || (v == 'site' && isSiteOf(p)); }
+    // GĐ 2.3.5.3: tập giá trị phạm vi ĐƯỢC chấp nhận trên công trình p – mỗi giá trị quyền chỉ được tham chiếu MỘT lần (v in scopesFor(p)),
+    // tránh đánh giá lại capv() ở từng vế của scopeOk (ca bị từ chối phải đi hết mọi vế). scopeOk(v, p) ≡ v in scopesFor(p).
+    function scopesFor(p) { return [true, 'all'] + (isMember(p) ? ['assigned'] : []) + (isPmOf(p) ? ['pm'] : []) + (isSiteOf(p) ? ['site'] : []); }
     function proj(pid) { return get(/databases/$(database)/documents/projects/$(pid)).data; }
     function projExists(pid) { return exists(/databases/$(database)/documents/projects/$(pid)); }
-    function cap(k) { return active() && (capv(k) == true || capv(k) == 'all'); }
-    function capP(k, pid) { return active() && projExists(pid) && scopeOk(capv(k), proj(pid)); }
-    function capR(k) { return active() && scopeOk(capv(k), resource.data); }            // trên chính document công trình
+    function cap(k, d) { return active() && capv(k, d) in [true, 'all']; }
+    function capP(k, d, pid) { return active() && projExists(pid) && capv(k, d) in scopesFor(proj(pid)); }
+    function capR(k, d) { return active() && capv(k, d) in scopesFor(resource.data); }            // trên chính document công trình
     // GĐ 2.3.4.1 – DẤU THAY ĐỔI MÁY CHỦ: mọi lệnh tạo / sửa của máy khách PHẢI ghi _u = request.time (serverTimestamp) – Rules chèn
     // stamped() vào MỌI quy tắc create / update / write khi sinh bản chính, bảo trì, chốt sổ (KHÔNG chèn ở Q1-R – giao diện cũ không ghi _u,
     // khi đó sao lưu gia tăng bị khóa, chỉ sao lưu toàn bộ). _u được loại khỏi mọi phép kiểm "chỉ được đổi các trường…".
@@ -59,12 +65,12 @@ service cloud.firestore {
     }
     match /users/{uid} {
       allow read: if active();
-      allow create: if stamped() && cap('sys.users') && uid != request.auth.uid && request.resource.data.profile in profiles()
-        && (!touchesFin(request.resource.data) || cap('sys.grantFin')) && auditOk(uid);
+      allow create: if stamped() && cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')) && uid != request.auth.uid && request.resource.data.profile in profiles()
+        && (!touchesFin(request.resource.data) || cap('sys.grantFin', (prof() in ['bgd'] ? true : ''))) && auditOk(uid);
       function editOtherUser() {
-        let fin = cap('sys.grantFin');
+        let fin = cap('sys.grantFin', (prof() in ['bgd'] ? true : ''));
         let authz = changed().hasAny(permKeys());
-        return (fin || (cap('sys.users') && !touchesFin(resource.data)
+        return (fin || (cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')) && !touchesFin(resource.data)
                    && (!authz || !touchesFin(request.resource.data))))
           && (!authz || (request.resource.data.profile in profiles() && auditOk(uid)));
       }
@@ -74,8 +80,8 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /perm_audit/{id} {
-      allow read: if cap('sys.audit');
-      allow create: if stamped() && active() && request.resource.data.by == request.auth.uid && (cap('sys.users') || cap('sys.grantFin'));
+      allow read: if cap('sys.audit', (prof() in ['sysadmin', 'bgd'] ? true : ''));
+      allow create: if stamped() && active() && request.resource.data.by == request.auth.uid && (cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')) || cap('sys.grantFin', (prof() in ['bgd'] ? true : '')));
       allow update, delete: if stamped() && false;
     }
 
@@ -85,13 +91,13 @@ service cloud.firestore {
     // GĐ 2.3.5.1 – P0: danh sách sinh từ perm-model.js FIN_PUBLIC_KEYS (một nguồn cho Rules / seed / nhập liệu / sao lưu / khôi phục)
     function noFinFields() { return !request.resource.data.keys().hasAny(['contract', 'contracts', 'contractValue', 'contractTotal', 'value', 'price', 'budget', 'estCost', 'estimate', 'costs', 'cost', 'paid', 'debt', 'profit', 'margin', 'preTax', 'vat', 'pays', 'revenue']); }
     match /projects/{pid} {
-      allow get, list: if capR('proj.view');          // người phạm vi 'assigned' phải truy vấn where('memberUids','array-contains',uid)
-      allow create: if stamped() && cap('proj.create') && noFinFields() && prjStatusOk() && (capv('proj.view') == 'all' || request.auth.uid in request.resource.data.memberUids);
+      allow get, list: if capR('proj.view', (prof() in ['sysadmin', 'bgd', 'kt', 'kho'] ? 'all' : prof() in ['qlct', 'tk', 'hs', 'tc'] ? 'assigned' : ''));          // người phạm vi 'assigned' phải truy vấn where('memberUids','array-contains',uid)
+      allow create: if stamped() && cap('proj.create', (prof() in ['bgd', 'qlct'] ? true : '')) && noFinFields() && prjStatusOk() && (capv('proj.view', (prof() in ['sysadmin', 'bgd', 'kt', 'kho'] ? 'all' : prof() in ['qlct', 'tk', 'hs', 'tc'] ? 'assigned' : '')) == 'all' || request.auth.uid in request.resource.data.memberUids);
       allow update: if stamped() && noFinFields() && prjStatusOk() && (
-          (capR('proj.edit') && !changed().hasAny(['team', 'memberUids', 'extraUids']))
-          || capR('proj.team')
+          (capR('proj.edit', (prof() in ['bgd'] ? 'all' : prof() in ['qlct'] ? 'pm' : '')) && !changed().hasAny(['team', 'memberUids', 'extraUids']))
+          || capR('proj.team', (prof() in ['bgd'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''))
           // người giao việc chỉ được THÊM người tham gia (không bớt, không đổi nhân sự)
-          || (capR('task.assign') && onlyKeys(['memberUids', 'extraUids'])
+          || (capR('task.assign', (prof() in ['bgd'] ? 'all' : prof() in ['qlct'] ? 'assigned' : prof() in ['tc'] ? 'site' : '')) && onlyKeys(['memberUids', 'extraUids'])
               && request.resource.data.memberUids.hasAll(resource.data.get('memberUids', []))
               && request.resource.data.extraUids.hasAll(resource.data.get('extraUids', [])))
         );
@@ -100,27 +106,27 @@ service cloud.firestore {
 
     // ---------- Tài chính công trình ----------
     match /project_fin/{pid} {
-      allow read: if capP('fin.contract.view', pid) || capP('fin.debt.view', pid);
-      allow create, update: if stamped() && capP('fin.contract.edit', pid);
-      allow delete: if capP('fin.contract.edit', pid) && tomb('project_fin~' + pid);
+      allow read: if capP('fin.contract.view', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid) || capP('fin.debt.view', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid);
+      allow create, update: if stamped() && capP('fin.contract.edit', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid);
+      allow delete: if capP('fin.contract.edit', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid) && tomb('project_fin~' + pid);
     }
     match /project_findocs/{pid} {
-      allow read: if capP('fin.docs.view', pid);
-      allow create, update: if stamped() && capP('fin.docs.edit', pid);
-      allow delete: if capP('fin.docs.edit', pid) && tomb('project_findocs~' + pid);
+      allow read: if capP('fin.docs.view', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid);
+      allow create, update: if stamped() && capP('fin.docs.edit', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid);
+      allow delete: if capP('fin.docs.edit', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid) && tomb('project_findocs~' + pid);
     }
     match /project_budget/{pid} {
-      allow read: if capP('fin.estimate.view', pid);
-      allow create: if stamped() && capP('fin.estimate.edit', pid);
-      allow update: if stamped() && capP('fin.estimate.edit', pid)
+      allow read: if capP('fin.estimate.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : ''), pid);
+      allow create: if stamped() && capP('fin.estimate.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid);
+      allow update: if stamped() && capP('fin.estimate.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid)
         && (resource.data.get('locked', null) == null
             || (request.resource.data.base == resource.data.base && request.resource.data.locked == resource.data.locked));
       allow delete: if false;
       match /adjustments/{aid} {
-        allow read: if capP('fin.estimate.view', pid);
-        allow create: if stamped() && capP('fin.estimate.edit', pid) && request.resource.data.by == request.auth.uid
+        allow read: if capP('fin.estimate.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : ''), pid);
+        allow create: if stamped() && capP('fin.estimate.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid) && request.resource.data.by == request.auth.uid
           && request.resource.data.status == 'pending' && request.resource.data.amount is number;
-        allow update: if stamped() && capP('fin.estimate.approve', pid) && resource.data.status == 'pending'
+        allow update: if stamped() && capP('fin.estimate.approve', (prof() in ['bgd'] ? 'all' : ''), pid) && resource.data.status == 'pending'
           && resource.data.by != request.auth.uid                                  // không tự duyệt
           && onlyKeys(['status', 'dBy', 'dAt', 'dNote']) && request.resource.data.status in ['approved', 'rejected']
           && request.resource.data.dBy == request.auth.uid;
@@ -155,14 +161,14 @@ service cloud.firestore {
         && ((isC && request.resource.data.kind == 'commit') || (!isC && request.resource.data.kind == 'actual'))
         && ((isC && f.formType == 'mua' && f.form.data.get('nhanhang', '') == 'Giao thẳng công trình')
             || (!isC && f.formType == 'thanhtoan' && f.form.data.get('refpo', '') == ''))
-        && (approvingNow(fid) || capP('fin.actual.edit', pid));
+        && (approvingNow(fid) || capP('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid));
     }
     function srcId(eid) { return eid.split('_')[1]; }
     match /project_costs/{pid}/entries/{eid} {
-      allow read: if capP('fin.actual.view', pid);
+      allow read: if capP('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : ''), pid);
       allow create: if stamped() && active() && request.resource.data.by == request.auth.uid && request.resource.data.amount is number && (
           // xuất kho / hoàn trả: người thao tác kho, phiếu phải được tạo CÙNG giao dịch
-          (eid.matches('^(px|pn)_[A-Za-z0-9]+$') && cap('kho.op') && cap('kho.price')
+          (eid.matches('^(px|pn)_[A-Za-z0-9]+$') && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''))
              && existsAfter(/databases/$(database)/documents/stock_moves/$(srcId(eid)))
              && getAfter(/databases/$(database)/documents/stock_moves/$(srcId(eid))).data.projectId == pid)
           // thực nhận hàng mua giao thẳng: phiếu thực nhận tạo cùng giao dịch, đúng công trình
@@ -171,15 +177,15 @@ service cloud.firestore {
           // cam kết / thanh toán chi phí trực tiếp (FW-1, FW-2, FW-4): đúng dòng phân bổ đã kiểm tổng trên đơn;
           // người ghi = người duyệt bước cuối trong CÙNG giao dịch duyệt, hoặc người có quyền ghi nhận chi phí (ghi bổ sung)
           || (eid.matches('^(c|tt)_[A-Za-z0-9]+_[0-9]+$') && allocEntryOk(pid, eid))
-          || (eid.matches('^cx_[A-Za-z0-9]+$') && capP('fin.actual.confirm', pid))
+          || (eid.matches('^cx_[A-Za-z0-9]+$') && capP('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid))
           // nhập tay: người ghi nhận được ghi; chỉ người có quyền xác nhận mới ghi "đã xác nhận"
-          || (eid.matches('^m_[A-Za-z0-9]+$') && capP('fin.actual.edit', pid)
-             && (request.resource.data.confirmed == false || capP('fin.actual.confirm', pid)))
+          || (eid.matches('^m_[A-Za-z0-9]+$') && capP('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid)
+             && (request.resource.data.confirmed == false || capP('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid)))
           // đảo: đúng bằng âm bản gốc, mỗi bút toán chỉ đảo 1 lần (id cố định)
-          || (eid.matches('^r_.+') && capP('fin.actual.confirm', pid)
+          || (eid.matches('^r_.+') && capP('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid)
              && request.resource.data.amount == -get(/databases/$(database)/documents/project_costs/$(pid)/entries/$(eid.replace('^r_', ''))).data.amount)
         );
-      allow update: if stamped() && capP('fin.actual.confirm', pid) && resource.data.confirmed == false && onlyKeys(['confirmed', 'cBy', 'cAt']);
+      allow update: if stamped() && capP('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid) && resource.data.confirmed == false && onlyKeys(['confirmed', 'cBy', 'cAt']);
       allow delete: if false;
     }
     // ===== NHẬN HÀNG THEO ĐƠN MUA – GĐ 2.3.1: THEO TỪNG DÒNG (hỗ trợ ≥ 100 dòng) =====
@@ -206,10 +212,10 @@ service cloud.firestore {
               && ((n.status == 'mot-phan' && o.nDone > 0 && o.nDone < o.plan.size()) || (n.status == 'huy' && o.nDone == 0))));
     }
     function canRecvMode(mode, pid) {
-      return (mode == 'site' && (capP('fin.actual.confirm', pid) || capP('fin.actual.edit', pid))) || (mode == 'kho' && cap('kho.op'));
+      return (mode == 'site' && (capP('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : ''), pid) || capP('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), pid))) || (mode == 'kho' && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')));
     }
     match /receipts/{rid} {
-      allow read: if (resource.data.mode == 'site' && capP('fin.actual.view', resource.data.projectId)) || (resource.data.mode == 'kho' && (cap('kho.op') || cap('kho.price')));
+      allow read: if (resource.data.mode == 'site' && capP('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : ''), resource.data.projectId)) || (resource.data.mode == 'kho' && (cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) || cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''))));
       allow create: if stamped() && active() && request.resource.data.by == request.auth.uid && request.resource.data.status == 'dang-ghi'
         && rid.matches('^[A-Za-z0-9]+$') && request.resource.data.mode in ['site', 'kho']
         && formDone(form(request.resource.data.poId)) && form(request.resource.data.poId).formType == 'mua'
@@ -225,13 +231,13 @@ service cloud.firestore {
       // (c) BGĐ đóng phiếu "đang ghi" quá 24 giờ (người lập mất quyền / bỏ dở) – cùng điều kiện khớp nDone
       // (d) gắn phiếu nhập kho (1 lần, cùng giao dịch tạo phiếu kho có rcvId = rid)
       allow update: if stamped() && rcvProgressOk(rid) || (active() && resource.data.by == request.auth.uid && rcvCloseOk())
-        || (cap('fin.estimate.approve') && request.time > resource.data.ts + duration.value(24, 'h') && rcvCloseOk())
+        || (cap('fin.estimate.approve', (prof() in ['bgd'] ? 'all' : '')) && request.time > resource.data.ts + duration.value(24, 'h') && rcvCloseOk())
         || (active() && resource.data.by == request.auth.uid && resource.data.mode == 'kho' && resource.data.status in ['xong', 'mot-phan']
             && resource.data.get('stockMoveId', null) == null && onlyKeys(['stockMoveId'])
             && getAfter(/databases/$(database)/documents/stock_moves/$(request.resource.data.stockMoveId)).data.rcvId == rid);
       allow delete: if false;
       match /lines/{i} {
-        allow read: if (rcvHdr(rid).mode == 'site' && capP('fin.actual.view', rcvHdr(rid).projectId)) || (rcvHdr(rid).mode == 'kho' && (cap('kho.op') || cap('kho.price')));
+        allow read: if (rcvHdr(rid).mode == 'site' && capP('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : ''), rcvHdr(rid).projectId)) || (rcvHdr(rid).mode == 'kho' && (cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) || cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''))));
         allow create: if stamped() && active() && rcvHdr(rid).by == request.auth.uid && rcvHdr(rid).status == 'dang-ghi'
           && i.matches('^[0-9]+$') && request.resource.data.qty is number && request.resource.data.qty != 0
           && dkeys().hasOnly(['qty', 'price', 'at'])
@@ -276,19 +282,19 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['price', 'unitPrice', 'amount', 'total', 'value'])
         && request.resource.data.reason is string && request.resource.data.reason.size() >= 5
         && request.resource.data.qty is number && request.resource.data.qty > 0 && request.resource.data.line is int
-        && (cap('kho.op') || capv('fin.actual.confirm') != '' || capv('fin.actual.edit') != '')
+        && (cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) || capv('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : '')) != '' || capv('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : '')) != '')
         && formDone(form(request.resource.data.poId)) && request.resource.data.line < form(request.resource.data.poId).form.data.items.size();
-      allow update: if stamped() && cap('fin.estimate.approve') && resource.data.status == 'pending' && resource.data.by != request.auth.uid
+      allow update: if stamped() && cap('fin.estimate.approve', (prof() in ['bgd'] ? 'all' : '')) && resource.data.status == 'pending' && resource.data.by != request.auth.uid
         && onlyKeys(['status', 'aBy', 'aAt', 'aNote']) && request.resource.data.status in ['approved', 'rejected']
         && request.resource.data.aBy == request.auth.uid;
       allow delete: if false;
     }
     match /fin_tx/{id} {        // thanh toán / tạm ứng / hoàn ứng – id theo đơn nguồn đã duyệt
-      allow read: if (resource.data.projectId != null && capP('fin.debt.view', resource.data.projectId)) || (resource.data.projectId == null && cap('fin.debt.view'));
+      allow read: if (resource.data.projectId != null && capP('fin.debt.view', (prof() in ['bgd', 'kt'] ? 'all' : ''), resource.data.projectId)) || (resource.data.projectId == null && cap('fin.debt.view', (prof() in ['bgd', 'kt'] ? 'all' : '')));
       // FW-2: số tiền phải khớp đơn nguồn; người ghi = người duyệt bước cuối trong giao dịch duyệt, hoặc người ghi nhận chi phí
       allow create: if stamped() && active() && request.resource.data.by == request.auth.uid && formDone(formAfter(srcId(id)))
-        && (approvingNow(srcId(id)) || cap('fin.actual.edit')
-            || (formAfter(srcId(id)).form.data.get('projectId', null) != null && capP('fin.actual.edit', formAfter(srcId(id)).form.data.projectId)))
+        && (approvingNow(srcId(id)) || cap('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''))
+            || (formAfter(srcId(id)).form.data.get('projectId', null) != null && capP('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''), formAfter(srcId(id)).form.data.projectId)))
         && request.resource.data.get('projectId', null) == formAfter(srcId(id)).form.data.get('projectId', null)
         && ((id.matches('^adv_.*') && formAfter(srcId(id)).formType == 'tamung' && request.resource.data.type == 'advance'
               && request.resource.data.amount == formAfter(srcId(id)).form.data.sotien)
@@ -331,7 +337,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /opening_balance/{ob} {
-      allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
+      allow read: if cap('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : '')) || capv('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : '')) != '' || cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) || prof() == 'bgd';
       allow create: if stamped() && /*CS*/ false && csOpen(ob) && active() && prof() == 'kt' && request.auth.uid == csDoc(ob).signers.ketoan
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdTs == request.time && request.resource.data.status == 'cho-ky'
         && dkeys().hasOnly(['cutoff', 'items', 'hash', 'hashQty', 'status', 'createdBy', 'createdTs', 'at', 'note'])
@@ -340,7 +346,7 @@ service cloud.firestore {
         && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= csDoc(ob).maxItems;
       allow update, delete: if stamped() && false;
       match /sign/{role} {
-        allow read: if cap('fin.actual.view') || capv('fin.actual.view') != '' || cap('kho.op') || prof() == 'bgd';
+        allow read: if cap('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : '')) || capv('fin.actual.view', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'assigned' : '')) != '' || cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) || prof() == 'bgd';
         allow create: if stamped() && /*CS*/ false && csOpen(ob) && active() && role in ['kho', 'ketoan', 'bgd'] && obDoc(ob).status == 'cho-ky'
           && dkeys().hasOnly(['uid', 'hash', 'at', 'evidenceSha', 'note'])
           && request.resource.data.uid == request.auth.uid && request.auth.uid == csDoc(ob).signers[role]
@@ -368,8 +374,8 @@ service cloud.firestore {
     }
     // FW-5: liên kết chứng từ cũ (trước GĐ 2.3, tham chiếu gõ tay) với ID đơn – chỉ tạo mới, có người/lý do
     match /doc_links/{fid} {
-      allow read: if cap('fin.debt.view') || capv('fin.debt.view') != '';
-      allow create: if stamped() && (cap('fin.actual.confirm') || cap('fin.actual.edit')) && request.resource.data.by == request.auth.uid
+      allow read: if cap('fin.debt.view', (prof() in ['bgd', 'kt'] ? 'all' : '')) || capv('fin.debt.view', (prof() in ['bgd', 'kt'] ? 'all' : '')) != '';
+      allow create: if stamped() && (cap('fin.actual.confirm', (prof() in ['bgd', 'kt'] ? 'all' : '')) || cap('fin.actual.edit', (prof() in ['bgd', 'kt'] ? 'all' : prof() in ['qlct'] ? 'pm' : ''))) && request.resource.data.by == request.auth.uid
         && request.resource.data.note is string && request.resource.data.note.size() >= 5
         && formDone(form(fid)) && formDone(form(request.resource.data.refPo)) && form(request.resource.data.refPo).formType == 'mua';
       allow update, delete: if stamped() && false;
@@ -378,12 +384,12 @@ service cloud.firestore {
     // ---------- Kho ----------
     match /items/{id} {
       allow read: if active();
-      allow create, update: if stamped() && cap('kho.op') && !request.resource.data.keys().hasAny(['price', 'unitPrice', 'value', 'avg', 'avgCost', 'cost', 'last', 'lastPrice', 'total', 'amount']);
+      allow create, update: if stamped() && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && !request.resource.data.keys().hasAny(['price', 'unitPrice', 'value', 'avg', 'avgCost', 'cost', 'last', 'lastPrice', 'total', 'amount']);
       allow delete: if false;
     }
     match /stock_moves/{id} {
       allow read: if active();
-      allow create: if stamped() && cap('kho.op') && cap('kho.price') && request.resource.data.byUid == request.auth.uid
+      allow create: if stamped() && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : '')) && request.resource.data.byUid == request.auth.uid
         && !request.resource.data.keys().hasAny(['total', 'amount', 'price', 'unitPrice', 'value', 'cost', 'avg', 'ledger'])
         && existsAfter(/databases/$(database)/documents/stock_move_costs/$(id))             // luôn có sổ giá đi kèm
         // FW-3 (2.3.1): phiếu nhập theo đơn mua phải gắn 1 phiếu nhận hàng 'kho' đã hoàn tất (SL đã qua lũy kế theo dòng),
@@ -395,14 +401,14 @@ service cloud.firestore {
       allow update, delete: if stamped() && false;                                                   // chứng từ kho bất biến
     }
     match /item_costs/{id} {
-      allow read: if cap('kho.price');
-      allow create, update: if stamped() && cap('kho.op') && cap('kho.price');
-      allow delete: if cap('kho.op') && cap('kho.price') && tomb('item_costs~' + id);
+      allow read: if cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''));
+      allow create, update: if stamped() && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''));
+      allow delete: if cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : '')) && tomb('item_costs~' + id);
     }
     match /stock_move_costs/{id} {
-      allow read: if cap('kho.price');
-      allow create: if stamped() && cap('kho.op') && cap('kho.price') && existsAfter(/databases/$(database)/documents/stock_moves/$(id));
-      allow update: if stamped() && cap('kho.op') && cap('kho.price') && onlyKeys(['returned']);       // chỉ cập nhật SL đã hoàn trả
+      allow read: if cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''));
+      allow create: if stamped() && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : '')) && existsAfter(/databases/$(database)/documents/stock_moves/$(id));
+      allow update: if stamped() && cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : '')) && onlyKeys(['returned']);       // chỉ cập nhật SL đã hoàn trả
       allow delete: if false;
     }
     // GĐ 2.3.4 – ẢNH CHỤP DANH MỤC VẬT TƯ (chỉ trường hiển thị, KHÔNG giá) – CHỈ script quản trị (Admin) ghi; mọi người đang hoạt động được đọc
@@ -411,9 +417,9 @@ service cloud.firestore {
       allow write: if stamped() && false;
     }
     match /meta/costing {
-      allow read: if cap('kho.price');
-      allow create, update: if stamped() && cap('kho.config');
-      allow delete: if cap('kho.config') && tomb('meta~costing');
+      allow read: if cap('kho.price', (prof() in ['bgd', 'kt', 'kho'] ? true : ''));
+      allow create, update: if stamped() && cap('kho.config', (prof() in ['bgd'] ? true : ''));
+      allow delete: if cap('kho.config', (prof() in ['bgd'] ? true : '')) && tomb('meta~costing');
     }
 
     // ---------- Công việc & đơn từ ----------
@@ -433,12 +439,12 @@ service cloud.firestore {
         && (t.get('formType', '') != 'congtac' || t.get('hasCost', false) == (t.get('form', {}).get('total', 0) > 0));
     }
     function taskRead(t) {
-      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form')) || request.auth.uid in t.get('memberUids', [])
+      return (cap('form.viewAll', (prof() in ['bgd'] ? true : '')) && (cap('task.view', (prof() in ['sysadmin', 'bgd'] ? 'all' : prof() in ['qlct'] ? 'assigned' : prof() in ['tk', 'hs', 'kt', 'kho'] ? 'own' : prof() in ['tc'] ? 'site' : '')) || t.get('kind', '') == 'form')) || request.auth.uid in t.get('memberUids', [])
         // GĐ 2.3 (quyết định 2): kế toán chỉ xem đơn tài chính; công tác chỉ khi có chi phí; không xem đơn nghỉ phép
-        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') in finFormTypes())
-        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') == 'congtac' && t.get('hasCost', false) == true)
-        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.projectId))
-        || (cap('kho.op') && t.get('formType', '') in ['mua', 'vattu']);
+        || (cap('form.viewFin', (prof() in ['bgd', 'kt'] ? true : '')) && t.get('kind', '') == 'form' && t.get('formType', '') in finFormTypes())
+        || (cap('form.viewFin', (prof() in ['bgd', 'kt'] ? true : '')) && t.get('kind', '') == 'form' && t.get('formType', '') == 'congtac' && t.get('hasCost', false) == true)
+        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', (prof() in ['sysadmin', 'bgd'] ? 'all' : prof() in ['qlct'] ? 'assigned' : prof() in ['tk', 'hs', 'kt', 'kho'] ? 'own' : prof() in ['tc'] ? 'site' : ''), t.projectId))
+        || (cap('kho.op', (prof() in ['bgd', 'kho'] ? true : '')) && t.get('formType', '') in ['mua', 'vattu']);
     }
     match /tasks/{tid} {
       allow read: if active() && taskRead(resource.data);
@@ -449,22 +455,22 @@ service cloud.firestore {
       allow create: if stamped() && request.auth != null && request.resource.data.get('kind', '') != 'form' && !request.resource.data.keys().hasAny(['contract', 'contractValue', 'budget', 'cost', 'costs', 'price', 'profit', 'value'])
         && request.auth.uid in request.resource.data.memberUids && active()
         // GĐ 2.3.1: việc nội bộ (không gắn công trình) chỉ với quyền riêng task.assignInternal
-        && ((request.resource.data.get('projectId', null) == null && cap('task.assignInternal'))
-            || (request.resource.data.get('projectId', null) != null && capP('task.assign', request.resource.data.projectId)));
+        && ((request.resource.data.get('projectId', null) == null && cap('task.assignInternal', (prof() in ['bgd'] ? true : '')))
+            || (request.resource.data.get('projectId', null) != null && capP('task.assign', (prof() in ['bgd'] ? 'all' : prof() in ['qlct'] ? 'assigned' : prof() in ['tc'] ? 'site' : ''), request.resource.data.projectId)));
       allow update: if stamped() && active() && (
           // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước
           (request.auth.uid in resource.data.get('memberUids', []) && onlyKeys(['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled']))
-          || (resource.data.get('kind', '') != 'form' && resource.data.get('projectId', null) != null && capP('task.schedule', resource.data.projectId))
+          || (resource.data.get('kind', '') != 'form' && resource.data.get('projectId', null) != null && capP('task.schedule', (prof() in ['bgd'] ? 'all' : prof() in ['qlct', 'tc'] ? 'site' : ''), resource.data.projectId))
         )
         && !(resource.data.get('kind', '') == 'form' && resource.data.get('completedAt', null) != null
              && changed().hasAny(['form', 'steps', 'assigneeUid', 'memberUids']));          // đơn đã duyệt bất biến
-      allow delete: if cap('task.delete') && (resource.data.get('kind', '') != 'form'
+      allow delete: if cap('task.delete', (prof() in ['bgd'] ? true : '')) && (resource.data.get('kind', '') != 'form'
         || resource.data.get('rejected', null) != null || resource.data.get('cancelled', null) != null) && tomb('tasks~' + tid);
     }
-    match /templates/{id} { allow read: if active(); allow create, update: if stamped() && cap('tpl.edit'); allow delete: if cap('tpl.edit') && tomb('templates~' + id); }
+    match /templates/{id} { allow read: if active(); allow create, update: if stamped() && cap('tpl.edit', (prof() in ['sysadmin', 'bgd', 'qlct'] ? true : '')); allow delete: if cap('tpl.edit', (prof() in ['sysadmin', 'bgd', 'qlct'] ? true : '')) && tomb('templates~' + id); }
 
     // ---------- Hệ thống ----------
-    match /meta/holidays { allow read: if active(); allow create, update: if stamped() && cap('sys.settings'); allow delete: if cap('sys.settings') && tomb('meta~holidays'); }
+    match /meta/holidays { allow read: if active(); allow create, update: if stamped() && cap('sys.settings', (prof() in ['sysadmin', 'bgd'] ? true : '')); allow delete: if cap('sys.settings', (prof() in ['sysadmin', 'bgd'] ? true : '')) && tomb('meta~holidays'); }
     // GĐ 2.3.4 – NHẬT KÝ XÓA (tombstone có phiên bản) phục vụ sao lưu gia tăng / khôi phục không "hồi sinh" dữ liệu đã xóa hợp lệ.
     // Mọi lệnh xóa của máy khách PHẢI ghi _xoa/{đường dẫn, '/' → '~'} TRONG CÙNG lô ghi: path, col, by = người xóa, deletedAt = giờ máy chủ, ver = increment(1).
     // Tombstone chỉ hợp lệ khi tài liệu tồn tại trước lô ghi VÀ không còn sau lô ghi (không thể tạo tombstone giả để che dữ liệu).
@@ -484,7 +490,7 @@ service cloud.firestore {
         && !existsAfter(path('/databases/' + database + '/documents/' + request.resource.data.path));
       allow delete: if false;
     }
-    match /meta/counters { allow read: if active(); allow create, update: if stamped() && cap('proj.create'); }
+    match /meta/counters { allow read: if active(); allow create, update: if stamped() && cap('proj.create', (prof() in ['bgd', 'qlct'] ? true : '')); }
     // ---------- Chat (GĐ 2.3: chuyển từ bản đang chạy theo bản ghi phiên triển khai chat; isMgr()/isKho()/isAdmin()
     //            được thay bằng taskRead()/cap() của mô hình quyền) – PHẢI đối chiếu nguyên văn với Rules trên Console trước Staging
     function canTask(tid) {
@@ -508,18 +514,18 @@ service cloud.firestore {
           || (resource.data.type == 'task' && changed().hasOnly(['lastAt', 'lastText', 'lastBy', 'lastName', 'memberUids'])
               && request.resource.data.memberUids.hasAll(resource.data.memberUids)
               && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1)
-          || (resource.data.type == 'group' && (resource.data.createdBy == request.auth.uid || cap('sys.users'))
+          || (resource.data.type == 'group' && (resource.data.createdBy == request.auth.uid || cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')))
               && changed().hasOnly(['name', 'memberUids']))
           || (resource.data.type == 'group' && changed().hasOnly(['memberUids'])
               && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())));
-      allow delete: if (cap('sys.users') || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid)) && tomb('chats~' + cid);
+      allow delete: if (cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')) || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid)) && tomb('chats~' + cid);
       match /messages/{mid} {
         allow read: if active() && chatOk(get(/databases/$(database)/documents/chats/$(cid)).data);
         allow create: if stamped() && active() && request.resource.data.uid == request.auth.uid
           && request.resource.data.text.size() <= 5000
           && chatOk(getAfter(/databases/$(database)/documents/chats/$(cid)).data);
         allow update: if stamped() && active() && resource.data.uid == request.auth.uid && changed().hasOnly(['text', 'files', 'deleted']);
-        allow delete: if cap('sys.users') && tomb('chats~' + cid + '~messages~' + mid);
+        allow delete: if cap('sys.users', (prof() in ['sysadmin', 'bgd'] ? true : '')) && tomb('chats~' + cid + '~messages~' + mid);
       }
     }
     match /reads/{uid} {
