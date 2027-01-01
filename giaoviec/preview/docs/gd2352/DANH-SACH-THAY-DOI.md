@@ -37,7 +37,7 @@ Nhánh `gd-2352`. Bản vá đầy đủ nằm ở `patch/gd2352-tu-84bf18f.patc
 | `qa-emulator/tu-kiem-bo-chay-2352.sh` + `tu-kiem/fb-gia.mjs` | tự kiểm 13 tình huống |
 | `full-dr/full-dr-emulator.mjs` | biên bản riêng từng pha; đích không trống → dừng |
 | `gia-lap/*` | thêm `GIA_LAP_CHI_FIRESTORE` (dùng Auth Emulator thật); `saoLuuVaKhoiPhuc` |
-| `chay-hoi-quy-2352.sh` | hồi quy 30 bộ |
+| `chay-hoi-quy-2352.sh` | hồi quy 35 bộ |
 
 ## Phục hồi thảm họa và miễn phí
 | Tệp | Nội dung |

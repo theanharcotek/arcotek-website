@@ -21,7 +21,7 @@ Nhãn: PASS EMULATOR · PASS MÔ PHỎNG · PASS STAGING · PASS WINDOWS THẬT 
 | FREE | Hạn mức 7 người | `node performance/du-bao-2352.mjs` | DỰ BÁO (không phải đo) |
 | LEGACY | Phục hồi dữ liệu 2.3.5 | `qa-emulator/legacy-emulator.mjs` | PASS MÔ PHỎNG 18/18 (Firestore giả lập + Auth Emulator thật); Emulator: CHƯA KIỂM THỬ |
 | RUNNER | Tự kiểm bộ chạy, 11 tình huống + đối chứng | `bash qa-emulator/tu-kiem-bo-chay-2352.sh` | PASS MÔ PHỎNG 13/13 |
-| REGRESSION | Hồi quy toàn bộ | `bash chay-hoi-quy-2352.sh` | 30/30 bộ mã 0; giao diện flows2351 8/8, flows235 4/4 |
+| REGRESSION | Hồi quy toàn bộ | `bash chay-hoi-quy-2352.sh` | 35/35 bộ mã 0; giao diện flows2351 8/8, flows235 4/4 (chạy lại trên bản 2.3.5.2) |
 | WINDOWS | BAT | `CHAY-KIEM-THU-2352.bat` | **CHƯA KIỂM THỬ** trên Windows thật |
 | DRIVE / STAGING | | | **CHƯA KIỂM THỬ** |
 

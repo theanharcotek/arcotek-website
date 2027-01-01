@@ -3,7 +3,7 @@
 ## Phạm vi và trạng thái
 | Thành phần | Công cụ | Trạng thái bằng chứng |
 |---|---|---|
-| Firestore | `sao-luu.mjs`, `khoi-phuc.mjs`, `sao-luu-lib.mjs` (kiểm kê cây + chu kỳ + gia tăng) | MÔ PHỎNG đạt (hồi quy 30 bộ mã 0). Emulator: QA 2.3.5.1 đạt E2 10/10, KB200 37/37, E3 ×2; bản 2.3.5.2 **chưa chạy lại** |
+| Firestore | `sao-luu.mjs`, `khoi-phuc.mjs`, `sao-luu-lib.mjs` (kiểm kê cây + chu kỳ + gia tăng) | MÔ PHỎNG đạt (hồi quy 35 bộ mã 0). Emulator: QA 2.3.5.1 đạt E2 10/10, KB200 37/37, E3 ×2; bản 2.3.5.2 **chưa chạy lại** |
 | Firebase Authentication | `auth/auth-cli.mjs` (kiểm kê mã hóa, giữ UID, không mật khẩu mặc định) | Auth Emulator thật trong LEGACY / E5 (Firestore giả lập) |
 | Google Drive / tệp | `drive/drive-cli.mjs` (SHA, đổi File ID, cập nhật liên kết) | Drive GIẢ LẬP; **chưa có PASS DRIVE THẬT** |
 | Liên kết File ID | viết lại khi khôi phục + MIX (hợp nhất theo ID) | MÔ PHỎNG |

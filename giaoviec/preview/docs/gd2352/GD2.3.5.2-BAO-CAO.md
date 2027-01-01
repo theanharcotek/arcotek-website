@@ -59,7 +59,7 @@ Mọi lỗi QA báo đã được tái hiện và sửa trong mã, và đạt tr
 
 ## 3. Kết quả theo nhóm nghiệm thu
 Xem TEST-CHECKLIST.md.
-- PASS MÔ PHỎNG: MIX 18, FIN 14, NV 6, QUYỀN 8, KHÓA 8, XM 7, LƯU TRỮ 6, RUNNER 13, DR 22 + 32, KB200 37, REGRESSION 30 bộ.
+- PASS MÔ PHỎNG: MIX 18, FIN 14, NV 6, QUYỀN 8, KHÓA 8, XM 7, LƯU TRỮ 6, RUNNER 13, DR 22 + 32, KB200 37, REGRESSION 35 bộ.
 - PASS MÔ PHỎNG (Auth Emulator thật): LEGACY 18, E5.
 - CHƯA KIỂM THỬ: E1–E5 và KB200 trên Emulator; Windows, Drive, Staging thật.
 
