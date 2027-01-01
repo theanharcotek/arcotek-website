@@ -6,12 +6,19 @@
 //   node tai-chinh/doi-chieu-gia-tri.mjs de-xuat    --project P --bao-cao <tệp.enc> --nguoi <uid> --ma <mã> --cach chuyen|luu-tru|tinh-lai|khong-hop-le [--noi-nhan <col/id#legacy.k>] --ly-do "…"
 //   node tai-chinh/doi-chieu-gia-tri.mjs duyet|tu-choi --project P --bao-cao <tệp.enc> --nguoi <uid BGĐ> --ma <mã> --ly-do "…"
 //   node tai-chinh/doi-chieu-gia-tri.mjs ap-dung    --project demo-…|staging-… --bao-cao <tệp.enc> --nguoi <uid> --ma <mã>
-//   node tai-chinh/doi-chieu-gia-tri.mjs trang-thai --project P --bao-cao <tệp.enc>                           (mã 0 khi 0 giá trị chờ; 12 khi còn chờ)
+//   node tai-chinh/doi-chieu-gia-tri.mjs trang-thai --project P --bao-cao <tệp.enc>                           (mã 0: 0 chờ VÀ bằng chứng xác minh đạt; 12 còn chờ duyệt; 16 đã duyệt nhưng bằng chứng thiếu / sai)
 // Khóa: ARCOTEK_KHOA_BAO_CAO (hoặc SAO_LUU_KHOA) – KHÔNG in, KHÔNG ghi vào nhật ký. Mất khóa → báo rõ phần không giải mã được (xem tai-chinh/khoa-du-phong.mjs).
 import { docBaoCao, sha, bang, khoaHoSo, DICH_RIENG, CHO_PHEP_GHI, PHIEN_BAN } from './tach-lib.mjs';
 import { capCheck, finLeaks, finPublicGroup } from '../../../security/model/perm-model.js';
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto'; import { appendFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs'; import { dirname } from 'node:path';
+import { xacMinhBangChung } from './xac-minh-lib.mjs';
 export const tepXuLy = bc => bc + '.xu-ly.enc', tepLuuTru = bc => bc + '.luu-tru.enc';
+/** Định danh nội dung báo cáo tách (ổn định, không phụ thuộc IV mã hóa) – gắn vào mỗi mục kho lưu trữ để phát hiện mục của báo cáo KHÁC. */
+export const idBaoCao = bc => sha({ project: bc.project, chuyen: bc.chuyen, boKhoiDich: bc.boKhoiDich }).slice(0, 24);
+/** Đọc kho lưu trữ mã hóa TỪNG DÒNG, không dừng ở dòng lỗi: { coTep, muc:[…], loi:[{ dong, code }] } – không ném lỗi, không in giá trị. */
+export function docLuuTru(bcTep, mk) { const tep = tepLuuTru(bcTep); if (!existsSync(tep)) return { coTep: false, muc: [], loi: [] }; const k = scryptSync(mk, 'arcotek-xu-ly-gia-tri', 32), muc = [], loi = [];
+  readFileSync(tep, 'utf8').split('\n').forEach((l, i) => { if (!l.trim()) return; try { const x = Buffer.from(l, 'base64'), d = createDecipheriv('aes-256-gcm', k, x.subarray(0, 12)); d.setAuthTag(x.subarray(12, 28)); muc.push({ dong: i + 1, ...JSON.parse(Buffer.concat([d.update(x.subarray(28)), d.final()]).toString()) }); } catch { loi.push({ dong: i + 1, code: 'LT_HONG' }); } });
+  return { coTep: true, muc, loi }; }
 const maCua = x => sha((x.tu || (x.path + '#' + x.truong))).slice(0, 12);
 // ---------- nhật ký mã hóa chỉ nối thêm ----------
 function ghiMaHoa(tep, mk, r) { const k = scryptSync(mk, 'arcotek-xu-ly-gia-tri', 32), iv = randomBytes(12), c = createCipheriv('aes-256-gcm', k, iv), b = Buffer.concat([c.update(JSON.stringify(r)), c.final()]); mkdirSync(dirname(tep), { recursive: true }); appendFileSync(tep, Buffer.concat([iv, c.getAuthTag(), b]).toString('base64') + '\n'); }
@@ -35,6 +42,8 @@ function bangChung(b, D) { const v = typeof b.giaTri === 'object' && b.giaTri &&
     const hd = f && (f.contracts || []).reduce((a, c) => a + (+c.total || 0), 0); return hd && b.truong === 'profit' && hd - tt === v ? `project_fin/${seg[1]} − project_costs/${seg[1]}` : null; }
   return null; }
 /** Phân loại toàn bộ giá trị (chuyen + bo). D: Map trạng thái đích hiện tại; xl: nhật ký xử lý. Trả [{ ma, nguon, nhom, trangThai, deXuat, bangChung, … }]. */
+/** GĐ 2.3.5.3 – XÁC MINH BẰNG CHỨNG độc lập trước khi kết thúc phục hồi / mở tài khoản / cho phép ghi (xem xac-minh-lib.mjs). */
+export function xacMinh({ bcTep, mk, D, thamSo = {} }) { return xacMinhBangChung({ bcTep, mk, D, thamSo, G: { docBaoCao, docNhatKyXuLy, docLuuTru, phanLoai, idBaoCao, tepLuuTru, tepXuLy, maCua, sha, bang, khoaHoSo } }); }
 export function phanLoai(bc, D, xl = []) { const out = [], theoMa = new Map(); for (const r of xl) { if (!theoMa.has(r.ma)) theoMa.set(r.ma, []); theoMa.get(r.ma).push(r); }
   for (const c of bc.chuyen || []) { const [dp, tr] = c.den.split('#'), d = D.get(dp); let v, coSan = false;
     if (tr.startsWith('docs[')) { const k = tr.slice(5, -1), e = ((d && d.docs) || []).find(x => khoaHoSo(x) === k); v = e; coSan = !(d && d._nguonGoc && Object.keys(d._nguonGoc).some(x => x.includes(k.replace(/[.~*/[\]]/g, '_')))); }
@@ -49,9 +58,10 @@ export function phanLoai(bc, D, xl = []) { const out = [], theoMa = new Map(); f
       trangThai: ad ? 'xong' : dy ? (dy.hanhDong === 'duyet' ? 'da-duyet-cho-ap-dung' : 'bi-tu-choi') : dx ? 'cho-duyet' : 'cho', lichSu: hs.map(x => ({ hanhDong: x.hanhDong, boi: x.boi, luc: x.luc, lyDo: x.lyDo, ketQua: x.ketQua || null })) }); }
   return out; }
 export const demNhom = L => L.reduce((a, x) => (a[x.nhom] = (a[x.nhom] || 0) + 1, a), {});
-/** Số giá trị CHƯA ở trạng thái cuối (dùng cho biên bản mở lại). */
-export function soChoXuLy(bcTep, mk, D = new Map()) { const L = phanLoai(docBaoCao(bcTep, mk), D, docNhatKyXuLy(bcTep, mk));
-  return L.filter(x => !x.dich && x.trangThai !== 'xong').length + (D.size ? L.filter(x => x.dich && x.trangThai === 'cho').length : 0); }
+/** Số giá trị CHƯA ở trạng thái cuối (dùng cho biên bản mở lại). GĐ 2.3.5.3: = chưa duyệt xong HOẶC chưa XÁC MINH được bằng chứng
+ *  (QA 2.3.5.2: thiếu .luu-tru.enc / thiếu chứng từ vẫn trả 0). D phải là dữ liệu đích ĐỌC ĐỦ; D rỗng → mọi giá trị chuyển / tính lại đều chưa xác minh. */
+export function soChoXuLy(bcTep, mk, D = new Map()) { const x = xacMinh({ bcTep, mk, D }); if (x.loiChung.length) throw Object.assign(Error(x.loiChung.map(l => l.code).join(', ')), { code: x.loiChung[0].code });
+  return x.muc.filter(m => m.trangThaiDuyet !== 'xong' || m.trangThaiXacMinh !== 'DA_XAC_MINH').length; }
 // ---------- hành động (kiểm quyền + nhật ký; không đọc / in khóa) ----------
 const CACH = ['chuyen', 'luu-tru', 'tinh-lai', 'khong-hop-le'];
 export function deXuat({ bcTep, mk, bc, D, users, nguoi, ma, cach, noiNhan = null, lyDo }) { const u = users[nguoi], x = phanLoai(bc, D, docNhatKyXuLy(bcTep, mk)).find(y => y.ma === ma);
@@ -76,7 +86,8 @@ export async function apDung({ db, duAn, FieldValue, bcTep, mk, bc, D, users, ng
     else if (co !== undefined) chiTiet = 'đã có giá trị trùng khớp – không ghi trùng';
     else { const data = { legacy: { ...((cur && cur.legacy) || {}), [k]: goc.giaTri }, _nguonGoc: { ...((cur && cur._nguonGoc) || {}), ['legacy_' + k]: { tu: x.nguon, phienBan: PHIEN_BAN, xuLy: ma, duyet: true } }, _u: FieldValue.serverTimestamp() };
       const b = db.batch(); if (s.exists) b.update(db.doc(dp), data, { lastUpdateTime: s.updateTime }); else b.create(db.doc(dp), data); await b.commit(); chiTiet = 'đã ghi ' + dx.noiNhan; } }
-  else if (dx.cach === 'luu-tru') { ghiMaHoa(tepLuuTru(bcTep), mk, { ma, nguon: x.nguon, giaTri: goc.giaTri, sha: x.sha, luc, duyetBoi: [...xl].reverse().find(y => y.ma === ma && y.hanhDong === 'duyet').boi }); chiTiet = 'lưu trong kho lưu trữ mã hóa ' + tepLuuTru(bcTep).split('/').pop(); }
+  else if (dx.cach === 'luu-tru') { if (docLuuTru(bcTep, mk).muc.some(m => m.ma === ma && m.sha === x.sha)) chiTiet = 'đã có trong kho lưu trữ – không ghi trùng';
+    else ghiMaHoa(tepLuuTru(bcTep), mk, { ma, nguon: x.nguon, giaTri: goc.giaTri, sha: x.sha, luc, duyetBoi: [...xl].reverse().find(y => y.ma === ma && y.hanhDong === 'duyet').boi, phienBan: PHIEN_BAN, baoCao: idBaoCao(bc) }); chiTiet ||= 'lưu trong kho lưu trữ mã hóa ' + tepLuuTru(bcTep).split('/').pop(); }
   else if (dx.cach === 'tinh-lai') { if (!bangChung(goc, D)) { ketQua = 'that-bai'; chiTiet = 'chứng từ gốc không còn khớp'; } else chiTiet = 'tính lại từ ' + bangChung(goc, D); }
   else chiTiet = 'đánh dấu không hợp lệ theo quyết định BGĐ (giá trị vẫn giữ trong báo cáo mã hóa + bản sao gốc)';
   const r = { ma, hanhDong: 'ap-dung', boi: nguoi, luc, cach: dx.cach, ketQua, chiTiet }; ghiMaHoa(tepXuLy(bcTep), mk, r); return r; }
@@ -90,13 +101,12 @@ if (process.argv[1] && process.argv[1].endsWith('doi-chieu-gia-tri.mjs')) {
   let bc; try { bc = docBaoCao(bcTep, mk); } catch (e) { console.error('KHÔNG GIẢI MÃ ĐƯỢC báo cáo: ' + e.message + '. Các giá trị trong báo cáo này KHÔNG truy xuất được – dùng khóa dự phòng (tai-chinh/khoa-du-phong.mjs khoi-phuc) hoặc bản sao gốc.'); process.exit(3); }
   const { initializeApp, applicationDefault } = await import('firebase-admin/app'), { getFirestore, FieldValue } = await import('firebase-admin/firestore');
   const db = getFirestore(initializeApp(process.env.FIRESTORE_EMULATOR_HOST ? { projectId: P } : { projectId: P, credential: applicationDefault() }));
-  const paths = new Set(); for (const c of bc.chuyen) paths.add(c.den.split('#')[0]); for (const b of bc.boKhoiDich) { paths.add(b.path); if (b.path.startsWith('catalog/')) paths.add('item_costs/' + b.path.split('/')[1]); if (b.path.startsWith('projects/')) paths.add('project_fin/' + b.path.split('/')[1]); }
-  const D = new Map(); for (const p of paths) { const s = await db.doc(p).get(); if (s.exists) D.set(p, s.data()); }
-  for (const c of ['receipts']) for (const d of (await db.collection(c).get()).docs) { D.set(d.ref.path, d.data()); for (const l of (await d.ref.collection('lines').get()).docs) D.set(l.ref.path, l.data()); }
+  const { docToanBo } = await import('./xac-minh-lib.mjs'), { D } = await docToanBo(db);   // GĐ 2.3.5.3: đọc ĐỦ đích (kho, chứng từ, liên kết) – không đọc chọn lọc
   const users = {}; for (const d of (await db.collection('users').get()).docs) users[d.id] = { uid: d.id, ...d.data() };
   try {
     if (lenh === 'danh-sach' || lenh === 'trang-thai') { const L = phanLoai(bc, D, docNhatKyXuLy(bcTep, mk)), cho = L.filter(x => !['xong', 'xong-co-quyet-dinh'].includes(x.trangThai));
       console.log(`${L.length} giá trị · nhóm ${JSON.stringify(demNhom(L))} · chưa xong ${cho.length}`);
+      if (lenh === 'trang-thai') { const x = xacMinh({ bcTep, mk, D }), { inKetQua } = await import('./xac-minh-lib.mjs'); console.log(inKetQua(x)); process.exit(cho.length ? 12 : x.dat ? 0 : 16); }   // GĐ 2.3.5.3: đã duyệt ≠ đã xác minh
       if (lenh === 'danh-sach') { const u = users[a('--nguoi')]; for (const x of hienThi(L, bc, u)) console.log(`${x.ma} [${x.nhom}] ${x.trangThai.padEnd(22)} ${x.nguon} → ${x.dich || (x.deXuatTuDong && x.deXuatTuDong.noiNhan) || '?'} = ${JSON.stringify(x.giaTri)}`); }
       process.exit(cho.length ? 12 : 0); }
     if (lenh === 'de-xuat') console.log(deXuat({ bcTep, mk, bc, D, users, nguoi: a('--nguoi'), ma: a('--ma'), cach: a('--cach'), noiNhan: a('--noi-nhan'), lyDo: a('--ly-do') }));

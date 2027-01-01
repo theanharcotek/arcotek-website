@@ -18,7 +18,7 @@ import { FIN_PUBLIC_KEYS, FIN_NESTED_KEYS, FIN_DOC_FOLDERS, finLeaks, finPublicG
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync, createHash, createHmac } from 'node:crypto';
 import { writeFileSync, mkdirSync, readFileSync, existsSync, appendFileSync } from 'node:fs'; import { dirname, resolve } from 'node:path';
 export const CHO_PHEP_GHI = /^(demo-[a-z0-9-]+|arcotek-giaoviec-staging|staging-[a-z0-9-]+)$/;
-export const PHIEN_BAN = '2.3.5.2';
+export const PHIEN_BAN = '2.3.5.3';
 const NOI = {
   projects: k => ['contracts'].includes(k) ? { col: 'project_fin', truong: 'contracts' }
     : ['contract', 'contractValue', 'contractTotal', 'preTax', 'vat', 'pays', 'paid', 'debt', 'revenue', 'value', 'price'].includes(k) ? { col: 'project_fin', truong: k }

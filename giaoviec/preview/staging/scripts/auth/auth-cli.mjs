@@ -37,7 +37,11 @@ if (lenh === 'khoi-phuc') { const hien = await hienTai(), da = new Set(hien.taiK
     if (daChuyen) { const bbTep = arg('--bien-ban-tai-chinh'), mk = process.env.ARCOTEK_KHOA_BAO_CAO || process.env.SAO_LUU_KHOA; let c = { dat: false, ly: ['thiếu --bien-ban-tai-chinh <tệp> (biên bản do tach-tai-chinh.mjs --bien-ban ghi)'] };
       if (bbTep && mk) { const { readFileSync } = await import('node:fs'); c = await T2.kiemCongMoLai(getFirestore(), JSON.parse(readFileSync(bbTep, 'utf8')), mk); } else if (bbTep) c = { dat: false, ly: ['thiếu khóa ARCOTEK_KHOA_BAO_CAO để kiểm HMAC biên bản'] };
       console.log(`Đích đã chuyển đổi (${daChuyen} tài liệu riêng có _nguonGoc) → biên bản: ${c.dat ? 'HỢP LỆ' : 'KHÔNG ĐẠT – ' + c.ly.join('; ')}`);
-      if (co('--ghi') && !c.dat) thoat(15, 'TỪ CHỐI: chuyển đổi tài chính chưa được đối soát / xử lý xong – không mở tài khoản.'); }
+      if (co('--ghi') && !c.dat) thoat(15, 'TỪ CHỐI: chuyển đổi tài chính chưa được đối soát / xử lý xong – không mở tài khoản.');
+      // GĐ 2.3.5.3 (P1): biên bản hợp lệ CHƯA đủ – bắt buộc XÁC MINH LẠI BẰNG CHỨNG hiện có (kho lưu trữ, chứng từ hiện hành, 56 giá trị đã chuyển, liên kết) trên toàn bộ đích.
+      const bcBC = arg('--bao-cao'); if (!bcBC) { if (co('--ghi')) thoat(16, 'TỪ CHỐI: thiếu --bao-cao <báo cáo tách .enc> để xác minh bằng chứng tài chính trước khi mở tài khoản.'); }
+      else { const XM = await import('../tai-chinh/xac-minh-lib.mjs'), { xacMinh } = await import('../tai-chinh/doi-chieu-gia-tri.mjs'), { D } = await XM.docToanBo(getFirestore()), x = xacMinh({ bcTep: resolve(bcBC), mk, D });
+        console.log(XM.inKetQua(x)); if (co('--ghi') && !x.dat) thoat(16, 'TỪ CHỐI: thiếu / sai bằng chứng tài chính – GIỮ bảo trì, không mở tài khoản. Xem mã lỗi + hướng dẫn ở trên.'); } }
     if (co('--ghi') && q.roRi.length) thoat(14, 'TỪ CHỐI: Firestore đích còn trường tài chính sai chỗ – chạy tai-chinh/tach-tai-chinh.mjs tach --ghi trên đích cô lập rồi mới khôi phục tài khoản.'); }
   if (!co('--ghi')) { console.log('CHẠY THỬ – chưa ghi. Thêm --ghi để nhập vào ' + P + ' (giữ UID gốc; --doi-uid nếu phải tạo UID mới).'); process.exit(0); }
   let bam = null; try { bam = A.docBam(tep.replace(/\.enc$/, '-bam-mat-khau.enc'), mk); } catch {}
