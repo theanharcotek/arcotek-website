@@ -474,7 +474,11 @@ export function restoreChain(list, den = null, { tuBanDau = false } = {}) {
     // GĐ 2.3.4.2: dựng chuỗi theo LIÊN KẾT prev (không theo thứ tự thời gian): khi chu kỳ toàn bộ chạy qua nhiều ngày, các bản gia tăng của chuỗi CŨ
     // có thể có mốc xen giữa mốc chu kỳ và lúc chu kỳ hoàn tất → sắp theo thời gian sẽ báo "thieu-lien-ket" giả. Đi ngược prev tới nền toàn bộ.
     const chain = []; let x = upto[upto.length - 1], seen = new Set();
-    for (;;) { if (seen.has(x.id)) throw Error('vong-lap-lien-ket: ' + x.id); seen.add(x.id); chain.unshift(x);
+    // GĐ 2.3.5.4 – VÁ CHUỖI: bản toàn bộ DẪN XUẤT (vaChuoi.den = id bản cuối chuỗi nó thay thế, đã tự đối chiếu) làm nền thay cho cả đoạn chuỗi cũ
+    const vc = new Map(L.filter(y => y.M.kind === 'full' && y.M.vaChuoi && y.M.vaChuoi.xacMinh && y.M.vaChuoi.xacMinh.dat === true).map(y => [y.M.vaChuoi.den, y]));
+    for (;;) { if (seen.has(x.id)) throw Error('vong-lap-lien-ket: ' + x.id); seen.add(x.id);
+      if (vc.has(x.id) && vc.get(x.id) !== x) { chain.unshift(vc.get(x.id)); break; }
+      chain.unshift(x);
       if (x.M.kind !== 'incr') { if (!isBaseOk(x)) throw Error('thieu-ban-toan-bo: ' + x.id + ' không phải chu kỳ toàn bộ đã xác minh'); break; }
       if (!x.M.prev) throw Error('thieu-ban-toan-bo: ' + x.id + ' là gia tăng không có bản liền trước');
       const p = byId.get(x.M.prev); if (!p) throw Error(`thieu-lien-ket: ${x.id} nối tiếp ${x.M.prev}, nhưng không có bản ${x.M.prev} (thiếu bản trung gian hoặc đã bị xóa)`);
@@ -626,7 +630,8 @@ export function memStore(init = {}) { const F = new Map(Object.entries(init)); r
 const pack1 = (name, docs, key) => { const p = packParts(docs, key, Infinity)[0]; return { name: name + (key ? '.jsonl.enc' : '.jsonl'), buf: p.buf }; };
 // GĐ 2.3.4.2: bản liền trước = bản HOÀN TẤT SAU CÙNG (endedAt), không phải mốc lớn nhất: chu kỳ toàn bộ có thể hoàn tất sau các gia tăng của chuỗi cũ
 // có mốc lớn hơn mốc chu kỳ → gia tăng kế tiếp phải nối vào chu kỳ mới (chuỗi cũ dừng lại, được dọn theo điểm khôi phục).
-const latestComplete = (prevList, project) => [...prevList].filter(x => x.M.complete && x.M.project === project && !x.M.phan).sort((a, b) => (b.M.endedAt || 0) - (a.M.endedAt || 0) || cmp(ns(b.M.markStart), ns(a.M.markStart)))[0] || null;
+// GĐ 2.3.5.4: bản vá chuỗi KHÔNG làm bản liền trước (gia tăng nối vào bản thật cuối cùng; restoreChain tự thay đoạn đã vá)
+const latestComplete = (prevList, project) => [...prevList].filter(x => x.M.complete && x.M.project === project && !x.M.phan && !x.M.vaChuoi).sort((a, b) => (b.M.endedAt || 0) - (a.M.endedAt || 0) || cmp(ns(b.M.markStart), ns(a.M.markStart)))[0] || null;
 
 /** SAO LƯU GIA TĂNG theo dấu thay đổi máy chủ _u. Không đủ điều kiện theo dõi → TỪ CHỐI (không bao giờ báo thành công thiếu dữ liệu). */
 export async function incrRun(db, { project, prevList = [], key = '', commit = null, now = Date.now, rnd, Timestamp, FieldPath, batch = LO_DOC, budget = Infinity, smallMax = CHEP_DU_TOI_DA, extraFiles = {}, cauTruc = null, cauTrucHienTai = null } = {}) {
@@ -634,7 +639,8 @@ export async function incrRun(db, { project, prevList = [], key = '', commit = n
   can(3); const tuLuc = await gate(db, C);
   const prev = latestComplete(prevList, project); if (!prev) throw Error('chua-co-ban-toan-bo: chạy chu kỳ toàn bộ trước');
   const ok = prevList.filter(x => x.M.complete && x.M.project === project), chain = restoreChain(ok, prev.id), base = ok.find(x => x.id === chain[0]);
-  if (!base.M.chuKy || ns(base.M.markPlan || base.M.markStart) < ns(tuLuc)) throw Error('nen-truoc-theo-doi: chuỗi hiện tại dựa trên bản toàn bộ lập TRƯỚC khi bật theo dõi thay đổi (hoặc bản kiểu cũ) – chạy chu kỳ toàn bộ mới');
+  const nen = base.M.vaChuoi && base.M.vaChuoi.nenGoc ? base.M.vaChuoi.nenGoc : base.M;   // GĐ 2.3.5.4: nền vá chuỗi → kiểm nền GỐC của đoạn đã vá
+  if (!nen.chuKy || ns(nen.markPlan || nen.markStart) < ns(tuLuc)) throw Error('nen-truoc-theo-doi: chuỗi hiện tại dựa trên bản toàn bộ lập TRƯỚC khi bật theo dõi thay đổi (hoặc bản kiểu cũ) – chạy chu kỳ toàn bộ mới');
   const startedAt = now(), id = makeId('incr', startedAt, null, rnd); if (prevList.some(x => x.id === id)) throw Error('trung-id ' + id);
   const markStart = await serverMark(db); C.moc++; const sinceNs = ns(prev.M.markStart) - BigInt(CHONG_LECH_MS) * 1000000n, since = tsFromNs(Timestamp, sinceNs);
   const roots = (await db.listCollections()).map(c => c.id); C.list++;
@@ -804,19 +810,42 @@ export const KHOA_HET_HAN_MS = 10 * 60e3;
 /** Khóa đích khôi phục (sửa lỗi QA 2.3.4.2 #3): tài liệu KHOA_KP/khoa tạo bằng create() (lỗi nếu đã có) – 2 tiến trình cùng đích → tiến trình sau mã 10.
  *  Khóa hết hạn (tiến trình chết, không cập nhật quá khoaHetHanMs) được TIẾP QUẢN bằng update có tiền điều kiện updateTime. Mỗi lô ghi kèm cập nhật khóa với
  *  tiền điều kiện updateTime của khóa → nếu tiến trình khác đã tiếp quản, lô của tiến trình cũ thất bại nguyên tử. */
-async function layKhoa(db, T, { ke, khoaHetHanMs }) {
-  const ref = db.doc(KHOA_KP + '/khoa'), info = { pid: process.pid, ke, batDau: Date.now(), luc: Date.now() };
-  try { await ref.create(info); } catch (e) { if (e.code !== 6 && !/ALREADY_EXISTS/.test(e.message)) throw e;
-    const s = await ref.get(); if (s.exists && Date.now() - (s.data().luc || 0) <= khoaHetHanMs) return { loi: `đích đang được tiến trình khác khôi phục (pid ${s.data().pid}, cập nhật ${new Date(s.data().luc).toISOString()})` };
-    try { await ref.update({ ...info, tiepQuan: s.exists ? s.data().pid : null }, { lastUpdateTime: s.updateTime }); } catch { return { loi: 'tiếp quản khóa hết hạn thất bại – tiến trình khác vừa giành khóa' }; } }
-  const s = await ref.get(); return { ref, u: s.updateTime };
+/** GĐ 2.3.5.4 – đối soát đích theo lô: đọc lại (getAll) đúng các đường dẫn kế hoạch từ vị trí tuVi, so nội dung + kiểu; hết ngân sách đọc → tamDung với vị trí.
+ *  Phát hiện THỪA bằng đếm tập hợp (count() theo collection id, 1 lượt / 1.000 mục) – không phải duyệt lại cả cây. */
+async function doiSoatTheoLo(db, { ghi, khoa, tuVi = 0, loiTruoc = 0, lo = 300, nganSachDich = null, T }) {
+  const sai = [], conLai = () => nganSachDich ? nganSachDich.conLai() : Infinity; let i = tuVi, dem = null;
+  while (i < ghi.length) { const k = Math.min(lo, ghi.length - i, conLai()); if (k < 1) return { sai, den: i, tamDung: true };
+    const phan = ghi.slice(i, i + k), sn = await db.getAll(...phan.map(x => db.doc(x.path))); nganSachDich && nganSachDich.dung(k, 'doi-soat-dich');
+    phan.forEach((x, j) => { const s = sn[j]; if (!s.exists) sai.push({ path: x.path, loi: 'thieu' }); else { const v = enc(s.data()); if (!same(x.data, v)) sai.push({ path: x.path, loi: kieuSach(x.data) !== kieuSach(v) ? 'khac-kieu' : 'khac-noi-dung' }); } });
+    i += k; }
+  // đếm tập hợp: số tài liệu theo collection id ở đích (trừ khóa khôi phục) phải = kế hoạch
+  const theoCol = new Map(); for (const x of ghi) { const c = x.path.split('/').slice(-2, -1)[0]; theoCol.set(c, (theoCol.get(c) || 0) + 1); }
+  dem = {}; for (const [c, nKh] of theoCol) { const can = Math.max(1, Math.ceil(nKh / 1000)); if (conLai() < can) return { sai, den: i, tamDung: true, dem };
+    const r = await db.collectionGroup(c).count().get(); nganSachDich && nganSachDich.dung(can, 'doi-soat-dem'); const nDich = r.data().count - (c === KHOA_KP.split('/').pop() ? 1 : 0);
+    dem[c] = { keHoach: nKh, dich: nDich }; if (nDich !== nKh) sai.push({ path: c + '/*', loi: nDich > nKh ? `thua ${nDich - nKh} tài liệu (đếm tập hợp)` : `thieu ${nKh - nDich} tài liệu (đếm tập hợp)` }); }
+  return { sai, den: i, tamDung: false, dem }; }
+async function layKhoa(db, T, { ke, khoaHetHanMs, nsGhi = null, nsDoc = null }) {
+  // GĐ 2.3.5.4: mọi lệnh ghi khóa tính vào NGÂN SÁCH GHI (kiểm TRƯỚC khi gửi); khóa ở trạng thái PAUSED / DOI_SOAT của CHÍNH kế hoạch này (cùng ke)
+  // được tiếp quản ngay (tiếp tục qua nhiều ngày hạn mức) – khóa của kế hoạch khác chỉ tiếp quản khi hết hạn.
+  const ref = db.doc(KHOA_KP + '/khoa'), info = { pid: process.pid, ke, batDau: Date.now(), luc: Date.now(), trangThai: 'DANG_GHI' };
+  const doc1 = () => { if (nsDoc) { if (nsDoc.conLai() < 1) throw Object.assign(Error('het-ngan-sach-doc: đọc khóa đích'), { code: 'HET_NGAN_SACH' }); nsDoc.dung(1, 'khoa'); } };
+  if (nsGhi && !nsGhi.xin(1)) return { hetNganSach: true };
+  let tiepTuc = null;
+  try { await ref.create(info); nsGhi && nsGhi.dung(1, 'khoa'); } catch (e) { if (e.code !== 6 && !/ALREADY_EXISTS/.test(e.message)) throw e;
+    doc1(); const s = await ref.get(), d = s.exists ? s.data() : {}, cuaMinh = d.ke === ke && ['PAUSED', 'DOI_SOAT'].includes(d.trangThai);
+    if (s.exists && !cuaMinh && Date.now() - (d.luc || 0) <= khoaHetHanMs) return { loi: `đích đang được tiến trình khác khôi phục (pid ${d.pid}, cập nhật ${new Date(d.luc).toISOString()})` };
+    if (nsGhi && !nsGhi.xin(1)) return { hetNganSach: true };
+    try { await ref.update({ ...info, tiepQuan: s.exists ? d.pid : null, daGhi: d.daGhi || 0, cuoi: d.cuoi || null, doiSoatDen: d.doiSoatDen || 0 }, { lastUpdateTime: s.updateTime }); nsGhi && nsGhi.dung(1, 'khoa'); }
+    catch { return { loi: 'tiếp quản khóa hết hạn thất bại – tiến trình khác vừa giành khóa' }; }
+    if (cuaMinh) tiepTuc = { daGhi: d.daGhi || 0, cuoi: d.cuoi || null, trangThai: d.trangThai, doiSoatDen: d.doiSoatDen || 0, loiDoiSoat: d.loiDoiSoat || 0 }; }
+  doc1(); const s = await ref.get(); return { ref, u: s.updateTime, tiepTuc };
 }
 /** Khôi phục. mode 'A' (vào CSDL TRỐNG, cô lập, đúng thời điểm) | 'B' (bổ sung vào CSDL đang chạy). write=false → CHẠY THỬ (mặc định).
  *  phamVi: kết quả xacMinhPhamVi của điểm khôi phục – INCOMPLETE luôn chặn; khác VERIFIED chặn trừ khi chapNhanChuaXacMinh (báo rõ trong kết quả).
  *  luuTienDo(obj): checkpoint bền (CLI ghi tệp). Trả { mode, moc, chuoi, keHoach, xungDot, daGhi, doiSoat, exit, checkpoint }.
  *  exit: 0 đạt · 3 chuỗi / đích / phạm vi không hợp lệ · 4 gián đoạn giả lập · 5 còn xung đột · 6 đối soát sai · 7 XUNG ĐỘT GHI ĐỒNG THỜI (đã dừng, giữ dữ liệu) · 10 đích bị khóa. */
 export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = false, T, stopAfter = Infinity, batchSize = 400, phamVi = null, chapNhanChuaXacMinh = false,
-  khoaHetHanMs = KHOA_HET_HAN_MS, luuTienDo = null, kiemKe = null, nganSachDich = null, truocDoiSoat = null } = {}) {
+  khoaHetHanMs = KHOA_HET_HAN_MS, luuTienDo = null, kiemKe = null, nganSachDich = null, truocDoiSoat = null, nganSachGhi = null, nganSachXoa = null, doiSoatLo = 300 } = {}) {
   const B = buildState(sets), rep = { mode, moc: nsIso(B.P), chuoi: sets.map(s => s.id), ghiChu: B.notes, exit: 0 };
   const mauChuoi = [...new Set(sets.flatMap(x => (x.M && x.M.phamVi && x.M.phamVi.mau) || []))];
   // GĐ 2.3.4.3 – CỔNG THEO ĐƯỜNG DẪN trước khi chạm vào đích: điểm VERIFIED theo mẫu chưa đủ. Phải có KIỂM KÊ CÂY phiên bản 3 (kiemKe.duongDan hoặc
@@ -834,14 +863,21 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
     if (phamVi.trangThai === 'VERIFIED_NHOM') rep.canhBaoPhamVi = 'Điểm XÁC MINH THEO NHÓM (không phải đầy đủ): ' + MUC_XAC_MINH.VERIFIED_NHOM;
     else if (phamVi.trangThai !== 'VERIFIED') rep.canhBaoPhamVi = 'KHÔI PHỤC TỪ ĐIỂM CHƯA XÁC MINH – không dùng làm bằng chứng'; }
   const ke = sha256(JSON.stringify(sets.map(x => x.id)) + rep.moc);
-  let khoa = null; const traKhoa = async () => { if (khoa && khoa.ref) { try { await khoa.ref.delete(); } catch {} khoa = null; } };
-  if (write) { khoa = await layKhoa(db, T, { ke, khoaHetHanMs }); if (khoa.loi) { rep.exit = 10; rep.loi = khoa.loi; khoa = null; return rep; } }
+  // GĐ 2.3.5.4: khóa được GIỮ khi tạm dừng (PAUSED / DOI_SOAT) – đích KHÔNG mở lại khi chưa ghi đủ + đối soát xong; xóa khóa tính vào ngân sách XÓA.
+  let khoa = null, giuKhoa = false; const traKhoa = async () => { if (khoa && khoa.ref && !giuKhoa) { if (nganSachXoa && !nganSachXoa.xin(1)) { rep.canhBaoKhoa = 'hết ngân sách xóa – khóa đích chưa gỡ (hết hạn sau ' + khoaHetHanMs + ' ms hoặc gỡ ngày sau)'; return; }
+    try { await khoa.ref.delete(); nganSachXoa && nganSachXoa.dung(1, 'khoa'); } catch {} khoa = null; } };
+  const hetGhi = () => { rep.exit = 11; rep.trangThaiChuan = 'PAUSED'; rep.loi = 'PAUSED – hết ngân sách GHI của ngày hạn mức (America/Los_Angeles) – chạy lại cùng lệnh (ngày sau) để tiếp tục từ khóa đích; đích giữ khóa, KHÔNG mở lại'; return rep; };
+  if (write) { khoa = await layKhoa(db, T, { ke, khoaHetHanMs, nsGhi: nganSachGhi, nsDoc: nganSachDich }); if (khoa.hetNganSach) { khoa = null; return hetGhi(); } if (khoa.loi) { rep.exit = 10; rep.loi = khoa.loi; khoa = null; return rep; }
+    if (khoa.tiepTuc) rep.tiepTucTuKhoa = khoa.tiepTuc; }
   try {
   let ghi, conflicts, before = null, cur = null;
   if (mode === 'A') {
     const pid = T.projectId || db.projectId; if (pid && sets.some(x => x.M && x.M.project === pid)) { rep.exit = 3; rep.loi = 'đích A trùng project nguồn – chế độ A chỉ khôi phục vào CSDL CÔ LẬP'; return rep; }
-    const pl = planEmpty(B); ghi = pl.ghi; conflicts = pl.xungDot; rep.keHoach = { ghi: ghi.length, khongCoTaiMoc: pl.khongCo };
-    cur = await readTree(db, { nganSach: nganSachDich }); rep.docTruoc = cur.C.total;   // danh mục đích độc lập (cây thật), không theo sơ đồ
+    const pl = planEmpty(B); ghi = [...pl.ghi].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0); conflicts = pl.xungDot; rep.keHoach = { ghi: ghi.length, khongCoTaiMoc: pl.khongCo };
+    // GĐ 2.3.5.4: tiếp tục kế hoạch CỦA CHÍNH MÌNH từ khóa đích (daGhi + đường dẫn cuối ghi NGUYÊN TỬ cùng từng lô) – KHÔNG đọc lại cả cây đích mỗi ngày
+    // (75.720 tài liệu > 50.000 lượt đọc/ngày). Đích cô lập + bị khóa suốt thời gian; giả định sai → create() báo ALREADY_EXISTS → dừng mã 7, không ghi đè.
+    if (khoa && khoa.tiepTuc) { cur = { map: new Map(), aoCha: [], C: { total: 0 } }; rep.docTruoc = null; rep.boQuaDocCay = 'tiếp tục từ khóa đích: ' + khoa.tiepTuc.daGhi + ' tài liệu đã ghi (cuối ' + khoa.tiepTuc.cuoi + ')'; }
+    else { cur = await readTree(db, { nganSach: nganSachDich }); rep.docTruoc = cur.C.total; }   // danh mục đích độc lập (cây thật), không theo sơ đồ
     const want = new Map(ghi.map(x => [x.path, x.data]));
     if (cur.map.size || cur.aoCha.length) { const bad = [...cur.map].filter(([p, d]) => !want.has(p) || !same(want.get(p), d));
       if (bad.length || cur.aoCha.some(p => !ghi.some(x => x.path.startsWith(p + '/')))) { rep.exit = 3; rep.khacBiet = bad.slice(0, 20).map(([p, d]) => ({ path: p, loi: !want.has(p) ? 'thua' : kieuSach(want.get(p)) !== kieuSach(d) ? 'khac-kieu' : 'khac-noi-dung' }));
@@ -863,30 +899,47 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
   // GHI CÓ ĐIỀU KIỆN NGAY Ở LỆNH GHI (sửa lỗi QA 2.3.4.2 #3): A → create() (chỉ tạo khi CHƯA tồn tại; tài liệu đã có & trùng khớp thì bỏ qua);
   // B → tài liệu chưa có: create(); ghi đè sau phê duyệt: update() thay toàn bộ + tiền điều kiện lastUpdateTime = phiên bản đã đối chiếu lúc lập kế hoạch.
   // Mỗi lô kèm cập nhật khóa (tiền điều kiện updateTime). Lô lỗi (ALREADY_EXISTS / FAILED_PRECONDITION / khóa mất) → KHÔNG ghi gì của lô đó, dừng, lưu checkpoint, mã 7.
-  const viec = ghi.filter(x => !(mode === 'A' && cur.map.has(x.path)));
+  const tt = mode === 'A' && khoa && khoa.tiepTuc, viec = ghi.filter(x => !(mode === 'A' && cur.map.has(x.path)) && !(tt && tt.cuoi && x.path <= tt.cuoi));
   const toTs = n => new T.Timestamp(Number(n / 1000000000n), Number(n % 1000000000n));
-  let n = 0; const ck = { ke, moc: rep.moc, tong: viec.length, daGhi: 0, boQuaTrungKhop: ghi.length - viec.length, lo: 0 };
+  let n = tt ? tt.daGhi : 0; const ck = { ke, moc: rep.moc, tong: viec.length + n, daGhi: n, boQuaTrungKhop: ghi.length - viec.length - n, lo: 0 };
+  const tamDung = async (trangThai, them = {}) => {   // giữ khóa + lưu vị trí (1 lệnh ghi đã để dành trong ngân sách)
+    try { await khoa.ref.update({ trangThai, luc: Date.now(), daGhi: n, ...them }, { lastUpdateTime: khoa.u }); nganSachGhi && nganSachGhi.dung(1, 'khoa'); giuKhoa = true; } catch (e) { rep.canhBaoKhoa = 'không ghi được trạng thái tạm dừng vào khóa: ' + e.message; } };
   const luu = () => { rep.checkpoint = { ...ck, luc: new Date().toISOString() }; if (luuTienDo) luuTienDo(rep.checkpoint); };
-  for (let i = 0; i < viec.length; i += batchSize) {
-    const lo = viec.slice(i, Math.min(i + batchSize, viec.length, stopAfter === Infinity ? Infinity : Math.max(i, stopAfter))); if (!lo.length) break;
+  for (let i = 0; i < viec.length;) {
+    // GĐ 2.3.5.4 – GIỚI HẠN GHI THẬT trước mỗi lô: lô = min(batchSize, còn lại − 1 lệnh cập nhật khóa − 1 lệnh để dành ghi trạng thái tạm dừng)
+    let co = batchSize; if (nganSachGhi) { co = Math.min(batchSize, nganSachGhi.conLai() - 2); if (co < 1) { ck.lo++; luu(); await tamDung('PAUSED', { cuoi: rep.cuoi || (tt && tt.cuoi) || null }); rep.daGhi = n; return hetGhi(); } }
+    const lo = viec.slice(i, Math.min(i + co, viec.length, stopAfter === Infinity ? Infinity : Math.max(i, stopAfter))); if (!lo.length) break;
     const b = db.batch();
     for (const x of lo) { const ref = db.doc(x.path), data = dec(x.data, T), b0 = before && before.get(x.path);
       if (mode === 'B' && b0) { if (!T.FieldValue) throw Error('thieu-FieldValue: chế độ B ghi đè cần T.FieldValue'); const full = { ...data }; for (const k of Object.keys(dec(b0.d, T))) if (!(k in full)) full[k] = T.FieldValue.delete();
         b.update(ref, full, { lastUpdateTime: toTs(b0.u) }); } else b.create(ref, data); }
-    b.update(khoa.ref, { luc: Date.now(), daGhi: n + lo.length }, { lastUpdateTime: khoa.u });
+    b.update(khoa.ref, { luc: Date.now(), daGhi: n + lo.length, cuoi: lo[lo.length - 1].path, trangThai: 'DANG_GHI' }, { lastUpdateTime: khoa.u });
     try { await b.commit(); } catch (e) {
       const xd = []; for (const x of lo) { const sn = await db.doc(x.path).get(); const b0 = before && before.get(x.path); if (mode === 'A' ? sn.exists : !b0 ? sn.exists : !sn.exists || ns(sn.updateTime) !== b0.u) xd.push(x.path); }
       const ks = await khoa.ref.get(); const matKhoa = !ks.exists || ns(ks.updateTime) !== ns(khoa.u);
-      ck.lo = i / batchSize + 1; luu(); rep.daGhi = n; rep.exit = 7; rep.xungDotGhi = xd.length ? xd : matKhoa ? ['(khóa đích bị tiến trình khác tiếp quản)'] : [];
+      ck.lo++; luu(); rep.daGhi = n; rep.exit = 7; rep.xungDotGhi = xd.length ? xd : matKhoa ? ['(khóa đích bị tiến trình khác tiếp quản)'] : [];
       rep.loi = `XUNG ĐỘT GHI ĐỒNG THỜI ở lô ${ck.lo}: ${xd.length ? xd.slice(0, 5).join(', ') + ' đã bị ghi bởi tiến trình khác' : matKhoa ? 'mất khóa đích' : e.message} – KHÔNG ghi đè, đã dừng; dữ liệu đích giữ nguyên; checkpoint đã lưu (${n} tài liệu đã ghi). Đối soát rồi quyết định.`;
       if (matKhoa) khoa = null; return rep; }
-    n += lo.length; ck.daGhi = n; ck.lo = i / batchSize + 1; const ks = await khoa.ref.get(); khoa.u = ks.updateTime; luu();
+    nganSachGhi && nganSachGhi.dung(lo.length + 1, 'khoi-phuc');   // lô + cập nhật khóa (cùng commit)
+    n += lo.length; i += lo.length; rep.cuoi = lo[lo.length - 1].path; ck.daGhi = n; ck.lo++; if (nganSachDich) { if (nganSachDich.conLai() < 1) throw Object.assign(Error('het-ngan-sach-doc: đọc khóa sau lô'), { code: 'HET_NGAN_SACH' }); nganSachDich.dung(1, 'khoa'); }
+    const ks = await khoa.ref.get(); khoa.u = ks.updateTime; luu();
     if (n >= stopAfter) { rep.daGhi = n; rep.exit = 4; rep.loi = 'GIÁN ĐOẠN (giả lập) – chạy lại cùng lệnh để tiếp tục'; return rep; }
   }
   rep.daGhi = n;
   // ĐỐI SOÁT SAU KHÔI PHỤC: A → so KẾ HOẠCH với DANH MỤC ĐÍCH ĐỘC LẬP (duyệt cây): THIẾU / THỪA / KHÁC nội dung / KHÁC kiểu
   if (truocDoiSoat) await truocDoiSoat();   // CHỈ bộ thử: tạo sự cố giữa lúc ghi xong và lúc đối soát (P0-24)
-  if (mode === 'A') { const after = await readTree(db, { nganSach: nganSachDich }), exp = new Map(ghi.map(x => [x.path, x.data])); rep.docSau = after.C.total; rep.doiSoat = diffState(exp, after.map);
+  if (mode === 'A' && (nganSachGhi || (tt && tt.trangThai === 'DOI_SOAT'))) {   // GĐ 2.3.5.4 – ĐỐI SOÁT THEO LÔ có vị trí bền (qua nhiều ngày hạn mức)
+    const r = await doiSoatTheoLo(db, { ghi, khoa, tuVi: tt && tt.trangThai === 'DOI_SOAT' ? tt.doiSoatDen : 0, loiTruoc: tt && tt.trangThai === 'DOI_SOAT' ? tt.loiDoiSoat : 0, lo: doiSoatLo, nganSachDich, T });
+    rep.doiSoat = r.sai; rep.doiSoatTheoLo = { den: r.den, tong: ghi.length, dem: r.dem };
+    if (r.tamDung) { if (nganSachGhi && !nganSachGhi.xin(1)) { rep.canhBaoKhoa = 'hết ngân sách ghi – vị trí đối soát chưa lưu vào khóa, lần sau đối soát lại từ ' + (tt && tt.doiSoatDen || 0); giuKhoa = true; }
+      else await tamDung('DOI_SOAT', { doiSoatDen: r.den, loiDoiSoat: (r.sai || []).length + (tt && tt.loiDoiSoat || 0) });
+      rep.daGhi = n; rep.exit = 11; rep.trangThaiChuan = 'PAUSED'; rep.loi = `PAUSED – đối soát ${r.den}/${ghi.length} (hết ngân sách ĐỌC ngày hạn mức) – đích giữ khóa, KHÔNG mở lại; chạy lại để đối soát tiếp`; return rep; }
+    if (tt && tt.loiDoiSoat) rep.doiSoat = [...rep.doiSoat, { path: '(lần trước)', loi: tt.loiDoiSoat + ' sai lệch ở các lô đối soát trước' }];
+    if (dd) { const boQ = BO_QUA_MAU(), co = new Set(ghi.map(x => x.path)); let kiem3 = 0;
+      for (const [p, ton, c] of dd) { if (!ton || BigInt(c) > B.P || boQ.has(patternOf(p)) || p.startsWith(KHOA_KP + '/')) continue; kiem3++; if (!co.has(p)) rep.doiSoat.push({ path: p, loi: 'thieu-so-voi-kiem-ke-nguon' }); }
+      rep.lop3 = { kiem: kiem3, cach: 'kiểm kê nguồn ↔ kế hoạch (mọi tài liệu kế hoạch đã đọc lại từ đích theo lô) + đếm tập hợp theo collection để phát hiện thừa' }; }
+    else rep.lop3 = { kiem: 0, lyDo: 'không có kiểm kê nguồn phiên bản 3 – chỉ đối soát với kế hoạch' }; }
+  else if (mode === 'A') { const after = await readTree(db, { nganSach: nganSachDich }), exp = new Map(ghi.map(x => [x.path, x.data])); rep.docSau = after.C.total; rep.doiSoat = diffState(exp, after.map);
     // LỚP 3 (GĐ 2.3.4.3): đích so với KIỂM KÊ NGUỒN độc lập – mọi tài liệu có thật tại mốc (tạo ≤ P) phải có ở đích, kể cả khi kế hoạch / bản sao đã thiếu.
     if (dd) { const boQ = BO_QUA_MAU(), seen = new Set(rep.doiSoat.map(x => x.path)); let kiem3 = 0;
       for (const [p, ton, c] of dd) { if (!ton || BigInt(c) > B.P || boQ.has(patternOf(p)) || p.startsWith(KHOA_KP + '/')) continue; kiem3++;
@@ -898,6 +951,35 @@ export async function restoreRun(db, { sets, mode = 'A', approval = {}, write = 
     rep.doiSoat = diffState(exp, act); }
   if (rep.doiSoat.length) { rep.exit = 6; rep.loi = `ĐỐI SOÁT SAI ${rep.doiSoat.length} tài liệu`; }
   return rep;
-  } catch (e) { if (e.code !== 'HET_NGAN_SACH') throw e; rep.exit = 11; rep.trangThaiChuan = 'PAUSED'; rep.loi = 'PAUSED – ' + e.message + ' (dữ liệu đã ghi giữ nguyên; chạy lại cùng lệnh để tiếp tục / đối soát)'; return rep;
+  } catch (e) { if (e.code !== 'HET_NGAN_SACH') throw e; if (khoa && khoa.ref && write) { if (!nganSachGhi || nganSachGhi.xin(1)) { try { await khoa.ref.update({ trangThai: 'PAUSED', luc: Date.now() }); nganSachGhi && nganSachGhi.dung(1, 'khoa'); } catch {} } giuKhoa = true; } rep.exit = 11; rep.trangThaiChuan = 'PAUSED'; rep.loi = 'PAUSED – ' + e.message + ' (dữ liệu đã ghi giữ nguyên; chạy lại cùng lệnh để tiếp tục / đối soát)'; return rep;
   } finally { await traKhoa(); }   // tiến trình CHẾT (SIGKILL / mất điện) không tới được đây → khóa còn lại, lần chạy sau tiếp quản khi hết hạn (khoaHetHanMs)
 }
+
+/** GĐ 2.3.5.4 – VÁ CHUỖI (gộp chuỗi): dựng BẢN TOÀN BỘ DẪN XUẤT từ chuỗi bản sao CỤC BỘ (toàn bộ + các gia tăng) – 0 lượt đọc Firestore.
+ *  Nội dung = đúng TRẠNG THÁI TẠI MỐC của chuỗi (buildState): chỉ tài liệu "co"; tài liệu trạng thái "?" (sửa / tạo lại / xóa trong lúc sao lưu) → TỪ CHỐI gộp.
+ *  phamVi.mau = GIAO các mẫu của cả chuỗi (đúng điều kiện xacMinhPhamVi "mọi bản đều chứa mẫu"). Tự đối chiếu: nạp lại bản dẫn xuất → trạng thái tại mốc
+ *  PHẢI trùng chuỗi nguồn (đường dẫn + updateTime + createTime + nội dung) trước khi đánh dấu xacMinh.dat. Trả { M, files } (ghi ra thư mục như bản thường). */
+export function gopChuoi(sets, { key = '', commit = null, now = () => Date.now() } = {}) {
+  if (!sets.length) throw Error('chuoi-rong'); const B = buildState(sets), cuoi = sets[sets.length - 1], goc = sets[0];
+  const chuaRo = [...B.state].filter(([, x]) => x.st === '?'); if (chuaRo.length) throw Error(`khong-gop-duoc: ${chuaRo.length} tài liệu trạng thái chưa rõ tại mốc (vd ${chuaRo.slice(0, 3).map(([p, x]) => p + ':' + x.why).join(', ')}) – giữ chuỗi gốc, sao lưu gia tăng tiếp rồi gộp lại`);
+  const docs = [...B.state].filter(([, x]) => x.st === 'co').map(([p, x]) => ({ p, u: { s: Number(x.v.u / 1000000000n), n: Number(x.v.u % 1000000000n) }, c: x.v.c == null ? null : { s: Number(x.v.c / 1000000000n), n: Number(x.v.c % 1000000000n) }, d: x.v.d }))
+    .sort((a, b) => a.p < b.p ? -1 : a.p > b.p ? 1 : 0);
+  const mau = sets.map(x => (x.M.phamVi && x.M.phamVi.mau) || null); const giao = mau.every(Boolean) ? mau.reduce((a, b) => a.filter(m => b.includes(m))) : null;
+  const counts = {}; for (const d of docs) { const k = patternOf(d.p); counts[k] = (counts[k] || 0) + 1; }
+  const parts = packParts(docs, key), files = {}; for (const p of parts) files[p.name] = p.buf;
+  const id = 'vc-' + new Date(now()).toISOString().replace(/[-:.]/g, '').replace('T', '-').slice(0, 15) + '-' + cuoi.id.slice(-6);
+  const M = { id, version: VERSION, schema: SCHEMA, project: cuoi.M.project, kind: 'full', startedAt: now(), endedAt: now(), markStart: cuoi.M.markStart, markEnd: cuoi.M.markEnd || cuoi.M.markStart, commit,
+    collections: [...new Set(sets.flatMap(x => x.M.collections || []))].sort(), counts, docs: docs.length, reads: 0, docLuot: { total: 0, ghiChu: 'dựng từ tệp cục bộ – không đọc Firestore' },
+    encrypted: !!key, encryption: key ? 'AES-256-GCM, khóa dẫn xuất scrypt từ SAO_LUU_KHOA (không lưu khóa)' : 'không',
+    parts: parts.map(p => ({ name: p.name, docs: p.docs, sha256: sha256(p.buf) })), sha256: Object.fromEntries(Object.entries(files).map(([n, b]) => [n, sha256(b)])), complete: true,
+    phamVi: giao ? { mau: giao, cauTruc: cuoi.M.phamVi && cuoi.M.phamVi.cauTruc, soDoSha: cuoi.M.phamVi && cuoi.M.phamVi.soDoSha } : undefined,
+    vaChuoi: { tu: goc.id, den: cuoi.id, chuoi: sets.map(x => x.id), soBan: sets.length, docTaiMoc: docs.length, xacMinh: null,
+      nenGoc: { chuKy: !!(goc.M.chuKy || (goc.M.vaChuoi && goc.M.vaChuoi.nenGoc && goc.M.vaChuoi.nenGoc.chuKy)), markPlan: goc.M.markPlan || (goc.M.vaChuoi && goc.M.vaChuoi.nenGoc && goc.M.vaChuoi.nenGoc.markPlan) || null, markStart: (goc.M.vaChuoi && goc.M.vaChuoi.nenGoc && goc.M.vaChuoi.nenGoc.markStart) || goc.M.markStart } } };
+  // tự đối chiếu độc lập: nạp lại từ tệp (giải mã, kiểm SHA) → trạng thái tại mốc phải trùng chuỗi nguồn
+  const lai = loadSet({ ...M, vaChuoi: { ...M.vaChuoi } }, files, key), B2 = buildState([lai]), sai = [];
+  const coA = new Map([...B.state].filter(([, x]) => x.st === 'co')), coB = new Map([...B2.state].filter(([, x]) => x.st === 'co'));
+  for (const [p, x] of coA) { const y = coB.get(p); if (!y) sai.push(p + ':thieu'); else if (x.v.u !== y.v.u || x.v.c !== y.v.c || JSON.stringify(x.v.d) !== JSON.stringify(y.v.d)) sai.push(p + ':khac'); }
+  for (const p of coB.keys()) if (!coA.has(p)) sai.push(p + ':thua');
+  M.vaChuoi.xacMinh = { dat: !sai.length, kiem: coA.size, sai: sai.slice(0, 20), cach: 'nạp lại bản dẫn xuất từ tệp → trạng thái tại mốc so với chuỗi nguồn (đường dẫn, updateTime, createTime, nội dung)' };
+  if (sai.length) throw Error('va-chuoi-tu-doi-chieu-sai: ' + sai.slice(0, 5).join(', '));
+  return { M, files }; }

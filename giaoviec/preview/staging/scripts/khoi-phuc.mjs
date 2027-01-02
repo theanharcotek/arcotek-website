@@ -12,10 +12,11 @@
 //   (2) A: đích phải là project KHÁC nguồn, trống theo DUYỆT CÂY thật; ghi bằng create() + khóa đích; tiếp tục bỏ qua tài liệu trùng khớp, có khác biệt → chặn.
 //   (3) B ghi đè sau phê duyệt: tiền điều kiện updateTime ở chính lệnh ghi. Checkpoint: khoi-phuc-<project>-<chế độ>-tien-do.json.
 //   GĐ 2.3.4.3: kiểm theo đường dẫn từ kiểm kê cây (cha ảo) trước khi ghi; lớp 3 đích ↔ kiểm kê nguồn sau khi ghi; --ngan-sach-dich <lượt> giới hạn lượt đọc ở đích (PAUSED mã 11).
+//   GĐ 2.3.5.4: ngân sách GHI thật trước mỗi lô + sổ ngày bền + tiếp tục nhiều ngày từ khóa đích + đối soát theo lô (mã 11 PAUSED, đích giữ khóa – chưa mở lại).
 //   --go-khoa : tiếp quản khóa đích của tiến trình đã chết (chỉ khi chắc chắn không còn tiến trình nào ghi vào đích).
 import { initializeApp, applicationDefault } from 'firebase-admin/app'; import { getFirestore, Timestamp, GeoPoint, FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'; import { join, resolve } from 'node:path';
-import { dec, loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, napKiemNhom, chonChungNhan, ns, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach } from './ngan-sach.mjs';
+import { dec, loadSet, restoreChain, restoreRun, xacMinhPhamVi, napKiemKe, napKiemNhom, chonChungNhan, ns, KIEM_KE_PHIEN_BAN } from './sao-luu-lib.mjs'; import { dirStore } from './kho-tep.mjs'; import { taoNganSach, ghiNhanNgoai, ngayHanMuc, tinhTrang } from './ngan-sach.mjs'; import { mkdirSync } from 'node:fs';
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const P = arg('--project'), DIR = resolve(arg('--thu-muc') || 'sao-luu'), WRITE = process.argv.includes('--ghi'), MODE = (arg('--che-do') || '').toUpperCase();
 if (!P) { console.error('Thiếu --project'); process.exit(1); }
@@ -49,12 +50,25 @@ let phamVi = kiemKe ? xacMinhPhamVi(sets.map(x => all.find(y => y.id === x.id).M
 if (!phamVi) { const o = existsSync(tepXM) ? JSON.parse(readFileSync(tepXM, 'utf8')) : null; phamVi = o && o.phienBan === KIEM_KE_PHIEN_BAN && o.trangThai === 'INCOMPLETE' ? o : { trangThai: 'UNVERIFIED', thieu: [], lyDo: 'chưa có kiểm kê cây (quet-cau-truc/) đi kèm thư mục sao lưu – chạy 09-QUET-CAU-TRUC sau mốc, hoặc chép cả thư mục quet-cau-truc khi chuyển máy' }; }
 if (kiemKe && kiemKe.loiKiemKe) console.log('CẢNH BÁO kiểm kê: ' + kiemKe.loiKiemKe);
 console.log(`Phạm vi theo mẫu tại mốc của điểm ${diem}: ${phamVi.trangThai} – ${phamVi.lyDo} (kiểm theo đường dẫn chạy trong bước khôi phục)`);
-const NSD = arg('--ngan-sach-dich') ? taoNganSach({ lanChay: +arg('--ngan-sach-dich'), viec: 'khoi-phuc ' + P }) : null;
+// GĐ 2.3.5.4 – NGÂN SÁCH THẬT cho ĐỌC / GHI / XÓA ở đích, sổ theo NGÀY HẠN MỨC (America/Los_Angeles) lưu bền xuyên các lần chạy, đặt chỗ chống chạy song song.
+//   Mặc định BẬT khi --ghi (Spark: 50.000 đọc · 20.000 ghi · 20.000 xóa / ngày; dự phòng cho 7 người dùng ứng dụng trong ngày). --khong-ngan-sach chỉ cho Emulator thử tải.
+//   --so-ngan-sach <thư mục> (mặc định so-ngan-sach/) · --ghi-ngay / --doc-ngay / --xoa-ngay · --du-phong-ghi (2000) / --du-phong-doc (5000)
+//   --ngan-sach-ghi-dich <lượt/lần> · --ngan-sach-dich <lượt đọc/lần> · --ghi-truoc-su-co <n> / --doc-truoc-su-co <n>: phần ứng dụng đã dùng trong ngày trước sự cố (Console › Usage) – ghi 1 lần/ngày
+const CO_NS = WRITE && !process.argv.includes('--khong-ngan-sach'), SOD = resolve(arg('--so-ngan-sach') || 'so-ngan-sach'); if (CO_NS) mkdirSync(SOD, { recursive: true });
+const soF = k => join(SOD, `${k}-${P}.json`), nh = ngayHanMuc();
+if (CO_NS && arg('--ghi-truoc-su-co')) ghiNhanNgoai(soF('ghi'), { luot: +arg('--ghi-truoc-su-co'), viec: 'ứng dụng trước sự cố (nhập tay từ Usage)', khoa: 'truoc-su-co-' + nh });
+if (CO_NS && arg('--doc-truoc-su-co')) ghiNhanNgoai(soF('doc'), { luot: +arg('--doc-truoc-su-co'), viec: 'ứng dụng trước sự cố (nhập tay từ Usage)', khoa: 'truoc-su-co-' + nh });
+const NSD = CO_NS ? taoNganSach({ lanChay: arg('--ngan-sach-dich') ? +arg('--ngan-sach-dich') : Infinity, ngay: +(arg('--doc-ngay') || 50000), duPhong: +(arg('--du-phong-doc') || 5000), so: soF('doc'), viec: 'khoi-phuc-doc ' + P })
+  : arg('--ngan-sach-dich') ? taoNganSach({ lanChay: +arg('--ngan-sach-dich'), viec: 'khoi-phuc ' + P }) : null;
+const NSG = CO_NS ? taoNganSach({ lanChay: arg('--ngan-sach-ghi-dich') ? +arg('--ngan-sach-ghi-dich') : Infinity, ngay: +(arg('--ghi-ngay') || 20000), duPhong: +(arg('--du-phong-ghi') || 2000), so: soF('ghi'), viec: 'khoi-phuc-ghi ' + P }) : null;
+const NSX = CO_NS ? taoNganSach({ ngay: +(arg('--xoa-ngay') || 20000), duPhong: 100, so: soF('xoa'), viec: 'khoi-phuc-xoa ' + P }) : null;
+if (NSG) console.log(`Ngân sách ngày ${nh} (America/Los_Angeles): ghi còn ${NSG.dat} · đọc còn ${NSD.dat} · xóa còn ${NSX.dat} (sổ ${SOD})`);
 const TDO = `khoi-phuc-${P}-${MODE}-tien-do.json`;
 const rep = await restoreRun(db, { sets, mode: MODE, approval, write: WRITE, phamVi, kiemKe, nganSachDich: NSD, chapNhanChuaXacMinh: process.argv.includes('--chap-nhan-chua-xac-minh'),
-  khoaHetHanMs: process.argv.includes('--go-khoa') ? 0 : undefined, luuTienDo: c => writeFileSync(TDO, JSON.stringify(c, null, 1)),
+  nganSachGhi: NSG, nganSachXoa: NSX, khoaHetHanMs: process.argv.includes('--go-khoa') ? 0 : undefined, luuTienDo: c => writeFileSync(TDO, JSON.stringify(c, null, 1)),
   T: { Timestamp, GeoPoint, FieldPath, FieldValue, projectId: P, ref: p => db.doc(p) } });
 if (WRITE && rep.daGhi !== undefined && (globalThis.__roRiTaiChinh || []).length) { console.log(`CHƯA SẠCH tài chính: ${globalThis.__roRiTaiChinh.length} tài liệu chung có tiền – chạy tai-chinh/tach-tai-chinh.mjs tach --ghi trên đích cô lập; khôi phục tài khoản bị chặn (auth-cli tự quét lại).`); if (rep.exit === 0) rep.exit = 9; }
+for (const [N, k] of [[NSD, 'doc'], [NSG, 'ghi'], [NSX, 'xoa']]) if (N && N.ketToan) N.ketToan({ ketQua: rep.exit }); if (NSG) { rep.nganSach = { ngay: nh, ghi: NSG.tong, doc: NSD.tong, xoa: NSX.tong, soGhi: tinhTrang(soF('ghi')).daDung, soDoc: tinhTrang(soF('doc')).daDung }; console.log(`Đã dùng lần này: ghi ${NSG.tong} · đọc ${NSD.tong} · xóa ${NSX.tong} · sổ ngày: ghi ${rep.nganSach.soGhi} · đọc ${rep.nganSach.soDoc}`); }
 const stamp = new Date().toISOString().replace(/[:.]/g, '-'), base = `khoi-phuc-${P}-${MODE}-${stamp}`;
 writeFileSync(base + '.json', JSON.stringify(rep, null, 1));
 if (rep.xungDot && rep.xungDot.length) { writeFileSync(`xung-dot-${P}-${MODE}-${stamp}.json`, JSON.stringify(rep.xungDot, null, 1));

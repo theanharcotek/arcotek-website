@@ -9,6 +9,15 @@ if (KB === 'qua-thoi-gian' || KB === 'ngat') await sleep(6);
 if (KB === 'emu-chua-chay') { console.error('Error: Could not start Firestore Emulator, port taken. ECONNREFUSED 127.0.0.1:8197'); process.exit(1); }
 console.log('i  firestore: Firestore Emulator logging to firestore-debug.log (cloud-firestore-emulator-v1.19.8-gia)');
 let m;
+// GĐ 2.3.5.4 – nhóm tài chính: --test-name-pattern="…" rules.taichinh.test.mjs > "…nhomN.tap"
+if ((m = cmd.match(/--test-name-pattern="([^"]+)" (\S+) > "([^"]+)"/))) { const pat = new RegExp(m[1]), out = m[3], n = +(out.match(/nhom(\d)\.tap$/) || [0, 0])[1];
+  const TEN = [...['bgd', 'qlct', 'kt', 'kho', 'tk', 'tc', 'hs', 'sys'].flatMap(u => [`TCH-M-u-${u}`, `TCH-R-u-${u}`, `TCH-SD-M-u-${u}`, `TCH-SD-R-u-${u}`]), 'TCH-L1', 'TCH-L2', 'TCH-W1', 'TCH-W2', 'TCH-W3', 'TCH-W4', 'TCH-W5',
+    'TCH-E3a', 'TCH-E3b', 'TCH-E3c', 'TCH-DC-R', 'TCH-DC-T', 'TCH-DC-W', 'TCH-DC-C', 'TCH-CP-W4', 'TCH-CP-E3b', 'TCH-CP-P', 'TCH-CP-E3c'];
+  if (KB === 'thieu-nhom' && n === 3) process.exit(0);   // nhóm 3 không sinh TAP (hết bộ nhớ giả)
+  let ds = TEN.filter(t => pat.test(t)); if (KB === 'trung-nhom' && n === 4) ds = [...ds, 'TCH-CP-W4'];
+  const l = ['TAP version 13']; let i = 0; for (const t of ds) l.push(`ok ${++i} - ${t}`);
+  if (KB === 'loi-danh-gia' && n === 2) l.splice(2, 0, "# PERMISSION_DENIED: evaluation error at L97:24 for 'update' @ L97, false for 'create' @ L96");
+  l.push(`1..${i}`, `# tests ${i}`, `# pass ${i}`, '# fail 0', '# cancelled 0', '# skipped 0', '# todo 0'); mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, l.join('\n') + '\n'); process.exit(0); }
 if ((m = cmd.match(/--test-reporter=tap (\S+) > "([^"]+)"/))) { const f = m[1], kv = KY_VONG_E1[f]; let n = kv.goc, nm = kv.moi || 0; const l = ['TAP version 13'];
   if (KB === 'thieu-ca' && f === 'rules.test.mjs') n--; let i = 0;
   for (let k = 0; k < n; k++) l.push(`ok ${++i} - ${f === 'rules.taichinh.test.mjs' ? 'TCH-GOC-' : 'CA-'}${k}` + (KB === 'bo-qua' && f === 'rules.xoa.test.mjs' && k === 0 ? ' # SKIP' : ''));

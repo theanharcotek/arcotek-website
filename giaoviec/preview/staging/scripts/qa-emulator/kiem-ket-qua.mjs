@@ -1,4 +1,4 @@
-// KIỂM KẾT QUẢ MỘT LẦN CHẠY chay-e-2353 (GĐ 2.3.5.3; tương thích chay-e-2352) – máy đọc được, KHÔNG tin mã thoát đơn thuần.
+// KIỂM KẾT QUẢ MỘT LẦN CHẠY chay-e-2354 (GĐ 2.3.5.4; tương thích chay-e-2353/2352) – máy đọc được, KHÔNG tin mã thoát đơn thuần.
 //   node qa-emulator/kiem-ket-qua.mjs <thư mục lần chạy> [--pha E1,E2,…]   → <lần chạy>/ket-qua-tong-hop.json ; mã 0 chỉ khi MỌI pha yêu cầu PASS EMULATOR
 // Nhận diện: thiếu tệp báo cáo · thiếu / thừa ca · ca bỏ qua / hủy / todo · sai SHA-256 Rules · Emulator chưa chạy · quá thời gian · bị ngắt · sai project
 //            · đích không trống · seed lần đầu ≠ 0 · nguồn lỗi mà vẫn chạy đích · từ chối do vượt 1.000 biểu thức.
@@ -13,10 +13,18 @@ const sha = f => createHash('sha256').update(readFileSync(f)).digest('hex');
 export function docTap(txt) { const ca = []; for (const l of txt.split('\n')) { const m = l.match(/^(not ok|ok) \d+ - (.+?)( # (SKIP|TODO).*)?$/); if (m) ca.push({ ten: m[2].trim(), dat: m[1] === 'ok' && !m[3], chiThi: m[4] || null }); }
   const so = k => { const m = txt.match(new RegExp('^# ' + k + ' (\\d+)$', 'm')); return m ? +m[1] : null; };
   return { ca, tests: so('tests'), pass: so('pass'), fail: so('fail'), cancelled: so('cancelled'), skipped: so('skipped'), todo: so('todo') }; }
+/** Gộp TAP các nhóm: thiếu dòng tổng kết ở bất kỳ nhóm → lỗi; tổng kết gộp = tổng các nhóm. */
+export function gopTap(ds, out, f) { const g = { ca: [], tests: 0, pass: 0, fail: 0, cancelled: 0, skipped: 0, todo: 0 };
+  for (const [ten, t] of ds) { if (t.tests == null) { out.loi.push({ loai: 'thieu-dong-tong-ket', tep: ten }); g.tests = null; } else if (g.tests != null) g.tests += t.tests;
+    for (const k of ['pass', 'fail', 'cancelled', 'skipped', 'todo']) g[k] += t[k] || 0; g.ca.push(...t.ca.map(c => ({ ...c, nhom: ten }))); }
+  return g; }
 export function kiemE1(dir, tenDs) { const out = { trangThai: 'PASS EMULATOR', tep: [], loi: [], goc: { tong: 0, dat: 0 }, moi: { tong: 0, dat: 0 } };
   for (const [f, kv] of Object.entries(KY_VONG_E1)) { const p = join(dir, 'E1', f + '.tap'), r = { tep: f, kyVong: kv.goc + (kv.moi || 0) };
-    if (!existsSync(p)) { out.loi.push({ loai: 'thieu-tep-bao-cao', tep: f }); out.tep.push({ ...r, trangThai: 'THIẾU TAP' }); continue; }
-    const t = docTap(readFileSync(p, 'utf8')), goc = t.ca.filter(c => !(kv.laMoi && kv.laMoi(c.ten))), moi = t.ca.filter(c => kv.laMoi && kv.laMoi(c.ten)), ten = new Set();
+    // GĐ 2.3.5.4: tài chính chạy 4 nhóm (mỗi nhóm một phiên Emulator) → gộp; bắt buộc đủ 4 TAP, mỗi TAP có dòng tổng kết, tên ca KHÔNG trùng giữa các nhóm
+    const nhomTap = [1, 2, 3, 4].map(n => join(dir, 'E1', `${f}.nhom${n}.tap`)), coNhom = f === 'rules.taichinh.test.mjs' && nhomTap.some(existsSync);
+    if (coNhom) { const thieu = nhomTap.filter(x => !existsSync(x)); for (const x of thieu) out.loi.push({ loai: 'thieu-tap-nhom', tep: x.split('/').pop() }); }
+    if (!coNhom && !existsSync(p)) { out.loi.push({ loai: 'thieu-tep-bao-cao', tep: f }); out.tep.push({ ...r, trangThai: 'THIẾU TAP' }); continue; }
+    const t = coNhom ? gopTap(nhomTap.filter(existsSync).map(x => [x.split('/').pop(), docTap(readFileSync(x, 'utf8'))]), out, f) : docTap(readFileSync(p, 'utf8')), goc = t.ca.filter(c => !(kv.laMoi && kv.laMoi(c.ten))), moi = t.ca.filter(c => kv.laMoi && kv.laMoi(c.ten)), ten = new Set();
     for (const c of t.ca) { if (ten.has(c.ten)) out.loi.push({ loai: 'ca-trung', tep: f, ca: c.ten }); ten.add(c.ten); }
     if (t.tests == null) out.loi.push({ loai: 'thieu-dong-tong-ket', tep: f });
     if (goc.length !== kv.goc) out.loi.push({ loai: goc.length < kv.goc ? 'thieu-ca' : 'thua-ca', tep: f, kyVong: kv.goc, thucTe: goc.length });
@@ -60,6 +68,12 @@ export function kiemLanChay(dir, phaYeuCau) { dir = resolve(dir); const kq = { t
   // GĐ 2.3.5.3 – SOÁT TOÀN BỘ LOG (kể cả ca đang xanh): mọi dòng chạm trần 1.000 biểu thức = FAIL của pha chứa nó; đếm riêng từng loại
   kq.soatLog = soatLog(dir); for (const [tep, v] of Object.entries(kq.soatLog.tep)) if (v.VUOT_TRAN_1000) { const pha = tep.split(/[/.-]/)[0] === 'E1' ? 'E1' : tep.replace(/[-.].*$/, '').replace(/\/.*/, '');
     kq.loi.push({ pha, loai: 'vuot-tran-1000-trong-log', ct: `${tep}: ${v.VUOT_TRAN_1000} dòng` }); if (kq.pha[pha]) kq.pha[pha].trangThai = 'FAIL'; }
+  // GĐ 2.3.5.4 – lỗi đánh giá (QUYEN_LOI_DANH_GIA) CHƯA GIẢI THÍCH = FAIL. Chỉ được miễn khi có mục trong loi-danh-gia-giai-thich.json (mẫu dòng + lý do + ca).
+  const gt = (() => { const f = join(dirname(fileURLToPath(import.meta.url)), 'loi-danh-gia-giai-thich.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).muc || [] : []; })();
+  kq.loiDanhGia = { tong: 0, daGiaiThich: 0, chuaGiaiThich: [] };
+  for (const [tep, v] of Object.entries(kq.soatLog.tep)) if (v.QUYEN_LOI_DANH_GIA) { const dong = readFileSync(join(dir, tep), 'utf8').split('\n').filter(l => phanLoaiDong(l) === 'QUYEN_LOI_DANH_GIA');
+    for (const l of dong) { kq.loiDanhGia.tong++; if (gt.some(m => new RegExp(m.mau).test(l))) kq.loiDanhGia.daGiaiThich++; else if (kq.loiDanhGia.chuaGiaiThich.length < 200) kq.loiDanhGia.chuaGiaiThich.push(tep + ': ' + l.slice(0, 200)); } }
+  if (kq.loiDanhGia.tong > kq.loiDanhGia.daGiaiThich) { const pha = 'E1'; kq.loi.push({ pha, loai: 'loi-danh-gia-chua-giai-thich', ct: `${kq.loiDanhGia.tong - kq.loiDanhGia.daGiaiThich} dòng` }); if (kq.pha[pha]) kq.pha[pha].trangThai = 'FAIL'; }
   kq.dat = !kq.loi.length; return kq; }
 /** Đếm dòng log theo loại (VUOT_TRAN_1000 / QUYEN / QUYEN_LOI_DANH_GIA) trong mọi *.log, *.tap của lần chạy (đệ quy). */
 export function soatLog(dir) { const out = { tep: {}, tong: {} }, di = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { di(p); continue; } if (!/\.(log|tap)$/.test(f)) continue;

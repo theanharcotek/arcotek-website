@@ -12,7 +12,10 @@ import { openSync, closeSync, unlinkSync, readFileSync, writeFileSync, existsSyn
 export const GIO_SO = 'America/Los_Angeles';
 /** Lượt có thể đã tiêu sau lần cập nhật sổ cuối của tiến trình chết (≤ 1 trang đọc tối đa) – tính BẢO THỦ là đã tiêu. */
 export const BIEN_CHUA_DO = 500;
-export const ngayHanMuc = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: GIO_SO }).format(d);
+let dongHo = () => new Date();
+/** CHỈ bộ thử: đặt đồng hồ (kiểm đổi ngày hạn mức theo America/Los_Angeles). null = đồng hồ thật. */
+export const datDongHo = fn => { dongHo = fn || (() => new Date()); };
+export const ngayHanMuc = (d = dongHo()) => new Intl.DateTimeFormat('en-CA', { timeZone: GIO_SO }).format(d);
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const pidSong = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 /** Khóa tệp ngắn (vài ms) quanh mỗi lần đọc-sửa-ghi sổ. */
@@ -52,3 +55,8 @@ export function taoNganSach({ lanChay = Infinity, ngay = Infinity, duPhong = 0, 
       x.lan.push({ luc: new Date().toISOString(), viec, luot, theoLoai: N.theoLoai, datCho: dat, ...them }); if (x.lan.length > 500) x.lan = x.lan.slice(-500); ghi(so, x); }); };
   return N;
 }
+/** GĐ 2.3.5.4 – ghi nhận phần ĐÃ DÙNG NGOÀI bộ khôi phục vào sổ ngày (vd lượt ghi của ứng dụng trước sự cố lấy từ Firebase Console › Usage,
+ *  lượt ghi chuyển đổi / tách tài chính, tài liệu hệ thống). Mỗi khóa (khoa) chỉ ghi một lần / ngày – chạy lại không cộng trùng. */
+export function ghiNhanNgoai(file, { luot, viec, khoa = viec, ngay = ngayHanMuc() }) { if (!(luot >= 0)) throw Error('luot-khong-hop-le');
+  return voiKhoa(file, () => { const x = donCho(doc(file, ngay)); if ((x.lan || []).some(l => l.khoaNgoai === khoa)) return { daCo: true, daDung: x.daDung };
+    x.daDung += luot; x.lan.push({ luc: dongHo().toISOString(), viec, luot, khoaNgoai: khoa, ngoai: true }); ghi(file, x); return { daCo: false, daDung: x.daDung }; }); }
