@@ -1,0 +1,12 @@
+GĐ 2.3.5.4 – Firestore Emulator: CHƯA CHẠY
+- Lý do: tải cloud-firestore-emulator bị chặn (storage.googleapis.com trả 403; kiểm lại ngày 02/01/2027).
+- Không dùng bản Emulator của bên thứ ba.
+
+Các pha CHƯA KIỂM THỬ:
+- E1 (1.094 ca)
+- E2, E3 (hai lần), E4, E5
+- KB200, MIX, LEGACY, BANG-CHUNG, DIEN-TAP
+- CHINH-THUC (độ phủ), LAP (M1–M4 ×10), N100
+
+Có gì thay thế: kết quả PASS MÔ PHỎNG từ bộ thông dịch Rules độc lập (lib/rules-eval.mjs) và Firestore / Auth / Drive giả lập.
+Các kết quả này KHÔNG thay thế được Emulator.

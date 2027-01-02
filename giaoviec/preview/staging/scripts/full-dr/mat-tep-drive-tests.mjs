@@ -39,6 +39,13 @@ await TEST('MTD-05', 'Chạy lại khôi phục cùng bảng ánh xạ → 0 t�
   const B = boiCanh(); await D.saoLuuDrive(B.A, B.K, { goc: B.goc, thamChieu: D.timThamChieu(B.docs) }); const KK = JSON.parse(readFileSync(B.K.kiemKe)), T = taoDriveGiaLap(), g = T.goc('KHOI-PHUC'), ax = join(B.T0, 'ax.json');
   const a = await D.khoiPhucDrive(T, B.K, { ids: D.chonTep(KK, { tatCa: true }), thuMucDich: g, bangAnhXa: ax }), n = T.F.size, b = await D.khoiPhucDrive(T, B.K, { ids: D.chonTep(KK, { tatCa: true }), thuMucDich: g, bangAnhXa: ax });
   ok(b.daTai === 0 && b.boQua === a.daTai && T.F.size === n, JSON.stringify([a.daTai, b.daTai, b.boQua])); rmSync(B.T0, { recursive: true, force: true }); return `lần 1 ${a.daTai} tệp · lần 2 0 tải, ${b.boQua} bỏ qua`; });
+await TEST('MTD-06', 'Tệp GỐC Google không có định dạng xuất (Form, Apps Script, lối tắt) → KHÔNG đánh dấu "đã sao lưu", báo KHONG_XUAT_DUOC; Sheet gốc → bản xuất .xlsx (mất công thức liên kết / lịch sử)', async () => {
+  const B = boiCanh(), fo = B.A.themDoc('Khao-sat', B.p1, 'x', 'application/vnd.google-apps.form'), sc = B.A.themDoc('Tu-dong', B.p1, 'x', 'application/vnd.google-apps.script'), lt = B.A.themDoc('Loi-tat', B.p1, 'x', 'application/vnd.google-apps.shortcut'), sh = B.A.themDoc('Du-toan', B.p1, 'a,b', 'application/vnd.google-apps.spreadsheet');
+  const r = await D.saoLuuDrive(B.A, B.K, { goc: B.goc, thamChieu: D.timThamChieu(B.docs) }), tt = id => r.tong.ds.find(y => y.id === id).trangThai;
+  ok([fo, sc, lt].every(id => tt(id).includes('KHONG_XUAT_DUOC') && !tt(id).includes('DA_XAC_MINH')), 'gốc không xuất: ' + JSON.stringify([fo, sc, lt].map(tt)));
+  ok(tt(sh).includes('DA_XAC_MINH') && r.khongXuat === 3, 'sheet / đếm: ' + JSON.stringify([tt(sh), r.khongXuat])); const T = taoDriveGiaLap(), g = T.goc('KHOI-PHUC');
+  const k = await D.khoiPhucDrive(T, B.K, { ids: [sh], thuMucDich: g, bangAnhXa: join(B.T0, 'ax.json') }), m = T.F.get(k.anhXa.tep[sh].idMoi); ok(m.name === 'Du-toan.xlsx', m.name);
+  rmSync(B.T0, { recursive: true, force: true }); return `Form / Apps Script / lối tắt: KHONG_XUAT_DUOC (3, không tính là đã sao lưu) · Sheet gốc → ${m.name}`; });
 for (const [id, kq, ten, ct] of R) console.log(`${kq}  ${id}  ${ten} — ${ct}`);
 const dat = R.filter(r => r[1] === 'PASS MÔ PHỎNG').length; console.log(`\nMẤT TỆP DRIVE (Drive GIẢ LẬP – Drive thật CHƯA KIỂM THỬ): ${dat}/${R.length}`);
 const j = process.argv.indexOf('--json'); if (j > 0) writeFileSync(process.argv[j + 1], JSON.stringify(R, null, 1)); process.exit(dat === R.length ? 0 : 1);

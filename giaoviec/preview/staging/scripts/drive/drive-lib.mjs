@@ -17,8 +17,11 @@ export const GOOGLE_DOCS = { 'application/vnd.google-apps.document': ['applicati
   'application/vnd.google-apps.presentation': ['application/vnd.openxmlformats-officedocument.presentationml.presentation', '.pptx'],
   'application/vnd.google-apps.drawing': ['application/pdf', '.pdf'] };
 export const THU_MUC_MIME = 'application/vnd.google-apps.folder';
+/** GĐ 2.3.5.4: tệp gốc Google (vnd.google-apps.*) ngoài GOOGLE_DOCS và không phải thư mục – Drive không cho tải (fileNotDownloadable) và không có định dạng xuất → KHÔNG tải, báo riêng. */
+export const laGocKhongXuat = mime => typeof mime === 'string' && mime.startsWith('application/vnd.google-apps.') && mime !== THU_MUC_MIME && !GOOGLE_DOCS[mime];
 export const TRANG_THAI = { DANG_DUNG: 'đang được sử dụng', MO_COI: 'không còn liên kết', MAT: 'bị mất (Firestore tham chiếu nhưng không có trên Drive)', KHONG_QUYEN: 'không đủ quyền truy cập',
   NOI_DUNG_DOI: 'nội dung đã thay đổi – chờ sao lưu lại', CHUA_SAO_LUU: 'chưa được sao lưu', CHI_DUONG_DAN: 'chỉ có đường dẫn (không sao lưu được nội dung)',
+  KHONG_XUAT_DUOC: 'tệp gốc Google KHÔNG có định dạng xuất (Form, Apps Script, Site, Map, lối tắt…) – CHƯA được sao lưu, cần xử lý tay',
   DA_XAC_MINH: 'đã sao lưu và xác minh', NHIEU_THAM_CHIEU: 'nhiều đối tượng cùng tham chiếu', XOA_O_NGUON: 'đã xóa / vào thùng rác ở nguồn – bản sao GIỮ NGUYÊN' };
 const sha = b => createHash('sha256').update(b).digest('hex');
 const ghiJson = (f, o) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); renameSync(f + '.tmp', f); };
@@ -148,6 +151,7 @@ export async function saoLuuDrive(A, K, { goc, thamChieu = new Map(), kiemTraToa
   // 2) tải nội dung còn thiếu / đổi / hỏng
   let soTep = 0;
   for (const x of Object.values(KK.tep)) { if (x.matTrenDrive || x.khongTruyCap) continue;
+    if (laGocKhongXuat(x.mime)) { x.khongXuat = true; rep.khongXuat = (rep.khongXuat || 0) + 1; continue; }   // GĐ 2.3.5.4: không tải / không đánh dấu đã sao lưu
     const coBan = x.sha256 && existsSync(K.duongDanNoiDung(x.sha256)); if (coBan && !x.canTaiLai && !x.hong) continue;
     if (x.xoaONguon && coBan) continue;   // đã xóa ở nguồn: giữ bản sao cũ, không tải
     if (soTep >= ngatSauTep) { rep.dungSom = true; break; }
@@ -166,7 +170,8 @@ export function phanLoai(K, KK, thamChieu = new Map(KK.thamChieu ? Object.entrie
   for (const id of idAll) { const x = KK.tep[id] || { id, matTrenDrive: true }, tc = thamChieu.get(id) || [], tt = [];
     if (x.matTrenDrive) tt.push(x.sha256 ? 'MAT' : 'MAT'); else if (x.khongTruyCap) tt.push('KHONG_QUYEN');
     if (x.xoaONguon) tt.push('XOA_O_NGUON');
-    if (!x.matTrenDrive && !x.khongTruyCap) { if (!x.sha256) tt.push('CHUA_SAO_LUU'); else if (x.canTaiLai) tt.push('NOI_DUNG_DOI'); else if (existsSync(K.duongDanNoiDung(x.sha256))) tt.push('DA_XAC_MINH'); else tt.push('CHUA_SAO_LUU'); }
+    if (!x.matTrenDrive && !x.khongTruyCap && laGocKhongXuat(x.mime)) tt.push('KHONG_XUAT_DUOC');
+    else if (!x.matTrenDrive && !x.khongTruyCap) { if (!x.sha256) tt.push('CHUA_SAO_LUU'); else if (x.canTaiLai) tt.push('NOI_DUNG_DOI'); else if (existsSync(K.duongDanNoiDung(x.sha256))) tt.push('DA_XAC_MINH'); else tt.push('CHUA_SAO_LUU'); }
     if (x.matTrenDrive && !x.sha256) tt.push('CHI_DUONG_DAN');
     tt.push(tc.length ? 'DANG_DUNG' : 'MO_COI'); if (tc.length > 1) tt.push('NHIEU_THAM_CHIEU');
     for (const t of tt) dem[t] = (dem[t] || 0) + 1;
