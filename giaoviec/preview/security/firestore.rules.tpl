@@ -26,7 +26,7 @@ service cloud.firestore {
     // GĐ 2.3.5.3 – TRẦN 1.000 BIỂU THỨC (QA 2.3.5.2: tasks create @L449, get @L444): capv KHÔNG dựng bảng mặc định của MỌI hồ sơ mỗi lần gọi nữa.
     // Bộ sinh (tools/gen-rules.mjs) thay MỌI lời gọi cap*('khóa') bằng cap*('khóa', <mặc định của RIÊNG khóa đó theo hồ sơ>) lấy từ perm-model.js.
     // Tương đương logic: grants ghi đè; không có grant → mặc định hồ sơ; không có → '' (từ chối). defaultsFor() giữ lại để đối chiếu (tools/rules-cost.mjs).
-    function capv(k, d) { return me().get('grants', {}).get(k, d); }
+    function capv(k, d) { return exists(uref(request.auth.uid)) ? me().get('grants', {}).get(k, d) : ''; }   // GĐ 2.3.5.4: không hồ sơ → '' (không phạm vi nào) thay vì lỗi đánh giá
     function isMember(p) { return request.auth.uid in p.get('memberUids', []); }
     // GĐ 2.3 (quyết định 4): 'pm' = chỉ Quản lý công trình; 'site' = PM hoặc Chỉ huy trưởng (team.lead)
     function isPmOf(p) { return request.auth.uid == p.get('team', {}).get('pm', ''); }
@@ -390,7 +390,7 @@ service cloud.firestore {
         // FW-3 (2.3.1): phiếu nhập theo đơn mua phải gắn 1 phiếu nhận hàng 'kho' đã hoàn tất (SL đã qua lũy kế theo dòng),
         // mỗi phiếu nhận chỉ gắn 1 phiếu kho (receipts.stockMoveId ghi cùng giao dịch)
         && (request.resource.data.get('poId', null) == null
-            || (request.resource.data.type == 'in' && rcvHdr(request.resource.data.rcvId).mode == 'kho' && rcvHdr(request.resource.data.rcvId).status == 'xong'
+            || (request.resource.data.type == 'in' && exists(/databases/$(database)/documents/receipts/$(request.resource.data.rcvId)) && rcvHdr(request.resource.data.rcvId).mode == 'kho' && rcvHdr(request.resource.data.rcvId).status == 'xong'
                 && rcvHdr(request.resource.data.rcvId).poId == request.resource.data.poId
                 && getAfter(/databases/$(database)/documents/receipts/$(request.resource.data.rcvId)).data.stockMoveId == id));
       allow update, delete: if false;                                                   // chứng từ kho bất biến

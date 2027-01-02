@@ -49,6 +49,8 @@ function baoVe(src) { let out = '', i = 0; const re = /allow\s+([a-z]+(?:\s*,\s*
   while ((m = re.exec(src))) { const pt = m[1].split(',').map(x => x.trim()), dau = m.index + m[0].length; let g = null;
     if (pt.every(x => ['create', 'update'].includes(x)) && pt.includes('create')) g = 'request.resource != null'; else if (pt.every(x => ['update', 'delete'].includes(x))) g = 'resource != null';
     if (/^false\s*;/.test(src.slice(dau))) continue;
+    // 'write' mở đầu bằng stamped() (đọc request.resource.data ngay) → delete luôn lỗi đánh giá = bị từ chối; thêm request.resource != null cho từ chối SẠCH (cùng quyết định)
+    if (pt.length === 1 && pt[0] === 'write' && /^stamped\(\)/.test(src.slice(dau))) g = 'request.resource != null';
     // + đăng nhập: mọi quy tắc đều cần người dùng (không quy tắc công khai) → khách bị từ chối SẠCH thay vì lỗi 'Null value error (.uid)'
     g = g ? 'request.auth != null && ' + g : 'request.auth != null';
     let d = 0, j = dau, q = null; for (; j < src.length; j++) { const c = src[j]; if (q) { if (c === '\\') j++; else if (c === q) q = null; continue; } if (c === "'" || c === '"') q = c; else if (c === '/' && src[j + 1] === '/') { j = src.indexOf('\n', j); continue; } else if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === ';' && d === 0) break; }
