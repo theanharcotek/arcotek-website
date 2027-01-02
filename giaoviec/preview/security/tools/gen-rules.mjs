@@ -41,6 +41,19 @@ const MAINT = process.argv.includes('--maint') || CHOTSO;
 const target = join(root, process.argv.includes('--q1r') ? 'firestore.rules.q1r' : CHOTSO ? 'firestore.rules.chotso' : MAINT ? 'firestore.rules.maint' : 'firestore.rules');
 let final = out;
 if (process.argv.includes('--q1r')) for (const [x, y] of Q1R) { if (!final.includes(x)) { console.error('Q1-R: không tìm thấy khối cần thay: ' + x.slice(0, 60)); process.exit(1); } final = final.replace(x, y.replace(/\\n/g, '\n')); }
+
+// GĐ 2.3.5.4 – TRUY CẬP AN TOÀN theo phương thức: Emulator đánh giá CẢ quy tắc update khi set() tài liệu chưa có (resource = null) → lỗi đánh giá
+// làm từ chối bị xếp QUYEN_LOI_DANH_GIA. Thêm bảo vệ KHÔNG đổi ngữ nghĩa thật: create / create+update: request.resource != null; update / delete / update+delete: resource != null.
+// (create luôn có request.resource; update / delete luôn có resource.) Không chạm read / write / 'if false'.
+function baoVe(src) { let out = '', i = 0; const re = /allow\s+([a-z]+(?:\s*,\s*[a-z]+)*)\s*:\s*if\s+/g; let m;
+  while ((m = re.exec(src))) { const pt = m[1].split(',').map(x => x.trim()), dau = m.index + m[0].length; let g = null;
+    if (pt.every(x => ['create', 'update'].includes(x)) && pt.includes('create')) g = 'request.resource != null'; else if (pt.every(x => ['update', 'delete'].includes(x))) g = 'resource != null';
+    if (/^false\s*;/.test(src.slice(dau))) continue;
+    // + đăng nhập: mọi quy tắc đều cần người dùng (không quy tắc công khai) → khách bị từ chối SẠCH thay vì lỗi 'Null value error (.uid)'
+    g = g ? 'request.auth != null && ' + g : 'request.auth != null';
+    let d = 0, j = dau, q = null; for (; j < src.length; j++) { const c = src[j]; if (q) { if (c === '\\') j++; else if (c === q) q = null; continue; } if (c === "'" || c === '"') q = c; else if (c === '/' && src[j + 1] === '/') { j = src.indexOf('\n', j); continue; } else if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === ';' && d === 0) break; }
+    out += src.slice(i, dau) + g + ' && (' + src.slice(dau, j) + ')'; i = j; re.lastIndex = j; }
+  return out + src.slice(i); }
 final = thayCap(final);   // GĐ 2.3.5.3: sau các khối thay Q1-R (chuỗi gốc chứa cap('…') chưa gắn mặc định)
 if (/\b(capP|capR|cap|capv)\('[\w.]+'(?!, (\(prof\(\)|''))/.test(final)) { console.error('Còn lời gọi cap*() chưa gắn mặc định'); process.exit(1); }
 // GĐ 2.3.4.1 – mọi quy tắc create / update / write (trừ Q1-R) phải có dấu thay đổi máy chủ _u == request.time (P0-01: sao lưu gia tăng không bỏ sót)
@@ -51,5 +64,10 @@ if (!Q1) { const before = final; final = final.replace(/allow (create|update|wri
 if (MAINT) final = final.replace(/allow (create|update|delete|write)([^:]*): if /g, 'allow $1$2: if false && ').replace(/allow read, write: if ([^;]*);/g, 'allow read: if $1;\n      allow write: if false;').replace('// BẢN NHÁP GIAI ĐOẠN', '// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ BẢN NHÁP GIAI ĐOẠN');
 if (CHOTSO) { const n = (final.match(/false && stamped\(\) && \/\*CS\*\/ false && /g) || []).length; if (n !== 2) { console.error('--chotso: cần đúng 2 khối /*CS*/, thấy ' + n); process.exit(1); }
   final = final.replace(/false && stamped\(\) && \/\*CS\*\/ false && /g, 'stamped() && /*CS – chỉ mở trong chế độ chốt sổ*/ ').replace('// CHẾ ĐỘ BẢO TRÌ (chỉ đọc) – SINH TỪ', '// CHẾ ĐỘ CHỐT SỔ (chỉ đọc + lập / ký số dư đợt chốt) – SINH TỪ'); }
-if (process.argv.includes('--check')) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
+final = baoVe(final);
+// GĐ 2.3.5.4 – truy cập trường an toàn: (request.)resource.data.X → .get('X', null). Trường thiếu → null (so sánh sai → từ chối SẠCH) thay vì lỗi đánh giá.
+// Đối chiếu vi phân (tools/rules-vi-phan.mjs) chứng minh không đổi quyết định – kể cả biểu thức phủ định (!=, !in).
+final = final.replace(/\b((?:request\.)?resource\.data)\.([A-Za-z_]\w*)\b(?!\s*\()/g, (m, a, k) => a + ".get('" + k + "', null)");
+final = final.replace(/ in ((?:request\.)?resource\.data)\.get\('(\w+)', null\)/g, " in $1.get('$2', [])");   // vế phải của 'in' (danh sách thành viên): thiếu → [] → false (đối chiếu vi phân xác nhận không có dạng phủ định)   // chỗ gọi phương thức danh sách có kiểm 'is list' ngay trong mẫu (giữ nguyên ngữ nghĩa: thiếu trường → từ chối)
+if (process.argv.includes("--check")) { const cur = existsSync(target) ? readFileSync(target, 'utf8') : ''; if (cur !== final) { console.error('firestore.rules CHƯA khớp perm-model.js – chạy: node tools/gen-rules.mjs'); process.exit(1); } console.log('firestore.rules khớp perm-model.js'); }
 else { writeFileSync(target, final); console.log('Đã sinh ' + target.split('/').pop() + ' từ perm-model.js (' + Object.keys(caps).length + ' hồ sơ, ' + M.CAPDEF.length + ' quyền)'); }

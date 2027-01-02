@@ -30,7 +30,7 @@ function doc(src) { const F = {}, R = []; const L = src.split('\n');
   // hàm: function ten(a, b) { [let x = ...;]* return ...; }
   const reF = /function\s+(\w+)\s*\(([^)]*)\)\s*\{/g; let m;
   while ((m = reF.exec(src))) { let i = reF.lastIndex, d = 1; for (; i < src.length && d; i++) { if (src[i] === '{') d++; else if (src[i] === '}') d--; }
-    const body = src.slice(reF.lastIndex, i - 1), lets = [], stm = body.split(/;\s*(?=let\b|return\b)/);
+    const body = src.slice(reF.lastIndex, i - 1).replace(/\/\/[^\n]*/g, ""), lets = [], stm = body.split(/;\s*(?=let\b|return\b)/);
     let ret = null; for (const s of stm) { const t = s.trim().replace(/;\s*$/, ''); if (t.startsWith('let ')) { const [, n, e] = t.match(/^let\s+(\w+)\s*=\s*([\s\S]*)$/); lets.push([n, parseExpr(tok(e)).e]); } else if (t.startsWith('return')) ret = parseExpr(tok(t.slice(6))).e; }
     F[m[1]] = { a: m[2].split(',').map(x => x.trim()).filter(Boolean), lets, ret }; }
   // quy tắc allow: dòng + khối match chứa

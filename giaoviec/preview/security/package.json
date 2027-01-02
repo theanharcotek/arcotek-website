@@ -15,7 +15,8 @@
     "test:report": "npm run check && npm run test:static && npm run test:runner-selftest && node tools/run-suites.mjs",
     "test:repeat": "firebase emulators:exec --only firestore --project demo-arcotek \"node tools/repeat-concurrency.mjs\"",
     "test:browser": "firebase emulators:exec --only firestore --project demo-arcotek \"node browser/m4-browser.mjs\"",
-    "test:static": "node tools/kiem-tra-admin.mjs && node tools/kiem-tra-nhom.mjs && node tools/core-unit.mjs"
+    "test:static": "node tools/kiem-tra-admin.mjs && node tools/kiem-tra-nhom.mjs && node tools/core-unit.mjs",
+    "test:vi-phan": "node tools/kiem-vi-phan-tat-ca.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "3.0.4",

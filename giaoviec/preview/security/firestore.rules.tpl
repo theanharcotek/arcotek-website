@@ -21,7 +21,7 @@ service cloud.firestore {
     function uref(uid) { return /databases/$(database)/documents/users/$(uid); }
     function me() { return get(uref(request.auth.uid)).data; }
     function active() { return signedIn() && exists(uref(request.auth.uid)) && me().get('active', false) == true; }
-    function prof() { return me().get('profile', 'tc'); }
+    function prof() { return exists(uref(request.auth.uid)) ? me().get('profile', 'tc') : ''; }   // GĐ 2.3.5.4: không hồ sơ → '' (không khớp hồ sơ nào) thay vì lỗi đánh giá
     // Giá trị quyền: ngoại lệ (grants) ghi đè hồ sơ; không có = '' (từ chối). Tài khoản khóa → active() false → mọi quyền bị từ chối.
     // GĐ 2.3.5.3 – TRẦN 1.000 BIỂU THỨC (QA 2.3.5.2: tasks create @L449, get @L444): capv KHÔNG dựng bảng mặc định của MỌI hồ sơ mỗi lần gọi nữa.
     // Bộ sinh (tools/gen-rules.mjs) thay MỌI lời gọi cap*('khóa') bằng cap*('khóa', <mặc định của RIÊNG khóa đó theo hồ sơ>) lấy từ perm-model.js.
@@ -34,7 +34,8 @@ service cloud.firestore {
     function scopeOk(v, p) { return v == true || v == 'all' || (v == 'assigned' && isMember(p)) || (v == 'pm' && isPmOf(p)) || (v == 'site' && isSiteOf(p)); }
     // GĐ 2.3.5.3: tập giá trị phạm vi ĐƯỢC chấp nhận trên công trình p – mỗi giá trị quyền chỉ được tham chiếu MỘT lần (v in scopesFor(p)),
     // tránh đánh giá lại capv() ở từng vế của scopeOk (ca bị từ chối phải đi hết mọi vế). scopeOk(v, p) ≡ v in scopesFor(p).
-    function scopesFor(p) { return [true, 'all'] + (isMember(p) ? ['assigned'] : []) + (isPmOf(p) ? ['pm'] : []) + (isSiteOf(p) ? ['site'] : []); }
+    // GĐ 2.3.5.4 (QA 2.3.5.3, P1): Rules KHÔNG hỗ trợ list + list (Emulator 1.19.8: 'Unsupported operation error. Received: list + list') → dùng List.concat().
+    function scopesFor(p) { return [true, 'all'].concat(isMember(p) ? ['assigned'] : []).concat(isPmOf(p) ? ['pm'] : []).concat(isSiteOf(p) ? ['site'] : []); }
     function proj(pid) { return get(/databases/$(database)/documents/projects/$(pid)).data; }
     function projExists(pid) { return exists(/databases/$(database)/documents/projects/$(pid)); }
     function cap(k, d) { return active() && capv(k, d) in [true, 'all']; }
@@ -43,7 +44,7 @@ service cloud.firestore {
     // GĐ 2.3.4.1 – DẤU THAY ĐỔI MÁY CHỦ: mọi lệnh tạo / sửa của máy khách PHẢI ghi _u = request.time (serverTimestamp) – Rules chèn
     // stamped() vào MỌI quy tắc create / update / write khi sinh bản chính, bảo trì, chốt sổ (KHÔNG chèn ở Q1-R – giao diện cũ không ghi _u,
     // khi đó sao lưu gia tăng bị khóa, chỉ sao lưu toàn bộ). _u được loại khỏi mọi phép kiểm "chỉ được đổi các trường…".
-    function stamped() { return request.resource.data._u == request.time; }
+    function stamped() { return request.resource.data.get('_u', null) == request.time; }   // GĐ 2.3.5.4: truy cập an toàn (thiếu _u → false thay vì lỗi đánh giá)
     function dkeys() { return request.resource.data.keys().removeAll(['_u']); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys().difference(['_u'].toSet()); }
     function onlyKeys(ks) { return changed().hasOnly(ks); }
@@ -52,9 +53,10 @@ service cloud.firestore {
     function permKeys() { return ['profile', 'grants', 'active', 'role', 'permAuditId']; }
     function touchesFin(d) { return d.get('profile', 'tc') in finProfiles() || d.get('grants', {}).keys().hasAny(finCaps()); }
     function auditOk(uid) {
-      let a = getAfter(/databases/$(database)/documents/perm_audit/$(request.resource.data.permAuditId)).data;
-      return a.target == uid && a.by == request.auth.uid && a.after.profile == request.resource.data.profile
-        && a.after.grants == request.resource.data.grants && a.after.active == request.resource.data.active;
+      let a = existsAfter(/databases/$(database)/documents/perm_audit/$(request.resource.data.permAuditId)) ? getAfter(/databases/$(database)/documents/perm_audit/$(request.resource.data.permAuditId)).data : {};
+      // GĐ 2.3.5.4: truy cập an toàn – nhật ký thiếu trường → từ chối sạch (không lỗi đánh giá)
+      return a.get('target', null) == uid && a.get('by', null) == request.auth.uid && a.get('after', {}).get('profile', null) == request.resource.data.profile
+        && a.get('after', {}).get('grants', null) == request.resource.data.grants && a.get('after', {}).get('active', null) == request.resource.data.active;
     }
     match /users/{uid} {
       allow read: if active();
@@ -91,8 +93,8 @@ service cloud.firestore {
           || capR('proj.team')
           // người giao việc chỉ được THÊM người tham gia (không bớt, không đổi nhân sự)
           || (capR('task.assign') && onlyKeys(['memberUids', 'extraUids'])
-              && request.resource.data.memberUids.hasAll(resource.data.get('memberUids', []))
-              && request.resource.data.extraUids.hasAll(resource.data.get('extraUids', [])))
+              && request.resource.data.get('memberUids', null) is list && request.resource.data.get('memberUids', null).hasAll(resource.data.get('memberUids', []))
+              && request.resource.data.get('extraUids', null) is list && request.resource.data.get('extraUids', null).hasAll(resource.data.get('extraUids', [])))
         );
       allow delete: if false;                          // không xóa công trình – dùng trạng thái "Hủy"
     }
@@ -257,11 +259,11 @@ service cloud.firestore {
     }
     // Nguồn thay đổi lũy kế: dòng phiếu nhận MỚI trong cùng giao dịch, hoặc đề nghị vượt chuyển pending → approved trong cùng giao dịch
     function trSrcOk(po, i, o, nw) {
-      let parts = nw.last.split('_');
-      return (nw.last.matches('^[A-Za-z0-9]+_[0-9]+$') && parts[1] == i
+      let parts = nw.get('last', '').split('_');
+      return (nw.get('last', '').matches('^[A-Za-z0-9]+_[0-9]+$') && parts[1] == i
           && rcvHdr(parts[0]).poId == po && !exists(rlPath(parts[0], i)) && existsAfter(rlPath(parts[0], i))
           && nw.extra == o.extra && trOk(po, i, o, nw, getAfter(rlPath(parts[0], i)).data.qty))
-        || (nw.last.matches('^ov_[A-Za-z0-9]+$') && nw.rcv == o.rcv
+        || (nw.get('last', '').matches('^ov_[A-Za-z0-9]+$') && nw.rcv == o.rcv
           && get(/databases/$(database)/documents/po_over/$(parts[1])).data.status == 'pending'
           && getAfter(/databases/$(database)/documents/po_over/$(parts[1])).data.status == 'approved'
           && get(/databases/$(database)/documents/po_over/$(parts[1])).data.poId == po
@@ -431,25 +433,28 @@ service cloud.firestore {
       return allocOk(t.get('form', {}))
         && (t.get('formType', '') != 'congtac' || t.get('hasCost', false) == (t.get('form', {}).get('total', 0) > 0));
     }
+    // GĐ 2.3.5.4: thành viên kiểm TRƯỚC (rẻ, thường đúng); gộp 2 vế form.viewFin (cap đánh giá 1 lần). Giữ dạng tuyển (KHÔNG ba ngôi) để truy vấn danh sách
+    // vẫn chứng minh được khi bộ lọc không cố định 'kind' (vd BGĐ đếm toàn công ty). Tương đương logic: tools/rules-vi-phan.mjs.
     function taskRead(t) {
-      return (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form')) || request.auth.uid in t.get('memberUids', [])
+      return request.auth.uid in t.get('memberUids', [])
+        || (cap('form.viewAll') && (cap('task.view') || t.get('kind', '') == 'form'))
         // GĐ 2.3 (quyết định 2): kế toán chỉ xem đơn tài chính; công tác chỉ khi có chi phí; không xem đơn nghỉ phép
-        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') in finFormTypes())
-        || (cap('form.viewFin') && t.get('kind', '') == 'form' && t.get('formType', '') == 'congtac' && t.get('hasCost', false) == true)
-        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.projectId))
+        || (cap('form.viewFin') && t.get('kind', '') == 'form' && (t.get('formType', '') in finFormTypes() || (t.get('formType', '') == 'congtac' && t.get('hasCost', false) == true)))
+        || (t.get('kind', '') != 'form' && t.get('projectId', null) != null && capP('task.view', t.get('projectId', null)))
         || (cap('kho.op') && t.get('formType', '') in ['mua', 'vattu']);
     }
     match /tasks/{tid} {
       allow read: if active() && taskRead(resource.data);
-      // GĐ 2.3.5.2: tách ĐƠN / VIỆC thành 2 quy tắc tương đương logic với bản 2.3.5.1 (đơn: active ∧ thành viên ∧ formCreateOk; việc: active ∧ thành viên ∧ không trường tiền ∧ quyền giao);
-      // điều kiện dữ liệu rẻ (loại, trường tiền, thành viên) đứng TRƯỚC get()/exists() → ca bị từ chối dừng sớm, không chạm giới hạn 1.000 biểu thức. KHÔNG nới quyền.
-      allow create: if request.auth != null && request.resource.data.get('kind', '') == 'form' && request.auth.uid in request.resource.data.memberUids
-        && active() && formCreateOk(request.resource.data);
-      allow create: if request.auth != null && request.resource.data.get('kind', '') != 'form' && !request.resource.data.keys().hasAny(/*@@FINKEYS:tasks@@*/)
-        && request.auth.uid in request.resource.data.memberUids && active()
-        // GĐ 2.3.1: việc nội bộ (không gắn công trình) chỉ với quyền riêng task.assignInternal
-        && ((request.resource.data.get('projectId', null) == null && cap('task.assignInternal'))
-            || (request.resource.data.get('projectId', null) != null && capP('task.assign', request.resource.data.projectId)));
+      // GĐ 2.3.5.4: MỘT quy tắc tạo – kiểm chung (đăng nhập, thành viên, active) rồi BA NGÔI tách nhánh: ĐƠN → formCreateOk (gồm allocOk);
+      // VIỆC → không trường tiền ∧ (nội bộ: task.assignInternal | có công trình: capP(task.assign, công trình)). Chỉ MỘT nhánh được đánh giá.
+      // Không bỏ điều kiện nào của 2 quy tắc 2.3.5.2 (tương đương: tools/rules-vi-phan.mjs). Truy cập trường an toàn (.get có mặc định).
+      allow create: if request.auth != null && request.auth.uid in request.resource.data.get('memberUids', []) && active()
+        && (request.resource.data.get('kind', '') == 'form'
+          ? formCreateOk(request.resource.data)
+          : (!request.resource.data.keys().hasAny(/*@@FINKEYS:tasks@@*/)
+            && (request.resource.data.get('projectId', null) == null
+              ? cap('task.assignInternal')
+              : capP('task.assign', request.resource.data.get('projectId', null)))));
       allow update: if active() && (
           // [ĐỐI CHIẾU VỚI BẢN ĐANG CHẠY] thành viên cập nhật tiến độ / duyệt bước
           (request.auth.uid in resource.data.get('memberUids', []) && onlyKeys(['steps', 'log', 'completedAt', 'updatedAt', 'rejected', 'cancelled']))
@@ -505,12 +510,12 @@ service cloud.firestore {
       allow update: if active() && chatOk(resource.data) && (
           changed().hasOnly(['lastAt', 'lastText', 'lastBy', 'lastName'])
           || (resource.data.type == 'task' && changed().hasOnly(['lastAt', 'lastText', 'lastBy', 'lastName', 'memberUids'])
-              && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+              && request.resource.data.get('memberUids', null) is list && resource.data.get('memberUids', null) is list && request.resource.data.get('memberUids', null).hasAll(resource.data.get('memberUids', null))
               && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1)
           || (resource.data.type == 'group' && (resource.data.createdBy == request.auth.uid || cap('sys.users'))
               && changed().hasOnly(['name', 'memberUids']))
           || (resource.data.type == 'group' && changed().hasOnly(['memberUids'])
-              && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())));
+              && request.resource.data.get('memberUids', null) is list && resource.data.get('memberUids', null) is list && request.resource.data.get('memberUids', null).toSet() == resource.data.get('memberUids', null).toSet().difference([request.auth.uid].toSet())));
       allow delete: if (cap('sys.users') || (active() && resource.data.type == 'group' && resource.data.createdBy == request.auth.uid)) && tomb('chats~' + cid);
       match /messages/{mid} {
         allow read: if active() && chatOk(get(/databases/$(database)/documents/chats/$(cid)).data);

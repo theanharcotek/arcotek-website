@@ -125,7 +125,7 @@ test('TCH-CP-P: cùng QLCT, cùng việc – CHỈ khác công trình (là thàn
   const t = viec('cpp'); await choPhep(ghi('u-qlct', 'tasks/cpp-a', t), 'CP-P công trình của mình');
   await tuChoiDoRules(() => ghi('u-qlct', 'tasks/cpp-b', { ...t, projectId: 'ACT-NGOAI' }), 'CP-P công trình không phải thành viên'); });
 test('TCH-CP-E3c: cùng việc, cùng u-kt – CHỈ khác u-kt có / không trong memberUids (đọc)', async () => { await nap(MOI); const t = viec('cpr');
-  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'tasks', 'cpr-a'), { ...t, memberUids: [...t.memberUids, 'u-kt'] }); await setDoc(doc(ctx.firestore(), 'tasks', 'cpr-b'), t); });
+  await env.withSecurityRulesDisabled(async ctx => { const db = ctx.firestore(); await setDoc(doc(db, 'tasks', 'cpr-a'), { ...t, memberUids: [...t.memberUids, 'u-kt'] }); await setDoc(doc(db, 'tasks', 'cpr-b'), t); });   // GĐ 2.3.5.4: một phiên bản Firestore dùng chung cho 2 lệnh ghi fixture
   await choPhep(getDoc(doc(env.authenticatedContext('u-kt').firestore(), 'tasks', 'cpr-a')), 'CP-E3c kt là thành viên');
   await tuChoiDoRules(() => getDoc(doc(env.authenticatedContext('u-kt').firestore(), 'tasks', 'cpr-b')), 'CP-E3c kt không là thành viên'); });
 // TCH-SD-*  tìm kiếm / Dashboard / xuất dữ liệu × 8 vai trò, TRƯỚC (M) và SAU phục hồi (R) – truy vấn đúng như app.js
